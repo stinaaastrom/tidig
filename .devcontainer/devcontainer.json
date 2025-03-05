@@ -1,0 +1,47 @@
+{
+  "name": "Workshop Dev Container",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app_dev",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "aaron-bond.better-comments",
+        "svelte.svelte-vscode",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "ms-dotnettools.csdevkit",
+        "csharpier.csharpier-vscode"
+      ],
+      "settings": {
+        "remote.containers.showLog": false,
+        "terminal.integrated.profiles.linux": {
+          "⚙️ backend": {
+            "path": "bash",
+            "args": ["-c", "cd backend && exec bash"]
+          },
+          "🎨 frontend": {
+            "path": "bash",
+            "args": ["-c", "cd frontend && exec bash"]
+          }
+        }
+      }
+    }
+  }
+}
+
+// "build": {
+//     "dockerfile": "Dockerfile",
+//     "args": {
+//         "DOTNET_VERSION": "9.0",
+//         "NODE_VERSION": "23"
+//     }
+// },
+
+// },
+// "runArgs": [
+//     "--cap-add=SYS_PTRACE",
+//     "--security-opt",
+//     "seccomp=unconfined"
+// ],

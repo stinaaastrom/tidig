@@ -1,0 +1,30 @@
+version: "3.6"
+
+services:
+  app_dev:
+    build:
+      # Set the context to the parent directory, so we can add `.tool-versions` to the container
+      context: ../
+      dockerfile: .devcontainer/Dockerfile
+      args:
+       network: host
+    volumes:
+      - ../:/workspace:cached
+      - node_modules_volume:/workspace/frontend/node_modules
+
+    # Overrides default command so things don't shut down after the process ends.
+    command: bash -c "sleep infinity"
+
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "ChangeMe!"
+    ports:
+      - 1433:1433
+    volumes:
+      - my-volume:/var/opt/mssql
+
+volumes:
+  my-volume:
+  node_modules_volume:

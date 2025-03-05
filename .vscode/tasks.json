@@ -1,0 +1,43 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "⚙️ run backend",
+            "command": "dotnet",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/backend"
+            },
+            "args": [
+                "watch",
+            ],
+            // "group": ""
+            // "presentation": {
+            //     "reveal": "silent"
+            // },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "🎨 run frontend",
+            "command": "npm",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/frontend"
+            },
+            "args": [
+                "run",
+                "dev"
+            ],
+            "problemMatcher": "$eslint-compact"
+        },
+        {
+            "label": "🔥 run everything",
+            "dependsOn": [
+                "⚙️ run backend",
+                "🎨 run frontend"
+            ],
+            "dependsOrder": "parallel",
+            "problemMatcher": []
+        },
+    ]
+}
