@@ -76,16 +76,16 @@
 
   
 
-@plugin "daisyui/theme" {
+  @plugin "daisyui/theme" {
 	name: "dark";
 	default: false;
 	prefersdark: true;
 	color-scheme: "dark";
-	--color-base-300: #1e1e1e;
-	--color-base-200: #272727;
 	--color-base-100: #2f2f2f;
+	--color-base-200: #272727;
+	--color-base-300: #1e1e1e;
 	--color-base-content: #ededed;
-	--color-primary: #3f3b64;
+	--color-primary: #544ac2;
 	--color-primary-content: oklch(97% 0.021 166.113);
 	--color-secondary: #50b6e4;
 	--color-secondary-content: oklch(98% 0.002 247.839);
