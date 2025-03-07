@@ -1,4 +1,4 @@
 printWidth: 100
-useTabs: false
+useTabs: true
 tabWidth: 4
 endOfLine: auto
