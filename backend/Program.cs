@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add CORS policy
@@ -17,49 +19,60 @@ builder.Services.AddCors(options =>
 	);
 });
 
-// Add Entity Framework Core with SQL Server
+// Add Entity Framework Core using EFCore.InMemory.
 builder.Services.AddDbContext<LogsDbContext>(options =>
-	options.UseSqlServer(
-		"Server=mssql;Database=myDataBase;User Id=sa;Password=ChangeMe!;TrustServerCertificate=true"
-	)
-);
+    // options.UseInMemoryDatabase("InMemoryDb"));
+    options.UseSqlite("Data Source=logs.db"));
 
 var app = builder.Build();
 
 app.UseCors("AllowAnyOrigin");
 
-app.MapPost(
-	"/log",
-	async ([FromBody] Log2 body, LogsDbContext db) =>
-	{
-		db.Logs.Add(new Log { Value = body.Value });
-		await db.SaveChangesAsync();
-		// print to stdout too
-		Console.WriteLine($"Logged value: {body.Value}");
-		return Results.Ok();
-	}
-);
 
-app.MapPost(
-	"/log2",
-	async (HttpContext context, LogsDbContext db) =>
-	{
-		var json = await context.Request.ReadFromJsonAsync<Log2>();
-		if (json != null)
-		{
-			var value = json.Value;
-			// db.Logs.Add(new Log { Value = value });
-			// db.SaveChanges();
-			// print to stdout too
-			Console.WriteLine($"Logged value: {value}");
-			return Results.Ok();
-		}
-		else
-		{
-			return Results.BadRequest();
-		}
-	}
-);
+/* 
+Command for returning all logged data. 
+Usage when backend is running: 
+    - Replace ZZZZ with the port on which server is running.
+    - Replace XXXX with whatever value you wan to post in the log. 
+$ curl -X POST http://localhost:ZZZZ/log -H "Content-Type: application/json" -d '{"value": XXXX}'
+*/
+app.MapPost("/log", async ([FromBody] Log2 body, LogsDbContext db) =>
+{
+    db.Logs.Add(new Log { Value = body.Value });
+    await db.SaveChangesAsync();
+    // print to stdout too
+    Console.WriteLine($"Logged value: {body.Value}");
+    return Results.Ok();
+});
+
+
+app.MapPost("/log2", async (HttpContext context, LogsDbContext db) =>
+{
+    var json = await context.Request.ReadFromJsonAsync<Log2>();
+    if(json != null){
+        var value = json.Value;
+        // db.Logs.Add(new Log { Value = value }); 
+        // db.SaveChanges();
+        // print to stdout too
+        Console.WriteLine($"Logged value: {value}");
+        return Results.Ok();
+    }
+    else {
+        return Results.BadRequest();
+    }
+
+});
+
+/* 
+Command for returning all logged data. 
+Usage when backend is running: 
+    - Replace ZZZZ with the port on which server is running.
+$ curl http://localhost:ZZZZ/all_logs
+*/
+app.MapGet("/all_logs", async (HttpContext context, LogsDbContext db) =>
+{
+    return await db.Logs.ToListAsync();
+});
 
 app.Run();
 
