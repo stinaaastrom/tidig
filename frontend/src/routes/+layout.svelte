@@ -6,7 +6,7 @@
 
 <div class="flex h-screen flex-col">
 	<Navbar />
-	<div class="mx-auto w-full px-3 py-6 sm:max-w-4xl">
+	<div class="mx-auto flex w-full flex-col gap-4 px-3 py-6 sm:max-w-4xl">
 		{@render children()}
 	</div>
 </div>

@@ -1,7 +1,7 @@
 <script>
-	import SettingToggle from '$lib/components/installning/SettingToggle.svelte';
-	import SettingMultiToggle from '$lib/components/installning/SettingMultiToggle.svelte';
-	import LogoutButton from '$lib/components/installning/LogoutButton.svelte';
+	import SettingToggle from '$lib/components/settings/SettingToggle.svelte';
+	import SettingMultiToggle from '$lib/components/settings/SettingMultiToggle.svelte';
+	import LogoutButton from '$lib/components/settings/LogoutButton.svelte';
 </script>
 
 <div class="mx-auto max-w-2xl space-y-4 p-6">

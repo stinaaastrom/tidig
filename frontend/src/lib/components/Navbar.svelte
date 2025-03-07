@@ -11,7 +11,7 @@
 
 	const buttons = [
 		{ name: 'Tidsredovisning', link: '/' },
-		{ name: 'Uppgifter', link: '/uppgift' },
+		{ name: 'Uppgifter', link: '/tasks' },
 		{ name: 'Rapporter', link: '/rapport' },
 		{ name: 'Statistik', link: '/statistik' },
 		{ name: 'Inställningar', link: '/installningar' }

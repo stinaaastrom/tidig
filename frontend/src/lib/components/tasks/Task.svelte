@@ -1,15 +1,12 @@
 <script lang="ts">
+	import type { Task } from '$lib/types';
 	import MemberGroup from './MemberGroup.svelte';
 
 	interface Props {
-		name: string;
-		count: number;
-		activity: string;
-		status: string;
-		date: string;
+		task: Task;
 	}
 
-	let { name, count, activity, status, date }: Props = $props();
+	let { task }: Props = $props();
 
 	let users = Array(11).fill(
 		'https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp'
@@ -18,15 +15,15 @@
 
 <div class="bg-base-300 rounded-box flex max-w-lg flex-col gap-2 p-4">
 	<div class="mb-4 flex items-center justify-between">
-		<h2 class="text-lg font-bold">{name}</h2>
+		<h2 class="text-lg font-bold">{task.name}</h2>
 		<button class="btn btn-primary">Redigera</button>
 	</div>
 	<div class="flex items-center justify-between">
 		<p class="text-md">Aktivitet</p>
-		{activity}
+		{task.activity}
 	</div>
 	<div class="flex items-center justify-between">
-		<p class="text-md">Medlemmar: {count}</p>
+		<p class="text-md">Medlemmar: {task.members.length}</p>
 		<!-- showprofile photos -->
 		<MemberGroup avatars={users} />
 	</div>
@@ -36,8 +33,8 @@
 			<p class="text-md">Status</p>
 		</div>
 		<div class="flex items-center justify-between">
-			<p class="font-bold">{date}</p>
-			<p class="font-bold">{status}</p>
+			<p class="font-bold">{task.created.toISOString().split('T')[0]}</p>
+			<p class="font-bold">{task.status}</p>
 		</div>
 	</div>
 </div>
