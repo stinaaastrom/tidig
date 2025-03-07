@@ -12,9 +12,9 @@
 	const buttons = [
 		{ name: 'Tidsredovisning', link: '/' },
 		{ name: 'Uppgifter', link: '/tasks' },
-		{ name: 'Rapporter', link: '/rapport' },
-		{ name: 'Statistik', link: '/statistik' },
-		{ name: 'Inställningar', link: '/installningar' }
+		{ name: 'Rapporter', link: '/reports' },
+		{ name: 'Statistik', link: '/statistics' },
+		{ name: 'Inställningar', link: '/settings' }
 	];
 </script>
 
