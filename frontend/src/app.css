@@ -8,21 +8,21 @@
 	font-style: normal;
 	font-weight: 100;
 	font-display: swap;
-	src: url("/fonts/KorolevLiU-Thin.woff2") format("woff2");
+	src: url("$lib/fonts/KorolevLiU-Thin.woff2") format("woff2");
   }
 @font-face {
 	font-family: korolev;
 	font-style: normal;
 	font-weight: 300;
 	font-display: swap;
-	src: url("/fonts/KorolevLiU-Light.woff2") format("woff2");
+	src: url("$lib/fonts/KorolevLiU-Light.woff2") format("woff2");
   }
 @font-face {
 	font-family: korolev;
 	font-style: normal;
 	font-weight: 500;
 	font-display: swap;
-	src: url("/fonts/KorolevLiU-Medium.woff2") format("woff2");
+	src: url("$lib/fonts/KorolevLiU-Medium.woff2") format("woff2");
   }
 
 @font-face {
@@ -30,7 +30,7 @@
 	font-style: normal;
 	font-weight: 700;
 	font-display: swap;
-	src: url("/fonts/KorolevLiU-Bold.woff2") format("woff2");
+	src: url("$lib/fonts/KorolevLiU-Bold.woff2") format("woff2");
   }
 
 @theme {
