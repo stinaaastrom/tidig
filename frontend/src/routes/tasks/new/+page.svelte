@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Search } from 'lucide-svelte';
+	import { MagnifyingGlass } from 'phosphor-svelte';
 
 	import { enhance } from '$app/forms';
 
@@ -32,7 +32,7 @@
 		<h2 class="text-xl">Personer & Grupper</h2>
 		<!-- add a text input -->
 		<label class="input relative w-full sm:w-auto">
-			<Search class="h-[1em] opacity-50" />
+			<MagnifyingGlass class="size-4 opacity-50" />
 			<input type="search" class="grow" placeholder="Anders Andersson" />
 		</label>
 	</div>

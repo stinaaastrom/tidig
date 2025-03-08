@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Menu, Search, X } from 'lucide-svelte';
+	import { List, MagnifyingGlass, X } from 'phosphor-svelte';
 	import { page } from '$app/state';
 	import { onNavigate } from '$app/navigation';
 
@@ -32,10 +32,10 @@
 				{#if open === true}
 					<X size="36" />
 				{:else}
-					<Menu size="36" />
+					<List size="36" />
 				{/if}
 			</button>
-			<Search size="36" />
+			<MagnifyingGlass size="36" />
 		</div>
 		<div class="hidden h-full gap-4 sm:flex">
 			{#each buttons as item (item.name)}
@@ -49,7 +49,10 @@
 				</a>
 			{/each}
 		</div>
-		<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
+		<button class="flex h-full items-center gap-4">
+			<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
+			<span class="hidden flex-col sm:flex"> jakto054 </span>
+		</button>
 	</div>
 
 	{#if open}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plus } from 'lucide-svelte';
+	import { Plus } from 'phosphor-svelte';
 	import Uppgift from '$lib/components/tasks/Task.svelte';
 	import type { PageProps } from './$types';
 
