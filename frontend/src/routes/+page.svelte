@@ -1,29 +1,49 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import type { PageProps } from './$types';
-	let { data }: PageProps = $props();
+	let currentDate = new Date();
+	let daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+	let dates = Array.from({ length: daysInMonth }, (_, i) => {
+		let d = new Date(currentDate.getFullYear(), currentDate.getMonth(), i + 1);
+		return {
+			day: d.toLocaleString('sv-SE', { weekday: 'short' }),
+			date: d.getDate(),
+			isWeekend: d.getDay() === 0 || d.getDay() === 6
+		};
+	});
+
+	let activities = ['Programming', 'Meetings', 'Break', 'Exercise'];
+
+	let timeEntries: Record<string, string> = {};
 </script>
 
-<div class="h-screen">
-	<div class="flex h-full flex-row">
-		<div class="flex h-full w-full items-center justify-center bg-amber-300">
-			<form
-				use:enhance
-				class="flex flex-col gap-1"
-				method="POST"
-				action="?/report"
-				onsubmit={(event) => {
-					event.preventDefault();
-				}}
-			>
-				<div>
-					<label for="time">TIME: </label>
-					<input class="bg-white" type="time" name="time" required />
-				</div>
-				<button class="bg-white hover:cursor-pointer hover:bg-gray-200" type="submit">SUBMIT</button
-				>
-			</form>
+<div class="overflow-x-auto">
+	<div class="min-w-max">
+		<div class="bg-base-200 top-0 flex rounded shadow-md">
+			<div class="w-24 p-2 text-center font-bold">Datum</div>
+			{#each activities as activity}
+				<div class="w-32 border-l p-2 text-center font-bold">{activity}</div>
+			{/each}
 		</div>
-		<div class="flex h-full w-full flex-col items-center justify-center gap-0.5 bg-amber-600"></div>
+
+		<div class="max-h overflow-y-auto">
+			{#each dates as { day, date, isWeekend }}
+				<div class="bg-base-100 flex border-b {isWeekend ? 'text-red-500' : ''}">
+					<div class="w-24 p-2 text-center">
+						<div class="font-medium">{day}</div>
+						<div>{date}</div>
+					</div>
+
+					{#each activities as activity}
+						<div class="w-32 border-l p-4">
+							<input
+								type="text"
+								bind:value={timeEntries[`${date}-${activity}`]}
+								class="focus:ring-primary w-full rounded border px-2 py-1 text-center focus:ring"
+								placeholder="0h 0m"
+							/>
+						</div>
+					{/each}
+				</div>
+			{/each}
+		</div>
 	</div>
 </div>

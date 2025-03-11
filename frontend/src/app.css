@@ -1,1 +1,110 @@
 @import 'tailwindcss';
+@plugin "daisyui" {
+	themes:
+		light --default,
+		dark --prefersdark;
+}
+
+@font-face {
+	font-family: korolev;
+	font-style: normal;
+	font-weight: 100;
+	font-display: swap;
+	src: url('$lib/fonts/KorolevLiU-Thin.woff2') format('woff2');
+}
+@font-face {
+	font-family: korolev;
+	font-style: normal;
+	font-weight: 300;
+	font-display: swap;
+	src: url('$lib/fonts/KorolevLiU-Light.woff2') format('woff2');
+}
+@font-face {
+	font-family: korolev;
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url('$lib/fonts/KorolevLiU-Medium.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: korolev;
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('$lib/fonts/KorolevLiU-Bold.woff2') format('woff2');
+}
+
+@theme {
+	--font-primary: 'korolev', sans-serif;
+}
+
+@plugin "daisyui/theme" {
+	name: 'light';
+	default: true;
+	prefersdark: false;
+	color-scheme: 'light';
+	--color-base-100: oklch(98% 0 0);
+	--color-base-200: oklch(94% 0 0);
+	--color-base-300: oklch(90% 0 0);
+	--color-base-content: oklch(20% 0 0);
+	--color-primary: #d2effb;
+	--color-primary-content: #1d1d1b;
+	--color-secondary: #e6e6f5;
+	--color-secondary-content: #1d1d1b;
+	--color-accent: #fae2da;
+	--color-accent-content: #1d1d1b;
+	--color-neutral: #1d1d1b;
+	--color-neutral-content: #ededed;
+	--color-info: #aac8f8;
+	--color-info-content: oklch(28% 0.091 267.935);
+	--color-success: #b9f6b8;
+	--color-success-content: oklch(26% 0.051 172.552);
+	--color-warning: #f8cbaa;
+	--color-warning-content: oklch(26% 0.079 36.259);
+	--color-error: #eeadaa;
+	--color-error-content: oklch(27% 0.105 12.094);
+	--radius-selector: 0.5rem;
+	--radius-field: 0.5rem;
+	--radius-box: 0.5rem;
+	--size-selector: 0.21875rem;
+	--size-field: 0.1875rem;
+	--border: 1px;
+	--depth: 1;
+	--noise: 0;
+}
+
+@plugin "daisyui/theme" {
+	name: 'dark';
+	default: false;
+	prefersdark: true;
+	color-scheme: 'dark';
+	--color-base-100: #2f2f2f;
+	--color-base-200: #272727;
+	--color-base-300: #1e1e1e;
+	--color-base-content: #ededed;
+	--color-primary: #544ac2;
+	--color-primary-content: oklch(97% 0.021 166.113);
+	--color-secondary: #50b6e4;
+	--color-secondary-content: oklch(98% 0.002 247.839);
+	--color-accent: #ee7049;
+	--color-accent-content: oklch(97% 0.013 236.62);
+	--color-neutral: #1d1d1b;
+	--color-neutral-content: oklch(98% 0.002 247.839);
+	--color-info: #6f8fd2;
+	--color-info-content: oklch(30% 0.056 229.695);
+	--color-success: #81d37d;
+	--color-success-content: oklch(27% 0.046 192.524);
+	--color-warning: #cd986c;
+	--color-warning-content: oklch(26% 0.079 36.259);
+	--color-error: #c96c67;
+	--color-error-content: oklch(25% 0.092 26.042);
+	--radius-selector: 0.5rem;
+	--radius-field: 0.5rem;
+	--radius-box: 0.5rem;
+	--size-selector: 0.21875rem;
+	--size-field: 0.1875rem;
+	--border: 1px;
+	--depth: 1;
+	--noise: 0;
+}

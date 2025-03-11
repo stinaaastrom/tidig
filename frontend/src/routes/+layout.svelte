@@ -1,13 +1,12 @@
 <script lang="ts">
 	import '../app.css';
+	import Navbar from '$lib/components/Navbar.svelte';
 	let { children } = $props();
 </script>
 
-<!-- 
-<header class="p-4">
-	<a class="p-2 bg-green-500 rounded-lg" href="/report">Report</a>
-	<a class="p-2 bg-green-500 rounded-lg" href="/reports">Reports</a>
-</header> -->
-<main>
-	{@render children()}
-</main>
+<div class="flex h-screen flex-col overflow-y-scroll">
+	<Navbar />
+	<div class="mx-auto flex w-full flex-col gap-4 px-3 py-6 sm:max-w-4xl">
+		{@render children()}
+	</div>
+</div>
