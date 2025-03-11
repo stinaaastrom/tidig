@@ -1,28 +1,33 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Diagnostics;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
-namespace backend.src
+namespace backend.src.Models
 {
 	// Database context
-	public class LogsDbContext : DbContext
+	public class TrsDbContext : DbContext
 	{
-		public LogsDbContext(DbContextOptions<LogsDbContext> options)
+		public TrsDbContext(DbContextOptions<TrsDbContext> options)
 			: base(options) { }
 
 		public DbSet<Log> Logs => Set<Log>();
+		public DbSet<Assignment> Assignments => Set<Assignment>();
 	}
 
 	// Entity model
 	public class Log
 	{
-		public int Id { get; set; }
-		public int Value { get; set; }
+		[Key]
+		public int? Id { get; set; }
+
+		public int? Value { get; set; }
 	}
 
 	public class Log2
 	{
-		public int Value { get; set; }
+		public int? Value { get; set; }
 	}
 
 	public class User
@@ -51,17 +56,6 @@ namespace backend.src
 		// TODO: ANVÄND `Duration` datatyp iställtet?
 		public int hours { get; set; }
 		public int minutes { get; set; }
-	}
-
-	public class Assignment
-	{
-		[Key]
-		public required int Id { get; set; }
-		public required string GroupId { get; set; }
-		public required string Activity { get; set; }
-		public required string ProjectName { get; set; }
-		public required DateTime StartDate { get; set; } // What data type for date?
-		public DateTime? EndDate { get; set; }
 	}
 
 	public class Favourites

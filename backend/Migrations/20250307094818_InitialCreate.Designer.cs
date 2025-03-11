@@ -3,13 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using backend.src;
+using backend.src.Models;
 
 #nullable disable
 
 namespace backend.Migrations
 {
-    [DbContext(typeof(LogsDbContext))]
+    [DbContext(typeof(TrsDbContext))]
     [Migration("20250307094818_InitialCreate")]
     partial class InitialCreate
     {

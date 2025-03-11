@@ -1,20 +1,19 @@
-// File: RouteExtensions.cs
-using Microsoft.AspNetCore.Builder;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.src
 {
+	using Models;
+
 	public static class Routes
 	{
-		public static void wfijiesjgies(this WebApplication app)
+		public static void SetupRoutes(this WebApplication app)
 		{
-			app.MapGet("/myroute1", () => "Route 1");
-			app.MapGet("/myroute2", () => "Route 2");
-
 			app.MapPost(
 				"/log2",
-				async (HttpContext context, LogsDbContext db) =>
+				async (HttpContext context, TrsDbContext db) =>
 				{
 					var json = await context.Request.ReadFromJsonAsync<Log2>();
+					Console.WriteLine(json.ToString());
 					if (json != null)
 					{
 						var value = json.Value;
@@ -28,6 +27,41 @@ namespace backend.src
 					{
 						return Results.BadRequest();
 					}
+				}
+			);
+
+			app.MapGet(
+				"/all_logs",
+				async (HttpContext context, TrsDbContext db) =>
+				{
+					return await db.Logs.ToListAsync();
+				}
+			);
+
+			app.MapPost(
+				"/assignment",
+				async (HttpContext context, TrsDbContext db) =>
+				{
+					Assignment? assignmentJson;
+					try
+					{
+						assignmentJson = await context.Request.ReadFromJsonAsync<Assignment>();
+					}
+					catch
+					{
+						return Results.BadRequest();
+					}
+
+					if (assignmentJson == null)
+					{
+						return Results.BadRequest();
+					}
+
+					db.Assignments.Add(assignmentJson);
+					db.SaveChanges();
+					// print to stdout too
+
+					return Results.Ok();
 				}
 			);
 		}
