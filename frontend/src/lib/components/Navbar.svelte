@@ -13,8 +13,8 @@
 		{ name: 'Tidsredovisning', link: '/' },
 		{ name: 'Uppgifter', link: '/tasks' },
 		{ name: 'Rapporter', link: '/reports' },
-		{ name: 'Statistik', link: '/statistics' },
-		{ name: 'Inställningar', link: '/settings' }
+		{ name: 'Statistik', link: '/statistics' }
+		// { name: 'Inställningar', link: '/settings' }
 	];
 </script>
 
@@ -53,7 +53,7 @@
 		<span class="hidden flex-col sm:flex"> jakto054 </span>
 	</button>
 	{#if open}
-		<div class="bg-neutral absolute top-12 left-0 z-10 flex w-full flex-col sm:hidden">
+		<div class="bg-neutral absolute top-12 left-0 z-50 flex w-full flex-col sm:hidden">
 			{#each buttons as item (item.name)}
 				<a
 					href={item.link}

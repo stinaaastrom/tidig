@@ -8,7 +8,7 @@
 	let date = $state(new Date().toISOString().split('T')[0]);
 </script>
 
-<a href="/tasks" class="btn btn-accent dark:btn-soft w-32"> &larr; Backa </a>
+<a href="/tasks" class="btn btn-secondary dark:btn-outline w-32"> &larr; Backa </a>
 
 <form use:enhance class="card card-border bg-base-200 flex flex-col gap-4 p-4" method="POST">
 	<h1 class="text-2xl font-bold">Skapa ny uppgift</h1>

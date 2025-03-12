@@ -1,49 +1,92 @@
 <script lang="ts">
-	let currentDate = new Date();
-	let daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
-	let dates = Array.from({ length: daysInMonth }, (_, i) => {
-		let d = new Date(currentDate.getFullYear(), currentDate.getMonth(), i + 1);
-		return {
-			day: d.toLocaleString('sv-SE', { weekday: 'short' }),
-			date: d.getDate(),
-			isWeekend: d.getDay() === 0 || d.getDay() === 6
-		};
-	});
+	let dates = $state([
+		'01',
+		'02',
+		'03',
+		'04',
+		'05',
+		'06',
+		'07',
+		'08',
+		'09',
+		'10',
+		'11',
+		'12',
+		'13',
+		'14',
+		'15',
+		'16',
+		'17',
+		'18',
+		'19',
+		'20',
+		'21',
+		'22',
+		'23',
+		'24',
+		'25',
+		'26',
+		'27',
+		'28',
+		'29',
+		'30',
+		'31'
+	]);
 
-	let activities = ['Programming', 'Meetings', 'Break', 'Exercise'];
+	let tasks = $state([
+		'Programming',
+		'Design',
+		'Testing',
+		'Deployment',
+		'Documentation',
+		'Maintenance'
+	]);
 
-	let timeEntries: Record<string, string> = {};
+	// loop over 4 times
+	for (let i = 0; i < 4; i++) {
+		tasks.push(tasks[i] + '_' + (i + 1));
+	}
 </script>
 
-<div class="overflow-x-auto">
-	<div class="min-w-max">
-		<div class="bg-base-200 top-0 flex rounded shadow-md">
-			<div class="w-24 p-2 text-center font-bold">Datum</div>
-			{#each activities as activity}
-				<div class="w-32 border-l p-2 text-center font-bold">{activity}</div>
-			{/each}
-		</div>
-
-		<div class="max-h overflow-y-auto">
-			{#each dates as { day, date, isWeekend }}
-				<div class="bg-base-100 flex border-b {isWeekend ? 'text-red-500' : ''}">
-					<div class="w-24 p-2 text-center">
-						<div class="font-medium">{day}</div>
-						<div>{date}</div>
-					</div>
-
-					{#each activities as activity}
-						<div class="w-32 border-l p-4">
-							<input
-								type="text"
-								bind:value={timeEntries[`${date}-${activity}`]}
-								class="focus:ring-primary w-full rounded border px-2 py-1 text-center focus:ring"
-								placeholder="0h 0m"
-							/>
-						</div>
+<form method="POST">
+	<div class="h-[75vh] overflow-x-auto">
+		<table class="table-zebra table-pin-cols table-pin-rows table">
+			<thead>
+				<tr class="z-20">
+					<th></th>
+					{#each tasks as task (task)}
+						<td class="text-center">
+							{task}
+						</td>
 					{/each}
-				</div>
-			{/each}
-		</div>
+				</tr>
+			</thead>
+			<tbody>
+				{#each dates as date (date)}
+					<tr class="h-12">
+						<th class="z-10">{date}</th>
+						{#each tasks as task (task)}
+							<td class="text-center">
+								<input
+									name="{task}-{date}"
+									type="text"
+									class="input w-16 border-0 px-0 text-center"
+									value="00:00"
+								/>
+							</td>
+						{/each}
+					</tr>
+				{/each}
+			</tbody>
+			<tfoot>
+				<tr class="z-20">
+					<th></th>
+					{#each tasks as task (task)}
+						<td class="text-center">{task}</td>
+					{/each}
+				</tr>
+			</tfoot>
+		</table>
 	</div>
-</div>
+	<button type="submit" class="btn btn-primary mt-4 w-full">Skicka</button>
+</form>
