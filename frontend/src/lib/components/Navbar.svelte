@@ -4,6 +4,7 @@
 	import { onNavigate } from '$app/navigation';
 
 	let open = $state(true);
+	let mode: 'auto'| 'light' | 'dark' = $state("auto");
 
 	onNavigate(() => {
 		open = false;
@@ -48,10 +49,50 @@
 			</a>
 		{/each}
 	</div>
-	<button class="flex h-full items-center gap-4 py-2">
+	<!-- <button class="btn btn-ghost flex h-full items-center gap-4 py-2 cursor-pointer relative">
 		<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
 		<span class="hidden flex-col sm:flex"> jakto054 </span>
-	</button>
+		<div class="absolute bg-neutral top-12 w-fit flex flex-col justify-start text-left p-4 gap-4">
+			<div class="flex">
+				<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
+				<div>
+					<h2>Jakob Tormalm</h2>
+					<h3>jakto054@liu.se</h3>
+				</div>
+
+			</div>
+			<a>Inställningar</a>
+			<a>Logga ut</a>
+		</div>
+	</button> -->
+	<div class="dropdown">
+		<div class="btn btn-ghost flex h-full items-center gap-4 py-2 cursor-pointer" role="button" tabindex="0">
+			<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
+			<span class="hidden flex-col sm:flex"> jakto054 </span>
+			
+		</div>
+		<!-- <ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
+		  <li><a>Item 1</a></li>
+		  <li><a>Item 2</a></li>
+		</ul> -->
+		<div class="card card-border bg-base-100 top-11 w-56 flex flex-col justify-start text-left p-4 gap-4 dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm font-light text-base-content" tabindex="0">
+			<div class="flex gap-4 items-center">
+				<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
+				<div >
+					<h2 class="font-bold">Jakob Tormalm</h2>
+					<h3>jakto054@liu.se</h3>
+				</div>
+
+			</div>
+			<div class="join">
+				<button onclick={()=> mode='dark'} class="btn join-item" class:btn-primary={mode==='dark'}>Mörkt</button>
+				<button onclick={()=> mode='light'} class="btn join-item" class:btn-primary={mode==='light'}>Ljust</button>
+				<button onclick={()=> mode='auto'} class="btn join-item" class:btn-primary={mode==='auto'}>Auto</button>
+			  </div>
+			<a href="/settings" class="justify-start btn btn-ghost">Inställningar</a>
+			<button class="justify-start btn btn-ghost">Logga ut</button>
+		</div>
+	  </div>
 	{#if open}
 		<div class="bg-neutral absolute top-12 left-0 z-50 flex w-full flex-col sm:hidden">
 			{#each buttons as item (item.name)}
