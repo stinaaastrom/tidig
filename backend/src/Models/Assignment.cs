@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace backend.src.Models
 {
@@ -9,10 +10,20 @@ namespace backend.src.Models
 		public DateTime? StartDate { get; set; }
 	}
 
+	public class AssignmentView
+	{
+		public required string Activity { get; set; }
+		public required string Name { get; set; }
+		public required string[] Members { get; set; }
+		public required DateTime StartDate { get; set; }
+		public DateTime? EndDate { get; set; }
+	}
+
 	public class Assignment
 	{
 		[Key]
-		public required int Id { get; set; }
+		[DatabaseGenerated(DatabaseGeneratedOption.Identity)] //TODO: Fix required properties for activity, name, startdate
+		public int Id { get; set; } // FIXME: this need to be auto-incrementing!
 		public required string GroupId { get; set; }
 		public required string Activity { get; set; }
 		public required string Name { get; set; }

@@ -42,26 +42,51 @@ namespace backend.src
 				"/assignment",
 				async (HttpContext context, TrsDbContext db) =>
 				{
-					Assignment? assignmentJson;
+					AssignmentCreation? assignmentCreation;
 					try
 					{
-						assignmentJson = await context.Request.ReadFromJsonAsync<Assignment>();
+						assignmentCreation =
+							await context.Request.ReadFromJsonAsync<AssignmentCreation>();
 					}
 					catch
 					{
 						return Results.BadRequest();
 					}
 
-					if (assignmentJson == null)
+					if (assignmentCreation == null)
 					{
 						return Results.BadRequest();
 					}
 
-					db.Assignments.Add(assignmentJson);
+					db.Assignments.Add(
+						new Assignment
+						{
+							Activity = assignmentCreation.Activity,
+							Name = assignmentCreation.Name,
+							StartDate = assignmentCreation.StartDate ?? DateTime.Today,
+							GroupId = "debug-test-trs-group", // TODO: fix this, actualyll get from LiU API
+						}
+					);
 					db.SaveChanges();
 					// print to stdout too
 
 					return Results.Ok();
+				}
+			);
+
+			app.MapGet(
+				"/assignments",
+				async (HttpContext context, TrsDbContext db) =>
+				{
+					var assignments = await db.Assignments.ToListAsync();
+					return assignments.Select(assignment => new AssignmentView
+					{
+						Activity = assignment.Activity,
+						Name = assignment.Name,
+						Members = new string[] { "debug-test-trs-member" }, // TODO: fix this, actually get from LiU API
+						StartDate = assignment.StartDate,
+						EndDate = assignment.EndDate,
+					});
 				}
 			);
 		}
