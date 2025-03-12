@@ -85,12 +85,12 @@
 
 			</div>
 			<div class="join">
-				<button onclick={()=> mode='dark'} class="btn join-item" class:btn-primary={mode==='dark'}>Mörkt</button>
-				<button onclick={()=> mode='light'} class="btn join-item" class:btn-primary={mode==='light'}>Ljust</button>
-				<button onclick={()=> mode='auto'} class="btn join-item" class:btn-primary={mode==='auto'}>Auto</button>
+				<button onclick={()=> mode='dark'} class="btn join-item font-medium" class:btn-primary={mode==='dark'}>Mörkt</button>
+				<button onclick={()=> mode='light'} class="btn join-item font-medium" class:btn-primary={mode==='light'}>Ljust</button>
+				<button onclick={()=> mode='auto'} class="btn join-item font-medium" class:btn-primary={mode==='auto'}>Auto</button>
 			  </div>
-			<a href="/settings" class="justify-start btn btn-ghost">Inställningar</a>
-			<button class="justify-start btn btn-ghost">Logga ut</button>
+			<a href="/settings" class="justify-start btn btn-ghost font-light">Inställningar</a>
+			<button class="justify-start btn btn-ghost font-light">Logga ut</button>
 		</div>
 	  </div>
 	{#if open}
