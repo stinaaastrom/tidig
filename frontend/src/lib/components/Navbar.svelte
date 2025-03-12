@@ -4,7 +4,6 @@
 	import { onNavigate } from '$app/navigation';
 
 	let open = $state(false);
-	let mode: 'auto' | 'light' | 'dark' = $state('auto');
 
 	onNavigate(() => {
 		open = false;
@@ -50,7 +49,12 @@
 	</div>
 	<div
 		onclick={() => (open = false)}
-		class="dropdown dropdown-end sm:dropdown-start dropdown-hover"
+		class="dropdown dropdown-end sm:dropdown-center dropdown-hover"
+		role="button"
+		tabindex="0"
+		aria-haspopup="true"
+		aria-expanded={open}
+		onkeydown={(e) => e.key === 'Enter' && (open = false)}
 	>
 		<div
 			class="btn btn-ghost flex h-full cursor-pointer items-center gap-4 rounded-none py-2"
@@ -61,8 +65,8 @@
 			<span class="hidden flex-col sm:flex"> jakto054 </span>
 		</div>
 		<div
-			class="card card-border bg-base-100 dropdown-content rounded-box z-1 text-base-content top-11 flex w-56 flex-col justify-start gap-4 p-4 font-light shadow-sm"
-			tabindex="0"
+			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content top-11 z-1 flex w-56 flex-col justify-start gap-4 p-4 font-light shadow-sm"
+			tabindex="-1"
 		>
 			<div class="flex items-center gap-4">
 				<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
@@ -72,28 +76,34 @@
 				</div>
 			</div>
 			<div class="join">
-				<button
-					onclick={() => (mode = 'dark')}
-					class="btn join-item font-medium"
-					class:btn-primary={mode === 'dark'}>Mörkt</button
-				>
-				<button
-					onclick={() => (mode = 'light')}
-					class="btn join-item font-medium"
-					class:btn-primary={mode === 'light'}>Ljust</button
-				>
-				<button
-					onclick={() => (mode = 'auto')}
-					class="btn join-item font-medium"
-					class:btn-primary={mode === 'auto'}>Auto</button
-				>
+				<input
+					class="join-item checked:bg-primary btn theme-controller checked:!outline-none"
+					type="radio"
+					name="options"
+					aria-label="Mörkt"
+					value="dark"
+				/>
+				<input
+					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
+					type="radio"
+					name="options"
+					aria-label="Ljust"
+					value="light"
+				/>
+				<input
+					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
+					type="radio"
+					name="options"
+					aria-label="Auto"
+					value="default"
+				/>
 			</div>
 			<a href="/settings" class="btn btn-ghost justify-start font-light">Inställningar</a>
 			<button class="btn btn-ghost justify-start font-light">Logga ut</button>
 		</div>
 	</div>
 	{#if open}
-		<div class="bg-neutral absolute left-0 top-12 z-50 flex w-full flex-col sm:hidden">
+		<div class="bg-neutral absolute top-12 left-0 z-50 flex w-full flex-col sm:hidden">
 			{#each buttons as item (item.name)}
 				<a
 					href={item.link}
