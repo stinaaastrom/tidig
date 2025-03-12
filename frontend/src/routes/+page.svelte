@@ -1,37 +1,13 @@
 <script lang="ts">
-	let dates = $state([
-		'01',
-		'02',
-		'03',
-		'04',
-		'05',
-		'06',
-		'07',
-		'08',
-		'09',
-		'10',
-		'11',
-		'12',
-		'13',
-		'14',
-		'15',
-		'16',
-		'17',
-		'18',
-		'19',
-		'20',
-		'21',
-		'22',
-		'23',
-		'24',
-		'25',
-		'26',
-		'27',
-		'28',
-		'29',
-		'30',
-		'31'
-	]);
+	let today = new Date();
+	let dates: Date[] = $state([]);
+
+	const getDaysInMonth = (year: number, month: number): number => {
+		return new Date(year, month + 1, 0).getDate();
+	};
+	for (let i = 1; i <= getDaysInMonth(today.getFullYear(), today.getMonth()); i++) {
+		dates.push(new Date(today.getFullYear(), today.getMonth(), i));
+	}
 
 	let tasks = $state([
 		'Programming',
@@ -46,7 +22,15 @@
 	for (let i = 0; i < 4; i++) {
 		tasks.push(tasks[i] + '_' + (i + 1));
 	}
-</script>
+
+	const getWeekdayShort = (date: Date): string => {
+		return date.toLocaleDateString('sv-SE', { weekday: 'short' });
+	}
+
+	const formatDate = (date: Date): string => {
+		return date.toLocaleDateString("sv-SE", {day:"2-digit", month: "short"});
+	}
+	</script>
 
 <form method="POST">
 	<div class="h-[75vh] overflow-x-auto">
@@ -55,16 +39,19 @@
 				<tr class="z-20">
 					<th></th>
 					{#each tasks as task (task)}
-						<td class="text-center">
+						<th class="text-center">
 							{task}
-						</td>
+						</th>
 					{/each}
 				</tr>
 			</thead>
 			<tbody>
 				{#each dates as date (date)}
 					<tr class="h-12">
-						<th class="z-10">{date}</th>
+						<th class="z-10 capitalize px-0 whitespace-nowrap text-center">
+							<h3>{getWeekdayShort(date)}</h3>
+							<h4 class="font-medium">{formatDate(date)}</h4>
+						</th>
 						{#each tasks as task (task)}
 							<td class="text-center">
 								<input
@@ -78,14 +65,6 @@
 					</tr>
 				{/each}
 			</tbody>
-			<tfoot>
-				<tr class="z-20">
-					<th></th>
-					{#each tasks as task (task)}
-						<td class="text-center">{task}</td>
-					{/each}
-				</tr>
-			</tfoot>
 		</table>
 	</div>
 	<button type="submit" class="btn btn-primary mt-4 w-full">Skicka</button>
