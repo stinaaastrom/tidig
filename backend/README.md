@@ -1,10 +1,12 @@
 # Backend
 
-Först måste du skaffa dotnet 9.0
-Det skiljer sig på olika operativsystem så googla/chatgpt:a hur du gör det på din dator
-När du tror du lyckats kan du testa att köra: dotnet --version
+Först måste du skaffa .NET 9.0
 
-Börja med denna.  Den återställer projektets beroenden och verktyg som anges i csproj-filen.
+Det skiljer sig på olika operativsystem
+- följ [guiden på trs.samak.se](https://trs.samake.se/installation) för ditt operativsystem
+- så googla/chatgpt:a hur du gör det på din dator
+
+**Börja med denna.** Den återställer projektets beroenden och verktyg som anges i csproj-filen. Detta är motsvarigt till `npm install`
 ```sh
 dotnet restore
 ```
@@ -14,8 +16,12 @@ För att generera lokal databas. (Applicera alla migrationer)
 dotnet ef database update
 ```
 
-Vid ändring av databas-struktur:
+---
+
+Nedan behövs bara om man ändrar och jobbar på backend!
+
+Vid ändring av databas-struktur (Skapa ny migration)
 ```sh
-dotnet ef migrations add {namn på nya tablet}
+dotnet ef migrations add <namn-på-migration>
 dotnet ef database update
 ```
