@@ -10,13 +10,28 @@ namespace backend.src.Models
 		public DateTime? StartDate { get; set; }
 	}
 
+	public class AssignmentEdit
+	{
+		public required string GroupId { get; set; }
+		public string? Activity { get; set; }
+		public string? Name { get; set; }
+		public DateTime? StartDate { get; set; }
+		public DateTime? EndDate { get; set; }
+	}
+
 	public class AssignmentView
 	{
+		public required string GroupId { get; set; }
 		public required string Activity { get; set; }
 		public required string Name { get; set; }
 		public required string[] Members { get; set; }
 		public required DateTime StartDate { get; set; }
 		public DateTime? EndDate { get; set; }
+	}
+
+	public class AssignmentFetch
+	{
+		public required string GroupId { get; set; }
 	}
 
 	public class Assignment

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.src
 {
+	using Microsoft.AspNetCore.Mvc;
 	using Models;
 
 	public static class Routes
@@ -74,19 +75,98 @@ namespace backend.src
 				}
 			);
 
+			// app.MapPut()
+
 			app.MapGet(
 				"/assignments",
-				async (HttpContext context, TrsDbContext db) =>
+				(HttpContext context, TrsDbContext db) =>
 				{
-					var assignments = await db.Assignments.ToListAsync();
+					var assignments = db.Assignments.ToList();
 					return assignments.Select(assignment => new AssignmentView
 					{
+						GroupId = assignment.GroupId,
 						Activity = assignment.Activity,
 						Name = assignment.Name,
 						Members = new string[] { "debug-test-trs-member" }, // TODO: fix this, actually get from LiU API
 						StartDate = assignment.StartDate,
 						EndDate = assignment.EndDate,
 					});
+				}
+			);
+
+			app.MapGet(
+				"/assignment",
+				async (HttpContext context, TrsDbContext db) =>
+				{
+					AssignmentFetch? assignmentFetch;
+					try
+					{
+						assignmentFetch =
+							await context.Request.ReadFromJsonAsync<AssignmentFetch>();
+					}
+					catch
+					{
+						return Results.BadRequest();
+					}
+
+					if (assignmentFetch == null)
+					{
+						return Results.BadRequest();
+					}
+
+					var assignments = await db
+						.Assignments.Where(assignment =>
+							assignment.GroupId == assignmentFetch.GroupId
+						)
+						.ToListAsync();
+
+					return Results.Ok(
+						assignments.Select(assignment => new AssignmentView
+						{
+							GroupId = assignment.GroupId,
+							Activity = assignment.Activity,
+							Name = assignment.Name,
+							Members = new string[] { "debug-test-trs-member" }, // TODO: fix this, actually get from LiU API
+							StartDate = assignment.StartDate,
+							EndDate = assignment.EndDate,
+						})
+					);
+				}
+			);
+
+			app.MapPut(
+				"/assignment",
+				([FromBody] AssignmentEdit assignmentEdit, TrsDbContext db) =>
+				{
+					var assignment = db
+						.Assignments.Where(assignment =>
+							assignment.GroupId == assignmentEdit.GroupId
+						)
+						.Single();
+					// var assignment = db.Assignments.First(assignment =>
+					// 	assignment.GroupId == assignmentEdit.GroupId
+					// );
+
+					assignment.Activity = assignmentEdit.Activity ?? assignment.Activity;
+					assignment.Name = assignmentEdit.Name ?? assignment.Name;
+					assignment.StartDate = assignmentEdit.StartDate ?? assignment.StartDate;
+					assignment.EndDate = assignmentEdit.EndDate ?? assignment.EndDate;
+
+					db.SaveChanges();
+
+					return Results.Ok;
+
+					// return Results.Ok(
+					// 	assignments.Select(assignment => new AssignmentView
+					// 	{
+					// 		GroupId = assignment.GroupId,
+					// 		Activity = assignment.Activity,
+					// 		Name = assignment.Name,
+					// 		Members = new string[] { "debug-test-trs-member" }, // TODO: fix this, actually get from LiU API
+					// 		StartDate = assignment.StartDate,
+					// 		EndDate = assignment.EndDate,
+					// 	})
+					// );
 				}
 			);
 		}
