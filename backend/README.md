@@ -1,27 +1,67 @@
 # Backend
 
-Först måste du skaffa .NET 9.0
+**OBS:** För att öppna den här markdown-filen på ett läsbart sätt: Högerklicka på filen i menyn och välj "Open Preview" .
+
+## Komma igång
+
+Först måste du skaffa **.NET 9.0**
 
 Det skiljer sig på olika operativsystem
 - följ [guiden på trs.samak.se](https://trs.samake.se/installation) för ditt operativsystem
-- så googla/chatgpt:a hur du gör det på din dator
+- eller googla/chatgpt:a/Copilota hur du gör det på din dator
 
-**Börja med denna.** Den återställer projektets beroenden och verktyg som anges i csproj-filen. Detta är motsvarigt till `npm install`
+Testa att det funkar genom att köra: 
+```sh
+dotnet --version
+```
+Den borde då spotta ut: 
+**9.0.201**
+Och då vet vi att det funkar!
+
+**När du har laddat ner .NET, kör kommandot nedan.** 
+Den återställer projektets beroenden och verktyg som anges i csproj-filen. Detta är motsvarigt till `npm install` för frontend. 
 ```sh
 dotnet restore
 ```
 
-För att generera lokal databas. (Applicera alla migrationer)
+
+## Databas
+
+**För att generera lokal databas.** (Applicera alla migrationer)
 ```sh
 dotnet ef database update
 ```
 
+### Läsa databas
+För att enkelt kunna se allt i databasen rekommenderas att skaffa extensionen **SQLite Viewer** till VSCode.
+
 ---
 
-Nedan behövs bara om man ändrar och jobbar på backend!
+
+### Nedan behövs bara om man ändrar och jobbar på backend!
 
 Vid ändring av databas-struktur (Skapa ny migration)
 ```sh
 dotnet ef migrations add <namn-på-migration>
 dotnet ef database update
 ```
+
+## Nu kommer vi till det roliga!
+Om du följt instruktionerna ovan borde det bara vara att skriva 
+```sh
+dotnet run
+```
+för att starta upp backenden. Den kommer starta på porten **5142**.
+
+### Skapa en ny uppgift:
+```sh
+curl -X POST http://localhost:5142/assignment -H "Content-Type: application/json" -d '{"Activity":"42069","Name":"Superkoolt uppdrag", "StartDate":"2025-03-15"}'
+```
+### Lista alla uppgifter:
+```sh
+curl -X GET http://localhost:5142/assignments
+```
+
+
+# TODO: 
+Lägg till hur man använder våra nya fina ändpunkter. 
