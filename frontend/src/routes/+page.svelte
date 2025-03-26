@@ -131,7 +131,7 @@
 			<thead class="">
 				<tr class="z-20">
 					<th>
-						<div class="tooltip tooltip-bottom overflow-visible pr-8" data-tip="Skapa">
+						<div class="tooltip tooltip-bottom overflow-visible pr-8" data-tip="Lägg till">
 							<button class="btn btn-square btn-primary" type="button" onclick={toggleDropdown}>
 								<Plus size="16" />
 							</button>
@@ -176,14 +176,6 @@
 					</tr>
 				{/each}
 			</tbody>
-			<tfoot>
-				<tr class="z-20">
-					<th></th>
-					{#each tasks as task (task)}
-						<td class="text-center">{task}</td>
-					{/each}
-				</tr>
-			</tfoot>
 		</table>
 	</div>
 	<button type="submit" class="btn btn-primary mt-4 w-full">Skicka</button>
