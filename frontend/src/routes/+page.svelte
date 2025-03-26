@@ -7,7 +7,10 @@
 		CalendarPlus,
 		Plus,
 		ArrowRight,
-		ArrowLeft
+		ArrowLeft,
+		Wrench,
+		Pencil,
+		PencilSlash
 	} from 'phosphor-svelte';
 
 	let optionSelect = $state(null);
