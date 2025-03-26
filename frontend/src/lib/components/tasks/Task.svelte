@@ -1,9 +1,11 @@
 <script lang="ts">
-	import type { Task } from '$lib/types';
+	import type { TaskWithUsers } from '$lib/db/schema';
+
+	// import type { Task } from '$lib/types';
 	import MemberGroup from './MemberGroup.svelte';
 
 	interface Props {
-		task: Task;
+		task: TaskWithUsers;
 	}
 
 	let { task }: Props = $props();
