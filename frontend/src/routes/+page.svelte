@@ -5,7 +5,9 @@
 		UploadSimple,
 		Calendar,
 		CalendarPlus,
-		Plus
+		Plus,
+		ArrowRight,
+		ArrowLeft
 	} from 'phosphor-svelte';
 
 	let optionSelect = $state(null);
@@ -96,6 +98,16 @@
 		</div>
 	</div>
 	<div class="relative z-21 flex items-center gap-2">
+		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående månad">
+			<button class="btn btn-square">
+				<ArrowLeft size="16" />
+			</button>
+		</div>
+		<div class="tooltip tooltip-bottom z-22" data-tip="Nästa månad">
+			<button class="btn btn-square">
+				<ArrowRight size="16" />
+			</button>
+		</div>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Välj Datum">
 			<button class="btn btn-square" onclick={toggleCalendar}>
 				<Calendar size="16" />
