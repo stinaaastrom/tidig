@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { DownloadSimple, Upload, UploadSimple, Calendar } from 'phosphor-svelte';
+	import {
+		DownloadSimple,
+		Upload,
+		UploadSimple,
+		Calendar,
+		CalendarPlus,
+		Plus
+	} from 'phosphor-svelte';
 
 	let isCalendarOpen = $state(false);
 	function toggleCalendar() {
@@ -114,9 +121,15 @@
 <form method="POST">
 	<div class="h-[75vh] overflow-x-auto">
 		<table class="table-zebra table-pin-cols table-pin-rows table">
-			<thead>
+			<thead class="">
 				<tr class="z-20">
-					<th></th>
+					<th>
+						<div class="tooltip tooltip-bottom overflow-visible" data-tip="Skapa">
+							<button class="btn btn-square btn-primary" type="button">
+								<Plus size="16" />
+							</button>
+						</div>
+					</th>
 					{#each tasks as task (task)}
 						<td class="text-center">
 							{task}
