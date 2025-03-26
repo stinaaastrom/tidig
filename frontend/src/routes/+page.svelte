@@ -63,7 +63,7 @@
 		'31'
 	]);
 
-	let tasks = $state([data.tasks[0]]);
+	let tasks: typeof data.tasks = $state([]);
 
 	let taskIds = $derived(tasks.map((task) => task.id));
 </script>
