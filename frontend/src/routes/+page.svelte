@@ -1,4 +1,31 @@
 <script lang="ts">
+	import {
+		DownloadSimple,
+		Upload,
+		UploadSimple,
+		Calendar,
+		CalendarPlus,
+		Plus,
+		ArrowRight,
+		ArrowLeft,
+		Wrench,
+		Pencil,
+		PencilSlash
+	} from 'phosphor-svelte';
+
+	let optionSelect = $state(null);
+
+	let isDropdownOpen = $state(false);
+	function toggleDropdown() {
+		isDropdownOpen = !isDropdownOpen;
+	}
+
+	let isCalendarOpen = $state(false);
+	function toggleCalendar() {
+		isCalendarOpen = !isCalendarOpen;
+	}
+
+	let dateSpan = '27 Jan 2025 - 02 Feb 2025';
 	let dates = $state([
 		'01',
 		'02',
@@ -42,18 +69,104 @@
 		'Maintenance'
 	]);
 
-	// loop over 4 times
-	for (let i = 0; i < 4; i++) {
-		tasks.push(tasks[i] + '_' + (i + 1));
-	}
+	// // loop over 4 times
+	// for (let i = 0; i < 4; i++) {
+	// 	tasks.push(tasks[i] + '_' + (i + 1));
+	// }
 </script>
+
+<svelte:head>
+	<script type="module" src="https://unpkg.com/cally"></script>
+</svelte:head>
+
+<!-- Header -->
+<h1 class="text-2xl">{dateSpan}</h1>
+
+<!-- Controls -->
+<div class="flex w-full items-center justify-between">
+	<div class="flex w-full items-center gap-4">
+		<div class="z-21 flex items-center gap-2">
+			<div class="tooltip tooltip-bottom" data-tip="Exportera Tid">
+				<button class="btn btn-square">
+					<DownloadSimple size="16" />
+				</button>
+			</div>
+		</div>
+		<div class="z-21 flex items-center gap-2">
+			<div class="tooltip tooltip-bottom" data-tip="Ladda upp mall">
+				<button class="btn btn-square">
+					<UploadSimple size="16" />
+				</button>
+			</div>
+		</div>
+	</div>
+	<div class="relative z-21 flex items-center gap-2">
+		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående månad">
+			<button class="btn btn-square">
+				<ArrowLeft size="16" />
+			</button>
+		</div>
+		<div class="tooltip tooltip-bottom z-22" data-tip="Nästa månad">
+			<button class="btn btn-square">
+				<ArrowRight size="16" />
+			</button>
+		</div>
+		<div class="tooltip tooltip-bottom z-22" data-tip="Välj Datum">
+			<button class="btn btn-square" onclick={toggleCalendar}>
+				<Calendar size="16" />
+			</button>
+		</div>
+		{#if isCalendarOpen}
+			<calendar-date
+				class="cally bg-base-100 border-base-300 rounded-box absolute top-10 left-1/2 z-19 -translate-x-1/2 border shadow-lg"
+			>
+				<svg
+					aria-label="Previous"
+					class="size-4 fill-current"
+					slot="previous"
+					xmlns="http://www.w3.org/2000/svg"
+					viewBox="0 0 24 24"><path fill="currentColor" d="M15.75 19.5 8.25 12l7.5-7.5"></path></svg
+				>
+				<svg
+					aria-label="Next"
+					class="size-4 fill-current"
+					slot="next"
+					xmlns="http://www.w3.org/2000/svg"
+					viewBox="0 0 24 24"><path fill="currentColor" d="m8.25 4.5 7.5 7.5-7.5 7.5"></path></svg
+				>
+				<calendar-month></calendar-month>
+			</calendar-date>
+		{/if}
+	</div>
+</div>
 
 <form method="POST">
 	<div class="h-[75vh] overflow-x-auto">
 		<table class="table-zebra table-pin-cols table-pin-rows table">
-			<thead>
+			<thead class="">
 				<tr class="z-20">
-					<th></th>
+					<th>
+						<div class="tooltip tooltip-bottom overflow-visible pr-8" data-tip="Lägg till">
+							<button class="btn btn-square btn-primary" type="button" onclick={toggleDropdown}>
+								<Plus size="16" />
+							</button>
+						</div>
+						{#if isDropdownOpen}
+							<select
+								class="select select-primary w-30 justify-center"
+								bind:value={optionSelect}
+								onchange={() => {
+									tasks.unshift(optionSelect);
+									isDropdownOpen = false;
+								}}
+							>
+								<option disabled selected>Uppgift</option>
+								<option>VScode</option>
+								<option>VScode fork</option>
+								<option>Another VScode fork</option>
+							</select>
+						{/if}
+					</th>
 					{#each tasks as task (task)}
 						<td class="text-center">
 							{task}
@@ -78,14 +191,6 @@
 					</tr>
 				{/each}
 			</tbody>
-			<tfoot>
-				<tr class="z-20">
-					<th></th>
-					{#each tasks as task (task)}
-						<td class="text-center">{task}</td>
-					{/each}
-				</tr>
-			</tfoot>
 		</table>
 	</div>
 	<button type="submit" class="btn btn-primary mt-4 w-full">Skicka</button>
