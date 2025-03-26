@@ -8,6 +8,8 @@
 		Plus
 	} from 'phosphor-svelte';
 
+	let optionSelect = $state(null);
+
 	let isDropdownOpen = $state(false);
 	function toggleDropdown() {
 		isDropdownOpen = !isDropdownOpen;
@@ -62,10 +64,10 @@
 		'Maintenance'
 	]);
 
-	// loop over 4 times
-	for (let i = 0; i < 4; i++) {
-		tasks.push(tasks[i] + '_' + (i + 1));
-	}
+	// // loop over 4 times
+	// for (let i = 0; i < 4; i++) {
+	// 	tasks.push(tasks[i] + '_' + (i + 1));
+	// }
 </script>
 
 <svelte:head>
@@ -135,7 +137,14 @@
 							</button>
 						</div>
 						{#if isDropdownOpen}
-							<select class="select select-primary w-30 justify-center">
+							<select
+								class="select select-primary w-30 justify-center"
+								bind:value={optionSelect}
+								onchange={() => {
+									tasks.unshift(optionSelect);
+									isDropdownOpen = false;
+								}}
+							>
 								<option disabled selected>Uppgift</option>
 								<option>VScode</option>
 								<option>VScode fork</option>
