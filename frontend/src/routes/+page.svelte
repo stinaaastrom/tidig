@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { DownloadSimple, Upload, UploadSimple, Calendar } from 'phosphor-svelte';
+	let dateSpan = '27 Jan 2025 - 02 Feb 2025';
 	let dates = $state([
 		'01',
 		'02',
@@ -47,6 +49,36 @@
 		tasks.push(tasks[i] + '_' + (i + 1));
 	}
 </script>
+
+<!-- Header -->
+<h1 class="text-2xl">{dateSpan}</h1>
+
+<!-- Controls -->
+<div class="flex w-full items-center justify-between">
+	<div class="flex w-full items-center gap-4">
+		<div class="z-21 flex items-center gap-2">
+			<div class="tooltip tooltip-bottom" data-tip="Exportera Tid">
+				<button class="btn btn-square">
+					<DownloadSimple size="16" />
+				</button>
+			</div>
+		</div>
+		<div class="z-21 flex items-center gap-2">
+			<div class="tooltip tooltip-bottom" data-tip="Ladda upp mall">
+				<button class="btn btn-square">
+					<UploadSimple size="16" />
+				</button>
+			</div>
+		</div>
+	</div>
+	<div class="z-21 flex items-center gap-2" data-tip="hello">
+		<div class="tooltip tooltip-bottom" data-tip="Välj Datum">
+			<button class="btn btn-square">
+				<Calendar size="16" />
+			</button>
+		</div>
+	</div>
+</div>
 
 <form method="POST">
 	<div class="h-[75vh] overflow-x-auto">
