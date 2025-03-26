@@ -8,6 +8,11 @@
 		Plus
 	} from 'phosphor-svelte';
 
+	let isDropdownOpen = $state(false);
+	function toggleDropdown() {
+		isDropdownOpen = !isDropdownOpen;
+	}
+
 	let isCalendarOpen = $state(false);
 	function toggleCalendar() {
 		isCalendarOpen = !isCalendarOpen;
@@ -124,11 +129,19 @@
 			<thead class="">
 				<tr class="z-20">
 					<th>
-						<div class="tooltip tooltip-bottom overflow-visible" data-tip="Skapa">
-							<button class="btn btn-square btn-primary" type="button">
+						<div class="tooltip tooltip-bottom overflow-visible pr-8" data-tip="Skapa">
+							<button class="btn btn-square btn-primary" type="button" onclick={toggleDropdown}>
 								<Plus size="16" />
 							</button>
 						</div>
+						{#if isDropdownOpen}
+							<select class="select select-primary w-30 justify-center">
+								<option disabled selected>Uppgift</option>
+								<option>VScode</option>
+								<option>VScode fork</option>
+								<option>Another VScode fork</option>
+							</select>
+						{/if}
 					</th>
 					{#each tasks as task (task)}
 						<td class="text-center">
