@@ -12,8 +12,11 @@
 		Pencil,
 		PencilSlash
 	} from 'phosphor-svelte';
+	import type { PageProps } from './$types';
 
-	let optionSelect = $state(null);
+	let { data }: PageProps = $props();
+
+	let optionSelect = $state() as (typeof data.tasks)[number];
 
 	let isDropdownOpen = $state(false);
 	function toggleDropdown() {
@@ -60,19 +63,9 @@
 		'31'
 	]);
 
-	let tasks = $state([
-		'Programming',
-		'Design',
-		'Testing',
-		'Deployment',
-		'Documentation',
-		'Maintenance'
-	]);
+	let tasks = $state([data.tasks[0]]);
 
-	// // loop over 4 times
-	// for (let i = 0; i < 4; i++) {
-	// 	tasks.push(tasks[i] + '_' + (i + 1));
-	// }
+	let taskIds = $derived(tasks.map((task) => task.id));
 </script>
 
 <svelte:head>
@@ -161,15 +154,15 @@
 								}}
 							>
 								<option disabled selected>Uppgift</option>
-								<option>VScode</option>
-								<option>VScode fork</option>
-								<option>Another VScode fork</option>
+								{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
+									<option value={task}>{task.name}</option>
+								{/each}
 							</select>
 						{/if}
 					</th>
-					{#each tasks as task (task)}
+					{#each tasks as task (task.id)}
 						<td class="text-center">
-							{task}
+							{task.name}
 						</td>
 					{/each}
 				</tr>
@@ -178,10 +171,10 @@
 				{#each dates as date (date)}
 					<tr class="h-12">
 						<th class="z-10">{date}</th>
-						{#each tasks as task (task)}
+						{#each tasks as task (task.id)}
 							<td class="text-center">
 								<input
-									name="{task}-{date}"
+									name="{task.name}-{date}"
 									type="text"
 									class="input w-16 border-0 px-0 text-center"
 									value="00:00"
