@@ -2,8 +2,15 @@
 	import { List, MagnifyingGlass, X } from 'phosphor-svelte';
 	import { page } from '$app/state';
 	import { onNavigate } from '$app/navigation';
+	import type { Theme } from '$lib/types';
 
-	let open = $state(true);
+	type Props = {
+		theme: Theme;
+	};
+
+	let { theme = 'default' }: Props = $props();
+
+	let open = $state(false);
 
 	onNavigate(() => {
 		open = false;
@@ -14,8 +21,17 @@
 		{ name: 'Uppgifter', link: '/tasks' },
 		{ name: 'Rapporter', link: '/reports' },
 		{ name: 'Statistik', link: '/statistics' }
-		// { name: 'Inställningar', link: '/settings' }
 	];
+
+	// To avoid flickering on page load, a theme cookie is set
+	// the backend will read this cookie and set the theme accordingly
+	// before the page is rendered
+	const saveThemePreference = (theme: Theme) => {
+		const oneYearFromNow = new Date();
+		oneYearFromNow.setFullYear(oneYearFromNow.getFullYear() + 1);
+
+		document.cookie = `theme=${theme}; expires=${oneYearFromNow.toUTCString()}; path=/`;
+	};
 </script>
 
 <div
@@ -48,10 +64,67 @@
 			</a>
 		{/each}
 	</div>
-	<button class="flex h-full items-center gap-4 py-2">
-		<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
-		<span class="hidden flex-col sm:flex"> jakto054 </span>
-	</button>
+	<div
+		onclick={() => (open = false)}
+		class="dropdown dropdown-end sm:dropdown-center dropdown-hover"
+		role="button"
+		tabindex="0"
+		aria-haspopup="true"
+		aria-expanded={open}
+		onkeydown={(e) => e.key === 'Enter' && (open = false)}
+	>
+		<div
+			class="btn btn-ghost flex h-full cursor-pointer items-center gap-4 rounded-none py-2"
+			role="button"
+			tabindex="0"
+		>
+			<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
+			<span class="hidden flex-col sm:flex"> jakto054 </span>
+		</div>
+		<div
+			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content top-11 z-1 flex w-56 flex-col justify-start gap-4 p-4 font-light shadow-sm"
+			tabindex="-1"
+		>
+			<div class="flex items-center gap-4">
+				<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
+				<div>
+					<h2 class="font-bold">Jakob Tormalm</h2>
+					<h3>jakto054@liu.se</h3>
+				</div>
+			</div>
+			<div class="join">
+				<input
+					class="join-item checked:bg-primary btn theme-controller checked:!outline-none"
+					type="radio"
+					name="options"
+					aria-label="Mörkt"
+					value="dark"
+					bind:group={theme}
+					onchange={() => saveThemePreference('dark')}
+				/>
+				<input
+					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
+					type="radio"
+					name="options"
+					aria-label="Ljust"
+					value="light"
+					bind:group={theme}
+					onchange={() => saveThemePreference('light')}
+				/>
+				<input
+					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
+					type="radio"
+					name="options"
+					aria-label="Auto"
+					value="default"
+					bind:group={theme}
+					onchange={() => saveThemePreference('default')}
+				/>
+			</div>
+			<a href="/settings" class="btn btn-ghost justify-start font-light">Inställningar</a>
+			<button class="btn btn-ghost justify-start font-light">Logga ut</button>
+		</div>
+	</div>
 	{#if open}
 		<div class="bg-neutral absolute top-12 left-0 z-50 flex w-full flex-col sm:hidden">
 			{#each buttons as item (item.name)}
