@@ -11,11 +11,26 @@
 		Wrench,
 		Pencil,
 		PencilSlash,
-		X
+		X,
+		Star
 	} from 'phosphor-svelte';
 	import type { PageProps } from './$types';
+	//import { PersistedState } from 'runed';
 
 	let { data }: PageProps = $props();
+	// const favorites = new PersistedState('favorites', []);
+
+	let favorites = $state([]) as typeof data.tasks;
+
+	function toggleFavorite(task: (typeof data.tasks)[number]) {
+		if (favorites.includes(task)) {
+			favorites = favorites.filter((t) => t !== task);
+		} else {
+			favorites.push(task);
+		}
+	}
+
+	let favoriteIds = $derived(favorites.map((task) => task.id));
 
 	let optionSelect = $state() as (typeof data.tasks)[number];
 	let editMode = $state(false);
@@ -180,9 +195,26 @@
 							<div>
 								{#if editMode}
 									<div class="tooltip tooltip-bottom z-22" data-tip="Ta bort">
-										<button class="btn btn-square btn-sm btn-error">
+										<button
+											class="btn btn-square btn-sm btn-error"
+											type="button"
+											onclick={() => {
+												tasks = tasks.filter((t) => t.id !== task.id);
+											}}
+										>
 											<X size="12" />
 										</button>
+									</div>
+
+									<div
+										class="tooltip tooltip-bottom"
+										data-tip={favoriteIds.includes(task.id) ? 'Avfavorisera' : 'Favorisera'}
+									>
+										<label class="swap btn btn-square btn-sm">
+											<input type="checkbox" onclick={() => toggleFavorite(task)} />
+											<Star class="swap-on fill-warning" size="16" weight="fill" />
+											<Star class="swap-off" size="16" />
+										</label>
 									</div>
 								{/if}
 							</div>
