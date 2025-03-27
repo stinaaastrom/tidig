@@ -20,17 +20,18 @@
 	let { data }: PageProps = $props();
 	// const favorites = new PersistedState('favorites', []);
 
+	type Task = (typeof data.tasks)[number];
+
 	let favorites = $state([]) as typeof data.tasks;
-
-	function toggleFavorite(task: (typeof data.tasks)[number]) {
-		if (favorites.includes(task)) {
-			favorites = favorites.filter((t) => t !== task);
-		} else {
-			favorites.push(task);
-		}
-	}
-
 	let favoriteIds = $derived(favorites.map((task) => task.id));
+
+	function sortByFavorites(a: Task, b: Task) {
+		const aIsFavorite = favoriteIds.includes(a.id);
+		const bIsFavorite = favoriteIds.includes(b.id);
+		if (aIsFavorite && !bIsFavorite) return -1;
+		if (!aIsFavorite && bIsFavorite) return 1;
+		return a.name.localeCompare(b.name);
+	}
 
 	let optionSelect = $state() as (typeof data.tasks)[number];
 	let editMode = $state(false);
@@ -189,9 +190,14 @@
 							</select>
 						{/if}
 					</th>
-					{#each tasks as task (task.id)}
-						<td class="text-center">
+					{#each tasks.toSorted(sortByFavorites) as task (task.id)}
+						<td class="justify-center text-center">
 							{task.name}
+							{#if favoriteIds.includes(task.id)}
+								<div class="tooltip tooltip-bottom" data-tip="Favoriserad">
+									<Star class="swap-on fill-warning" size="12" weight="fill" />
+								</div>
+							{/if}
 							<div>
 								{#if editMode}
 									<div class="tooltip tooltip-bottom z-22" data-tip="Ta bort">
@@ -211,8 +217,8 @@
 										data-tip={favoriteIds.includes(task.id) ? 'Avfavorisera' : 'Favorisera'}
 									>
 										<label class="swap btn btn-square btn-sm">
-											<input type="checkbox" onclick={() => toggleFavorite(task)} />
-											<Star class="swap-on fill-warning" size="16" weight="fill" />
+											<input type="checkbox" bind:group={favorites} value={task} />
+											<Star class="swap-on fill-warning " size="16" weight="fill" />
 											<Star class="swap-off" size="16" />
 										</label>
 									</div>
