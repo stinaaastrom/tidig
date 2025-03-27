@@ -10,13 +10,15 @@
 		ArrowLeft,
 		Wrench,
 		Pencil,
-		PencilSlash
+		PencilSlash,
+		X
 	} from 'phosphor-svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	let optionSelect = $state() as (typeof data.tasks)[number];
+	let editMode = $state(false);
 
 	let isDropdownOpen = $state(false);
 	function toggleDropdown() {
@@ -92,8 +94,20 @@
 				</button>
 			</div>
 		</div>
+		<div class="z-21 flex items-center gap-2">
+			<div
+				class="tooltip tooltip-bottom"
+				data-tip={editMode ? 'Sluta redigera uppgifter' : 'Redigera uppgifter'}
+			>
+				<label class="swap btn btn-square {editMode ? 'btn-warning' : ''}">
+					<input type="checkbox" bind:checked={editMode} />
+					<PencilSlash class="swap-on" size="16" />
+					<Pencil class="swap-off" size="16" />
+				</label>
+			</div>
+		</div>
 	</div>
-	<div class="relative z-21 flex items-center gap-2">
+	<div class="z-21 relative flex items-center gap-2">
 		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående månad">
 			<button class="btn btn-square">
 				<ArrowLeft size="16" />
@@ -111,7 +125,7 @@
 		</div>
 		{#if isCalendarOpen}
 			<calendar-date
-				class="cally bg-base-100 border-base-300 rounded-box absolute top-10 left-1/2 z-19 -translate-x-1/2 border shadow-lg"
+				class="cally bg-base-100 border-base-300 rounded-box z-19 absolute left-1/2 top-10 -translate-x-1/2 border shadow-lg"
 			>
 				<svg
 					aria-label="Previous"
@@ -163,6 +177,15 @@
 					{#each tasks as task (task.id)}
 						<td class="text-center">
 							{task.name}
+							<div>
+								{#if editMode}
+									<div class="tooltip tooltip-bottom z-22" data-tip="Ta bort">
+										<button class="btn btn-square btn-sm btn-error">
+											<X size="12" />
+										</button>
+									</div>
+								{/if}
+							</div>
 						</td>
 					{/each}
 				</tr>
