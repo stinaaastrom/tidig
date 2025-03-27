@@ -8,6 +8,9 @@
 
     const today= new Date();
     let year = $state(today.getFullYear());
+    let task = $state();
+    let person = $state();
+    let employmentRate = $state();
 
     function nextYear() {
         year = year + 1;
@@ -27,13 +30,13 @@
 
 
 <h1 class="text-2xl font-bold">Statistik</h1>
-<div class="relative z-21 flex items-center gap-4">
+<div class="relative z-31 flex items-center gap-4">
     <!-- Personer -->
      <div class="flex flex-col gap-1">
         <p class="font font-light">Personer</p>
         <select
             class="select select-primary w-30 justify-center"
-            bind:value={year}
+            bind:value={person}
             onchange={() => {
                 //tasks.unshift(optionSelect);
                 //isDropdownOpen = false;
@@ -50,7 +53,7 @@
         <p class="font font-light">Uppgifter</p>
         <select
             class="select select-primary w-30 justify-center"
-            bind:value={year}
+            bind:value={task}
             onchange={() => {
                 //tasks.unshift(optionSelect);
                 //isDropdownOpen = false;
@@ -62,6 +65,25 @@
             <option value="uppgift 3">uppgift 3</option>
         </select>
     </div>
+
+    <!-- Arbetssättningsgrad -->
+    <div class="flex flex-col gap-1">
+        <p class="font font-light">Arbetssättningsgrad</p>
+        <select
+            class="select select-primary w-30 justify-center"
+            bind:value={employmentRate}
+            onchange={() => {
+                //tasks.unshift(optionSelect);
+                //isDropdownOpen = false;
+            }}
+        >
+            <!-- Placeholders -->
+            <option value="1">100%</option>
+            <option value="0.9">90%</option>
+            <option value="0.8">80%</option>
+        </select>
+    </div>
+    
 </div>
 <div class="relative z-21 flex items-center gap-2">
     <h1 class="text-2xl">{year}</h1>
