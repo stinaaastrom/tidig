@@ -7,19 +7,19 @@ import { taskInsertSchema } from '$lib/db/schema.js';
 import { eq } from 'drizzle-orm';
 
 export const load = async ({ params }) => {
+	// Create a new task
 	if (params.taskId == 'new') {
-		const schema = zod(taskInsertSchema);
-		const form = await superValidate(schema);
+		const form = await superValidate(zod(taskInsertSchema));
 		// default created date to now
 		form.data.created = new Date();
 
 		return {
 			form,
-			existingTask: false,
-			schema: schema
+			existingTask: false
 		};
 	}
 
+	// Edit an existing task
 	const task = await db.query.tasksTable.findFirst({
 		where: (tasksTable, { eq }) => eq(tasksTable.id, params.taskId),
 		with: {
@@ -35,13 +35,11 @@ export const load = async ({ params }) => {
 		redirect(307, '/tasks');
 	}
 
-	const schema = zod(taskUpdateSchema);
-	const form = await superValidate(task, schema);
+	const form = await superValidate(task, zod(taskUpdateSchema));
 
 	return {
 		form,
-		existingTask: true,
-		schema: schema
+		existingTask: true
 	};
 };
 

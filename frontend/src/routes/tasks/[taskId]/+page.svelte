@@ -1,13 +1,16 @@
 <script lang="ts">
-	import { taskStatusEnum } from '$lib/db/schema';
+	import { taskInsertSchema, taskStatusEnum, taskUpdateSchema } from '$lib/db/schema';
 	import { ArrowLeft, MagnifyingGlass, WarningCircle } from 'phosphor-svelte';
 	import { dateProxy, superForm } from 'sveltekit-superforms';
+	import { zod } from 'sveltekit-superforms/adapters';
 
 	let { data } = $props();
 
+	const formSchema = data.existingTask ? taskUpdateSchema : taskInsertSchema;
+
 	const { form, errors, message, enhance } = superForm(data.form, {
 		customValidity: true,
-		validators: data.schema
+		validators: zod(formSchema)
 	});
 	const proxyCreated = dateProxy(form, 'created', { format: 'date' });
 </script>
@@ -39,6 +42,7 @@
 		</div>
 	{/if}
 
+	<!-- Name -->
 	<fieldset class="fieldset">
 		<legend class="fieldset-legend">Namn</legend>
 		<input
@@ -53,6 +57,7 @@
 		{/if}
 	</fieldset>
 
+	<!-- Activity -->
 	<fieldset class="fieldset">
 		<legend class="fieldset-legend">Aktivtet</legend>
 		<input
@@ -65,6 +70,7 @@
 		<p class="fieldset-label">Valfri</p>
 	</fieldset>
 
+	<!-- Task Status -->
 	{#if data.existingTask}
 		<fieldset class="fieldset">
 			<legend class="fieldset-legend">Status</legend>
@@ -77,11 +83,13 @@
 		</fieldset>
 	{/if}
 
+	<!-- Start date -->
 	<fieldset class="fieldset">
 		<legend class="fieldset-legend">Startdatum</legend>
 		<input bind:value={$proxyCreated} name="created" type="date" class="input w-full" />
 	</fieldset>
 
+	<!-- Users assigned to task -->
 	<div class="mt-4 flex flex-col sm:flex-row sm:justify-between">
 		<h2 class="text-xl">Personer & Grupper</h2>
 		<label class="input relative w-full sm:w-auto">
