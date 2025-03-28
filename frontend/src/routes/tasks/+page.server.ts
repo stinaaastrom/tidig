@@ -11,7 +11,6 @@ export const load = async () => {
 			}
 		}
 	})) as TaskWithUsers[];
-	// const tasks = await db.query.tasksTable.findMany();
 	return {
 		tasks: tasks
 	};

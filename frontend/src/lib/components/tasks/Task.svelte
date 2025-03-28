@@ -18,7 +18,7 @@
 <div class="bg-base-200 card card-border flex max-w-lg flex-col gap-2 p-4">
 	<div class="mb-4 flex items-center justify-between">
 		<h2 class="text-lg font-bold">{task.name}</h2>
-		<button class="btn btn-primary">Redigera</button>
+		<a href="/tasks/{task.id}" class="btn btn-primary">Redigera</a>
 	</div>
 	<div class="flex items-center justify-between">
 		<p class="text-md">Aktivitet</p>

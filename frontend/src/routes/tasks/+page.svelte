@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Plus } from 'phosphor-svelte';
-	import Uppgift from '$lib/components/tasks/Task.svelte';
+	import Task from '$lib/components/tasks/Task.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -14,7 +14,7 @@
 	</a>
 </div>
 <div class="flex flex-col gap-4">
-	{#each data.tasks as task (task.name)}
-		<Uppgift {task} />
+	{#each data.tasks as task (task.id)}
+		<Task {task} />
 	{/each}
 </div>

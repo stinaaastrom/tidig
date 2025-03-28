@@ -1,0 +1,104 @@
+<script lang="ts">
+	import { taskStatusEnum } from '$lib/db/schema';
+	import { ArrowLeft, MagnifyingGlass, WarningCircle } from 'phosphor-svelte';
+	import { dateProxy, superForm } from 'sveltekit-superforms';
+
+	let { data } = $props();
+
+	const { form, errors, message, enhance } = superForm(data.form, {
+		customValidity: true,
+		validators: data.schema
+	});
+	const proxyCreated = dateProxy(form, 'created', { format: 'date' });
+</script>
+
+<a href="/tasks" class="btn btn-secondary dark:btn-outline w-32">
+	<ArrowLeft size="12" />
+	Backa
+</a>
+
+<form
+	use:enhance
+	class="card card-border bg-base-200 flex flex-col gap-4 p-4"
+	method="POST"
+	action="?/{data.existingTask ? 'update' : 'create'}"
+>
+	<h1 class="flex items-center gap-2 text-2xl font-bold">
+		{#if data.existingTask}
+			Redigera uppgift
+		{:else}
+			Skapa ny uppgift
+		{/if}
+	</h1>
+
+	<!-- Display any errors from the action -->
+	{#if $message}
+		<div role="alert" class="alert alert-error">
+			<WarningCircle size="24" />
+			<span>{$message}</span>
+		</div>
+	{/if}
+
+	<fieldset class="fieldset">
+		<legend class="fieldset-legend">Namn</legend>
+		<input
+			bind:value={$form.name}
+			name="name"
+			type="text"
+			class="input w-full"
+			placeholder="Uppgift"
+		/>
+		{#if $errors.name}
+			<p class="fieldset-label text-error">{$errors.name}</p>
+		{/if}
+	</fieldset>
+
+	<fieldset class="fieldset">
+		<legend class="fieldset-legend">Aktivtet</legend>
+		<input
+			bind:value={$form.activity}
+			name="activity"
+			type="text"
+			class="input w-full"
+			placeholder="123 456 789"
+		/>
+		<p class="fieldset-label">Valfri</p>
+	</fieldset>
+
+	{#if data.existingTask}
+		<fieldset class="fieldset">
+			<legend class="fieldset-legend">Status</legend>
+			<select bind:value={$form.status} class="select w-full capitalize">
+				<option disabled selected>Välj status</option>
+				{#each taskStatusEnum.enumValues as status (status)}
+					<option value={status}>{status}</option>
+				{/each}
+			</select>
+		</fieldset>
+	{/if}
+
+	<fieldset class="fieldset">
+		<legend class="fieldset-legend">Startdatum</legend>
+		<input bind:value={$proxyCreated} name="created" type="date" class="input w-full" />
+	</fieldset>
+
+	<div class="mt-4 flex flex-col sm:flex-row sm:justify-between">
+		<h2 class="text-xl">Personer & Grupper</h2>
+		<label class="input relative w-full sm:w-auto">
+			<MagnifyingGlass class="size-4 opacity-50" />
+			<input type="search" class="grow" placeholder="Anders Andersson" />
+		</label>
+	</div>
+	<div class="card bg-base-300 flex w-full flex-row flex-wrap justify-between gap-8 p-4">
+		{#each { length: 4 }}
+			<div class="flex w-fit items-center gap-4">
+				<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
+				<span class="hidden flex-col sm:flex"> jakto054 </span>
+			</div>
+		{/each}
+	</div>
+
+	<button type="submit" class="btn btn-primary w-full">
+		{data.existingTask ? 'Spara' : 'Skapa'}
+	</button>
+</form>
