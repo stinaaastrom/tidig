@@ -94,7 +94,7 @@
 			</div>
 			<div class="join">
 				<input
-					class="join-item checked:bg-primary btn theme-controller checked:!outline-none"
+					class="join-item checked:bg-primary btn theme-controller"
 					type="radio"
 					name="options"
 					aria-label="Mörkt"
@@ -103,7 +103,7 @@
 					onchange={() => saveThemePreference('dark')}
 				/>
 				<input
-					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
+					class="join-item btn checked:bg-primary theme-controller"
 					type="radio"
 					name="options"
 					aria-label="Ljust"
@@ -112,7 +112,7 @@
 					onchange={() => saveThemePreference('light')}
 				/>
 				<input
-					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
+					class="join-item btn checked:bg-primary theme-controller"
 					type="radio"
 					name="options"
 					aria-label="Auto"
