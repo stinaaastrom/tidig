@@ -24,19 +24,19 @@ const main = async () => {
 		.values([
 			{
 				name: 'Project Kickoff',
-				activity: 'Initial project planning',
+				activity: '512309139',
 				status: 'active',
 				created: new Date()
 			},
 			{
 				name: 'Design Review',
-				activity: 'Review design mockups',
+				activity: '623190851',
 				status: 'active',
 				created: new Date()
 			},
 			{
 				name: 'Legacy System Migration',
-				activity: 'Migrate old system data',
+				activity: '012365928',
 				status: 'archived',
 				created: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) // 30 days ago
 			}
