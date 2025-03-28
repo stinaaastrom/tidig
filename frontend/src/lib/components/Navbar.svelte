@@ -56,8 +56,9 @@
 		{#each buttons as item (item.name)}
 			<a
 				href={item.link}
-				class="btn btn-ghost h-full rounded-none px-4 text-xl {page.url.pathname === item.link
-					? 'dark:bg-base-200 bg-base-300 text-base-content'
+				class="btn btn-neutral focus-visible:outline-primary h-full rounded-none border-y-4 px-4 text-xl shadow-none {page
+					.url.pathname === item.link
+					? 'border-b-primary'
 					: ''}"
 			>
 				{item.name}
@@ -74,7 +75,7 @@
 		onkeydown={(e) => e.key === 'Enter' && (open = false)}
 	>
 		<div
-			class="btn btn-ghost flex h-full cursor-pointer items-center gap-4 rounded-none py-2"
+			class="btn btn-neutral flex h-full cursor-pointer items-center gap-4 rounded-none py-2 shadow-none"
 			role="button"
 			tabindex="0"
 		>
@@ -94,7 +95,7 @@
 			</div>
 			<div class="join">
 				<input
-					class="join-item checked:bg-primary btn theme-controller"
+					class="join-item checked:bg-primary btn theme-controller checked:!outline-none"
 					type="radio"
 					name="options"
 					aria-label="Mörkt"
@@ -103,7 +104,7 @@
 					onchange={() => saveThemePreference('dark')}
 				/>
 				<input
-					class="join-item btn checked:bg-primary theme-controller"
+					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
 					type="radio"
 					name="options"
 					aria-label="Ljust"
@@ -112,7 +113,7 @@
 					onchange={() => saveThemePreference('light')}
 				/>
 				<input
-					class="join-item btn checked:bg-primary theme-controller"
+					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
 					type="radio"
 					name="options"
 					aria-label="Auto"
