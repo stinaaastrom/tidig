@@ -1,7 +1,7 @@
 import { pgEnum, pgTable as table, primaryKey } from 'drizzle-orm/pg-core';
 import { relations, type InferSelectModel } from 'drizzle-orm';
 import * as t from 'drizzle-orm/pg-core';
-import { createInsertSchema } from 'drizzle-zod';
+import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 
 export const taskStatusEnum = pgEnum('task_status', ['active', 'archived']);
 
@@ -55,6 +55,8 @@ export const reportedTimesTable = table('reported_times', {
 
 export const taskInsertSchema = createInsertSchema(tasksTable);
 export const taskUpdateSchema = createInsertSchema(tasksTable);
+
+export const userSelectSchema = createSelectSchema(usersTable);
 
 export type User = InferSelectModel<typeof usersTable>;
 export type Task = InferSelectModel<typeof tasksTable>;
