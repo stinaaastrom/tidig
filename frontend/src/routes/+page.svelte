@@ -15,6 +15,11 @@
 		Star
 	} from 'phosphor-svelte';
 	import type { PageProps } from './$types';
+	import AirDatepicker from 'air-datepicker';
+	import 'air-datepicker/air-datepicker.css';
+	import localeEn from 'air-datepicker/locale/en';
+	import { onMount, tick } from 'svelte';
+
 	//import { PersistedState } from 'runed';
 
 	let { data }: PageProps = $props();
@@ -41,9 +46,19 @@
 		isDropdownOpen = !isDropdownOpen;
 	}
 
+	let monthPicker = $state() as HTMLElement;
+
 	let isCalendarOpen = $state(false);
-	function toggleCalendar() {
+
+	async function toggleCalendar() {
 		isCalendarOpen = !isCalendarOpen;
+		await tick();
+		new AirDatepicker(monthPicker, {
+			view: 'months',
+			minView: 'months',
+			dateFormat: 'MMMM yyyy',
+			locale: localeEn
+		});
 	}
 
 	let dateSpan = '27 Jan 2025 - 02 Feb 2025';
@@ -140,25 +155,7 @@
 			</button>
 		</div>
 		{#if isCalendarOpen}
-			<calendar-date
-				class="cally bg-base-100 border-base-300 rounded-box z-19 absolute left-1/2 top-10 -translate-x-1/2 border shadow-lg"
-			>
-				<svg
-					aria-label="Previous"
-					class="size-4 fill-current"
-					slot="previous"
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"><path fill="currentColor" d="M15.75 19.5 8.25 12l7.5-7.5"></path></svg
-				>
-				<svg
-					aria-label="Next"
-					class="size-4 fill-current"
-					slot="next"
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"><path fill="currentColor" d="m8.25 4.5 7.5 7.5-7.5 7.5"></path></svg
-				>
-				<calendar-month></calendar-month>
-			</calendar-date>
+			<div class="absolute right-0 top-10 justify-center" bind:this={monthPicker}></div>
 		{/if}
 	</div>
 </div>
