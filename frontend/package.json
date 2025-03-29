@@ -49,6 +49,7 @@
 		]
 	},
 	"dependencies": {
+		"air-datepicker": "^3.5.3",
 		"cally": "^0.8.0",
 		"dotenv": "^16.4.7",
 		"drizzle-orm": "^0.41.0",
