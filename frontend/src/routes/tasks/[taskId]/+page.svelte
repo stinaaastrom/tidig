@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { taskInsertSchema, taskStatusEnum, taskUpdateSchema } from '$lib/db/schema';
-	import { ArrowLeft, WarningCircle } from 'phosphor-svelte';
+	import { ArrowLeft, WarningCircle, X } from 'phosphor-svelte';
 	import { dateProxy, superForm } from 'sveltekit-superforms';
 	import { zod } from 'sveltekit-superforms/adapters';
 	import SearchBox from './SearchBox.svelte';
@@ -16,6 +16,37 @@
 	});
 	const proxyCreated = dateProxy(form, 'created', { format: 'date' });
 	let users = $state<User[]>([]);
+
+	function getInitials(user: User) {
+		const names = user.name.split(' ');
+		return names.map((name) => name[0]).join('') ?? 'JT';
+	}
+
+	function getEmail(user: User) {
+		return user.name.split(' ').join('.').toLowerCase() + '@liu.se';
+	}
+	const colors = [
+		'bg-neutral text-neutral-content',
+		'bg-primary text-primary-content',
+		'bg-secondary text-secondary-content',
+		'bg-accent text-accent-content',
+		'bg-info text-info-content',
+		'bg-success text-success-content',
+		'bg-warning text-warning-content',
+		'bg-error text-error-content'
+	];
+	function hashStringToNumber(str: string) {
+		let hash = 0;
+		for (let i = 0; i < str.length; i++) {
+			hash = (hash * 31 + str.charCodeAt(i)) >>> 0; // Ensure positive number
+		}
+		return hash;
+	}
+
+	function getColor(user: User) {
+		const index = hashStringToNumber(user.id) % colors.length;
+		return colors[index];
+	}
 </script>
 
 <a href="/tasks" class="btn btn-secondary dark:btn-outline w-32">
@@ -95,34 +126,40 @@
 	<!-- Users assigned to task -->
 	<div class="mt-4 flex flex-col sm:flex-row sm:justify-between">
 		<h2 class="text-xl">Personer & Grupper</h2>
-		<SearchBox onselect={(user) => users.push(user)} />
+		<SearchBox
+			onselect={(user) => {
+				// append to user if not already in list
+				if (!users.some((u) => u.id === user.id)) {
+					users.push(user);
+				}
+			}}
+			ignorelist={users.map((user) => user.id)}
+		/>
 	</div>
-	<!-- <div class="card bg-base-300 flex h-screen w-full flex-row flex-wrap justify-between gap-8 p-4"> -->
-	<!-- {#each users as user (user)}
-			<div class="flex w-fit items-center gap-4">
-				<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
-				<span class="hidden flex-col sm:flex"> {user} </span>
-			</div>
-		{/each} -->
 	<ul class="list bg-base-100 rounded-box w-full shadow-md">
-		<li class="p-4 pb-2 text-xs tracking-wide opacity-60">Most played songs this week</li>
-
-		{#each users as user (user.id)}
-			<li class="list-row">
+		{#each users as user, index (user.id)}
+			<li class="list-row items-center">
 				<div class="avatar avatar-placeholder">
-					<div class="bg-neutral text-neutral-content size-10 rounded">
-						<!-- <img src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp" /> -->
-						<span class="text-xl">AI</span>
+					<div class="{getColor(user)} size-10 rounded-full">
+						<span class="text-xl">{getInitials(user)}</span>
 					</div>
 				</div>
 				<div class="list-col-grow">
 					<div>{user.name}</div>
-					<div class="text-xs font-semibold uppercase opacity-60">jakto054@student.liu.se</div>
+					<div class="text-xs font-semibold opacity-60">{getEmail(user)}</div>
 				</div>
+				<button
+					type="button"
+					class="btn btn-error btn-square btn-sm"
+					onclick={() => users.splice(index, 1)}
+				>
+					<X size="16" />
+				</button>
 			</li>
+		{:else}
+			<li class="list-row">Ingen användare tillagd</li>
 		{/each}
 	</ul>
-	<!-- </div> -->
 
 	<button type="submit" class="btn btn-primary w-full">
 		{data.existingTask ? 'Spara' : 'Skapa'}

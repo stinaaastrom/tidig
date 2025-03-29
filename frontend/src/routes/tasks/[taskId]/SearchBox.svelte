@@ -8,24 +8,23 @@
 	type Props = {
 		open?: boolean;
 		onselect?: (user: User) => void;
+		ignorelist?: string[];
 	};
 
-	let { onselect = () => {}, open = $bindable(false) }: Props = $props();
+	let { onselect = () => {}, open = $bindable(false), ignorelist = [] }: Props = $props();
 
 	let searchValue = $state('');
+	// let value = $state([]);
 	let value = $state('');
-	let users: User[] = [];
 	let fetching = $state() as Promise<User[]>;
-	let fetchingSwap = $state() as Promise<User[]>;
+
+	let users: User[] = [];
 
 	onMount(() => {
 		fetching = fetchUsers();
 	});
 
 	async function fetchUsers() {
-		// await for 1 second
-		await new Promise((resolve) => setTimeout(resolve, 1000));
-
 		const response = await fetch(`/api/users?search=${searchValue}`, {
 			method: 'GET',
 			headers: {
@@ -39,23 +38,21 @@
 
 	async function handleInput(e: Event & { currentTarget: HTMLInputElement }) {
 		searchValue = e.currentTarget.value;
-		fetchingSwap = fetchUsers().then((data) => {
-			fetching = fetchingSwap;
-			return data;
-		});
+		fetching = fetchUsers();
 	}
 </script>
 
 <Combobox.Root
+	loop={true}
 	type="single"
 	bind:open
 	bind:value
+	allowDeselect={false}
 	onOpenChange={() => (searchValue = '')}
 	onValueChange={(userId) => {
-		const user = users.find((user) => user.id === userId);
-		if (user) {
-			onselect(user);
-		}
+		const user = users.find((user) => userId == user.id);
+		if (!user) return;
+		onselect(user);
 	}}
 >
 	<div class="relative">
@@ -75,22 +72,19 @@
 			class="card bg-base-100 relative w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm select-none"
 		>
 			{#await fetching then users}
-				{#each users as user (user.id)}
+				{#each users.filter((user) => !ignorelist.includes(user.id)) as user (user.id)}
 					<Combobox.Item
 						value={user.id}
 						label={user.name}
-						class="data-highlighted:bg-base-200 rounded-md p-2 "
+						class="data-highlighted:bg-base-200 rounded-md p-2"
 					>
-						{#snippet children({ selected })}
-							{user.name}
-							{selected ? '✅' : ''}
-						{/snippet}
+						{user.name}
 					</Combobox.Item>
 				{:else}
-					<span> No results found </span>
+					<span> Inga personer hittades </span>
 				{/each}
 			{:catch error}
-				<span>Error: {error.message}</span>
+				<span>Fel: {error.message}</span>
 			{/await}
 		</Combobox.Content>
 	</Combobox.Portal>
