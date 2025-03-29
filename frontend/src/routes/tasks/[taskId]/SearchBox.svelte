@@ -1,71 +1,97 @@
 <script lang="ts">
-	import { Combobox, type WithoutChildrenOrChild, mergeProps } from 'bits-ui';
+	import { userSelectSchema, type User } from '$lib/db/schema';
+	import { Combobox } from 'bits-ui';
+	import { CaretUpDown } from 'phosphor-svelte';
+	import { onMount } from 'svelte';
+	import { z } from 'zod';
 
-	type Item = { value: string; label: string };
-
-	type Props = Combobox.RootProps & {
-		items: Item[];
-		inputProps?: WithoutChildrenOrChild<Combobox.InputProps>;
-		contentProps?: WithoutChildrenOrChild<Combobox.ContentProps>;
+	type Props = {
+		open?: boolean;
+		onselect?: (user: User) => void;
 	};
 
-	let {
-		items,
-		value = $bindable(),
-		open = $bindable(false),
-		inputProps,
-		contentProps,
-		...restProps
-	}: Props = $props();
+	let { onselect = () => {}, open = $bindable(false) }: Props = $props();
 
 	let searchValue = $state('');
+	let value = $state('');
+	let users: User[] = [];
+	let fetching = $state() as Promise<User[]>;
+	let fetchingSwap = $state() as Promise<User[]>;
 
-	const filteredItems = $derived.by(() => {
-		if (searchValue === '') return items;
-		return items.filter((item) => item.label.toLowerCase().includes(searchValue.toLowerCase()));
+	onMount(() => {
+		fetching = fetchUsers();
 	});
 
-	function handleInput(e: Event & { currentTarget: HTMLInputElement }) {
+	async function fetchUsers() {
+		// await for 1 second
+		await new Promise((resolve) => setTimeout(resolve, 1000));
+
+		const response = await fetch(`/api/users?search=${searchValue}`, {
+			method: 'GET',
+			headers: {
+				'content-type': 'application/json'
+			}
+		});
+
+		users = z.array(userSelectSchema).parse(await response.json());
+		return users;
+	}
+
+	async function handleInput(e: Event & { currentTarget: HTMLInputElement }) {
 		searchValue = e.currentTarget.value;
+		fetchingSwap = fetchUsers().then((data) => {
+			fetching = fetchingSwap;
+			return data;
+		});
 	}
-
-	function handleOpenChange(newOpen: boolean) {
-		if (!newOpen) searchValue = '';
-	}
-
-	const mergedRootProps = $derived(mergeProps(restProps, { onOpenChange: handleOpenChange }));
-	const mergedInputProps = $derived(mergeProps(inputProps, { oninput: handleInput }));
 </script>
 
-<Combobox.Root bind:value bind:open {...mergedRootProps}>
+<Combobox.Root
+	type="single"
+	bind:open
+	bind:value
+	onOpenChange={() => (searchValue = '')}
+	onValueChange={(userId) => {
+		const user = users.find((user) => user.id === userId);
+		if (user) {
+			onselect(user);
+		}
+	}}
+>
 	<div class="relative">
 		<Combobox.Input
 			class="input"
-			placeholder="Search a fruit"
-			aria-label="Search a fruit"
-			{...mergedInputProps}
+			placeholder="Lägg till användare"
+			aria-label="Lägg till användare"
+			oninput={handleInput}
+			autocomplete="off"
 		/>
-		<Combobox.Trigger class="absolute top-1 right-2">Open</Combobox.Trigger>
+		<Combobox.Trigger class="absolute top-2 right-2">
+			<CaretUpDown size="16" />
+		</Combobox.Trigger>
 	</div>
 	<Combobox.Portal>
 		<Combobox.Content
-			class="card bg-base-100 w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 select-none"
-			{...contentProps}
+			class="card bg-base-100 relative w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm select-none"
 		>
-			{#each filteredItems as item, i (i + item.value)}
-				<Combobox.Item
-					value={item.value}
-					label={item.label}
-					class="data-highlighted:bg-base-200 rounded-md p-2"
-				>
-					{#snippet children({ selected })}
-						{item.label}
-						{selected ? '✅' : ''}
-					{/snippet}
-				</Combobox.Item>
-			{:else}
-				<span> No results found </span>
-			{/each}
+			{#await fetching then users}
+				{#each users as user (user.id)}
+					<Combobox.Item
+						value={user.id}
+						label={user.name}
+						class="data-highlighted:bg-base-200 rounded-md p-2 "
+					>
+						{#snippet children({ selected })}
+							{user.name}
+							{selected ? '✅' : ''}
+						{/snippet}
+					</Combobox.Item>
+				{:else}
+					<span> No results found </span>
+				{/each}
+			{:catch error}
+				<span>Error: {error.message}</span>
+			{/await}
 		</Combobox.Content>
 	</Combobox.Portal>
 </Combobox.Root>

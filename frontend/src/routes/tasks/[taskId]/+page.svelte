@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { taskInsertSchema, taskStatusEnum, taskUpdateSchema } from '$lib/db/schema';
-	import { ArrowLeft, MagnifyingGlass, WarningCircle } from 'phosphor-svelte';
+	import { ArrowLeft, WarningCircle } from 'phosphor-svelte';
 	import { dateProxy, superForm } from 'sveltekit-superforms';
 	import { zod } from 'sveltekit-superforms/adapters';
 	import SearchBox from './SearchBox.svelte';
+	import type { User } from '$lib/types';
 
 	let { data } = $props();
 
@@ -14,6 +15,7 @@
 		validators: zod(formSchema)
 	});
 	const proxyCreated = dateProxy(form, 'created', { format: 'date' });
+	let users = $state<User[]>([]);
 </script>
 
 <a href="/tasks" class="btn btn-secondary dark:btn-outline w-32">
@@ -93,46 +95,34 @@
 	<!-- Users assigned to task -->
 	<div class="mt-4 flex flex-col sm:flex-row sm:justify-between">
 		<h2 class="text-xl">Personer & Grupper</h2>
-		<!-- <label class="input relative w-full sm:w-auto">
-			<MagnifyingGlass class="size-4 opacity-50" />
-			<input type="search" class="grow" placeholder="Anders Andersson" />
-		</label> -->
-		<!-- items={[""].map((i) => { value: 'orange', label: 'Orange' }} -->
-		<!-- items={["orange", "apple", "banana", "kiwi", "pear"].map((i) => { value: i, label: i })} -->
-		<SearchBox
-			items={[
-				{
-					value: 'orange',
-					label: 'Orange'
-				},
-				{
-					value: 'apple',
-					label: 'Apple'
-				},
-				{
-					value: 'banana',
-					label: 'Banana'
-				},
-				{
-					value: 'kiwi',
-					label: 'Kiwi'
-				},
-				{
-					value: 'pear',
-					label: 'Pear'
-				}
-			]}
-			type="multiple"
-		/>
+		<SearchBox onselect={(user) => users.push(user)} />
 	</div>
-	<div class="card bg-base-300 flex w-full flex-row flex-wrap justify-between gap-8 p-4">
-		{#each { length: 4 }}
+	<!-- <div class="card bg-base-300 flex h-screen w-full flex-row flex-wrap justify-between gap-8 p-4"> -->
+	<!-- {#each users as user (user)}
 			<div class="flex w-fit items-center gap-4">
 				<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
-				<span class="hidden flex-col sm:flex"> jakto054 </span>
+				<span class="hidden flex-col sm:flex"> {user} </span>
 			</div>
+		{/each} -->
+	<ul class="list bg-base-100 rounded-box w-full shadow-md">
+		<li class="p-4 pb-2 text-xs tracking-wide opacity-60">Most played songs this week</li>
+
+		{#each users as user (user.id)}
+			<li class="list-row">
+				<div class="avatar avatar-placeholder">
+					<div class="bg-neutral text-neutral-content size-10 rounded">
+						<!-- <img src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp" /> -->
+						<span class="text-xl">AI</span>
+					</div>
+				</div>
+				<div class="list-col-grow">
+					<div>{user.name}</div>
+					<div class="text-xs font-semibold uppercase opacity-60">jakto054@student.liu.se</div>
+				</div>
+			</li>
 		{/each}
-	</div>
+	</ul>
+	<!-- </div> -->
 
 	<button type="submit" class="btn btn-primary w-full">
 		{data.existingTask ? 'Spara' : 'Skapa'}
