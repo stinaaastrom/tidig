@@ -21,33 +21,35 @@
 </div>
 
 <div class="hidden overflow-x-auto sm:block">
-	<table class="table">
+	<table class="table text-center">
 		<!-- head -->
 		<thead>
 			<tr>
-				<th>Namn</th>
-				<th class="text-center">Aktivitet</th>
-				<th class="text-center">Status</th>
-				<th class="text-center">Start</th>
-				<th class="text-center">Medlemmar</th>
+				<th class="text-start">Namn</th>
+				<th>Aktivitet</th>
+				<th>Status</th>
+				<th>Start</th>
+				<th>Medlemmar</th>
 				<th></th>
 			</tr>
 		</thead>
 		<tbody>
 			<!-- row 1 -->
 			{#each data.tasks as task (task.id)}
-				<tr class="hover:bg-base-200">
-					<td class="font-bold">{task.name}</td>
-					<td class="text-center">{task.activity}</td>
-					<td class="text-center">{task.status}</td>
-					<td class="text-center">{task.created.toISOString().split('T')[0]}</td>
+				<tr class="hover:bg-base-200 min-h-16">
+					<td class="text-start font-bold">{task.name}</td>
+					<td>{task.activity}</td>
+					<td>{task.status}</td>
+					<td>{task.created.toISOString().split('T')[0]}</td>
 					<td>
 						<a href="/tasks/{task.id}?tab=members" class="flex w-full justify-center">
 							<MemberGroup users={task.members.map((member) => member.user)} />
 						</a>
 					</td>
 					<td>
-						<a href={`/tasks/${task.id}`} class="btn btn-primary btn-sm"> Redigera </a>
+						<div class="flex justify-end">
+							<a href={`/tasks/${task.id}`} class="btn btn-primary btn-sm"> Redigera </a>
+						</div>
 					</td>
 				</tr>
 			{/each}
