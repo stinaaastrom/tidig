@@ -3,7 +3,6 @@
 	import { ArrowLeft, WarningCircle, X } from 'phosphor-svelte';
 	import { dateProxy, superForm } from 'sveltekit-superforms';
 	import { zod } from 'sveltekit-superforms/adapters';
-	import { SvelteSet } from 'svelte/reactivity';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { getEmail, getColor, getInitials } from './placeholderUser';
@@ -22,8 +21,7 @@
 	});
 	const proxyCreated = dateProxy(form, 'created', { format: 'date' });
 
-	// Svelte reactive implementation of Set
-	let users = new SvelteSet<User>(data.members);
+	let users: User[] = $state([]);
 	let tab = $derived(page.url.searchParams.get('tab') ?? 'info') as 'info' | 'members';
 
 	async function addUser(user: User) {
@@ -35,7 +33,9 @@
 				'Content-Type': 'application/json'
 			}
 		});
-		if (response.ok) users.add(user);
+		if (response.ok && !users.some((u) => u.id === user.id)) {
+			users.push(user);
+		}
 	}
 
 	async function removeUser(user: User) {
@@ -47,7 +47,9 @@
 				'Content-Type': 'application/json'
 			}
 		});
-		if (response.ok) users.delete(user);
+		if (response.ok) {
+			users = users.filter((u) => u.id !== user.id);
+		}
 	}
 
 	$effect(() => {
