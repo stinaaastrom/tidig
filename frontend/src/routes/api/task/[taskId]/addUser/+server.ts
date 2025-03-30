@@ -9,9 +9,6 @@ export const POST = async ({ request, params }) => {
 	const taskId = params.taskId;
 	const { userId } = data;
 
-	console.log('taskId', taskId);
-	console.log('userId', userId);
-
 	// Check if the user is already assigned to the task
 	const existingAssignment = await db.query.usersToTasksTable.findFirst({
 		where: and(eq(usersToTasksTable.taskId, taskId), eq(usersToTasksTable.userId, userId))
