@@ -15,7 +15,8 @@ export const load = async ({ params }) => {
 
 		return {
 			form,
-			existingTask: false
+			existingTask: false,
+			members: []
 		};
 	}
 
@@ -39,7 +40,8 @@ export const load = async ({ params }) => {
 
 	return {
 		form,
-		existingTask: true
+		existingTask: true,
+		members: task.members.map((member) => member.user).filter((user) => user !== null)
 	};
 };
 

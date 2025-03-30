@@ -1,35 +1,25 @@
 <script lang="ts">
 	import { userSelectSchema, type User } from '$lib/db/schema';
 	import { Combobox } from 'bits-ui';
-	import { CaretUpDown } from 'phosphor-svelte';
-	import { onMount } from 'svelte';
+	import { MagnifyingGlass } from 'phosphor-svelte';
 	import { z } from 'zod';
 
 	type Props = {
 		open?: boolean;
 		onselect?: (user: User) => void;
-		ignorelist?: string[];
 	};
 
-	let { onselect = () => {}, open = $bindable(false), ignorelist = [] }: Props = $props();
+	let { onselect = () => {}, open = $bindable(false) }: Props = $props();
 
 	let searchValue = $state('');
-	// let value = $state([]);
 	let value = $state('');
 	let fetching = $state() as Promise<User[]>;
 
 	let users: User[] = [];
 
-	onMount(() => {
-		fetching = fetchUsers();
-	});
-
 	async function fetchUsers() {
 		const response = await fetch(`/api/users?search=${searchValue}`, {
-			method: 'GET',
-			headers: {
-				'content-type': 'application/json'
-			}
+			method: 'GET'
 		});
 
 		users = z.array(userSelectSchema).parse(await response.json());
@@ -57,14 +47,14 @@
 >
 	<div class="relative">
 		<Combobox.Input
-			class="input"
+			class="input w-full"
 			placeholder="Lägg till användare"
 			aria-label="Lägg till användare"
 			oninput={handleInput}
 			autocomplete="off"
 		/>
 		<Combobox.Trigger class="absolute top-2 right-2">
-			<CaretUpDown size="16" />
+			<MagnifyingGlass size="16" />
 		</Combobox.Trigger>
 	</div>
 	<Combobox.Portal>
@@ -72,7 +62,7 @@
 			class="card bg-base-100 relative w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm select-none"
 		>
 			{#await fetching then users}
-				{#each users.filter((user) => !ignorelist.includes(user.id)) as user (user.id)}
+				{#each users as user (user.id)}
 					<Combobox.Item
 						value={user.id}
 						label={user.name}
@@ -81,7 +71,7 @@
 						{user.name}
 					</Combobox.Item>
 				{:else}
-					<span> Inga personer hittades </span>
+					<span class="rounded-md p-2 bg-base-200"> Inga personer hittades </span>
 				{/each}
 			{:catch error}
 				<span>Fel: {error.message}</span>
