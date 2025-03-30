@@ -47,13 +47,13 @@
 >
 	<div class="relative">
 		<Combobox.Input
-			class="input w-full"
+			class="input w-full pl-8"
 			placeholder="Lägg till användare"
 			aria-label="Lägg till användare"
 			oninput={handleInput}
 			autocomplete="off"
 		/>
-		<Combobox.Trigger class="absolute top-2 right-2">
+		<Combobox.Trigger class="absolute top-2 left-2">
 			<MagnifyingGlass size="16" />
 		</Combobox.Trigger>
 	</div>
