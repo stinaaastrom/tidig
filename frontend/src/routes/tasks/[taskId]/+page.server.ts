@@ -78,12 +78,15 @@ export const actions = {
 			return fail(400, { form });
 		}
 
-		const res = await db.insert(tasksTable).values({
-			name: form.data.name,
-			activity: form.data.activity,
-			status: 'active',
-			created: form.data.created
-		});
+		const res = await db
+			.insert(tasksTable)
+			.values({
+				name: form.data.name,
+				activity: form.data.activity,
+				status: 'active',
+				created: form.data.created
+			})
+			.returning();
 
 		if (!res) {
 			return fail(500, {
@@ -91,6 +94,6 @@ export const actions = {
 			});
 		}
 
-		redirect(303, '/tasks');
+		redirect(303, `/tasks/${res[0].id}?tab=members`);
 	}
 };
