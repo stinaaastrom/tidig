@@ -5,7 +5,7 @@
 	import { zod } from 'sveltekit-superforms/adapters';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { getEmail, getColor, getInitials } from './placeholderUser';
+	import { getEmail, getColor, getInitials } from '$lib/components/tasks/placeholderUser';
 
 	import SearchBox from './SearchBox.svelte';
 
@@ -21,7 +21,7 @@
 	});
 	const proxyCreated = dateProxy(form, 'created', { format: 'date' });
 
-	let users: User[] = $state([]);
+	let users: User[] = $state(data.members);
 	let tab = $derived(page.url.searchParams.get('tab') ?? 'info') as 'info' | 'members';
 
 	async function addUser(user: User) {
