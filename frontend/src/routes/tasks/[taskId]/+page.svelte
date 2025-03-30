@@ -157,11 +157,10 @@
 		bind:group={tab}
 		value="members"
 	/>
-
 	<div class="tab-content bg-base-100 border-base-300 p-4 pb-0">
 		<!-- Users assigned to task -->
 		<div class="flex flex-col sm:flex-col sm:justify-between">
-			<h2 class="text-2xl">Personer och Grupper</h2>
+			<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
 			<SearchBox onselect={(user) => addUser(user)} />
 		</div>
 		<ul class="list bg-base-100 rounded-box mt-6 w-full">
