@@ -4,6 +4,8 @@
 	import { dateProxy, superForm } from 'sveltekit-superforms';
 	import { zod } from 'sveltekit-superforms/adapters';
 	import { SvelteSet } from 'svelte/reactivity';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import { getEmail, getColor, getInitials } from './placeholderUser';
 
 	import SearchBox from './SearchBox.svelte';
@@ -21,6 +23,7 @@
 
 	// Svelte reactive implementation of Set
 	let users = new SvelteSet<User>(data.members);
+	let tab = $derived(page.url.searchParams.get('tab')) as 'info' | 'members';
 
 	async function addUser(user: User) {
 		// POST to  /api/task/{taskId}/addUser
@@ -45,6 +48,13 @@
 		});
 		if (response.ok) users.delete(user);
 	}
+
+	$effect(() => {
+		// replace tab query param with current tab when switching tabs
+		const url = new URL(window.location.href);
+		url.searchParams.set('tab', tab);
+		goto(url.pathname + url.search, { replaceState: true });
+	});
 </script>
 
 <a href="/tasks" class="flex items-center gap-1 hover:underline">
@@ -66,7 +76,7 @@
 		name="task_tabs"
 		class="tab"
 		aria-label="Information"
-		checked
+		bind:group={tab}
 		value="information"
 	/>
 	<div class="tab-content bg-base-100 border-base-300 p-4 pb-0">
@@ -141,6 +151,7 @@
 		type="radio"
 		disabled={!data.existingTask}
 		value="members"
+		bind:group={tab}
 		name="task_tabs"
 		class="tab"
 		aria-label="Medlemmar"
