@@ -21,7 +21,7 @@
 	});
 	const proxyCreated = dateProxy(form, 'created', { format: 'date' });
 
-	let users: User[] = $state([]);
+	let users: User[] = $state(data.members);
 	let tab = $derived(page.url.searchParams.get('tab') ?? 'info') as 'info' | 'members';
 
 	async function addUser(user: User) {
@@ -34,7 +34,7 @@
 			}
 		});
 		if (response.ok && !users.some((u) => u.id === user.id)) {
-			users.push(user);
+			users.unshift(user);
 		}
 	}
 

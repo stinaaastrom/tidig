@@ -29,7 +29,8 @@ export const load = async ({ params }) => {
 					user: true
 				}
 			}
-		}
+		},
+		orderBy: (tasksTable, { desc }) => desc(tasksTable.created)
 	});
 
 	if (!task) {

@@ -6,7 +6,7 @@ import { ilike } from 'drizzle-orm';
 export const GET: RequestHandler = async ({ url }) => {
 	const search = url.searchParams.get('search') || '';
 	// const limit = url.searchParams.get('limit') || 10;
-	const limit = 10;
+	const limit = 5;
 
 	const users = await db.query.usersTable.findMany({
 		where: ilike(usersTable.name, `%${search}%`),
