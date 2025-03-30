@@ -13,6 +13,7 @@
 	import type { User } from '$lib/types';
 
 	let { data } = $props();
+	const uid = $props.id();
 
 	const formSchema = data.existingTask ? taskUpdateSchema : taskInsertSchema;
 	const { form, errors, message, enhance } = superForm(data.form, {
@@ -23,7 +24,7 @@
 
 	// Svelte reactive implementation of Set
 	let users = new SvelteSet<User>(data.members);
-	let tab = $derived(page.url.searchParams.get('tab')) as 'info' | 'members';
+	let tab = $derived(page.url.searchParams.get('tab') ?? 'info') as 'info' | 'members';
 
 	async function addUser(user: User) {
 		// POST to  /api/task/{taskId}/addUser
@@ -73,11 +74,11 @@
 <div class="tabs tabs-lift">
 	<input
 		type="radio"
-		name="task_tabs"
+		name="{uid}_tabs"
 		class="tab"
 		aria-label="Information"
 		bind:group={tab}
-		value="information"
+		value="info"
 	/>
 	<div class="tab-content bg-base-100 border-base-300 p-4 pb-0">
 		<form
@@ -150,12 +151,13 @@
 	<input
 		type="radio"
 		disabled={!data.existingTask}
-		value="members"
-		bind:group={tab}
-		name="task_tabs"
+		name="{uid}_tabs"
 		class="tab"
 		aria-label="Medlemmar"
+		bind:group={tab}
+		value="members"
 	/>
+
 	<div class="tab-content bg-base-100 border-base-300 p-4 pb-0">
 		<!-- Users assigned to task -->
 		<div class="flex flex-col sm:flex-col sm:justify-between">
