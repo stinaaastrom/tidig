@@ -78,6 +78,17 @@
 							
                     }  
                 },
+				annotation: {
+					annotations: {
+						line1: {
+						type: 'line',
+						yMin: 10,
+						yMax: 10,
+						borderColor: 'rgb(255, 99, 132)',
+						borderWidth: 2,
+						}
+						}
+					}
 				
 				},
 			},
