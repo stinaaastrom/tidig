@@ -16,6 +16,7 @@ dotnet --version
 ```
 Den borde då spotta ut: 
 **9.0.201**
+
 Och då vet vi att det funkar!
 
 **När du har laddat ner .NET, kör kommandot nedan.** 
@@ -33,10 +34,9 @@ dotnet ef database update
 ```
 
 ### Läsa databas
-För att enkelt kunna se allt i databasen rekommenderas att skaffa extensionen **SQLite Viewer** till VSCode.
+För att enkelt kunna se allt i databasen rekommenderas att skaffa extensionen [**SQLite Viewer** till VSCode.](vscode://qwtel.sqlite-viewer)
 
 ---
-
 
 ### Nedan behövs bara om man ändrar och jobbar på backend!
 
