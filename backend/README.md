@@ -7,7 +7,7 @@
 Först måste du skaffa **.NET 9.0**
 
 Det skiljer sig på olika operativsystem
-- följ [guiden på trs.samak.se](https://trs.samake.se/installation) för ditt operativsystem
+- följ [guiden på trs.samake.se](https://trs.samake.se/installation) för ditt operativsystem
 - eller googla/chatgpt:a/Copilota hur du gör det på din dator
 
 Testa att det funkar genom att köra: 
@@ -55,13 +55,13 @@ för att starta upp backenden. Den kommer starta på porten **5142**.
 
 ### Skapa en ny uppgift:
 ```sh
-curl -X POST http://localhost:5142/assignment -H "Content-Type: application/json" -d '{"Activity":"42069","Name":"Superkoolt uppdrag", "StartDate":"2025-03-15"}'
+curl http://localhost:5142/assignment --json '{"Activity":"42069","Name":"Superkoolt uppdrag", "StartDate":"2025-03-15"}'
 ```
 ### Lista alla uppgifter:
 ```sh
-curl -X GET http://localhost:5142/assignments
+curl http://localhost:5142/assignments
 ```
 
 
 # TODO: 
-Lägg till hur man använder våra nya fina ändpunkter. 
+- [] Lägg till hur man använder våra nya fina ändpunkter. 
