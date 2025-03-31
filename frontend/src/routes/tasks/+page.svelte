@@ -21,17 +21,25 @@
 </div>
 
 <div class="hidden overflow-x-auto sm:block">
-	<table class="table text-center">
+	<table class="table text-left">
 		<!-- head -->
 		<thead>
 			<tr>
-				<th class="text-start">Namn</th>
+				<th>
+					<a href="/tasks?sort=name"> Namn </a>
+				</th>
 				<th>
 					<a href="/tasks?sort=activity"> Aktivitet </a>
 				</th>
-				<th>Status</th>
-				<th>Start</th>
-				<th>Medlemmar</th>
+				<th>
+					<a href="/tasks?sort=status"> Status </a>
+				</th>
+				<th>
+					<a href="/tasks?sort=start"> Start </a>
+				</th>
+				<th>
+					<a href="/tasks?sort=members"> Medlemmar </a>
+				</th>
 				<th></th>
 			</tr>
 		</thead>
@@ -44,12 +52,12 @@
 					<td>{task.status}</td>
 					<td>{task.created.toISOString().split('T')[0]}</td>
 					<td>
-						<a href="/tasks/{task.id}?tab=members" class="flex w-full justify-center">
+						<a href="/tasks/{task.id}?tab=members" class="flex w-full justify-left ">
 							<MemberGroup users={task.members.map((member) => member.user)} />
 						</a>
 					</td>
 					<td>
-						<div class="flex justify-end">
+						<div class="flex justify-end ">
 							<a href={`/tasks/${task.id}`} class="btn btn-primary btn-sm"> Redigera </a>
 						</div>
 					</td>
