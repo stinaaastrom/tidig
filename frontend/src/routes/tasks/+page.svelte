@@ -26,7 +26,9 @@
 		<thead>
 			<tr>
 				<th class="text-start">Namn</th>
-				<th>Aktivitet</th>
+				<th>
+					<a href="/tasks?sort=activity"> Aktivitet </a>
+				</th>
 				<th>Status</th>
 				<th>Start</th>
 				<th>Medlemmar</th>
