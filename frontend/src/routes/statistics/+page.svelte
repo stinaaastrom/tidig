@@ -41,21 +41,23 @@
 				]
 			},
 			options: {
+			responsive: true,
             indexAxis: 'y', 
-            responsive: true,
 			scales: {
 					x: {  
+
 						grid: {
 							display: false,  // remove vertical background lines
 						},
 					},
 					y:{
-					grid: {
-						display: false, // remove horizontal background lines
-					},
-					ticks: {
-                        display: false,  // Hide labels on y-axis
-                    }
+						
+						grid: {
+							display: false, // remove horizontal background lines
+						},
+						ticks: {
+							display: false,  // Hide labels on y-axis
+						}
 					
 				}
 				
@@ -78,14 +80,22 @@
 							
                     }  
                 },
+		
 				annotation: {
 					annotations: {
 						line1: {
 						type: 'line',
-						yMin: 10,
-						yMax: 10,
-						borderColor: 'rgb(255, 99, 132)',
+						xMin: 12,
+						xMax: 12,
+						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-600').trim(),
 						borderWidth: 2,
+						label: {
+							content: 'Förväntad arbetstid',
+							display: true,
+							position: 'start', 
+							yAdjust: 10, 
+						},
+						
 						}
 						}
 					}
@@ -182,16 +192,20 @@
 	</div>
 </div>
 
+<div class="flex items-center justify-between flex-col w-full">
 <div class="relative z-11 flex h-96 w-full items-center justify-center">
 	<canvas bind:this={canvas} bind:this={canvas} class="h-full w-full"></canvas>
 </div>
-<div>
-	<div class="flex items-center justify-between">
+<div class="w-full">
+	<div class="flex items-center justify-between w-full">
 	<h2 class="font font-bold">Antal arbetade timmar:</h2>
 	<h3>280</h3>
 	</div>
-	<div class="flex items-center justify-between">
+	<div class="flex justify-between">
 	<h2 class="font font-bold">Flextid:</h2>
 	<h3>80</h3>
 	</div>
 </div>
+</div>
+
+
