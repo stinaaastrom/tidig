@@ -1,5 +1,5 @@
-obj/
-bin/
-**/*.db
-data/*
+obj
+bin
+data
 !data/.gitkeep
+**/*.db
