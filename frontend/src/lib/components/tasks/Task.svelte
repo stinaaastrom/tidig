@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { TaskWithUsers } from '$lib/db/schema';
+	import { taskStatusSwedish, type TaskWithUsers } from '$lib/db/schema';
 
 	// import type { Task } from '$lib/types';
 	import MemberGroup from './MemberGroup.svelte';
@@ -33,6 +33,7 @@
 		<div class="flex items-center justify-between">
 			<p class="font-bold">{task.created.toISOString().split('T')[0]}</p>
 			<p class="font-bold">{task.status}</p>
+			<p class="font-bold">{taskStatusSwedish(task.status)}</p>
 		</div>
 	</div>
 </div>

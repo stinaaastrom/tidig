@@ -5,6 +5,15 @@ import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 
 export const taskStatusEnum = pgEnum('task_status', ['active', 'archived']);
 
+export const taskStatusSwedish = (value: (typeof taskStatusEnum.enumValues)[number]) => {
+	switch (value) {
+		case 'active':
+			return 'Aktiv';
+		case 'archived':
+			return 'Arkiverad';
+	}
+};
+
 export const usersTable = table('users', {
 	id: t.uuid('id').primaryKey().defaultRandom(),
 	name: t.text('name').notNull()
