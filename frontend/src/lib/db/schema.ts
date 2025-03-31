@@ -1,6 +1,7 @@
 import { pgEnum, pgTable as table, primaryKey } from 'drizzle-orm/pg-core';
 import { relations, type InferSelectModel } from 'drizzle-orm';
 import * as t from 'drizzle-orm/pg-core';
+import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 
 export const taskStatusEnum = pgEnum('task_status', ['active', 'archived']);
 
@@ -10,11 +11,11 @@ export const usersTable = table('users', {
 });
 
 export const tasksTable = table('tasks', {
-	id: t.uuid('id').primaryKey().defaultRandom(),
+	id: t.uuid('id').primaryKey().defaultRandom().notNull(),
 	name: t.text('name').notNull(),
-	activity: t.text('activity').notNull(),
-	status: taskStatusEnum('status').notNull(),
-	created: t.timestamp('created').notNull()
+	activity: t.text('activity'),
+	status: taskStatusEnum('status').notNull().default('active'),
+	created: t.timestamp('created').notNull().defaultNow()
 });
 
 export const tasksRelations = relations(tasksTable, ({ many }) => ({
@@ -51,6 +52,11 @@ export const reportedTimesTable = table('reported_times', {
 	time: t.integer('time').notNull(),
 	taskId: t.uuid('task_id').references(() => tasksTable.id)
 });
+
+export const taskInsertSchema = createInsertSchema(tasksTable);
+export const taskUpdateSchema = createInsertSchema(tasksTable);
+
+export const userSelectSchema = createSelectSchema(usersTable);
 
 export type User = InferSelectModel<typeof usersTable>;
 export type Task = InferSelectModel<typeof tasksTable>;
