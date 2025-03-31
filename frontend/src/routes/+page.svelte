@@ -101,10 +101,6 @@
 	let taskIds = $derived(tasks.map((task) => task.id));
 </script>
 
-<svelte:head>
-	<script type="module" src="https://unpkg.com/cally"></script>
-</svelte:head>
-
 <!-- Header -->
 <h1 class="text-2xl">{dateSpan}</h1>
 
@@ -138,7 +134,7 @@
 			</div>
 		</div>
 	</div>
-	<div class="z-21 relative flex items-center gap-2">
+	<div class="relative z-21 flex items-center gap-2">
 		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående månad">
 			<button class="btn btn-square">
 				<ArrowLeft size="16" />
@@ -155,7 +151,7 @@
 			</button>
 		</div>
 		{#if isCalendarOpen}
-			<div class="absolute right-0 top-10 justify-center" bind:this={monthPicker}></div>
+			<div class="absolute top-10 right-0 justify-center" bind:this={monthPicker}></div>
 		{/if}
 	</div>
 </div>
