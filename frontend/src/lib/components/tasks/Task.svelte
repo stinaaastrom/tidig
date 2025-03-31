@@ -9,10 +9,6 @@
 	}
 
 	let { task }: Props = $props();
-
-	let users = Array(11).fill(
-		'https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp'
-	);
 </script>
 
 <div class="bg-base-200 card card-border flex max-w-lg flex-col gap-2 p-4">
@@ -27,7 +23,7 @@
 	<div class="flex items-center justify-between">
 		<p class="text-md">Medlemmar: {task.members.length}</p>
 		<!-- showprofile photos -->
-		<MemberGroup avatars={users} />
+		<MemberGroup users={task.members.map((member) => member.user)} />
 	</div>
 	<div>
 		<div class="flex items-center justify-between">

@@ -1,19 +1,26 @@
 <script lang="ts">
-	let { avatars }: { avatars: string[] } = $props();
+	import type { User } from '$lib/db/schema';
+	import { getColor, getInitials } from './placeholderUser';
+
+	type Props = {
+		users: User[];
+	};
+
+	let { users }: Props = $props();
 </script>
 
 <div class="avatar-group -space-x-4">
-	{#each avatars.slice(0, 3) as avatar, i (i)}
-		<div class="avatar">
-			<div class="w-8">
-				<img src={avatar} alt="Avatar" />
+	{#each users.slice(0, users.length <= 4 ? 4 : 3) as user (user.id)}
+		<div class="avatar avatar-placeholder">
+			<div class="{getColor(user)} w-8 rounded-full">
+				<span class="text-xs">{getInitials(user)}</span>
 			</div>
 		</div>
 	{/each}
-	{#if avatars.length > 3}
+	{#if users.length > 4}
 		<div class="avatar avatar-placeholder">
-			<div class="bg-neutral text-neutral-content flex w-8 items-center justify-center">
-				<span>+{avatars.length - 3}</span>
+			<div class="bg-neutral text-neutral-content w-8 text-sm">
+				<span>+{users.length - 3}</span>
 			</div>
 		</div>
 	{/if}

@@ -5,7 +5,7 @@
 	import { zod } from 'sveltekit-superforms/adapters';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { getEmail, getColor, getInitials } from './placeholderUser';
+	import { getEmail, getColor, getInitials } from '$lib/components/tasks/placeholderUser';
 
 	import SearchBox from './SearchBox.svelte';
 
