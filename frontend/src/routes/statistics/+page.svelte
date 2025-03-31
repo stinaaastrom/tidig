@@ -2,8 +2,10 @@
 	import { ArrowRight, ArrowLeft, Calendar } from 'phosphor-svelte';
 	import { Chart, registerables }  from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
+	import ChartAnnotation from 'chartjs-plugin-annotation';
 
-	Chart.register(...registerables, ChartDataLabels);  // Registrera plugins
+	Chart.register(...registerables, ChartAnnotation);  // Registrera plugins
+	
 
 
 	let isCalendarOpen = $state(false);
@@ -18,7 +20,8 @@
 	let employmentRate = $state();
 
 	let canvas = $state() as HTMLCanvasElement;
-
+	
+	
 	$effect(() => {
 		new Chart(canvas, {
 			type: 'bar',
@@ -32,6 +35,7 @@
 						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(), 
                     	borderWidth: 1, 
                     	borderRadius: 6,
+						
 
 					}
 				]
@@ -43,7 +47,7 @@
 					x: {  
 						grid: {
 							display: false,  // remove vertical background lines
-						}
+						},
 					},
 					y:{
 					grid: {
@@ -52,6 +56,7 @@
 					ticks: {
                         display: false,  // Hide labels on y-axis
                     }
+					
 				}
 				
 			},
@@ -74,12 +79,14 @@
                     }  
                 },
 				
-				}
+				},
 			},
-        plugins: [ChartDataLabels]  
+        plugins: [ChartDataLabels, ChartAnnotation]  
 		});
 	});
+	
 
+	
 	function nextYear() {
 		year = year + 1;
 
@@ -166,4 +173,14 @@
 
 <div class="relative z-11 flex h-96 w-full items-center justify-center">
 	<canvas bind:this={canvas} bind:this={canvas} class="h-full w-full"></canvas>
+</div>
+<div>
+	<div class="flex items-center justify-between">
+	<h2 class="font font-bold">Antal arbetade timmar:</h2>
+	<h3>280</h3>
+	</div>
+	<div class="flex items-center justify-between">
+	<h2 class="font font-bold">Flextid:</h2>
+	<h3>80</h3>
+	</div>
 </div>
