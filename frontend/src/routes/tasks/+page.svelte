@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { taskStatusSwedish } from '$lib/db/schema';
 	import { Plus } from 'phosphor-svelte';
 	import Task from '$lib/components/tasks/Task.svelte';
 	import type { PageProps } from './$types';
@@ -21,11 +22,11 @@
 </div>
 
 <div class="hidden overflow-x-auto sm:block">
-	<table class="table text-center">
+	<table class="table">
 		<!-- head -->
 		<thead>
 			<tr>
-				<th class="text-start">Namn</th>
+				<th>Namn</th>
 				<th>Aktivitet</th>
 				<th>Status</th>
 				<th>Start</th>
@@ -39,15 +40,15 @@
 				<tr class="hover:bg-base-200 min-h-16">
 					<td class="text-start font-bold">{task.name}</td>
 					<td>{task.activity}</td>
-					<td>{task.status}</td>
+					<td>{taskStatusSwedish(task.status)}</td>
 					<td>{task.created.toISOString().split('T')[0]}</td>
 					<td>
-						<a href="/tasks/{task.id}?tab=members" class="flex w-full justify-center">
+						<a href="/tasks/{task.id}?tab=members" class="flex w-full">
 							<MemberGroup users={task.members.map((member) => member.user)} />
 						</a>
 					</td>
 					<td>
-						<div class="flex justify-end">
+						<div class="flex">
 							<a href={`/tasks/${task.id}`} class="btn btn-primary btn-sm"> Redigera </a>
 						</div>
 					</td>

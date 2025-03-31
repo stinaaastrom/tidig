@@ -1,5 +1,10 @@
 <script lang="ts">
-	import { taskInsertSchema, taskStatusEnum, taskUpdateSchema } from '$lib/db/schema';
+	import {
+		taskInsertSchema,
+		taskStatusEnum,
+		taskUpdateSchema,
+		taskStatusSwedish
+	} from '$lib/db/schema';
 	import { ArrowLeft, WarningCircle, X } from 'phosphor-svelte';
 	import { dateProxy, superForm } from 'sveltekit-superforms';
 	import { zod } from 'sveltekit-superforms/adapters';
@@ -130,10 +135,10 @@
 			{#if data.existingTask}
 				<fieldset class="fieldset">
 					<legend class="fieldset-legend">Status</legend>
-					<select bind:value={$form.status} class="select w-full capitalize">
+					<select name="status" bind:value={$form.status} class="select w-full capitalize">
 						<option disabled selected>Välj status</option>
 						{#each taskStatusEnum.enumValues as status (status)}
-							<option value={status}>{status}</option>
+							<option value={status}>{taskStatusSwedish(status)}</option>
 						{/each}
 					</select>
 				</fieldset>
