@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { ArrowRight, ArrowLeft, Calendar } from 'phosphor-svelte';
-	import Chart from 'chart.js/auto';
+	import { Chart, registerables }  from 'chart.js/auto';
+	import ChartDataLabels from 'chartjs-plugin-datalabels';
+
+	Chart.register(...registerables, ChartDataLabels);  // Registrera plugins
+
 
 	let isCalendarOpen = $state(false);
 	function toggleCalendar() {
@@ -19,18 +23,60 @@
 		new Chart(canvas, {
 			type: 'bar',
 			data: {
-				labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'],
+				labels: ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'],
 				datasets: [
 					{
-						label: '# of Votes',
-						data: [12, 19, 3, 5, 2, 3],
-						borderWidth: 1
+						label: 'Arbetade timmar',
+						data: [12, 19,11, 34, 30, 27,40, 45, 35, 26, 17, 23, 42],
+						backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
+						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(), 
+                    	borderWidth: 1, 
+                    	borderRadius: 6,
+
 					}
 				]
 			},
 			options: {
-				indexAxis: 'y'
-			}
+            indexAxis: 'y', 
+            responsive: true,
+			scales: {
+					x: {  
+						grid: {
+							display: false,  // remove vertical background lines
+						}
+					},
+					y:{
+					grid: {
+						display: false, // remove horizontal background lines
+					},
+					ticks: {
+                        display: false,  // Hide labels on y-axis
+                    }
+				}
+				
+			},
+            plugins: {
+                legend: { display: false },  
+                datalabels: {  
+				anchor: 'start', 
+				align: 'start',  
+                font: { 
+					family: 'korolev',
+					weight: 'bold',
+					size: 12,
+					},
+				formatter: (value, context) => {
+					// Return month name to a corresponding value or empty string if the value does not have a matching month
+					return context.chart.data.labels && context.chart.data.labels[context.dataIndex]
+                            ? context.chart.data.labels[context.dataIndex]
+                            : ''; 
+							
+                    }  
+                },
+				
+				}
+			},
+        plugins: [ChartDataLabels]  
 		});
 	});
 
