@@ -15,22 +15,28 @@
 		Star
 	} from 'phosphor-svelte';
 	import type { PageProps } from './$types';
+	import AirDatepicker from 'air-datepicker';
+	import 'air-datepicker/air-datepicker.css';
+	import localeEn from 'air-datepicker/locale/en';
+	import { onMount, tick } from 'svelte';
+
 	//import { PersistedState } from 'runed';
 
 	let { data }: PageProps = $props();
 	// const favorites = new PersistedState('favorites', []);
 
+	type Task = (typeof data.tasks)[number];
+
 	let favorites = $state([]) as typeof data.tasks;
-
-	function toggleFavorite(task: (typeof data.tasks)[number]) {
-		if (favorites.includes(task)) {
-			favorites = favorites.filter((t) => t !== task);
-		} else {
-			favorites.push(task);
-		}
-	}
-
 	let favoriteIds = $derived(favorites.map((task) => task.id));
+
+	function sortByFavorites(a: Task, b: Task) {
+		const aIsFavorite = favoriteIds.includes(a.id);
+		const bIsFavorite = favoriteIds.includes(b.id);
+		if (aIsFavorite && !bIsFavorite) return -1;
+		if (!aIsFavorite && bIsFavorite) return 1;
+		return a.name.localeCompare(b.name);
+	}
 
 	let optionSelect = $state() as (typeof data.tasks)[number];
 	let editMode = $state(false);
@@ -40,9 +46,19 @@
 		isDropdownOpen = !isDropdownOpen;
 	}
 
+	let monthPicker = $state() as HTMLElement;
+
 	let isCalendarOpen = $state(false);
-	function toggleCalendar() {
+
+	async function toggleCalendar() {
 		isCalendarOpen = !isCalendarOpen;
+		await tick();
+		new AirDatepicker(monthPicker, {
+			view: 'months',
+			minView: 'months',
+			dateFormat: 'MMMM yyyy',
+			locale: localeEn
+		});
 	}
 
 	let dateSpan = '27 Jan 2025 - 02 Feb 2025';
@@ -139,25 +155,7 @@
 			</button>
 		</div>
 		{#if isCalendarOpen}
-			<calendar-date
-				class="cally bg-base-100 border-base-300 rounded-box z-19 absolute left-1/2 top-10 -translate-x-1/2 border shadow-lg"
-			>
-				<svg
-					aria-label="Previous"
-					class="size-4 fill-current"
-					slot="previous"
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"><path fill="currentColor" d="M15.75 19.5 8.25 12l7.5-7.5"></path></svg
-				>
-				<svg
-					aria-label="Next"
-					class="size-4 fill-current"
-					slot="next"
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"><path fill="currentColor" d="m8.25 4.5 7.5 7.5-7.5 7.5"></path></svg
-				>
-				<calendar-month></calendar-month>
-			</calendar-date>
+			<div class="absolute right-0 top-10 justify-center" bind:this={monthPicker}></div>
 		{/if}
 	</div>
 </div>
@@ -189,9 +187,14 @@
 							</select>
 						{/if}
 					</th>
-					{#each tasks as task (task.id)}
-						<td class="text-center">
+					{#each tasks.toSorted(sortByFavorites) as task (task.id)}
+						<td class="justify-center text-center">
 							{task.name}
+							{#if favoriteIds.includes(task.id)}
+								<div class="tooltip tooltip-bottom" data-tip="Favoriserad">
+									<Star class="swap-on fill-warning" size="12" weight="fill" />
+								</div>
+							{/if}
 							<div>
 								{#if editMode}
 									<div class="tooltip tooltip-bottom z-22" data-tip="Ta bort">
@@ -211,8 +214,8 @@
 										data-tip={favoriteIds.includes(task.id) ? 'Avfavorisera' : 'Favorisera'}
 									>
 										<label class="swap btn btn-square btn-sm">
-											<input type="checkbox" onclick={() => toggleFavorite(task)} />
-											<Star class="swap-on fill-warning" size="16" weight="fill" />
+											<input type="checkbox" bind:group={favorites} value={task} />
+											<Star class="swap-on fill-warning " size="16" weight="fill" />
 											<Star class="swap-off" size="16" />
 										</label>
 									</div>
