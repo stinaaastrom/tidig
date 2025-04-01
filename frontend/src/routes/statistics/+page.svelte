@@ -3,6 +3,7 @@
 	import { Chart, registerables}  from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import ChartAnnotation from 'chartjs-plugin-annotation';
+    import { onMount } from 'svelte';
 
 	Chart.register(...registerables, ChartAnnotation);  // Registrera plugins
 	
@@ -15,12 +16,12 @@
 
 	const today = new Date();
 	let year = $state(today.getFullYear());
-	let task = $state();
-	let person = $state();
-	let employmentRate = $state();
+	let task = $state(); // chosen task
+	let person = $state(); // chosen person
+	let employmentRate = $state(0.9); // values from 0.0 to 1.0
 
-	let canvas = $state() as HTMLCanvasElement;
-	
+	let canvas = $state() as HTMLCanvasElement; // HTML element	
+	let barChart: Chart | null = null; // chart starts with null-value
 	function drawExtraLine(context) {
 		const ctx = context.chart.ctx;
 		const width = context.chart.canvas.width;
@@ -37,20 +38,24 @@
 		ctx.restore();
 		return true;
 		}
-	
+
 	$effect(() => {
-		new Chart(canvas, {
+        if (barChart) {
+            // canvas can only hold one chart at a time
+            barChart.destroy();
+        }
+        barChart = new Chart(canvas, {
 			type: 'bar',
 			data: {
 				labels: ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'],
 				datasets: [
 					{
 						label: 'Arbetade timmar',
-						data: [12, 19,11, 34, 30, 27,40, 45, 35, 26, 17, 23],
+						data: [12, 19, 11, 34, 30, 27, 40, 45, 35, 26, 17, 23],
 						backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
 						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(), 
                     	borderWidth: 1, 
-                    	borderRadius: 8,
+                    	borderRadius: 15,
 					}
 				]
 			},
@@ -64,12 +69,12 @@
 				}
 			},
 			scales: {
-					
 					x: {  
 						grid: {
 							display: false,  // remove vertical background lines
 						},
 						beginAtZero:true,
+
 					},
 					y:{
 						
@@ -78,7 +83,6 @@
 						},
 						ticks: {
 							display: false,  // Hide labels on y-axis
-
 						},
 						beginAtZero:true,
 				}
@@ -97,8 +101,7 @@
 					},
 				labels:{
 					title:{
-						
-						color: 'black',
+						color: getComputedStyle(document.documentElement).getPropertyValue('--color-primary-content').trim(),
 						font:{
 							weight: 'bold',
 							family: 'korolev',
@@ -107,19 +110,19 @@
 						align: 'right',  
 						clamp:true,
 						formatter: (value, context) => {
-							// Return month name to a corresponding value or empty string if the value does not have a matching month
+							// Return month name
 							if (context.chart.data.labels === undefined){
 								return '';
-							}else{
+							} else {
 								return context.chart.data.labels[context.dataIndex]; 
-							}
-							
+							}	
                     	}
 					},
 					value: {
 						anchor: 'end', 
-						align: 'right',  
+						align: 'left',  
 						offset: 5,
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--color-primary-content').trim(),
 						formatter: function(value){
 							return value + " h";
 						}
@@ -132,8 +135,8 @@
 					annotations: {
 						line1: {
 						type: 'line',
-						xMin: 12,
-						xMax: 12,
+						xMin: employmentRate*40,
+						xMax: employmentRate*40,
 						beforeDraw: drawExtraLine,
 						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-600').trim(),
 						borderWidth: 2,
@@ -162,7 +165,7 @@
 	});
 	
 
-	
+    	// Watch for changes and update the chart
 	function nextYear() {
 		year = year + 1;
 
@@ -177,6 +180,10 @@
 		// update bar chart with previous year's data
 	}
 </script>
+
+<head>
+    <title class="text-2xl font-bold">Statistik</title>
+</head>
 
 <h1 class="text-2xl font-bold">Statistik</h1>
 <div class="relative z-31 flex items-center gap-4">
@@ -224,7 +231,9 @@
 			onchange={() => {
 				//tasks.unshift(optionSelect);
 				//isDropdownOpen = false;
+                console.log("employment rate: " + employmentRate);
 			}}
+            
 		>
 			<!-- Placeholders -->
 			<option value="1">100%</option>
