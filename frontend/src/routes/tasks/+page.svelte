@@ -2,19 +2,16 @@
 	import { Plus } from 'phosphor-svelte';
 	import TaskCard from '../../lib/components/tasks/TaskCard.svelte';
 	import TaskRow from '../../lib/components/tasks/TaskRow.svelte';
+	import Pagination from '$lib/components/tasks/Pagination.svelte';
 	import type { PageProps } from './$types';
 	import { browser } from '$app/environment';
 
 	let { data }: PageProps = $props();
+	let sortParam = $state('');
 
-	let pageSize = 10;
-	let totalItems = data.tasks.length;
-	let totalPages = Math.ceil(totalItems / pageSize);
-	let currentPage = $state(1);
 	if (browser) {
-		let url = new URL(window.location.href);
-		const skip = Number(url.searchParams.get('skip')) || 0;
-		currentPage = Math.floor(skip / pageSize); // Will be 0 if skip is 0
+		const url = new URL(window.location.href);
+		sortParam = url.searchParams.get('sort') || '';
 	}
 </script>
 
@@ -31,57 +28,43 @@
 	{#each data.tasks as task (task.id)}
 		<TaskCard {task} />
 	{/each}
-	<div class="pagination">
-		{#each Array(totalPages) as _, idx}
-			<a
-				href="/tasks?limit={pageSize}&skip={pageSize * idx}"
-				class={currentPage === idx ? 'btn btn-primary' : 'btn btn-ghost'}
-			>
-				{idx + 1}
-			</a>
-		{/each}
-	</div>
+
+	<!-- Pagination for small screens -->
+	<Pagination {sortParam} {data} />
 </div>
 
 <!-- Big screen -->
 <div class="hidden overflow-x-auto text-center sm:block">
-	<table class="table text-left">
+	<table class="table-zebra table table-fixed text-left">
 		<!-- head -->
 		<thead>
 			<tr>
-				<th>
-					<a href="/tasks?sort=name"> Namn </a>
+				<th class="w-1/4">
+					<a href="/tasks?sort=name&limit={data.pagination.limit}&skip=0"> Namn </a>
 				</th>
 				<th>
-					<a href="/tasks?sort=activity"> Aktivitet </a>
+					<a href="/tasks?sort=activity&limit={data.pagination.limit}&skip=0"> Aktivitet </a>
 				</th>
 				<th>
-					<a href="/tasks?sort=status"> Status </a>
+					<a href="/tasks?sort=status&limit={data.pagination.limit}&skip=0"> Status </a>
 				</th>
 				<th>
-					<a href="/tasks?sort=start"> Start </a>
+					<a href="/tasks?sort=start&limit={data.pagination.limit}&skip=0"> Start </a>
 				</th>
 				<th>
-					<a href="/tasks?sort=members"> Medlemmar </a>
+					<a href="/tasks?sort=members&limit={data.pagination.limit}&skip=0"> Medlemmar </a>
 				</th>
 				<th></th>
 			</tr>
 		</thead>
+		<!-- body -->
 		<tbody>
-			<!-- row 1 -->
 			{#each data.tasks as task (task.id)}
 				<TaskRow {task} />
 			{/each}
 		</tbody>
 	</table>
-	<div class="pagination">
-		{#each Array(totalPages) as _, idx}
-			<a
-				href="/tasks?limit={pageSize}&skip={pageSize * idx}"
-				class={currentPage === idx ? 'btn btn-primary' : 'btn btn-ghost'}
-			>
-				{idx + 1}
-			</a>
-		{/each}
-	</div>
+
+	<!-- Pagination for big screens -->
+	<Pagination {sortParam} {data} />
 </div>

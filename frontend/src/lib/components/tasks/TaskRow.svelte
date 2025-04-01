@@ -11,7 +11,7 @@
 	let { task }: Props = $props();
 </script>
 
-<tr class="hover:bg-base-200 min-h-16">
+<tr class="hover:bg-base-200 h-16">
 	<td class="text-start font-bold">{task.name}</td>
 	<td>{task.activity}</td>
 	<td>{task.status}</td>
