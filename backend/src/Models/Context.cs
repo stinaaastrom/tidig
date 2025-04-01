@@ -58,6 +58,15 @@ namespace backend.src.Models
 		public int minutes { get; set; }
 	}
 
+	public class Assigned
+	{
+		[Key, ForeignKey("User")]
+		public required int UserId { get; set; }
+
+		[Key, ForeignKey("Assignment")]
+		public required int AssignmentId { get; set; }
+	}
+
 	public class Favourites
 	{
 		[Key, ForeignKey("User")]

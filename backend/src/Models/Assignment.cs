@@ -21,7 +21,6 @@ namespace backend.src.Models
 
 	public class AssignmentView
 	{
-		public required string GroupId { get; set; }
 		public required string Activity { get; set; }
 		public required string Name { get; set; }
 		public required string[] Members { get; set; }
@@ -29,17 +28,11 @@ namespace backend.src.Models
 		public DateTime? EndDate { get; set; }
 	}
 
-	public class AssignmentFetch
-	{
-		public required string GroupId { get; set; }
-	}
-
 	public class Assignment
 	{
 		[Key]
 		[DatabaseGenerated(DatabaseGeneratedOption.Identity)] //TODO: Fix required properties for activity, name, startdate
 		public int Id { get; set; } // FIXME: this need to be auto-incrementing!
-		public required string GroupId { get; set; }
 		public required string Activity { get; set; }
 		public required string Name { get; set; }
 		public required DateTime StartDate { get; set; } // What data type for date?
