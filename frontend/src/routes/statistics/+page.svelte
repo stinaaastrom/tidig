@@ -30,25 +30,25 @@
 				datasets: [
 					{
 						label: 'Arbetade timmar',
-						data: [12, 19,11, 34, 30, 27,40, 45, 35, 26, 17, 23, 42],
+						data: [12, 19,11, 34, 30, 27,40, 45, 35, 26, 17, 23],
 						backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
 						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(), 
                     	borderWidth: 1, 
                     	borderRadius: 6,
-						
-
 					}
 				]
 			},
 			options: {
+			aspectRatio:0.95,
 			responsive: true,
             indexAxis: 'y', 
 			scales: {
+					
 					x: {  
-
 						grid: {
 							display: false,  // remove vertical background lines
 						},
+						beginAtZero:true,
 					},
 					y:{
 						
@@ -57,28 +57,51 @@
 						},
 						ticks: {
 							display: false,  // Hide labels on y-axis
-						}
-					
+
+						},
+						beginAtZero:true,
 				}
 				
 			},
             plugins: {
-                legend: { display: false },  
-                datalabels: {  
-				anchor: 'start', 
-				align: 'start',  
+                legend: { 
+					display: false
+				},  
+                datalabels: { 
+				
                 font: { 
 					family: 'korolev',
 					weight: 'bold',
 					size: 12,
 					},
-				formatter: (value, context) => {
-					// Return month name to a corresponding value or empty string if the value does not have a matching month
-					return context.chart.data.labels && context.chart.data.labels[context.dataIndex]
-                            ? context.chart.data.labels[context.dataIndex]
-                            : ''; 
+				labels:{
+					title:{
+						color: 'black',
+						font:{
+							weight: 'bold',
+						},
+						anchor: 'start', 
+						align: 'left',  
+						clamp:true,
+						formatter: (value, context) => {
+							// Return month name to a corresponding value or empty string if the value does not have a matching month
+							if (context.chart.data.labels === undefined){
+								return '';
+							}else{
+								return context.chart.data.labels[context.dataIndex]; 
+							}
 							
-                    }  
+                    	}
+					},
+					value: {
+						anchor: 'start', 
+						align: 'right',  
+						offset: 5,
+						formatter: function(value){
+							return value + " h";
+						}
+					},
+				}
                 },
 		
 				annotation: {
@@ -193,11 +216,11 @@
 </div>
 
 <div class="flex items-center justify-between flex-col w-full">
-<div class="relative z-11 flex h-96 w-full items-center justify-center">
-	<canvas bind:this={canvas} bind:this={canvas} class="h-full w-full"></canvas>
+<div class="chart-container relative z-11 flex w-full items-center justify-center">
+	<canvas bind:this={canvas} bind:this={canvas}></canvas>
 </div>
-<div class="w-full">
-	<div class="flex items-center justify-between w-full">
+<div class="w-full p-1">
+	<div class="flex items-center justify-between w-full p.">
 	<h2 class="font font-bold">Antal arbetade timmar:</h2>
 	<h3>280</h3>
 	</div>
