@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, ArrowLeft, Calendar } from 'phosphor-svelte';
-	import { Chart, registerables }  from 'chart.js/auto';
+	import { Chart, registerables}  from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import ChartAnnotation from 'chartjs-plugin-annotation';
 
@@ -21,6 +21,22 @@
 
 	let canvas = $state() as HTMLCanvasElement;
 	
+	function drawExtraLine(context) {
+		const ctx = context.chart.ctx;
+		const width = context.chart.canvas.width;
+		const {x, y, x2, y2, options} = context.element;
+		ctx.save();
+		ctx.lineWidth = options.borderWidth;
+		ctx.strokeStyle = options.borderColor;
+		ctx.lineDashOffset = options.borderDashOffset;
+		ctx.beginPath();
+
+		ctx.moveTo(x, y);
+		ctx.lineTo(x , y+50);
+		ctx.stroke();
+		ctx.restore();
+		return true;
+		}
 	
 	$effect(() => {
 		new Chart(canvas, {
@@ -34,7 +50,7 @@
 						backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
 						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(), 
                     	borderWidth: 1, 
-                    	borderRadius: 6,
+                    	borderRadius: 8,
 					}
 				]
 			},
@@ -42,6 +58,11 @@
 			aspectRatio:0.95,
 			responsive: true,
             indexAxis: 'y', 
+			layout:{
+				padding:{
+					bottom: 70,
+				}
+			},
 			scales: {
 					
 					x: {  
@@ -76,12 +97,14 @@
 					},
 				labels:{
 					title:{
+						
 						color: 'black',
 						font:{
 							weight: 'bold',
+							family: 'korolev',
 						},
 						anchor: 'start', 
-						align: 'left',  
+						align: 'right',  
 						clamp:true,
 						formatter: (value, context) => {
 							// Return month name to a corresponding value or empty string if the value does not have a matching month
@@ -94,7 +117,7 @@
                     	}
 					},
 					value: {
-						anchor: 'start', 
+						anchor: 'end', 
 						align: 'right',  
 						offset: 5,
 						formatter: function(value){
@@ -105,21 +128,30 @@
                 },
 		
 				annotation: {
+					clip:false,
 					annotations: {
 						line1: {
 						type: 'line',
 						xMin: 12,
 						xMax: 12,
+						beforeDraw: drawExtraLine,
 						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-600').trim(),
 						borderWidth: 2,
 						label: {
 							content: 'Förväntad arbetstid',
 							display: true,
 							position: 'start', 
-							yAdjust: 10, 
+							yAdjust: 80, 
+							//backgroundColor:'transparent',
+							color: 'white',
+							font:{
+								family: 'korolev',
+								weight: 500,
+							},
 						},
 						
 						}
+						
 						}
 					}
 				
