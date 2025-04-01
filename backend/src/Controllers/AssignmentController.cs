@@ -8,6 +8,23 @@ namespace backend.src.Controllers
 	[Route("")]
 	public class AssignmentController(TrsDbContext db) : ControllerBase
 	{
+		[HttpPut("assignment")]
+		public ActionResult UpdateAssignment(AssignmentEdit assignmentEdit)
+		{
+			var assignment = db
+				.Assignments.Where(assignment => assignment.GroupId == assignmentEdit.GroupId)
+				.Single();
+
+			assignment.Activity = assignmentEdit.Activity ?? assignment.Activity;
+			assignment.Name = assignmentEdit.Name ?? assignment.Name;
+			assignment.StartDate = assignmentEdit.StartDate ?? assignment.StartDate;
+			assignment.EndDate = assignmentEdit.EndDate ?? assignment.EndDate;
+
+			db.SaveChanges();
+
+			return Ok();
+		}
+
 		[HttpPost("assignment")]
 		public ActionResult CreateAssignment(AssignmentCreation assignmentCreation)
 		{
