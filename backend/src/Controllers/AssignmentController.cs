@@ -5,7 +5,6 @@ namespace backend.src.Controllers
 	using Models;
 
 	[ApiController]
-	[Route("")]
 	public class AssignmentController(TrsDbContext db) : ControllerBase
 	{
 		// [HttpPut("assignment")]
@@ -25,9 +24,16 @@ namespace backend.src.Controllers
 		// 	return Ok();
 		// }
 
+		/*
+		Get all users with LIU_ID "samak" or "axebe", put them into Users of the new assignment.
+		*/
 		[HttpPost("assignment")]
 		public ActionResult CreateAssignment(AssignmentCreation assignmentCreation)
 		{
+			var matchedUsers = db
+				.Users.Where(user => user.LiU_ID == "samak" || user.LiU_ID == "axebe")
+				.ToList();
+
 			db.Assignments.Add(
 				new Assignment
 				{
@@ -35,6 +41,7 @@ namespace backend.src.Controllers
 					// GroupId = "test-blabla",
 					Activity = assignmentCreation.Activity,
 					StartDate = assignmentCreation.StartDate ?? DateTime.Today,
+					Users = matchedUsers,
 				}
 			);
 			db.SaveChanges();

@@ -91,6 +91,9 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("LiU_ID")
+                        .IsUnique();
+
                     b.ToTable("Users");
                 });
 

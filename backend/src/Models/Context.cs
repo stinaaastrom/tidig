@@ -36,10 +36,12 @@ namespace backend.src.Models
 		public int? Value { get; set; }
 	}
 
+	[Index(nameof(LiU_ID), IsUnique = true)]
 	public class User
 	{
 		[Key]
-		public required int Id { get; set; }
+		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+		public int Id { get; set; }
 
 		// Unique
 		public required string LiU_ID { get; set; }
