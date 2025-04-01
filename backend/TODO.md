@@ -1,0 +1,4 @@
+- [ ] Admin/tidsredovisare behörighet på API-nivå eller på frontend?
+    - Olika sidor för admin/icke ?
+- [ ] Första inlogg, måste skapa User !
+- [ ] Ge möjlighet för admin att importera hela (säkerhets)grupper (låg prioritet)
