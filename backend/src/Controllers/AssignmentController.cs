@@ -7,38 +7,36 @@ namespace backend.src.Controllers
 	[ApiController]
 	public class AssignmentController(TrsDbContext db) : ControllerBase
 	{
-		// [HttpPut("assignment")]
-		// public ActionResult UpdateAssignment(AssignmentEdit assignmentEdit)
-		// {
-		// 	// var assignment = db
-		// 	// 	.Assignments.Where(assignment => assignment.GroupId == assignmentEdit.GroupId)
-		// 	// 	.Single();
+		[HttpPut("assignment")]
+		public ActionResult UpdateAssignment(AssignmentEdit assignmentEdit)
+		{
+			var assignment = db
+				.Assignments.Where(assignment => assignment.Id == assignmentEdit.AssignmentId)
+				.Single();
 
-		// 	assignment.Activity = assignmentEdit.Activity ?? assignment.Activity;
-		// 	assignment.Name = assignmentEdit.Name ?? assignment.Name;
-		// 	assignment.StartDate = assignmentEdit.StartDate ?? assignment.StartDate;
-		// 	assignment.EndDate = assignmentEdit.EndDate ?? assignment.EndDate;
+			if (assignmentEdit.Activity != null)
+				assignment.Activity = assignmentEdit.Activity;
+			if (assignmentEdit.Name != null)
+				assignment.Name = assignmentEdit.Name;
+			if (assignmentEdit.StartDate != null)
+				assignment.StartDate = (DateTime)assignmentEdit.StartDate;
 
-		// 	db.SaveChanges();
+			db.SaveChanges();
 
-		// 	return Ok();
-		// }
+			return Ok();
+		}
 
-		/*
-		Get all users with LIU_ID "samak" or "axebe", put them into Users of the new assignment.
-		*/
 		[HttpPost("assignment")]
 		public ActionResult CreateAssignment(AssignmentCreation assignmentCreation)
 		{
-			var matchedUsers = db
-				.Users.Where(user => user.LiU_ID == "samak" || user.LiU_ID == "axebe")
-				.ToList();
+			var liuIds = assignmentCreation.LiuIds ?? [];
+
+			var matchedUsers = db.Users.Where(user => liuIds.Contains(user.LiU_ID)).ToList();
 
 			db.Assignments.Add(
 				new Assignment
 				{
 					Name = assignmentCreation.Name,
-					// GroupId = "test-blabla",
 					Activity = assignmentCreation.Activity,
 					StartDate = assignmentCreation.StartDate ?? DateTime.Today,
 					Users = matchedUsers,

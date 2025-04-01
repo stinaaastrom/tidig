@@ -8,11 +8,12 @@ namespace backend.src.Models
 		public required string Activity { get; set; }
 		public required string Name { get; set; }
 		public DateTime? StartDate { get; set; }
+		public List<string>? LiuIds { get; set; }
 	}
 
 	public class AssignmentEdit
 	{
-		public required string AssignmentId { get; set; }
+		public required int AssignmentId { get; set; }
 		public string? Activity { get; set; }
 		public string? Name { get; set; }
 		public DateTime? StartDate { get; set; }
