@@ -14,6 +14,12 @@ namespace backend.src.Models
 
 		public DbSet<Log> Logs => Set<Log>();
 		public DbSet<Assignment> Assignments => Set<Assignment>();
+		public DbSet<User> Users => Set<User>();
+
+		protected override void OnModelCreating(ModelBuilder modelBuilder)
+		{
+			modelBuilder.Entity<User>().HasMany(u => u.Assignments).WithMany(a => a.Users);
+		}
 	}
 
 	// Entity model
@@ -39,6 +45,8 @@ namespace backend.src.Models
 		public required string LiU_ID { get; set; }
 		public string AccessToken { get; set; } = ""; // TODO: is this a hack???
 		public string RefreshToken { get; set; } = "";
+
+		public ICollection<Assignment> Assignments { get; set; }
 	}
 
 	public class TimeReport
@@ -56,15 +64,6 @@ namespace backend.src.Models
 		// TODO: ANVÄND `Duration` datatyp iställtet?
 		public int hours { get; set; }
 		public int minutes { get; set; }
-	}
-
-	public class Assigned
-	{
-		[Key, ForeignKey("User")]
-		public required int UserId { get; set; }
-
-		[Key, ForeignKey("Assignment")]
-		public required int AssignmentId { get; set; }
 	}
 
 	public class Favourites

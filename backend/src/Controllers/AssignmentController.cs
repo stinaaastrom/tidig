@@ -8,22 +8,22 @@ namespace backend.src.Controllers
 	[Route("")]
 	public class AssignmentController(TrsDbContext db) : ControllerBase
 	{
-		[HttpPut("assignment")]
-		public ActionResult UpdateAssignment(AssignmentEdit assignmentEdit)
-		{
-			var assignment = db
-				.Assignments.Where(assignment => assignment.GroupId == assignmentEdit.GroupId)
-				.Single();
+		// [HttpPut("assignment")]
+		// public ActionResult UpdateAssignment(AssignmentEdit assignmentEdit)
+		// {
+		// 	// var assignment = db
+		// 	// 	.Assignments.Where(assignment => assignment.GroupId == assignmentEdit.GroupId)
+		// 	// 	.Single();
 
-			assignment.Activity = assignmentEdit.Activity ?? assignment.Activity;
-			assignment.Name = assignmentEdit.Name ?? assignment.Name;
-			assignment.StartDate = assignmentEdit.StartDate ?? assignment.StartDate;
-			assignment.EndDate = assignmentEdit.EndDate ?? assignment.EndDate;
+		// 	assignment.Activity = assignmentEdit.Activity ?? assignment.Activity;
+		// 	assignment.Name = assignmentEdit.Name ?? assignment.Name;
+		// 	assignment.StartDate = assignmentEdit.StartDate ?? assignment.StartDate;
+		// 	assignment.EndDate = assignmentEdit.EndDate ?? assignment.EndDate;
 
-			db.SaveChanges();
+		// 	db.SaveChanges();
 
-			return Ok();
-		}
+		// 	return Ok();
+		// }
 
 		[HttpPost("assignment")]
 		public ActionResult CreateAssignment(AssignmentCreation assignmentCreation)
@@ -32,7 +32,7 @@ namespace backend.src.Controllers
 				new Assignment
 				{
 					Name = assignmentCreation.Name,
-					GroupId = "test-blabla",
+					// GroupId = "test-blabla",
 					Activity = assignmentCreation.Activity,
 					StartDate = assignmentCreation.StartDate ?? DateTime.Today,
 				}

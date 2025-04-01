@@ -12,7 +12,7 @@ namespace backend.src.Models
 
 	public class AssignmentEdit
 	{
-		public required string GroupId { get; set; }
+		public required string AssignmentId { get; set; }
 		public string? Activity { get; set; }
 		public string? Name { get; set; }
 		public DateTime? StartDate { get; set; }
@@ -37,5 +37,8 @@ namespace backend.src.Models
 		public required string Name { get; set; }
 		public required DateTime StartDate { get; set; } // What data type for date?
 		public DateTime? EndDate { get; set; }
+
+		// Navigation property to represent the many-to-many relationship
+		public ICollection<User> Users { get; set; }
 	}
 }
