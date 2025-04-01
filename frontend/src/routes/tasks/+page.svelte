@@ -14,7 +14,7 @@
 	if (browser) {
 		let url = new URL(window.location.href);
 		const skip = Number(url.searchParams.get('skip')) || 0;
-		currentPage = Math.floor(skip / pageSize) + 1;
+		currentPage = Math.floor(skip / pageSize); // Will be 0 if skip is 0
 	}
 </script>
 
@@ -35,7 +35,7 @@
 		{#each Array(totalPages) as _, idx}
 			<a
 				href="/tasks?limit={pageSize}&skip={pageSize * idx}"
-				class={currentPage === idx + 1 ? 'btn btn-primary' : 'btn btn-ghost'}
+				class={currentPage === idx ? 'btn btn-primary' : 'btn btn-ghost'}
 			>
 				{idx + 1}
 			</a>
@@ -78,7 +78,7 @@
 		{#each Array(totalPages) as _, idx}
 			<a
 				href="/tasks?limit={pageSize}&skip={pageSize * idx}"
-				class={currentPage === idx + 1 ? 'btn btn-primary' : 'btn btn-ghost'}
+				class={currentPage === idx ? 'btn btn-primary' : 'btn btn-ghost'}
 			>
 				{idx + 1}
 			</a>
