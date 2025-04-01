@@ -1,10 +1,21 @@
 <script lang="ts">
 	import { Plus } from 'phosphor-svelte';
-	import Task from '$lib/components/tasks/Task.svelte';
+	import TaskCard from '../../lib/components/tasks/TaskCard.svelte';
+	import TaskRow from '../../lib/components/tasks/TaskRow.svelte';
 	import type { PageProps } from './$types';
-	import MemberGroup from '$lib/components/tasks/MemberGroup.svelte';
+	import { browser } from '$app/environment';
 
 	let { data }: PageProps = $props();
+
+	let pageSize = 10;
+	let totalItems = data.tasks.length;
+	let totalPages = Math.ceil(totalItems / pageSize);
+	let currentPage = $state(1);
+	if (browser) {
+		let url = new URL(window.location.href);
+		const skip = Number(url.searchParams.get('skip')) || 0;
+		currentPage = Math.floor(skip / pageSize) + 1;
+	}
 </script>
 
 <h1 class="text-2xl font-bold">Uppgifter</h1>
@@ -14,13 +25,26 @@
 		<Plus size="24" />
 	</a>
 </div>
-<div class="flex flex-col gap-4 sm:hidden">
+
+<!-- Small screen -->
+<div class="flex flex-col gap-4 text-center sm:hidden">
 	{#each data.tasks as task (task.id)}
-		<Task {task} />
+		<TaskCard {task} />
 	{/each}
+	<div class="pagination">
+		{#each Array(totalPages) as _, idx}
+			<a
+				href="/tasks?limit={pageSize}&skip={pageSize * idx}"
+				class={currentPage === idx + 1 ? 'btn btn-primary' : 'btn btn-ghost'}
+			>
+				{idx + 1}
+			</a>
+		{/each}
+	</div>
 </div>
 
-<div class="hidden overflow-x-auto sm:block">
+<!-- Big screen -->
+<div class="hidden overflow-x-auto text-center sm:block">
 	<table class="table text-left">
 		<!-- head -->
 		<thead>
@@ -46,23 +70,18 @@
 		<tbody>
 			<!-- row 1 -->
 			{#each data.tasks as task (task.id)}
-				<tr class="hover:bg-base-200 min-h-16">
-					<td class="text-start font-bold">{task.name}</td>
-					<td>{task.activity}</td>
-					<td>{task.status}</td>
-					<td>{task.created.toISOString().split('T')[0]}</td>
-					<td>
-						<a href="/tasks/{task.id}?tab=members" class="flex w-full justify-left ">
-							<MemberGroup users={task.members.map((member) => member.user)} />
-						</a>
-					</td>
-					<td>
-						<div class="flex justify-end ">
-							<a href={`/tasks/${task.id}`} class="btn btn-primary btn-sm"> Redigera </a>
-						</div>
-					</td>
-				</tr>
+				<TaskRow {task} />
 			{/each}
 		</tbody>
 	</table>
+	<div class="pagination">
+		{#each Array(totalPages) as _, idx}
+			<a
+				href="/tasks?limit={pageSize}&skip={pageSize * idx}"
+				class={currentPage === idx + 1 ? 'btn btn-primary' : 'btn btn-ghost'}
+			>
+				{idx + 1}
+			</a>
+		{/each}
+	</div>
 </div>

@@ -5,7 +5,6 @@ import { asc } from 'drizzle-orm';
 
 export const load = async ({ url }) => {
 	const filter = url.searchParams.get('sort');
-	console.log(filter);
 	const tasks = (await db.query.tasksTable.findMany({
 		with: {
 			members: {
