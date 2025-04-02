@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { ArrowRight, ArrowLeft, Calendar } from 'phosphor-svelte';
+	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
 	import { Chart, registerables}  from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import ChartAnnotation from 'chartjs-plugin-annotation';
-    import { onMount } from 'svelte';
+	import type { PageProps } from '../$types';
 
 	Chart.register(...registerables, ChartAnnotation);  // Registrera plugins
 	
@@ -16,14 +16,19 @@
 
 	const today = new Date();
 	let year = $state(today.getFullYear());
-	let task = $state(); // chosen task
 	let person = $state(); // chosen person
 	let employmentRate = $state(0.9); // values from 0.0 to 1.0
 
-	let canvasVertical = $state() as HTMLCanvasElement; // HTML element	
-	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element	
-	let verticalChart: Chart | null = null; // chart starts with null-value
+	let { data }: PageProps = $props();
+	let selectedTask = $state() as (typeof data.tasks)[number];
+	let tasks: typeof data.tasks = $state([]);
+	let taskIds = $derived(tasks.map((task) => task.id));
 
+
+	let canvasVertical = $state() as HTMLCanvasElement; // HTML element	
+	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element
+
+	let verticalChart: Chart | null = null; // chart starts with null-value
 	let horizontalChart: Chart | null = null; // chart that is shown on desktop
 
 	let linePosX =  $state(0); //expected work line x-coordinate
@@ -304,6 +309,7 @@
 
 <h1 class="text-2xl font-bold">Statistik</h1>
 <div class="relative z-31 flex items-center gap-4">
+
 	<!-- Personer -->
 	<div class="flex flex-col gap-1">
 		<p class="font font-light">Personer</p>
@@ -326,19 +332,20 @@
 		<p class="font font-light">Uppgifter</p>
 		<select
 			class="select select-primary w-full justify-center"
-			bind:value={task}
+			bind:value={selectedTask}
 			onchange={() => {
-				//tasks.unshift(optionSelect);
-				//isDropdownOpen = false;
+				tasks.unshift(selectedTask);
 			}}
-		>
-			<!-- Placeholders -->
+		>	<option disabled selected>Uppgift</option>
+			{#each data.tasks as task (task.id)}
+				<option value={task}>{task.name}</option>
+			{/each}
+			<!-- Placeholders 
 			<option value="uppgift 1">uppgift 1</option>
 			<option value="uppgift 2">uppgift 2</option>
-			<option value="uppgift 3">uppgift 3</option>
+			<option value="uppgift 3">uppgift 3</option>-->
 		</select>
 	</div>
-
 	<!-- Arbetssättningsgrad -->
 	<div class="flex flex-col gap-1">
 		<p class="font font-light">Arbetssättningsgrad</p>
