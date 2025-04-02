@@ -1,5 +1,8 @@
+using System.Net;
 using backend.src.Models;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
 using NSwag;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +18,15 @@ if (builder.Environment.IsDevelopment())
 	});
 	builder.Services.AddEndpointsApiExplorer();
 }
+
+builder.Services.AddDistributedMemoryCache(); // Used by session middleware
+
+builder.Services.AddSession(options =>
+{
+	options.IdleTimeout = TimeSpan.FromMinutes(10);
+	options.Cookie.HttpOnly = true;
+	options.Cookie.IsEssential = true;
+});
 
 builder.Services.AddControllers();
 
@@ -35,5 +47,30 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+
+app.UseSession();
+
+app.Use(
+	async (context, next) =>
+	{
+		var userId = context.Session.GetString("userId");
+
+		// if (userId == null)
+		// {
+		// 	if (context.Request.Path != "/login")
+		// 	{
+
+		// 	}
+
+		// 	context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+		// 	Console.WriteLine("userId null");
+		// 	return;
+		// }
+
+		Console.WriteLine($"userid: {userId}");
+
+		await next(context);
+	}
+);
 
 app.Run();

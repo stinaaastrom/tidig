@@ -6,5 +6,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 			return type === 'font' || type === 'js' || type === 'css';
 		}
 	});
+
+	// console.log(event.request.headers);
+	fetch('http://localhost:5142/', {
+		headers: {
+			credentials: 'include',
+			Cookie: event.request.headers.get('Cookie') || ''
+		}
+	});
+
 	return response;
 };
