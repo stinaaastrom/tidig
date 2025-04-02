@@ -26,18 +26,27 @@
 
 	let horizontalChart: Chart | null = null; // chart that is shown on desktop
 
+	let linePosX =  $state(0); //expected work line x-coordinate
+	let linePosY =  $state(0); //expected work line y-coordinate
+
+	function getLinePosition(context){
+		// updates the variables that keep track of the position of the expected work line
+		const {x2, y2} = context.element;
+		linePosX = x2;
+		linePosY=y2;
+	}
+
 	function drawExtraLine(context) {
 		// Extends the line that shows expected work outside the diagram
 		const ctx = context.chart.ctx;
-		const width = context.chart.canvas.width;
-		const {x, y, x2, y2, options} = context.element;
+		const {x, y,options} = context.element;
 		ctx.save();
 		ctx.lineWidth = options.borderWidth;
 		ctx.strokeStyle = options.borderColor;
 		ctx.lineDashOffset = options.borderDashOffset;
 		ctx.beginPath();
 		
-		ctx.moveTo(x, y);
+		ctx.moveTo(x, y); // end point for annotation line
 		ctx.lineTo(x , y+50);
 		ctx.stroke();
 		ctx.restore();
@@ -58,7 +67,7 @@
 				datasets: [
 					{
 						label: 'Arbetade timmar',
-						data: [12, 19, 11, 34, 30, 27, 40, 45, 35, 26, 17, 23],
+						data: [12, 19, 11, 34, 30, 27, 40, 45, 35, 26, 17, 23], //TODO: update with real values
 						backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
 						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(), 
                     	borderWidth: 1, 
@@ -100,7 +109,6 @@
 					display: false
 				},  
                 datalabels: { 
-				
                 font: { 
 					family: 'korolev',
 					weight: 'bold',
@@ -151,8 +159,7 @@
 							content: 'Förväntad arbetstid',
 							display: true,
 							position: 'start', 
-							yAdjust: 80, 
-							//backgroundColor:'transparent',
+							yAdjust: 80, // place it below chart
 							color: 'white',
 							font:{
 								family: 'korolev',
@@ -192,15 +199,9 @@
 				]
 			},
 			options: {
-			//aspectRatio:1.4,
 			maintainAspectRatio: false,
 			responsive: true,
             indexAxis: 'x', 
-			layout:{
-				padding:{
-					//right: 120,
-				}
-			},
 			scales: {
 					x: {  
 						grid: {
@@ -208,7 +209,7 @@
 						},
 						beginAtZero:true,
 						ticks:{
-							color: getComputedStyle(document.documentElement).getPropertyValue('--color-primary-content').trim(),
+							color: 'black',
 							font:{
 								family: 'korolev',
 								weight: 500,
@@ -248,6 +249,7 @@
 		
 				annotation: {
 					clip:false,
+					beforeDraw: getLinePosition,
 					annotations: {
 						line1: {
 						type: 'line',
@@ -260,7 +262,6 @@
 							display: true,
 							position: 'end', 
 							xAdjust: 120, 
-							//backgroundColor:'transparent',
 							color: 'white',
 							font:{
 								family: 'korolev',
@@ -372,13 +373,20 @@
 	</div>
 </div>
 
-<div class="flex items-center justify-between flex-col w-full">
+<!--Barcharts-->
+<div class="flex items-center justify-between flex-col w-full overflow-visible">
 <div class="chart-container relative z-11 flex w-full items-center justify-center sm:hidden h-176">
 	<canvas bind:this={canvasVertical} bind:this={canvasVertical}></canvas>
 </div>
-<div class="chart-container relative z-11 flex w-full items-center justify-center hidden sm:block h-146 content-box pb-10">
+<div class="chart-container relative z-11 flex w-full items-center justify-center hidden sm:block h-146 content-box pb-10 ">
 	<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>
+	<div class="absolute flex justify-center text-nowrap" style="top: {linePosY -10}px; left: {linePosX + 10}px;">
+		<h2>Förväntad arbetstid</h2>
+	</div>
 </div>
+
+
+<!--Summary of work and flex hours-->
 <div class="w-full p-1">
 	<div class="flex items-center justify-between w-full p.">
 	<h2 class="font font-bold">Antal arbetade timmar:</h2>
