@@ -55,11 +55,11 @@ för att starta upp backenden. Den kommer starta på porten **5142**.
 
 ### Skapa en ny uppgift:
 ```sh
-curl http://localhost:5142/assignment --json '{"Activity":"42069","Name":"Superkoolt uppdrag", "StartDate":"2025-03-15"}'
+curl -X POST http://localhost:5142/task -H "Content-Type: application/json" -d '{"Activity":"42069","Name":"Superkoolt uppdrag", "StartDate":"2025-03-15"}'
 ```
 ### Lista alla uppgifter:
 ```sh
-curl http://localhost:5142/assignments
+curl http://localhost:5142/tasks
 ```
 
 

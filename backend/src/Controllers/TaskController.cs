@@ -2,7 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
-	using Models;
+    using System.Diagnostics;
+    using Models;
 
 	[ApiController]
 	public class TaskController(TrsDbContext db) : ControllerBase
@@ -46,10 +47,42 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("tasks")]
-		public ActionResult<List<Task>> GetTaskList()
+		public ActionResult<List<TaskView>> GetTaskList()
 		{
-			return Ok(db.Task.ToList());
+			List<TaskView> taskViews = new List<TaskView>();
+
+			foreach (Task task in db.Task.ToList())
+			{
+				var matchedUsers = db.User
+            		.Where(user => user.Task.Any(t => t.Id == task.Id))
+            		.Select(user => user.LiuId)
+            		.ToList();
+
+
+				TaskStatus status;
+				if (task.EndDate != null)
+				{
+					status = TaskStatus.archived;
+				}
+				else
+				{
+					status = TaskStatus.active;
+				}
+
+				TaskView taskView = new TaskView
+				{
+					Activity = task.Activity,
+					Name = task.Name,
+					Members = [.. matchedUsers],
+					Status = status // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived. 
+				};
+
+				taskViews.Add(taskView);
+			}
+
+			return Ok(taskViews);
 		}
+
 
 		[HttpGet("task/{id}")]
 		public ActionResult<Task> GetTask(int id)
