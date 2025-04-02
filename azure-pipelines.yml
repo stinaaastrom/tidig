@@ -21,9 +21,13 @@ steps:
   displayName: 'Install Node.js'
 
 - script: |
-    cd frontend
     npm install
     npm run check
-    npm run format
+  workingDirectory: frontend
+  displayName: 'Run type check'
+
+- script: |
+    npm install
     npm run lint
-  displayName: 'Run checks in frontend directory'
+  workingDirectory: frontend
+  displayName: 'Run linting'
