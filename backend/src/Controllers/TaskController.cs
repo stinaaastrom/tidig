@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
-    using System.Diagnostics;
     using Models;
 
 	[ApiController]
@@ -88,11 +87,37 @@ namespace backend.src.Controllers
 		public ActionResult<Task> GetTask(int id)
 		{
 			var task = db.Task.Find(id);
+
 			if (task == null)
 			{
 				return NotFound();
 			}
-			return Ok(task);
+
+			var matchedUsers = db.User
+				.Where(user => user.Task.Any(t => t.Id == id))
+				.Select(user => user.LiuId)
+				.ToList();
+
+
+			TaskStatus status;
+			if (task.EndDate != null)
+			{
+				status = TaskStatus.archived;
+			}
+			else
+			{
+				status = TaskStatus.active;
+			}
+
+			TaskView taskView = new TaskView
+			{
+				Activity = task.Activity,
+				Name = task.Name,
+				Members = [.. matchedUsers],
+				Status = status // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived. 
+			};
+
+			return Ok(taskView);
 		}
 	}
 }

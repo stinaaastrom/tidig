@@ -61,7 +61,11 @@ curl -X POST http://localhost:5142/task -H "Content-Type: application/json" -d '
 ```sh
 curl http://localhost:5142/tasks
 ```
-
+### Hitta en särskild uppgift:
+id kan bytas ut mot exempelvis 1
+```sh
+curl http://localhost:5142/tasks/{id}
+```
 
 # TODO: 
 - [] Lägg till hur man använder våra nya fina ändpunkter. 
