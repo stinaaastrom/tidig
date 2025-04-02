@@ -1,14 +1,11 @@
 <script lang="ts">
 	import {
 		DownloadSimple,
-		Upload,
 		UploadSimple,
 		Calendar,
-		CalendarPlus,
 		Plus,
 		ArrowRight,
 		ArrowLeft,
-		Wrench,
 		Pencil,
 		PencilSlash,
 		X,
@@ -18,7 +15,7 @@
 	import AirDatepicker from 'air-datepicker';
 	import 'air-datepicker/air-datepicker.css';
 	import localeEn from 'air-datepicker/locale/en';
-	import { onMount, tick } from 'svelte';
+	import { tick } from 'svelte';
 
 	//import { PersistedState } from 'runed';
 
