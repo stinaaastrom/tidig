@@ -30,7 +30,6 @@ steps:
 
 - script: |
     npm install
-    echo "DATABASE_URL=" > .env
     npm run check
   workingDirectory: frontend
   displayName: 'Run type check'
