@@ -1,7 +1,5 @@
 <script lang="ts">
 	import type { TaskWithUsers } from '$lib/db/schema';
-
-	// import type { Task } from '$lib/types';
 	import MemberGroup from './MemberGroup.svelte';
 
 	interface Props {
@@ -11,7 +9,7 @@
 	let { task }: Props = $props();
 </script>
 
-<div class="bg-base-200 card card-border flex max-w-lg flex-col gap-2 p-4">
+<div class="bg-base-200 card card-border flex w-full max-w-2xl flex-col gap-2 p-4">
 	<div class="mb-4 flex items-center justify-between">
 		<h2 class="text-lg font-bold">{task.name}</h2>
 		<a href="/tasks/{task.id}" class="btn btn-primary">Redigera</a>
