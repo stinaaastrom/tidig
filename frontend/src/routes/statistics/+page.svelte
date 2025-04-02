@@ -20,9 +20,14 @@
 	let person = $state(); // chosen person
 	let employmentRate = $state(0.9); // values from 0.0 to 1.0
 
-	let canvas = $state() as HTMLCanvasElement; // HTML element	
-	let barChart: Chart | null = null; // chart starts with null-value
+	let canvasVertical = $state() as HTMLCanvasElement; // HTML element	
+	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element	
+	let verticalChart: Chart | null = null; // chart starts with null-value
+
+	let horizontalChart: Chart | null = null; // chart that is shown on desktop
+
 	function drawExtraLine(context) {
+		// Extends the line that shows expected work outside the diagram
 		const ctx = context.chart.ctx;
 		const width = context.chart.canvas.width;
 		const {x, y, x2, y2, options} = context.element;
@@ -31,7 +36,7 @@
 		ctx.strokeStyle = options.borderColor;
 		ctx.lineDashOffset = options.borderDashOffset;
 		ctx.beginPath();
-
+		
 		ctx.moveTo(x, y);
 		ctx.lineTo(x , y+50);
 		ctx.stroke();
@@ -39,12 +44,14 @@
 		return true;
 		}
 
+		
+
 	$effect(() => {
-        if (barChart) {
+        if (verticalChart) {
             // canvas can only hold one chart at a time
-            barChart.destroy();
+            verticalChart.destroy();
         }
-        barChart = new Chart(canvas, {
+        verticalChart = new Chart(canvasVertical, {
 			type: 'bar',
 			data: {
 				labels: ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'],
@@ -60,7 +67,7 @@
 				]
 			},
 			options: {
-			aspectRatio:0.95,
+			maintainAspectRatio: false,
 			responsive: true,
             indexAxis: 'y', 
 			layout:{
@@ -163,6 +170,115 @@
         plugins: [ChartDataLabels, ChartAnnotation]  
 		});
 	});
+
+	$effect(() => {
+        if (horizontalChart) {
+            // canvas can only hold one chart at a time
+            horizontalChart.destroy();
+        }
+        horizontalChart = new Chart(canvasHorizontal, {
+			type: 'bar',
+			data: {
+				labels: ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'],
+				datasets: [
+					{
+						label: 'Arbetade timmar',
+						data: [12, 19, 11, 34, 30, 27, 40, 45, 35, 26, 17, 40],
+						backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
+						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(), 
+                    	borderWidth: 1, 
+                    	borderRadius: 15,
+					}
+				]
+			},
+			options: {
+			//aspectRatio:1.4,
+			maintainAspectRatio: false,
+			responsive: true,
+            indexAxis: 'x', 
+			layout:{
+				padding:{
+					//right: 120,
+				}
+			},
+			scales: {
+					x: {  
+						grid: {
+							display: false,  // remove vertical background lines
+						},
+						beginAtZero:true,
+						ticks:{
+							color: getComputedStyle(document.documentElement).getPropertyValue('--color-primary-content').trim(),
+							font:{
+								family: 'korolev',
+								weight: 500,
+							},
+						}
+
+					},
+					y:{
+						display:false,
+						beginAtZero:true,
+				}
+				
+			},
+            plugins: {
+                legend: { 
+					display: false
+				},  
+                datalabels: { 
+				
+                font: { 
+					family: 'korolev',
+					weight: 'bold',
+					size: 12,
+					},
+				labels:{
+					value: {
+						anchor: 'end', 
+						align: 'start',  
+						offset: 5,
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--color-primary-content').trim(),
+						formatter: function(value){
+							return value + " h";
+						}
+					},
+				}
+                },
+		
+				annotation: {
+					clip:false,
+					annotations: {
+						line1: {
+						type: 'line',
+						yMin: employmentRate*40,
+						yMax: employmentRate*40,
+						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-600').trim(),
+						borderWidth: 2,
+						label: {
+							content: 'Förväntad arbetstid',
+							display: true,
+							position: 'end', 
+							xAdjust: 120, 
+							//backgroundColor:'transparent',
+							color: 'white',
+							font:{
+								family: 'korolev',
+								weight: 500,
+							},
+						},
+						
+						}
+						
+						}
+					}
+				
+				},
+			},
+        plugins: [ChartDataLabels, ChartAnnotation]  
+		});
+	});
+	
 	
 
     	// Watch for changes and update the chart
@@ -191,7 +307,7 @@
 	<div class="flex flex-col gap-1">
 		<p class="font font-light">Personer</p>
 		<select
-			class="select select-primary w-30 justify-center"
+			class="select select-primary w-full justify-center"
 			bind:value={person}
 			onchange={() => {
 				//tasks.unshift(optionSelect);
@@ -208,7 +324,7 @@
 	<div class="flex flex-col gap-1">
 		<p class="font font-light">Uppgifter</p>
 		<select
-			class="select select-primary w-30 justify-center"
+			class="select select-primary w-full justify-center"
 			bind:value={task}
 			onchange={() => {
 				//tasks.unshift(optionSelect);
@@ -226,7 +342,7 @@
 	<div class="flex flex-col gap-1">
 		<p class="font font-light">Arbetssättningsgrad</p>
 		<select
-			class="select select-primary w-30 justify-center"
+			class="select select-primary w-full justify-center"
 			bind:value={employmentRate}
 			onchange={() => {
 				//tasks.unshift(optionSelect);
@@ -257,8 +373,11 @@
 </div>
 
 <div class="flex items-center justify-between flex-col w-full">
-<div class="chart-container relative z-11 flex w-full items-center justify-center">
-	<canvas bind:this={canvas} bind:this={canvas}></canvas>
+<div class="chart-container relative z-11 flex w-full items-center justify-center sm:hidden h-176">
+	<canvas bind:this={canvasVertical} bind:this={canvasVertical}></canvas>
+</div>
+<div class="chart-container relative z-11 flex w-full items-center justify-center hidden sm:block h-146 content-box pb-10">
+	<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>
 </div>
 <div class="w-full p-1">
 	<div class="flex items-center justify-between w-full p.">
