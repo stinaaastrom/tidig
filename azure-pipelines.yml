@@ -11,6 +11,14 @@ trigger:
     include:
     - 'frontend/**'
 
+pr:  # Add PR trigger to run pipeline on pull requests
+  branches:
+    include:
+    - main
+  paths:
+    include:
+    - 'frontend/**'
+
 pool:
   vmImage: ubuntu-latest
 
