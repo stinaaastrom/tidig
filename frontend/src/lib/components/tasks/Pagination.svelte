@@ -10,14 +10,14 @@
 </script>
 
 <div class="join mt-4">
-	{#each Array(totalPages) as _, i}
+	{#each Array(totalPages) as _, i (i)}
 		{@const idx = i + 1}
 		<a
 			href="/tasks?{sortParam ? `sort=${sortParam}` : ''}&limit={limit}&skip={(idx - 1) * limit}"
 			class={currentPage === idx ? 'join-item btn btn-primary' : 'join-item btn btn-ghost'}
 		>
-			{console.log('sortparam', sortParam)}
 			{idx}
+			{console.log(_)}
 		</a>
 	{/each}
 </div>

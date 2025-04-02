@@ -1,6 +1,6 @@
 import { db } from '$lib/db';
 import { type TaskWithUsers } from '$lib/db/schema';
-import { asc, desc } from 'drizzle-orm';
+import { asc } from 'drizzle-orm';
 
 export const load = async ({ url }) => {
 	const limit = Number(url.searchParams.get('limit')) || 10;
