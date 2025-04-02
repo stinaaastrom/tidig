@@ -1,4 +1,7 @@
 - [ ] Admin/tidsredovisare behörighet på API-nivå eller på frontend?
-    - Olika sidor för admin/icke ?
+  - Olika sidor för admin/icke ?
 - [ ] Första inlogg, måste skapa User !
 - [ ] Ge möjlighet för admin att importera hela (säkerhets)grupper (låg prioritet)
+- [ ] Seed skript (autogenerera låtsas-data i databasen)
+- [ ] Byt namn Assignment -> Task
+- [ ] Lägg till ModifiedAt och CreatedAt som fält till alla tabeller.
