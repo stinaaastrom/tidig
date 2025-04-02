@@ -23,7 +23,7 @@ builder.Services.AddDistributedMemoryCache(); // Used by session middleware
 
 builder.Services.AddSession(options =>
 {
-	options.IdleTimeout = TimeSpan.FromMinutes(10);
+	options.IdleTimeout = TimeSpan.FromHours(2);
 	options.Cookie.HttpOnly = true;
 	options.Cookie.IsEssential = true;
 });
