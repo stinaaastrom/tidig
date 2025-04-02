@@ -1,6 +1,6 @@
 import { db } from '$lib/db';
 import { type TaskWithUsers } from '$lib/db/schema';
-import { asc } from 'drizzle-orm';
+import { asc, desc } from 'drizzle-orm';
 
 export const load = async ({ url }) => {
 	const limit = Number(url.searchParams.get('limit')) || 10;
@@ -42,7 +42,9 @@ export const load = async ({ url }) => {
 				}
 			},
 			orderBy: (tasks) => {
-				if (filter && filter in tasks) {
+				if (filter === 'created') {
+					return [desc(tasks[filter])];
+				} else if (filter && filter in tasks) {
 					return filter in tasks ? [asc(tasks[filter as keyof typeof tasks])] : [asc(tasks.name)];
 				} else {
 					return [asc(tasks.name)];
