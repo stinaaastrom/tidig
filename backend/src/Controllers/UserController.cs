@@ -14,14 +14,14 @@ namespace backend.src.Controllers
 		public ActionResult CreateUser(string LiU_ID)
 		{
 			// Check if the user already exists
-			var existingUser = db.User.SingleOrDefault(user => user.LiU_ID == LiU_ID);
+			var existingUser = db.User.SingleOrDefault(user => user.LiuId == LiU_ID);
 			if (existingUser != null)
 			{
 				return BadRequest("User already exists.");
 			}
 
 			// Create a new user
-			db.Add(new User { LiU_ID = LiU_ID });
+			db.Add(new User { LiuId = LiU_ID });
 			db.SaveChanges();
 
 			return Ok();

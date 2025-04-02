@@ -10,9 +10,7 @@ namespace backend.src.Controllers
 		[HttpPut("task")]
 		public ActionResult UpdateTask(TaskEdit taskEdit)
 		{
-			var task = db
-				.Task.Where(task => task.Id == taskEdit.TaskId)
-				.Single();
+			var task = db.Task.Where(task => task.Id == taskEdit.TaskId).Single();
 
 			if (taskEdit.Activity != null)
 				task.Activity = taskEdit.Activity;
@@ -31,7 +29,7 @@ namespace backend.src.Controllers
 		{
 			var liuIds = taskCreation.LiuIds ?? [];
 
-			var matchedUsers = db.User.Where(user => liuIds.Contains(user.LiU_ID)).ToList();
+			var matchedUsers = db.User.Where(user => liuIds.Contains(user.LiuId)).ToList();
 
 			db.Task.Add(
 				new Task

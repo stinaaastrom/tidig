@@ -32,20 +32,6 @@ namespace backend.Migrations
                     b.ToTable("TaskUser");
                 });
 
-            modelBuilder.Entity("backend.src.Models.Log", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("Value")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Log");
-                });
-
             modelBuilder.Entity("backend.src.Models.Task", b =>
                 {
                     b.Property<int>("Id")
@@ -77,21 +63,13 @@ namespace backend.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("AccessToken")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("LiU_ID")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("RefreshToken")
+                    b.Property<string>("LiuId")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("LiU_ID")
+                    b.HasIndex("LiuId")
                         .IsUnique();
 
                     b.ToTable("User");

@@ -12,7 +12,6 @@ namespace backend.src.Models
 		public TrsDbContext(DbContextOptions<TrsDbContext> options)
 			: base(options) { }
 
-		public DbSet<Log> Log => Set<Log>();
 		public DbSet<Task> Task => Set<Task>();
 		public DbSet<User> User => Set<User>();
 
@@ -22,31 +21,14 @@ namespace backend.src.Models
 		}
 	}
 
-	// Entity model
-	public class Log
-	{
-		[Key]
-		public int? Id { get; set; }
-
-		public int? Value { get; set; }
-	}
-
-	public class Log2
-	{
-		public int? Value { get; set; }
-	}
-
-	[Index(nameof(LiU_ID), IsUnique = true)]
+	[Index(nameof(LiuId), IsUnique = true)]
 	public class User
 	{
 		[Key]
 		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
 		public int Id { get; set; }
 
-		// Unique
-		public required string LiU_ID { get; set; }
-		public string AccessToken { get; set; } = ""; // TODO: is this a hack???
-		public string RefreshToken { get; set; } = "";
+		public required string LiuId { get; set; }
 
 		public ICollection<Task> Task { get; set; }
 	}
@@ -60,12 +42,9 @@ namespace backend.src.Models
 		public required int TaskId { get; set; }
 
 		[Key]
-		//TODO: Är `Da
-		public DateTime day { get; set; }
+		public required DateTime Date { get; set; }
 
-		// TODO: ANVÄND `Duration` datatyp iställtet?
-		public int hours { get; set; }
-		public int minutes { get; set; } // TODO: constraint of max 59?
+		public required int Minutes { get; set; }
 	}
 
 	public class Favourites
@@ -85,7 +64,9 @@ namespace backend.src.Models
 		[ForeignKey("User")]
 		public required int UserId { get; set; }
 
-		public required string SessionToken { get; set; }
 		public required DateTime Expiry { get; set; }
+		public required string SessionToken { get; set; }
+		public string AccessToken { get; set; } = ""; // TODO: is this a hack???
+		public string RefreshToken { get; set; } = "";
 	}
 }
