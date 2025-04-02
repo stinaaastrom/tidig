@@ -7,13 +7,6 @@
 
 	Chart.register(...registerables, ChartAnnotation);  // Registrera plugins
 	
-
-
-	let isCalendarOpen = $state(false);
-	function toggleCalendar() {
-		isCalendarOpen = !isCalendarOpen;
-	}
-
 	const today = new Date();
 	let year = $state(today.getFullYear());
 	let person = $state(); // chosen person
@@ -33,6 +26,14 @@
 
 	let linePosX =  $state(0); //expected work line x-coordinate
 	let linePosY =  $state(0); //expected work line y-coordinate
+
+	let months = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
+	let hoursPerMonth = [12, 19, 11, 34, 30, 27, 40, 45, 35, 26, 17, 23];
+	
+	let totalHoursWorked = $state(0);
+	for (const hours of hoursPerMonth) {
+		totalHoursWorked += hours;
+	}
 
 	function getLinePosition(context){
 		// updates the variables that keep track of the position of the expected work line
@@ -68,11 +69,11 @@
         verticalChart = new Chart(canvasVertical, {
 			type: 'bar',
 			data: {
-				labels: ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'],
+				labels: months,
 				datasets: [
 					{
 						label: 'Arbetade timmar',
-						data: [12, 19, 11, 34, 30, 27, 40, 45, 35, 26, 17, 23], //TODO: update with real values
+						data: hoursPerMonth,
 						backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
 						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(), 
                     	borderWidth: 1, 
@@ -164,7 +165,7 @@
 							content: 'Förväntad arbetstid',
 							display: true,
 							position: 'start', 
-							yAdjust: 80, // place it below chart
+							yAdjust: 80, // place label below chart
 							color: 'white',
 							font:{
 								family: 'korolev',
@@ -191,11 +192,11 @@
         horizontalChart = new Chart(canvasHorizontal, {
 			type: 'bar',
 			data: {
-				labels: ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'],
+				labels: months,
 				datasets: [
 					{
 						label: 'Arbetade timmar',
-						data: [12, 19, 11, 34, 30, 27, 40, 45, 35, 26, 17, 40],
+						data: hoursPerMonth,
 						backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
 						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(), 
                     	borderWidth: 1, 
@@ -220,13 +221,11 @@
 								weight: 500,
 							},
 						}
-
 					},
 					y:{
-						display:false,
+						display:true,
 						beginAtZero:true,
 				}
-				
 			},
             plugins: {
                 legend: { 
@@ -274,30 +273,24 @@
 							},
 						},
 						
-						}
-						
+						}	
 						}
 					}
-				
 				},
 			},
         plugins: [ChartDataLabels, ChartAnnotation]  
 		});
 	});
 	
-	
-
-    	// Watch for changes and update the chart
+	// Watch for changes and update the chart
 	function nextYear() {
 		year = year + 1;
-
 		// TODO: retrieve data for next year
 		// update bar chart with next year's data
 	}
 
 	function previousYear() {
 		year = year - 1;
-
 		// TODO: retrieve data for previous year
 		// update bar chart with previous year's data
 	}
@@ -340,15 +333,11 @@
 			{#each data.tasks as task (task.id)}
 				<option value={task}>{task.name}</option>
 			{/each}
-			<!-- Placeholders 
-			<option value="uppgift 1">uppgift 1</option>
-			<option value="uppgift 2">uppgift 2</option>
-			<option value="uppgift 3">uppgift 3</option>-->
 		</select>
 	</div>
-	<!-- Arbetssättningsgrad -->
+	<!-- Sysselsättningsgrad -->
 	<div class="flex flex-col gap-1">
-		<p class="font font-light">Arbetssättningsgrad</p>
+		<p class="font font-light">Sysselsättningsgrad </p>
 		<select
 			class="select select-primary w-full justify-center"
 			bind:value={employmentRate}
@@ -356,11 +345,8 @@
 				//tasks.unshift(optionSelect);
 				//isDropdownOpen = false;
                 console.log("employment rate: " + employmentRate);
-			}}
-            
-		>
-			<!-- Placeholders -->
-			<option value="1">100%</option>
+			}}   
+		>	<option value="1">100%</option>
 			<option value="0.9">90%</option>
 			<option value="0.8">80%</option>
 		</select>
@@ -381,13 +367,14 @@
 </div>
 
 <!--Barcharts-->
+<!-- Vertical barchart for desktop, horizontal for mobile -->
 <div class="flex items-center justify-between flex-col w-full overflow-visible">
 <div class="chart-container relative z-11 flex w-full items-center justify-center sm:hidden h-176">
 	<canvas bind:this={canvasVertical} bind:this={canvasVertical}></canvas>
 </div>
-<div class="chart-container relative z-11 flex w-full items-center justify-center hidden sm:block h-146 content-box pb-10 ">
+<div class="chart-container relative z-11 flex w-full items-center justify-center sm:block h-146 content-box pb-10 ">
 	<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>
-	<div class="absolute flex justify-center text-nowrap" style="top: {linePosY -10}px; left: {linePosX + 10}px;">
+	<div class="absolute flex justify-center text-nowrap" style="top: {linePosY - 10}px; left: {linePosX + 10}px;">
 		<h2>Förväntad arbetstid</h2>
 	</div>
 </div>
@@ -396,14 +383,12 @@
 <!--Summary of work and flex hours-->
 <div class="w-full p-1">
 	<div class="flex items-center justify-between w-full p.">
-	<h2 class="font font-bold">Antal arbetade timmar:</h2>
-	<h3>280</h3>
+		<h2 class="font font-bold">Antal arbetade timmar:</h2>
+		<p>{totalHoursWorked}</p>
 	</div>
 	<div class="flex justify-between">
-	<h2 class="font font-bold">Flextid:</h2>
-	<h3>80</h3>
+		<h2 class="font font-bold">Flextid:</h2>
+		<p>80</p>
 	</div>
 </div>
 </div>
-
-
