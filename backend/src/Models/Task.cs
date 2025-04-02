@@ -20,13 +20,16 @@ namespace backend.src.Models
 		public DateTime? EndDate { get; set; }
 	}
 
+	public enum TaskStatus{
+		active,
+		archived
+	}
 	public class TaskView
 	{
 		public required string Activity { get; set; }
 		public required string Name { get; set; }
 		public required string[] Members { get; set; }
-		public required DateTime StartDate { get; set; }
-		public DateTime? EndDate { get; set; }
+		public required TaskStatus Status {get; set;}
 	}
 
 	public class Task
