@@ -14,7 +14,7 @@ namespace backend.src.Controllers
 		public ActionResult CreateUser(string LiU_ID)
 		{
 			// Check if the user already exists
-			var existingUser = db.Users.SingleOrDefault(user => user.LiU_ID == LiU_ID);
+			var existingUser = db.User.SingleOrDefault(user => user.LiU_ID == LiU_ID);
 			if (existingUser != null)
 			{
 				return BadRequest("User already exists.");

@@ -12,13 +12,13 @@ namespace backend.src.Models
 		public TrsDbContext(DbContextOptions<TrsDbContext> options)
 			: base(options) { }
 
-		public DbSet<Log> Logs => Set<Log>();
-		public DbSet<Assignment> Assignments => Set<Assignment>();
-		public DbSet<User> Users => Set<User>();
+		public DbSet<Log> Log => Set<Log>();
+		public DbSet<Task> Task => Set<Task>();
+		public DbSet<User> User => Set<User>();
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
-			modelBuilder.Entity<User>().HasMany(u => u.Assignments).WithMany(a => a.Users);
+			modelBuilder.Entity<User>().HasMany(u => u.Task).WithMany(a => a.Users);
 		}
 	}
 
@@ -48,7 +48,7 @@ namespace backend.src.Models
 		public string AccessToken { get; set; } = ""; // TODO: is this a hack???
 		public string RefreshToken { get; set; } = "";
 
-		public ICollection<Assignment> Assignments { get; set; }
+		public ICollection<Task> Task { get; set; }
 	}
 
 	public class TimeReport
@@ -56,8 +56,8 @@ namespace backend.src.Models
 		[Key, ForeignKey("User")]
 		public required int UserId { get; set; }
 
-		[Key, ForeignKey("Assignment")]
-		public required int AssignmentId { get; set; }
+		[Key, ForeignKey("Task")]
+		public required int TaskId { get; set; }
 
 		[Key]
 		//TODO: Är `Da
@@ -65,7 +65,7 @@ namespace backend.src.Models
 
 		// TODO: ANVÄND `Duration` datatyp iställtet?
 		public int hours { get; set; }
-		public int minutes { get; set; }
+		public int minutes { get; set; } // TODO: constraint of max 59?
 	}
 
 	public class Favourites
@@ -73,8 +73,8 @@ namespace backend.src.Models
 		[Key, ForeignKey("User")]
 		public required int UserId { get; set; }
 
-		[Key, ForeignKey("Assignment")]
-		public required int AssignmentId { get; set; }
+		[Key, ForeignKey("Task")]
+		public required int TaskId { get; set; }
 	}
 
 	public class Session

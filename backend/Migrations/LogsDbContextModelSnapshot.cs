@@ -17,22 +17,36 @@ namespace backend.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.2");
 
-            modelBuilder.Entity("AssignmentUser", b =>
+            modelBuilder.Entity("TaskUser", b =>
                 {
-                    b.Property<int>("AssignmentsId")
+                    b.Property<int>("TaskId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("UsersId")
                         .HasColumnType("INTEGER");
 
-                    b.HasKey("AssignmentsId", "UsersId");
+                    b.HasKey("TaskId", "UsersId");
 
                     b.HasIndex("UsersId");
 
-                    b.ToTable("AssignmentUser");
+                    b.ToTable("TaskUser");
                 });
 
-            modelBuilder.Entity("backend.src.Models.Assignment", b =>
+            modelBuilder.Entity("backend.src.Models.Log", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Value")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Log");
+                });
+
+            modelBuilder.Entity("backend.src.Models.Task", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -54,21 +68,7 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Assignments");
-                });
-
-            modelBuilder.Entity("backend.src.Models.Log", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("Value")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Logs");
+                    b.ToTable("Task");
                 });
 
             modelBuilder.Entity("backend.src.Models.User", b =>
@@ -94,14 +94,14 @@ namespace backend.Migrations
                     b.HasIndex("LiU_ID")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("User");
                 });
 
-            modelBuilder.Entity("AssignmentUser", b =>
+            modelBuilder.Entity("TaskUser", b =>
                 {
-                    b.HasOne("backend.src.Models.Assignment", null)
+                    b.HasOne("backend.src.Models.Task", null)
                         .WithMany()
-                        .HasForeignKey("AssignmentsId")
+                        .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
