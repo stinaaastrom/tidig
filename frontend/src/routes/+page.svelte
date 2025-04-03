@@ -1,238 +1,126 @@
 <script lang="ts">
-	import {
-		DownloadSimple,
-		Upload,
-		UploadSimple,
-		Calendar,
-		CalendarPlus,
-		Plus,
-		ArrowRight,
-		ArrowLeft,
-		Wrench,
-		Pencil,
-		PencilSlash,
-		X,
-		Star
-	} from 'phosphor-svelte';
-	import type { PageProps } from './$types';
-	import AirDatepicker from 'air-datepicker';
-	import 'air-datepicker/air-datepicker.css';
-	import localeEn from 'air-datepicker/locale/en';
-	import { onMount, tick } from 'svelte';
+	import { superForm } from 'sveltekit-superforms';
 
-	//import { PersistedState } from 'runed';
+	let { data } = $props();
 
-	let { data }: PageProps = $props();
-	// const favorites = new PersistedState('favorites', []);
+	const { form, enhance, errors } = superForm(data.form, {
+		dataType: 'json'
+	});
 
-	type Task = (typeof data.tasks)[number];
+	// Swedish short form of weekdays, Mån, Tis, Ons, Tor, Fre, Lör, Sön
+	const getDayText = (date: string) => {
+		const d = new Date(date);
+		const formatter = new Intl.DateTimeFormat('sv-SE', { weekday: 'short' });
+		const parts = formatter.formatToParts(d);
+		const day = parts.find((part) => part.type === 'weekday')?.value;
+		return day?.slice(0, 3).toUpperCase();
+	};
 
-	let favorites = $state([]) as typeof data.tasks;
-	let favoriteIds = $derived(favorites.map((task) => task.id));
+	const getDayNumber = (date: string) => {
+		return date.split('-')[2];
+	};
 
-	function sortByFavorites(a: Task, b: Task) {
-		const aIsFavorite = favoriteIds.includes(a.id);
-		const bIsFavorite = favoriteIds.includes(b.id);
-		if (aIsFavorite && !bIsFavorite) return -1;
-		if (!aIsFavorite && bIsFavorite) return 1;
-		return a.name.localeCompare(b.name);
-	}
+	// A function to format the time in HH:MM format
+	// It takes a string of one of the following formats:
+	// 1. 08:00 -> 08:00
+	// 2. 8:00 -> 08:00
+	// 3. 8 -> 08:00
+	// 4. 4.5 -> 04:30
+	// 5. 4 -> 04:00
+	// 6. 0.5 -> 00:30
+	// 7. 0 -> 00:00
+	// If the string is not in one of these formats, it returns an empty string
+	const formatTime = (time: string): string => {
+		if (/^\d{1,2}:\d{2}$/.test(time)) {
+			// Matches HH:MM or H:MM
+			const [hours, minutes] = time.split(':');
+			return `${hours.padStart(2, '0')}:${minutes}`;
+		} else if (/^\d{1,2}$/.test(time)) {
+			// Matches H or HH
+			return `${time.padStart(2, '0')}:00`;
+		} else if (/^\d{1,2}\.\d$/.test(time)) {
+			// Matches H.M (decimal format)
+			const [hours, fraction] = time.split('.');
+			const minutes = Math.round(parseFloat(`0.${fraction}`) * 60)
+				.toString()
+				.padStart(2, '0');
+			return `${hours.padStart(2, '0')}:${minutes}`;
+		} else if (time === '0') {
+			return '00:00';
+		}
+		return '';
+	};
 
-	let optionSelect = $state() as (typeof data.tasks)[number];
-	let editMode = $state(false);
-
-	let isDropdownOpen = $state(false);
-	function toggleDropdown() {
-		isDropdownOpen = !isDropdownOpen;
-	}
-
-	let monthPicker = $state() as HTMLElement;
-
-	let isCalendarOpen = $state(false);
-
-	async function toggleCalendar() {
-		isCalendarOpen = !isCalendarOpen;
-		await tick();
-		new AirDatepicker(monthPicker, {
-			view: 'months',
-			minView: 'months',
-			dateFormat: 'MMMM yyyy',
-			locale: localeEn
-		});
-	}
-
-	let dateSpan = '27 Jan 2025 - 02 Feb 2025';
-	let dates = $state([
-		'01',
-		'02',
-		'03',
-		'04',
-		'05',
-		'06',
-		'07',
-		'08',
-		'09',
-		'10',
-		'11',
-		'12',
-		'13',
-		'14',
-		'15',
-		'16',
-		'17',
-		'18',
-		'19',
-		'20',
-		'21',
-		'22',
-		'23',
-		'24',
-		'25',
-		'26',
-		'27',
-		'28',
-		'29',
-		'30',
-		'31'
-	]);
-
-	let tasks: typeof data.tasks = $state([]);
-
-	let taskIds = $derived(tasks.map((task) => task.id));
+	const formatFormTime = (taskIndex: number, timeIndex: number) => {
+		const time = $form.tasks[taskIndex].times[timeIndex].time;
+		const formattedTime = formatTime(time);
+		if (formattedTime) {
+			$form.tasks[taskIndex].times[timeIndex].time = formattedTime;
+		}
+	};
 </script>
 
 <!-- Header -->
-<h1 class="text-2xl">{dateSpan}</h1>
+<h1 class="text-2xl">April 2025</h1>
 
-<!-- Controls -->
-<div class="flex w-full items-center justify-between">
-	<div class="flex w-full items-center gap-4">
-		<div class="z-21 flex items-center gap-2">
-			<div class="tooltip tooltip-bottom" data-tip="Exportera Tid">
-				<button class="btn btn-square">
-					<DownloadSimple size="16" />
-				</button>
-			</div>
-		</div>
-		<div class="z-21 flex items-center gap-2">
-			<div class="tooltip tooltip-bottom" data-tip="Ladda upp mall">
-				<button class="btn btn-square">
-					<UploadSimple size="16" />
-				</button>
-			</div>
-		</div>
-		<div class="z-21 flex items-center gap-2">
-			<div
-				class="tooltip tooltip-bottom"
-				data-tip={editMode ? 'Sluta redigera uppgifter' : 'Redigera uppgifter'}
-			>
-				<label class="swap btn btn-square {editMode ? 'btn-warning' : ''}">
-					<input type="checkbox" bind:checked={editMode} />
-					<PencilSlash class="swap-on" size="16" />
-					<Pencil class="swap-off" size="16" />
-				</label>
-			</div>
-		</div>
-	</div>
-	<div class="relative z-21 flex items-center gap-2">
-		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående månad">
-			<button class="btn btn-square">
-				<ArrowLeft size="16" />
-			</button>
-		</div>
-		<div class="tooltip tooltip-bottom z-22" data-tip="Nästa månad">
-			<button class="btn btn-square">
-				<ArrowRight size="16" />
-			</button>
-		</div>
-		<div class="tooltip tooltip-bottom z-22" data-tip="Välj Datum">
-			<button class="btn btn-square" onclick={toggleCalendar}>
-				<Calendar size="16" />
-			</button>
-		</div>
-		{#if isCalendarOpen}
-			<div class="absolute top-10 right-0 justify-center" bind:this={monthPicker}></div>
-		{/if}
-	</div>
-</div>
-
-<form method="POST">
-	<div class="h-[75vh] overflow-x-auto">
-		<table class="table-zebra table-pin-cols table-pin-rows table">
-			<thead class="">
-				<tr class="z-20">
-					<th>
-						<div class="tooltip tooltip-bottom overflow-visible pr-8" data-tip="Lägg till">
-							<button class="btn btn-square btn-primary" type="button" onclick={toggleDropdown}>
-								<Plus size="16" />
-							</button>
-						</div>
-						{#if isDropdownOpen}
-							<select
-								class="select select-primary w-30 justify-center"
-								bind:value={optionSelect}
-								onchange={() => {
-									tasks.unshift(optionSelect);
-									isDropdownOpen = false;
-								}}
-							>
-								<option disabled selected>Uppgift</option>
-								{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
-									<option value={task}>{task.name}</option>
-								{/each}
-							</select>
-						{/if}
+<!-- Form -->
+<form method="POST" use:enhance>
+	<div class="rounded-box border-base-content/5 bg-base-100 max-h-[75vh] overflow-x-auto border">
+		<table class="table">
+			<!-- Form header -->
+			<thead>
+				<tr>
+					<th class="py-2">
+						<div class="sm:w-40"></div>
 					</th>
-					{#each tasks.toSorted(sortByFavorites) as task (task.id)}
-						<td class="justify-center text-center">
-							{task.name}
-							{#if favoriteIds.includes(task.id)}
-								<div class="tooltip tooltip-bottom" data-tip="Favoriserad">
-									<Star class="swap-on fill-warning" size="12" weight="fill" />
-								</div>
-							{/if}
-							<div>
-								{#if editMode}
-									<div class="tooltip tooltip-bottom z-22" data-tip="Ta bort">
-										<button
-											class="btn btn-square btn-sm btn-error"
-											type="button"
-											onclick={() => {
-												tasks = tasks.filter((t) => t.id !== task.id);
-											}}
-										>
-											<X size="12" />
-										</button>
-									</div>
-
-									<div
-										class="tooltip tooltip-bottom"
-										data-tip={favoriteIds.includes(task.id) ? 'Avfavorisera' : 'Favorisera'}
-									>
-										<label class="swap btn btn-square btn-sm">
-											<input type="checkbox" bind:group={favorites} value={task} />
-											<Star class="swap-on fill-warning " size="16" weight="fill" />
-											<Star class="swap-off" size="16" />
-										</label>
-									</div>
-								{/if}
+					{#each $form.tasks[0]?.times as time (time.id)}
+						<th class="py-2">
+							<div class="flex flex-col items-center text-center font-normal">
+								<div>{getDayText(time.date)}</div>
+								<div class="text-base-content">{getDayNumber(time.date)}</div>
 							</div>
-						</td>
+						</th>
 					{/each}
 				</tr>
 			</thead>
+
+			<!-- Form body -->
 			<tbody>
-				{#each dates as date (date)}
-					<tr class="h-12">
-						<th class="z-10">{date}</th>
-						{#each tasks as task (task.id)}
-							<td class="text-center">
-								<input
-									name="{task.name}-{date}"
-									type="text"
-									class="input w-16 border-0 px-0 text-center"
-									value="00:00"
-								/>
+				<!-- row 1 -->
+				{#each $form.tasks as task, taskIndex (task.id)}
+					<tr class="hover:bg-base-200">
+						<th class="py-2" title={task.name}>
+							{task.name.slice(0, 25)}{task.name.length > 25 ? '...' : ''}
+						</th>
+						{#each task.times as time, timeIndex (time.id)}
+							<td class="p-0">
+								<div class="relative">
+									<input
+										type="text"
+										name="time"
+										class="peer w-12 rounded-none text-center"
+										autocomplete="off"
+										autocapitalize="none"
+										autocorrect="off"
+										bind:value={$form.tasks[taskIndex].times[timeIndex].time}
+										onblur={() => formatFormTime(taskIndex, timeIndex)}
+										onkeydown={(e) => {
+											if (e.key === 'Enter') {
+												formatFormTime(taskIndex, timeIndex);
+											}
+										}}
+									/>
+
+									<div
+										class="bg-base-100 rounded-box absolute top-6 left-1/2 z-10 hidden w-24 -translate-x-1/2 p-2 text-center shadow-md peer-focus:block"
+									>
+										{formatTime($form.tasks[taskIndex].times[timeIndex].time) || 'Okänt format'}
+									</div>
+
+									{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.time}
+										<div class="text-error absolute top-4 left-1/2 -translate-x-1/2">Error</div>
+									{/if}
+								</div>
 							</td>
 						{/each}
 					</tr>
@@ -240,5 +128,12 @@
 			</tbody>
 		</table>
 	</div>
-	<button type="submit" class="btn btn-primary mt-4 w-full">Skicka</button>
+	<button type="submit" class="btn btn-primary mt-4 w-full">Spara</button>
 </form>
+
+<style>
+	th:not(:last-child),
+	td:not(:last-child) {
+		border-right: var(--border) solid color-mix(in oklch, var(--color-base-content) 5%, #0000);
+	}
+</style>

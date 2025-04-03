@@ -1,6 +1,8 @@
 import { DATABASE_URL } from '$env/static/private';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import {
+	reportedTimesRelations,
+	reportedTimesTable,
 	tasksRelations,
 	tasksTable,
 	usersRelations,
@@ -16,6 +18,8 @@ export const db = drizzle(DATABASE_URL, {
 		usersToTasksTable,
 		tasksRelations,
 		usersRelations,
-		usersToTableRelations
+		usersToTableRelations,
+		reportedTimesTable,
+		reportedTimesRelations
 	}
 });
