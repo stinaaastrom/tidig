@@ -9,13 +9,18 @@
 	
 	const today = new Date();
 	let year = $state(today.getFullYear());
-	let person = $state(); // chosen person
 	let employmentRate = $state(0.9); // values from 0.0 to 1.0
 
 	let { data }: PageProps = $props();
 	let selectedTask = $state() as (typeof data.tasks)[number];
+	let selectedPerson = $state(); // chosen person
+
+	
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id));
+
+	console.log(data);
+	let members = $derived(selectedTask?.members?.map(member => member.user) ?? []);
 
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element	
@@ -308,16 +313,16 @@
 		<p class="font font-light">Personer</p>
 		<select
 			class="select select-primary w-full justify-center"
-			bind:value={person}
-			onchange={() => {
-				//tasks.unshift(optionSelect);
-				//isDropdownOpen = false;
-			}}
+			bind:value={selectedPerson}
 		>
-			<!-- Placeholders -->
+			<option disabled selected>Person</option>
+			{#each members as person (person.id)}
+				<option value={person}>{person.name}</option>
+			{/each}
+			<!-- Placeholders 
 			<option value="person 1">person 1</option>
 			<option value="person 2">person 2</option>
-			<option value="person 3">person 3</option>
+			<option value="person 3">person 3</option>-->
 		</select>
 	</div>
 	<!-- Uppgifter -->
@@ -326,11 +331,8 @@
 		<select
 			class="select select-primary w-full justify-center"
 			bind:value={selectedTask}
-			onchange={() => {
-				tasks.unshift(selectedTask);
-			}}
 		>	<option disabled selected>Uppgift</option>
-			{#each data.tasks as task (task.id)}
+			{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
 				<option value={task}>{task.name}</option>
 			{/each}
 		</select>
@@ -342,13 +344,14 @@
 			class="select select-primary w-full justify-center"
 			bind:value={employmentRate}
 			onchange={() => {
-				//tasks.unshift(optionSelect);
+				//tasks.unshift(employmentRate);
 				//isDropdownOpen = false;
                 console.log("employment rate: " + employmentRate);
-			}}   
-		>	<option value="1">100%</option>
+			}}  > 
+			<option value="1">100%</option>
 			<option value="0.9">90%</option>
 			<option value="0.8">80%</option>
+			<option value="0.5">50%</option>
 		</select>
 	</div>
 </div>
