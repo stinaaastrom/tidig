@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Plus } from 'phosphor-svelte';
+	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
+	import SortMenu from '$lib/components/tasks/SortMenu.svelte';
 	import TaskCard from '../../lib/components/tasks/TaskCard.svelte';
 	import TaskRow from '../../lib/components/tasks/TaskRow.svelte';
 	import Pagination from '$lib/components/tasks/Pagination.svelte';
@@ -18,49 +20,8 @@
 <div class=" flex flex-col justify-between gap-4 sm:flex-row sm:gap-0">
 	<h1 class="text-2xl font-bold">Uppgifter</h1>
 	<div class="flex flex-row items-center justify-between gap-4">
-		<label class="input max-w-50">
-			<svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-				><g
-					stroke-linejoin="round"
-					stroke-linecap="round"
-					stroke-width="2.5"
-					fill="none"
-					stroke="currentColor"
-					><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></g
-				></svg
-			>
-			<input type="search" class="grow" placeholder="Sök" />
-		</label>
-		<details class="dropdown sm:hidden">
-			<summary class="btn m-1">Sortera efter</summary>
-			<ul class="menu dropdown-content bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-				<li>
-					<a href="/tasks?sort=name&limit={data.pagination.limit}&skip={data.pagination.skip}">
-						Namn
-					</a>
-				</li>
-				<li>
-					<a href="/tasks?sort=activity&limit={data.pagination.limit}&skip={data.pagination.skip}">
-						Aktivitet
-					</a>
-				</li>
-				<li>
-					<a href="/tasks?sort=status&limit={data.pagination.limit}&skip={data.pagination.skip}">
-						Status
-					</a>
-				</li>
-				<li>
-					<a href="/tasks?sort=created&limit={data.pagination.limit}&skip={data.pagination.skip}">
-						Startdatum
-					</a>
-				</li>
-				<li>
-					<a href="/tasks?sort=members&limit={data.pagination.limit}&skip={data.pagination.skip}">
-						Medlemmar
-					</a>
-				</li>
-			</ul>
-		</details>
+		<SearchBar tasks={data.tasks} />
+		<SortMenu {...data.pagination} />
 	</div>
 </div>
 
