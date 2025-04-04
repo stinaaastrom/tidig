@@ -58,6 +58,12 @@
 			$form.tasks[taskIndex].times[timeIndex].time = formattedTime;
 		}
 	};
+
+	const getWeekend = (date: string) => {
+		const d = new Date(date);
+		const day = d.getDay();
+		return day === 0 || day === 6; // Sunday or Saturday
+	};
 </script>
 
 <!-- Header -->
@@ -66,20 +72,23 @@
 <!-- Form -->
 <form method="POST" use:enhance>
 	<div class="rounded-box border-base-content/5 bg-base-100 max-h-[75vh] overflow-x-auto border">
-		<table class="table">
+		<table class="table-pin-rows table-pin-cols table">
 			<!-- Form header -->
 			<thead>
 				<tr>
-					<th class="py-2">
+					<th class="z-10 py-2">
 						<div class="sm:w-40"></div>
 					</th>
 					{#each $form.tasks[0]?.times as time (time.id)}
-						<th class="py-2">
-							<div class="flex flex-col items-center text-center font-normal">
+						<td class="px-3 py-2">
+							<div
+								class="flex flex-col items-center text-center font-normal"
+								class:text-error={getWeekend(time.date)}
+							>
 								<div>{getDayText(time.date)}</div>
 								<div class="text-base-content">{getDayNumber(time.date)}</div>
 							</div>
-						</th>
+						</td>
 					{/each}
 				</tr>
 			</thead>
@@ -89,7 +98,7 @@
 				<!-- row 1 -->
 				{#each $form.tasks as task, taskIndex (task.id)}
 					<tr class="hover:bg-base-200">
-						<th class="py-2" title={task.name}>
+						<th class="z-10 py-2" title={task.name}>
 							{task.name.slice(0, 25)}{task.name.length > 25 ? '...' : ''}
 						</th>
 						{#each task.times as time, timeIndex (time.id)}
@@ -98,7 +107,7 @@
 									<input
 										type="text"
 										name="time"
-										class="peer w-12 rounded-none text-center"
+										class="peer w-full rounded-none text-center"
 										autocomplete="off"
 										autocapitalize="none"
 										autocorrect="off"
