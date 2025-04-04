@@ -320,9 +320,9 @@
 	}
 </script>
 
-<head>
+<svelte:head>
 	<title>Min statistik</title>
-</head>
+</svelte:head>
 
 <h1 class="text-2xl font-bold">Min statistik</h1>
 <div class="relative z-31 flex items-center gap-4">
@@ -334,10 +334,6 @@
 			{#each members as person (person.id)}
 				<option value={person}>{person.name}</option>
 			{/each}
-			<!-- Placeholders 
-			<option value="person 1">person 1</option>
-			<option value="person 2">person 2</option>
-			<option value="person 3">person 3</option>-->
 		</select>
 	</div>
 	<!-- Uppgifter -->
