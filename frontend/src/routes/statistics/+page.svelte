@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
-	import { Chart, registerables}  from 'chart.js/auto';
+	import { Chart, registerables } from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import ChartAnnotation from 'chartjs-plugin-annotation';
 	import type { PageProps } from '../$types';
 
-	Chart.register(...registerables, ChartAnnotation);  // Registrera plugins
-	
+	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
+
 	const today = new Date();
 	let year = $state(today.getFullYear());
 	let employmentRate = $state(0.9); // values from 0.0 to 1.0
@@ -15,63 +15,72 @@
 	let selectedTask = $state() as (typeof data.tasks)[number];
 	let selectedPerson = $state(); // chosen person
 
-	
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id));
 
 	console.log(data);
-	let members = $derived(selectedTask?.members?.map(member => member.user) ?? []);
+	let members = $derived(selectedTask?.members?.map((member) => member.user) ?? []);
 
-
-	let canvasVertical = $state() as HTMLCanvasElement; // HTML element	
+	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
 	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element
 
 	let verticalChart: Chart | null = null; // chart starts with null-value
 	let horizontalChart: Chart | null = null; // chart that is shown on desktop
 
-	let linePosX =  $state(0); //expected work line x-coordinate
-	let linePosY =  $state(0); //expected work line y-coordinate
+	let linePosX = $state(0); //expected work line x-coordinate
+	let linePosY = $state(0); //expected work line y-coordinate
 
-	let months = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
-	let hoursPerMonth = [12, 19, 11, 34, 30, 27, 40, 45, 35, 26, 17, 23];
-	
+	let months = [
+		'Januari',
+		'Februari',
+		'Mars',
+		'April',
+		'Maj',
+		'Juni',
+		'Juli',
+		'Augusti',
+		'September',
+		'Oktober',
+		'November',
+		'December'
+	];
+	let hoursPerMonth = [12, 19, 11, 34, 30, 27, 40, 45, 35, 26, 17, 90];
+
 	let totalHoursWorked = $state(0);
 	for (const hours of hoursPerMonth) {
 		totalHoursWorked += hours;
 	}
 
-	function getLinePosition(context){
+	function getLinePosition(context) {
 		// updates the variables that keep track of the position of the expected work line
-		const {x2, y2} = context.element;
+		const { x2, y2 } = context.element;
 		linePosX = x2;
-		linePosY=y2;
+		linePosY = y2;
 	}
 
 	function drawExtraLine(context) {
 		// Extends the line that shows expected work outside the diagram
 		const ctx = context.chart.ctx;
-		const {x, y,options} = context.element;
+		const { x, y, options } = context.element;
 		ctx.save();
 		ctx.lineWidth = options.borderWidth;
 		ctx.strokeStyle = options.borderColor;
 		ctx.lineDashOffset = options.borderDashOffset;
 		ctx.beginPath();
-		
+
 		ctx.moveTo(x, y); // end point for annotation line
-		ctx.lineTo(x , y+50);
+		ctx.lineTo(x, y + 50);
 		ctx.stroke();
 		ctx.restore();
 		return true;
-		}
-
-		
+	}
 
 	$effect(() => {
-        if (verticalChart) {
-            // canvas can only hold one chart at a time
-            verticalChart.destroy();
-        }
-        verticalChart = new Chart(canvasVertical, {
+		if (verticalChart) {
+			// canvas can only hold one chart at a time
+			verticalChart.destroy();
+		}
+		verticalChart = new Chart(canvasVertical, {
 			type: 'bar',
 			data: {
 				labels: months,
@@ -79,122 +88,126 @@
 					{
 						label: 'Arbetade timmar',
 						data: hoursPerMonth,
-						backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
-						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(), 
-                    	borderWidth: 1, 
-                    	borderRadius: 15,
+						backgroundColor: getComputedStyle(document.documentElement)
+							.getPropertyValue('--color-primary')
+							.trim(),
+						borderColor: getComputedStyle(document.documentElement)
+							.getPropertyValue('--color-base-400')
+							.trim(),
+						borderWidth: 1,
+						borderRadius: 15
 					}
 				]
 			},
 			options: {
-			maintainAspectRatio: false,
-			responsive: true,
-            indexAxis: 'y', 
-			layout:{
-				padding:{
-					bottom: 70,
-				}
-			},
-			scales: {
-					x: {  
+				maintainAspectRatio: false,
+				responsive: true,
+				indexAxis: 'y',
+				layout: {
+					padding: {
+						bottom: 70
+					}
+				},
+				scales: {
+					x: {
 						grid: {
-							display: false,  // remove vertical background lines
+							display: false // remove vertical background lines
 						},
-						beginAtZero:true,
-
+						beginAtZero: true
 					},
-					y:{
-						
+					y: {
 						grid: {
-							display: false, // remove horizontal background lines
+							display: false // remove horizontal background lines
 						},
 						ticks: {
-							display: false,  // Hide labels on y-axis
+							display: false // Hide labels on y-axis
 						},
-						beginAtZero:true,
-				}
-				
-			},
-            plugins: {
-                legend: { 
-					display: false
-				},  
-                datalabels: { 
-                font: { 
-					family: 'korolev',
-					weight: 'bold',
-					size: 12,
+						beginAtZero: true
+					}
+				},
+				plugins: {
+					legend: {
+						display: false
 					},
-				labels:{
-					title:{
-						color: getComputedStyle(document.documentElement).getPropertyValue('--color-primary-content').trim(),
-						font:{
-							weight: 'bold',
+					datalabels: {
+						font: {
 							family: 'korolev',
+							weight: 'bold',
+							size: 12
 						},
-						anchor: 'start', 
-						align: 'right',  
-						clamp:true,
-						formatter: (value, context) => {
-							// Return month name
-							if (context.chart.data.labels === undefined){
-								return '';
-							} else {
-								return context.chart.data.labels[context.dataIndex]; 
-							}	
-                    	}
-					},
-					value: {
-						anchor: 'end', 
-						align: 'left',  
-						offset: 5,
-                        color: getComputedStyle(document.documentElement).getPropertyValue('--color-primary-content').trim(),
-						formatter: function(value){
-							return value + " h";
-						}
-					},
-				}
-                },
-		
-				annotation: {
-					clip:false,
-					annotations: {
-						line1: {
-						type: 'line',
-						xMin: employmentRate*40,
-						xMax: employmentRate*40,
-						beforeDraw: drawExtraLine,
-						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-600').trim(),
-						borderWidth: 2,
-						label: {
-							content: 'Förväntad arbetstid',
-							display: true,
-							position: 'start', 
-							yAdjust: 80, // place label below chart
-							color: 'white',
-							font:{
-								family: 'korolev',
-								weight: 500,
+						labels: {
+							title: {
+								color: getComputedStyle(document.documentElement)
+									.getPropertyValue('--color-primary-content')
+									.trim(),
+								font: {
+									weight: 'bold',
+									family: 'korolev'
+								},
+								anchor: 'start',
+								align: 'right',
+								clamp: true,
+								formatter: (value, context) => {
+									// Return month name
+									if (context.chart.data.labels === undefined) {
+										return '';
+									} else {
+										return context.chart.data.labels[context.dataIndex];
+									}
+								}
 							},
-						},
-						
+							value: {
+								anchor: 'end',
+								align: 'left',
+								offset: 5,
+								color: getComputedStyle(document.documentElement)
+									.getPropertyValue('--color-primary-content')
+									.trim(),
+								formatter: function (value) {
+									return value + ' h';
+								}
+							}
 						}
-						
+					},
+
+					annotation: {
+						clip: false,
+						annotations: {
+							line1: {
+								type: 'line',
+								xMin: employmentRate * 40,
+								xMax: employmentRate * 40,
+								beforeDraw: drawExtraLine,
+								borderColor: getComputedStyle(document.documentElement)
+									.getPropertyValue('--color-base-600')
+									.trim(),
+								borderWidth: 2,
+								label: {
+									content: 'Förväntad arbetstid',
+									display: true,
+									position: 'start',
+									yAdjust: 80, // place label below chart
+									color: 'white',
+									font: {
+										family: 'korolev',
+										weight: 500
+									}
+								}
+							}
 						}
 					}
-				
-				},
+				}
 			},
-        plugins: [ChartDataLabels, ChartAnnotation]  
+			plugins: [ChartDataLabels, ChartAnnotation]
 		});
 	});
 
 	$effect(() => {
-        if (horizontalChart) {
-            // canvas can only hold one chart at a time
-            horizontalChart.destroy();
-        }
-        horizontalChart = new Chart(canvasHorizontal, {
+		if (horizontalChart) {
+			// canvas can only hold one chart at a time
+			horizontalChart.destroy();
+		}
+		horizontalChart = new Chart(canvasHorizontal, {
 			type: 'bar',
 			data: {
 				labels: months,
@@ -202,91 +215,97 @@
 					{
 						label: 'Arbetade timmar',
 						data: hoursPerMonth,
-						backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
-						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(), 
-                    	borderWidth: 1, 
-                    	borderRadius: 15,
+						backgroundColor: getComputedStyle(document.documentElement)
+							.getPropertyValue('--color-primary')
+							.trim(),
+						borderColor: getComputedStyle(document.documentElement)
+							.getPropertyValue('--color-base-400')
+							.trim(),
+						borderWidth: 1,
+						borderRadius: 15
 					}
 				]
 			},
 			options: {
-			maintainAspectRatio: false,
-			responsive: true,
-            indexAxis: 'x', 
-			scales: {
-					x: {  
+				maintainAspectRatio: false,
+				responsive: true,
+				indexAxis: 'x',
+				scales: {
+					x: {
 						grid: {
-							display: false,  // remove vertical background lines
+							display: false // remove vertical background lines
 						},
-						beginAtZero:true,
-						ticks:{
+						beginAtZero: true,
+						ticks: {
 							color: 'black',
-							font:{
+							font: {
 								family: 'korolev',
-								weight: 500,
-							},
+								weight: 500
+							}
 						}
 					},
-					y:{
-						display:true,
-						beginAtZero:true,
-				}
-			},
-            plugins: {
-                legend: { 
-					display: false
-				},  
-                datalabels: { 
-				
-                font: { 
-					family: 'korolev',
-					weight: 'bold',
-					size: 12,
-					},
-				labels:{
-					value: {
-						anchor: 'end', 
-						align: 'start',  
-						offset: 5,
-                        color: getComputedStyle(document.documentElement).getPropertyValue('--color-primary-content').trim(),
-						formatter: function(value){
-							return value + " h";
-						}
-					},
-				}
-                },
-		
-				annotation: {
-					clip:false,
-					beforeDraw: getLinePosition,
-					annotations: {
-						line1: {
-						type: 'line',
-						yMin: employmentRate*40,
-						yMax: employmentRate*40,
-						borderColor: getComputedStyle(document.documentElement).getPropertyValue('--color-base-600').trim(),
-						borderWidth: 2,
-						label: {
-							content: 'Förväntad arbetstid',
-							display: true,
-							position: 'end', 
-							xAdjust: 120, 
-							color: 'white',
-							font:{
-								family: 'korolev',
-								weight: 500,
-							},
-						},
-						
-						}	
-						}
+					y: {
+						display: true,
+						beginAtZero: true
 					}
 				},
+				plugins: {
+					legend: {
+						display: false
+					},
+					datalabels: {
+						font: {
+							family: 'korolev',
+							weight: 'bold',
+							size: 12
+						},
+						labels: {
+							value: {
+								anchor: 'end',
+								align: 'start',
+								offset: 5,
+								color: getComputedStyle(document.documentElement)
+									.getPropertyValue('--color-primary-content')
+									.trim(),
+								formatter: function (value) {
+									return value + ' h';
+								}
+							}
+						}
+					},
+
+					annotation: {
+						clip: false,
+						beforeDraw: getLinePosition,
+						annotations: {
+							line1: {
+								type: 'line',
+								yMin: employmentRate * 40,
+								yMax: employmentRate * 40,
+								borderColor: getComputedStyle(document.documentElement)
+									.getPropertyValue('--color-base-600')
+									.trim(),
+								borderWidth: 2,
+								label: {
+									content: 'Förväntad arbetstid',
+									display: true,
+									position: 'end',
+									xAdjust: 120,
+									color: 'white',
+									font: {
+										family: 'korolev',
+										weight: 500
+									}
+								}
+							}
+						}
+					}
+				}
 			},
-        plugins: [ChartDataLabels, ChartAnnotation]  
+			plugins: [ChartDataLabels, ChartAnnotation]
 		});
 	});
-	
+
 	// Watch for changes and update the chart
 	function nextYear() {
 		year = year + 1;
@@ -302,19 +321,15 @@
 </script>
 
 <head>
-    <title class="text-2xl font-bold">Statistik</title>
+	<title>Min statistik</title>
 </head>
 
-<h1 class="text-2xl font-bold">Statistik</h1>
+<h1 class="text-2xl font-bold">Min statistik</h1>
 <div class="relative z-31 flex items-center gap-4">
-
 	<!-- Personer -->
 	<div class="flex flex-col gap-1">
 		<p class="font font-light">Personer</p>
-		<select
-			class="select select-primary w-full justify-center"
-			bind:value={selectedPerson}
-		>
+		<select class="select select-primary w-full justify-center" bind:value={selectedPerson}>
 			<option disabled selected>Person</option>
 			{#each members as person (person.id)}
 				<option value={person}>{person.name}</option>
@@ -328,10 +343,8 @@
 	<!-- Uppgifter -->
 	<div class="flex flex-col gap-1">
 		<p class="font font-light">Uppgifter</p>
-		<select
-			class="select select-primary w-full justify-center"
-			bind:value={selectedTask}
-		>	<option disabled selected>Uppgift</option>
+		<select class="select select-primary w-full justify-center" bind:value={selectedTask}>
+			<option disabled selected>Uppgift</option>
 			{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
 				<option value={task}>{task.name}</option>
 			{/each}
@@ -339,15 +352,16 @@
 	</div>
 	<!-- Sysselsättningsgrad -->
 	<div class="flex flex-col gap-1">
-		<p class="font font-light">Sysselsättningsgrad </p>
+		<p class="font font-light">Sysselsättningsgrad</p>
 		<select
 			class="select select-primary w-full justify-center"
 			bind:value={employmentRate}
 			onchange={() => {
 				//tasks.unshift(employmentRate);
 				//isDropdownOpen = false;
-                console.log("employment rate: " + employmentRate);
-			}}  > 
+				console.log('employment rate: ' + employmentRate);
+			}}
+		>
 			<option value="1">100%</option>
 			<option value="0.9">90%</option>
 			<option value="0.8">80%</option>
@@ -371,27 +385,35 @@
 
 <!--Barcharts-->
 <!-- Vertical barchart for desktop, horizontal for mobile -->
-<div class="flex items-center justify-between flex-col w-full overflow-visible">
-<div class="chart-container relative z-11 flex w-full items-center justify-center sm:hidden h-176">
-	<canvas bind:this={canvasVertical} bind:this={canvasVertical}></canvas>
-</div>
-<div class="chart-container relative z-11 flex w-full items-center justify-center sm:block h-146 content-box pb-10 ">
-	<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>
-	<div class="absolute flex justify-center text-nowrap" style="top: {linePosY - 10}px; left: {linePosX + 10}px;">
-		<h2>Förväntad arbetstid</h2>
+<div class="flex w-full flex-col items-center justify-between overflow-visible">
+	<div
+		class="chart-container relative z-11 flex h-176 w-full items-center justify-center sm:hidden"
+	>
+		<!-- Desktop -->
+		<canvas bind:this={canvasVertical} bind:this={canvasVertical}></canvas>
 	</div>
-</div>
+	<div
+		class="chart-container content-box relative z-11 flex hidden h-146 w-full items-center justify-center pb-10 sm:block"
+	>
+		<!-- Mobile -->
+		<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>
+		<div
+			class="absolute flex justify-center text-nowrap"
+			style="top: {linePosY - 10}px; left: {linePosX + 10}px;"
+		>
+			<h2>Förväntad arbetstid</h2>
+		</div>
+	</div>
 
-
-<!--Summary of work and flex hours-->
-<div class="w-full p-1">
-	<div class="flex items-center justify-between w-full p.">
-		<h2 class="font font-bold">Antal arbetade timmar:</h2>
-		<p>{totalHoursWorked}</p>
+	<!--Summary of work and flex hours-->
+	<div class="w-full p-1">
+		<div class="p. flex w-full items-center justify-between">
+			<h2 class="font font-bold">Antal arbetade timmar:</h2>
+			<p>{totalHoursWorked}</p>
+		</div>
+		<div class="flex justify-between">
+			<h2 class="font font-bold">Flextid:</h2>
+			<p>80</p>
+		</div>
 	</div>
-	<div class="flex justify-between">
-		<h2 class="font font-bold">Flextid:</h2>
-		<p>80</p>
-	</div>
-</div>
 </div>
