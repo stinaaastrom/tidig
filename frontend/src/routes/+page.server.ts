@@ -6,7 +6,7 @@ import { and, gte } from 'drizzle-orm';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { z } from 'zod';
-import { today as getToday, parseDate } from '@internationalized/date';
+import { CalendarDate, today as getToday, parseDate } from '@internationalized/date';
 import { asc } from 'drizzle-orm';
 
 const taskWithTimesSelectSchema = taskSelectSchema.extend({
@@ -24,8 +24,12 @@ const taskWithTimes = z.object({
 });
 
 export const load = async ({ url }) => {
-	// const today = new Date();
-	const date = parseDate(url.searchParams.get('date') ?? '') ?? getToday('Europe/Stockholm');
+	let date: CalendarDate;
+	try {
+		date = parseDate(url.searchParams.get('date') ?? '');
+	} catch {
+		date = getToday('Europe/Stockholm');
+	}
 
 	const firstDayofMonth = date.set({ day: 1 });
 	const lastDayofMonth = date.add({ months: 1 }).set({ day: 1 }).subtract({ days: 1 });
