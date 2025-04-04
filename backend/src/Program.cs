@@ -23,6 +23,7 @@ builder.Services.AddDistributedMemoryCache(); // Used by session middleware
 
 builder.Services.AddSession(options =>
 {
+	options.Cookie.Name = "session_token";
 	options.IdleTimeout = TimeSpan.FromHours(2);
 	options.Cookie.HttpOnly = true;
 	options.Cookie.IsEssential = true;
@@ -46,6 +47,8 @@ if (app.Environment.IsDevelopment())
 	});
 }
 
+app.UseCors("AllowFrontend");
+
 app.MapControllers();
 
 app.UseSession();
@@ -53,17 +56,41 @@ app.UseSession();
 app.Use(
 	async (context, next) =>
 	{
+		try
+		{
+			Console.WriteLine(context.Request.Cookies.First());
+		}
+		catch { }
+
 		var userId = context.Session.GetString("userId");
-
-		// if (userId == null || context.Request.Path != "/login")
-		// {
-		// 	Console.WriteLine("userId null");
-		// 	context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-		// 	return;
-		// }
-
 		Console.WriteLine($"userid: {userId}");
 
+		var isLogin = context.Request.Path.StartsWithSegments("/login");
+		Console.WriteLine($"{isLogin} {context.Request.Path}");
+
+		if (!isLogin && userId == null)
+		{
+			Console.WriteLine("userId null");
+			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+			return;
+		}
+
+		await next(context);
+	}
+);
+
+app.Use(
+	async (context, next) =>
+	{
+		var sessionCookie = context.Request.Cookies["session_token"] ?? "no cookie";
+		Console.WriteLine(sessionCookie);
+		Console.WriteLine(
+			"Cookie bytes: " + string.Join(",", System.Text.Encoding.UTF8.GetBytes(sessionCookie))
+		);
+		Console.WriteLine(
+			"Cookie base64: "
+				+ Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(sessionCookie))
+		);
 		await next(context);
 	}
 );

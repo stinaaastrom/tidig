@@ -7,7 +7,6 @@ namespace backend.src.Controllers
 	[ApiController]
 	public class AuthController(TrsDbContext db) : ControllerBase
 	{
-		// /login?liuid=axebe390
 		[HttpGet("login")]
 		public ActionResult Login([FromQuery] string liuid)
 		{
@@ -16,6 +15,7 @@ namespace backend.src.Controllers
 
 			HttpContext.Session.SetString("userId", liuid);
 
+			Console.WriteLine(HttpContext.Session.Id);
 			// TODO: Get role from liu api
 			// var role = "user
 
