@@ -55,15 +55,10 @@ app.Use(
 	{
 		var userId = context.Session.GetString("userId");
 
-		// if (userId == null)
+		// if (userId == null || context.Request.Path != "/login")
 		// {
-		// 	if (context.Request.Path != "/login")
-		// 	{
-
-		// 	}
-
-		// 	context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 		// 	Console.WriteLine("userId null");
+		// 	context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 		// 	return;
 		// }
 

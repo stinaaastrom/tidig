@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
-    using Models;
+	using Models;
 
 	[ApiController]
 	public class TaskController(TrsDbContext db) : ControllerBase
@@ -52,11 +52,10 @@ namespace backend.src.Controllers
 
 			foreach (Task task in db.Task.ToList())
 			{
-				var matchedUsers = db.User
-            		.Where(user => user.Task.Any(t => t.Id == task.Id))
-            		.Select(user => user.LiuId)
-            		.ToList();
-
+				var matchedUsers = db
+					.User.Where(user => user.Task.Any(t => t.Id == task.Id))
+					.Select(user => user.LiuId)
+					.ToList();
 
 				TaskStatus status;
 				if (task.EndDate != null)
@@ -70,10 +69,12 @@ namespace backend.src.Controllers
 
 				TaskView taskView = new TaskView
 				{
+					Id = task.Id,
 					Activity = task.Activity,
 					Name = task.Name,
 					Members = [.. matchedUsers],
-					Status = status // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived. 
+					StartDate = task.StartDate,
+					Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
 				};
 
 				taskViews.Add(taskView);
@@ -81,7 +82,6 @@ namespace backend.src.Controllers
 
 			return Ok(taskViews);
 		}
-
 
 		[HttpGet("task/{id}")]
 		public ActionResult<Task> GetTask(int id)
@@ -93,11 +93,10 @@ namespace backend.src.Controllers
 				return NotFound();
 			}
 
-			var matchedUsers = db.User
-				.Where(user => user.Task.Any(t => t.Id == id))
+			var matchedUsers = db
+				.User.Where(user => user.Task.Any(t => t.Id == id))
 				.Select(user => user.LiuId)
 				.ToList();
-
 
 			TaskStatus status;
 			if (task.EndDate != null)
@@ -111,10 +110,12 @@ namespace backend.src.Controllers
 
 			TaskView taskView = new TaskView
 			{
+				Id = task.Id,
 				Activity = task.Activity,
 				Name = task.Name,
 				Members = [.. matchedUsers],
-				Status = status // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived. 
+				StartDate = task.StartDate,
+				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
 			};
 
 			return Ok(taskView);

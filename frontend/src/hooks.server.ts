@@ -1,4 +1,4 @@
-import type { Handle } from '@sveltejs/kit';
+import { type Handle } from '@sveltejs/kit';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event, {
@@ -7,13 +7,18 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	});
 
-	// console.log(event.request.headers);
-	fetch('http://localhost:5142/', {
+	const sessionRes = await fetch('http://localhost:5142/session', {
 		headers: {
 			credentials: 'include',
 			Cookie: event.request.headers.get('Cookie') || ''
 		}
 	});
+
+	console.log(sessionRes.status);
+
+	// if (sessionRes.status == 401) {
+	// 	redirect(302, '/login');
+	// }
 
 	return response;
 };
