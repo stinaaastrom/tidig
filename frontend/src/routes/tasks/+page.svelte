@@ -10,10 +10,12 @@
 
 	let { data }: PageProps = $props();
 	let sortParam = $state('');
+	let searchQuery = $state('');
 
 	$effect(() => {
 		const url = page.url;
 		sortParam = url.searchParams.get('sort') || '';
+		searchQuery = url.searchParams.get('searchQuery') || '';
 	});
 </script>
 
@@ -24,8 +26,8 @@
 <div class=" flex flex-col justify-between gap-4 sm:flex-row sm:gap-0">
 	<h1 class="text-2xl font-bold">Uppgifter</h1>
 	<div class="flex flex-row items-center justify-between gap-4">
-		<SearchBar tasks={data.tasks} />
-		<SortMenu {...data.pagination} />
+		<SearchBar {searchQuery} />
+		<SortMenu {...data.pagination} {searchQuery}/>
 	</div>
 </div>
 
@@ -43,7 +45,7 @@
 	{/each}
 
 	<!-- Pagination for small screens -->
-	<Pagination {sortParam} {...data.pagination} />
+	<Pagination {sortParam} {searchQuery} {...data.pagination} />
 </div>
 
 <!-- Big screen -->
@@ -53,27 +55,27 @@
 		<thead>
 			<tr>
 				<th class="w-1/5">
-					<a href="/tasks?sort=name&limit={data.pagination.limit}&skip={data.pagination.skip}">
+					<a href="/tasks?sort=name&limit={data.pagination.limit}&skip={data.pagination.skip}&searchQuery={searchQuery}">
 						Namn
 					</a>
 				</th>
 				<th>
-					<a href="/tasks?sort=activity&limit={data.pagination.limit}&skip={data.pagination.skip}">
+					<a href="/tasks?sort=activity&limit={data.pagination.limit}&skip={data.pagination.skip}&searchQuery={searchQuery}">
 						Aktivitet
 					</a>
 				</th>
 				<th>
-					<a href="/tasks?sort=status&limit={data.pagination.limit}&skip={data.pagination.skip}">
+					<a href="/tasks?sort=status&limit={data.pagination.limit}&skip={data.pagination.skip}&searchQuery={searchQuery}">
 						Status
 					</a>
 				</th>
 				<th>
-					<a href="/tasks?sort=created&limit={data.pagination.limit}&skip={data.pagination.skip}">
+					<a href="/tasks?sort=created&limit={data.pagination.limit}&skip={data.pagination.skip}&searchQuery={searchQuery}">
 						Startdatum
 					</a>
 				</th>
 				<th>
-					<a href="/tasks?sort=members&limit={data.pagination.limit}&skip={data.pagination.skip}">
+					<a href="/tasks?sort=members&limit={data.pagination.limit}&skip={data.pagination.skip}&searchQuery={searchQuery}">
 						Medlemmar
 					</a>
 				</th>
@@ -89,5 +91,5 @@
 	</table>
 
 	<!-- Pagination for big screens -->
-	<Pagination {sortParam} {...data.pagination} />
+	<Pagination {sortParam} {searchQuery} {...data.pagination} />
 </div>

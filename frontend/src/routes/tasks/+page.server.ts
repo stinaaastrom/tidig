@@ -6,8 +6,10 @@ export const load = async ({ url }) => {
 	const limit = Number(url.searchParams.get('limit')) || 10;
 	const skip = Number(url.searchParams.get('skip')) || 0;
 	const filter = url.searchParams.get('sort') || 'name';
-
-	const allTasks = (await db.query.tasksTable.findMany({
+	const searchQuery = url.searchParams.get('searchQuery') || '';
+	
+	// Fetch all tasks with members and users
+	let allTasks = (await db.query.tasksTable.findMany({
 		with: {
 			members: {
 				with: {
@@ -16,13 +18,20 @@ export const load = async ({ url }) => {
 			}
 		}
 	})) as TaskWithUsers[];
-
-	const totalItems = allTasks.length;
-	const totalPages = Math.ceil(totalItems / limit);
-	const currentPage = Math.floor(skip / limit) + 1;
-
+	
+	// Define the total items and pages
+	// This will be used for pagination
+	// The total items will be the length of all tasks
+	// The total pages will be the total items divided by the limit
+	// The current page will be the skip divided by the limit
+	let totalItems = allTasks.length;
+    let totalPages = Math.ceil(totalItems / limit);
+    let currentPage = Math.floor(skip / limit) + 1;
+	
 	let tasks: TaskWithUsers[];
 
+	// If the filter is 'members', sort by member count
+	// This will sort the tasks based on the number of members
 	if (filter === 'members') {
 		const allTasksWithMembers = allTasks.map((task) => ({
 			...task,
@@ -33,7 +42,8 @@ export const load = async ({ url }) => {
 
 		tasks = sortedTasks.slice(skip, skip + limit);
 	} else {
-		tasks = (await db.query.tasksTable.findMany({
+		// If the filter is not 'members', sort by the specified filter
+		let filteredTasks = (await db.query.tasksTable.findMany({
 			with: {
 				members: {
 					with: {
@@ -41,6 +51,13 @@ export const load = async ({ url }) => {
 					}
 				}
 			},
+			// Add the filter to the query
+			// This will sort the tasks based on the filter
+			// If the filter is 'created', sort by created date
+			// If the filter is 'name', sort by name
+			// If the filter is 'members', sort by member count
+			// If the filter is not specified, sort by name
+			// If the filter is not valid, sort by name
 			orderBy: (tasks) => {
 				if (filter === 'created') {
 					return [desc(tasks[filter])];
@@ -49,11 +66,27 @@ export const load = async ({ url }) => {
 				} else {
 					return [asc(tasks.name)];
 				}
-			},
-			limit: limit,
-			offset: skip
+			}
 		})) as TaskWithUsers[];
+		
+		// If the search query is not empty, filter the tasks based on the search query
+		if (searchQuery) {
+			filteredTasks = filteredTasks.filter((task) => {
+				const taskName = task.name.toLowerCase();
+				const searchLower = searchQuery.toLowerCase();
+				return taskName.includes(searchLower);
+			});
+			
+			// Update the total items and pages after filtering
+			const totalFilteredItems = filteredTasks.length;
+			totalPages = Math.ceil(totalFilteredItems / limit);
+			currentPage = Math.floor(skip / limit) + 1;
+		}
+		
+		// Update memory to include the filtered tasks
+		tasks = filteredTasks.slice(skip, skip + limit);
 	}
+
 
 	return {
 		tasks,
