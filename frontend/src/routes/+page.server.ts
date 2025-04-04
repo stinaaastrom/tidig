@@ -23,12 +23,12 @@ const taskWithTimes = z.object({
 	tasks: taskWithTimesSelectSchema.array()
 });
 
-export const load = async () => {
+export const load = async ({ url }) => {
 	// const today = new Date();
-	const today = getToday('Europe/Stockholm');
+	const date = parseDate(url.searchParams.get('date') ?? '') ?? getToday('Europe/Stockholm');
 
-	const firstDayofMonth = today.set({ day: 1 });
-	const lastDayofMonth = today.add({ months: 1 }).set({ day: 1 }).subtract({ days: 1 });
+	const firstDayofMonth = date.set({ day: 1 });
+	const lastDayofMonth = date.add({ months: 1 }).set({ day: 1 }).subtract({ days: 1 });
 
 	const tasks = await db.query.tasksTable.findMany({
 		with: {
@@ -82,8 +82,10 @@ export const load = async () => {
 	}));
 
 	const form = await superValidate({ tasks: tasksWithFormattedTimes }, zod(taskWithTimes));
+
 	return {
-		form
+		form,
+		dateStart: firstDayofMonth.toString()
 	};
 };
 

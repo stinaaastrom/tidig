@@ -1,10 +1,19 @@
 <script lang="ts">
+	import { parseDate } from '@internationalized/date';
+	import { ArrowLeft, ArrowRight } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
+	import { type CalendarDate } from '@internationalized/date';
 
 	let { data } = $props();
 
 	const { form, enhance, errors } = superForm(data.form, {
 		dataType: 'json'
+	});
+
+	let currentDate = $state(parseDate(data.dateStart));
+
+	$effect(() => {
+		currentDate = parseDate(data.dateStart);
 	});
 
 	// Swedish short form of weekdays, Mån, Tis, Ons, Tor, Fre, Lör, Sön
@@ -60,14 +69,55 @@
 	};
 
 	const getWeekend = (date: string) => {
-		const d = new Date(date);
-		const day = d.getDay();
-		return day === 0 || day === 6; // Sunday or Saturday
+		const SUNDAY = 0;
+		const SATURDAY = 6;
+		return [SUNDAY, SATURDAY].includes(new Date(date).getDay()); // Lördag eller söndag
+	};
+
+	const getMonth = (date: CalendarDate): string => {
+		switch (date.month) {
+			case 1:
+				return 'Januari';
+			case 2:
+				return 'Februari';
+			case 3:
+				return 'Mars';
+			case 4:
+				return 'April';
+			case 5:
+				return 'Maj';
+			case 6:
+				return 'Juni';
+			case 7:
+				return 'Juli';
+			case 8:
+				return 'Augusti';
+			case 9:
+				return 'September';
+			case 10:
+				return 'Oktober';
+			case 11:
+				return 'November';
+			case 12:
+				return 'December';
+			default:
+				throw new Error('Invalid month');
+		}
 	};
 </script>
 
 <!-- Header -->
-<h1 class="text-2xl">April 2025</h1>
+<div class="flex items-center justify-between">
+	<h1 class="text-2xl">{getMonth(currentDate)} {currentDate.year}</h1>
+	<div class="join">
+		<div class="tooltip" data-tip="Föregående månad">
+			<a href="/?date={currentDate.subtract({ months: 1 })}" class="btn join-item"><ArrowLeft /></a>
+		</div>
+		<div class="tooltip" data-tip="Nästa månad">
+			<a href="/?date={currentDate.add({ months: 1 })}" class="btn join-item"><ArrowRight /></a>
+		</div>
+	</div>
+</div>
 
 <!-- Form -->
 <form method="POST" use:enhance>
