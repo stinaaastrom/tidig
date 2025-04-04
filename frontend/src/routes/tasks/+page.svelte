@@ -17,6 +17,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>Uppgifter</title>
+</svelte:head>
+
 <div class=" flex flex-col justify-between gap-4 sm:flex-row sm:gap-0">
 	<h1 class="text-2xl font-bold">Uppgifter</h1>
 	<div class="flex flex-row items-center justify-between gap-4">
