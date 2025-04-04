@@ -60,6 +60,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>Uppgift</title>
+</svelte:head>
+
 <a href="/tasks" class="flex items-center gap-1 hover:underline">
 	<ArrowLeft size="12" />
 	Uppgifter
