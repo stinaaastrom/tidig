@@ -4,6 +4,10 @@
 	import LogoutButton from '$lib/components/settings/LogoutButton.svelte';
 </script>
 
+<svelte:head>
+	<title>Inställningar</title>
+</svelte:head>
+
 <h1 class="text-2xl font-bold">Inställningar</h1>
 <SettingMultiToggle title="Språk" options={['Svenska', 'Engelska']} />
 <SettingMultiToggle title="Design Mode" options={['Lightmode', 'Darkmode']} />
