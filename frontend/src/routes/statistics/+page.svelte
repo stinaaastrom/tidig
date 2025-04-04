@@ -44,7 +44,7 @@
 		'November',
 		'December'
 	];
-	let hoursPerMonth = [12, 19, 11, 34, 30, 27, 40, 45, 35, 26, 17, 90];
+	let hoursPerMonth = [30, 32, 67, 103, 200, 150, 160, 148, 125, 167, 155, 90];
 
 	let totalHoursWorked = $state(0);
 	for (const hours of hoursPerMonth) {
@@ -175,8 +175,8 @@
 						annotations: {
 							line1: {
 								type: 'line',
-								xMin: employmentRate * 40,
-								xMax: employmentRate * 40,
+								xMin: employmentRate * 160,
+								xMax: employmentRate * 160,
 								beforeDraw: drawExtraLine,
 								borderColor: getComputedStyle(document.documentElement)
 									.getPropertyValue('--color-base-600')
@@ -280,8 +280,8 @@
 						annotations: {
 							line1: {
 								type: 'line',
-								yMin: employmentRate * 40,
-								yMax: employmentRate * 40,
+								yMin: employmentRate * 160,
+								yMax: employmentRate * 160,
 								borderColor: getComputedStyle(document.documentElement)
 									.getPropertyValue('--color-base-600')
 									.trim(),
@@ -349,15 +349,7 @@
 	<!-- Sysselsättningsgrad -->
 	<div class="flex flex-col gap-1">
 		<p class="font font-light">Sysselsättningsgrad</p>
-		<select
-			class="select select-primary w-full justify-center"
-			bind:value={employmentRate}
-			onchange={() => {
-				//tasks.unshift(employmentRate);
-				//isDropdownOpen = false;
-				console.log('employment rate: ' + employmentRate);
-			}}
-		>
+		<select class="select select-primary w-full justify-center" bind:value={employmentRate}>
 			<option value="1">100%</option>
 			<option value="0.9">90%</option>
 			<option value="0.8">80%</option>
@@ -379,7 +371,6 @@
 	</div>
 </div>
 
-<!--Barcharts-->
 <!-- Vertical barchart for desktop, horizontal for mobile -->
 <div class="flex w-full flex-col items-center justify-between overflow-visible">
 	<div

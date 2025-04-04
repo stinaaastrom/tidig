@@ -24,6 +24,7 @@
 		"@tailwindcss/vite": "^4.0.9",
 		"@types/pg": "^8.11.11",
 		"autoprefixer": "^10.4.20",
+		"chart.js": "^4.4.8",
 		"daisyui": "^5.0.9",
 		"drizzle-kit": "^0.30.5",
 		"eslint": "^9.21.0",
@@ -41,8 +42,7 @@
 		"tsx": "^4.19.3",
 		"typescript": "^5.8.2",
 		"typescript-eslint": "^8.25.0",
-		"vite": "^6.2.0",
-		"chart.js": "^4.4.8"
+		"vite": "^6.2.0"
 	},
 	"pnpm": {
 		"onlyBuiltDependencies": [
@@ -51,6 +51,8 @@
 	},
 	"dependencies": {
 		"cally": "^0.8.0",
+		"chartjs-plugin-annotation": "^3.1.0",
+		"chartjs-plugin-datalabels": "^2.2.0",
 		"dotenv": "^16.4.7",
 		"drizzle-orm": "^0.41.0",
 		"pg": "^8.14.1"
