@@ -1,0 +1,41 @@
+# Node.js
+# Build a general Node.js project with npm.
+# Add steps that analyze code, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+
+trigger:
+  branches:
+    include:
+    - '*'  # This will trigger on all branches
+  paths:
+    include:
+    - 'frontend/**'
+
+pr:  # Add PR trigger to run pipeline on pull requests
+  branches:
+    include:
+    - main
+  paths:
+    include:
+    - 'frontend/**'
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+- task: NodeTool@0
+  inputs:
+    versionSpec: '22.x'
+  displayName: 'Install Node.js'
+
+- script: |
+    npm install
+    npm run check
+  workingDirectory: frontend
+  displayName: 'Run type check'
+
+- script: |
+    npm install
+    npm run lint
+  workingDirectory: frontend
+  displayName: 'Run linting'

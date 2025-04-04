@@ -4,10 +4,10 @@
 	let { children, data } = $props();
 </script>
 
-<div class="flex h-screen flex-col overflow-y-scroll">
+<div class="flex h-screen min-h-screen flex-col overflow-y-scroll">
 	<Navbar theme={data.theme} />
-	<div class="mx-auto flex w-full flex-col gap-4 px-3 py-6 sm:max-w-4xl">
+	<div class="mx-auto flex w-full flex-grow flex-col gap-4 px-3 py-6 sm:max-w-4xl">
 		{@render children()}
 	</div>
-	<h3 class="flex justify-center pt-8 pb-2 text-sm">LiU Tidsredovisningssystem</h3>
+	<footer class="flex justify-center p-2 text-sm">LiU Tidsredovisningssystem</footer>
 </div>

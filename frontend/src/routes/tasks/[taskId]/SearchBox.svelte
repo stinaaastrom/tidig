@@ -1,0 +1,81 @@
+<script lang="ts">
+	import { userSelectSchema, type User } from '$lib/db/schema';
+	import { Combobox } from 'bits-ui';
+	import { MagnifyingGlass } from 'phosphor-svelte';
+	import { z } from 'zod';
+
+	type Props = {
+		open?: boolean;
+		onselect?: (user: User) => void;
+	};
+
+	let { onselect = () => {}, open = $bindable(false) }: Props = $props();
+
+	let searchValue = $state('');
+	let value = $state('');
+	let fetching = $state() as Promise<User[]>;
+
+	let users: User[] = [];
+
+	async function fetchUsers() {
+		const response = await fetch(`/api/users?search=${searchValue}`, {
+			method: 'GET'
+		});
+
+		users = z.array(userSelectSchema).parse(await response.json());
+		return users;
+	}
+
+	async function handleInput(e: Event & { currentTarget: HTMLInputElement }) {
+		searchValue = e.currentTarget.value;
+		fetching = fetchUsers();
+	}
+</script>
+
+<Combobox.Root
+	loop={true}
+	type="single"
+	bind:open
+	bind:value
+	allowDeselect={false}
+	onOpenChange={() => (searchValue = '')}
+	onValueChange={(userId) => {
+		const user = users.find((user) => userId == user.id);
+		if (!user) return;
+		onselect(user);
+	}}
+>
+	<div class="relative">
+		<Combobox.Input
+			class="input w-full pl-8"
+			placeholder="Lägg till användare"
+			aria-label="Lägg till användare"
+			oninput={handleInput}
+			autocomplete="off"
+		/>
+		<Combobox.Trigger class="absolute top-2 left-2">
+			<MagnifyingGlass size="16" />
+		</Combobox.Trigger>
+	</div>
+	<Combobox.Portal>
+		<Combobox.Content
+			class="card bg-base-100 relative w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm select-none"
+		>
+			{#await fetching then users}
+				{#each users as user (user.id)}
+					<Combobox.Item
+						value={user.id}
+						label={user.name}
+						class="data-highlighted:bg-base-200 rounded-md p-2"
+					>
+						{user.name}
+					</Combobox.Item>
+				{:else}
+					<span class="rounded-md p-2 bg-base-200"> Inga personer hittades </span>
+				{/each}
+			{:catch error}
+				<span>Fel: {error.message}</span>
+			{/await}
+		</Combobox.Content>
+	</Combobox.Portal>
+</Combobox.Root>

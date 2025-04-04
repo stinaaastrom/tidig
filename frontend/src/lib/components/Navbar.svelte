@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { List, MagnifyingGlass, X } from 'phosphor-svelte';
+	import { ArrowRight, List, MagnifyingGlass, Minus, X } from 'phosphor-svelte';
 	import { page } from '$app/state';
 	import { onNavigate } from '$app/navigation';
 	import type { Theme } from '$lib/types';
@@ -54,11 +54,12 @@
 	</div>
 	<div class="hidden h-full sm:flex">
 		{#each buttons as item (item.name)}
+			{@const isActive =
+				page.url.pathname.startsWith(item.link) && (item.link !== '/' || page.url.pathname === '/')}
 			<a
 				href={item.link}
-				class="btn btn-ghost h-full rounded-none px-4 text-xl {page.url.pathname === item.link
-					? 'dark:bg-base-200 bg-base-300 text-base-content'
-					: ''}"
+				class="btn btn-neutral focus-visible:outline-primary h-full rounded-none border-y-4 px-4 text-xl shadow-none"
+				class:border-b-primary={isActive}
 			>
 				{item.name}
 			</a>
@@ -74,7 +75,7 @@
 		onkeydown={(e) => e.key === 'Enter' && (open = false)}
 	>
 		<div
-			class="btn btn-ghost flex h-full cursor-pointer items-center gap-4 rounded-none py-2"
+			class="btn btn-neutral flex h-full cursor-pointer items-center gap-4 rounded-none py-2 shadow-none"
 			role="button"
 			tabindex="0"
 		>
@@ -128,13 +129,20 @@
 	{#if open}
 		<div class="bg-neutral absolute top-12 left-0 z-50 flex w-full flex-col sm:hidden">
 			{#each buttons as item (item.name)}
+				{@const isActive =
+					page.url.pathname.startsWith(item.link) &&
+					(item.link !== '/' || page.url.pathname === '/')}
 				<a
 					href={item.link}
-					class="btn btn-ghost rounded-none px-4 py-8 text-2xl {page.url.pathname === item.link
-						? 'dark:bg-base-200 bg-base-300 text-base-content'
-						: ''}"
+					class="btn btn-neutral justify-between rounded-none border-x-4 px-4 py-8 text-left text-2xl shadow-none"
+					class:border-l-primary={isActive}
 				>
 					{item.name}
+					{#if isActive}
+						<Minus />
+					{:else}
+						<ArrowRight />
+					{/if}
 				</a>
 			{/each}
 		</div>
