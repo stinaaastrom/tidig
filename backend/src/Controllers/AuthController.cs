@@ -4,40 +4,51 @@ namespace backend.src.Controllers
 {
 	using Models;
 
+	public class SessionData
+	{
+		public required string liuid { get; set; }
+		public required string role { get; set; }
+	}
+
 	[ApiController]
 	public class AuthController(TrsDbContext db) : ControllerBase
 	{
 		[HttpGet("login")]
-		public ActionResult Login([FromQuery] string liuid)
+		public ActionResult Login([FromQuery] string liuid, [FromQuery] string role)
 		{
 			if (liuid == null)
 				return BadRequest();
 
-			HttpContext.Session.SetString("userId", liuid);
+			var userId = db
+				.User.Where(user => user.LiuId == liuid)
+				.Select(user => user.Id)
+				.FirstOrDefault();
 
+			if (userId == 0)
+			{
+				var newUser = new User { LiuId = liuid };
+				db.User.Add(newUser);
+				db.SaveChanges();
+				userId = newUser.Id;
+			}
+
+			HttpContext.Session.SetInt32("userId", userId);
+			HttpContext.Session.SetString("liuid", liuid);
+			HttpContext.Session.SetString("role", role ?? "user");
+
+			return Ok();
+		}
+
+		[HttpGet("session")]
+		public ActionResult<SessionData> SetSession()
+		{
 			Console.WriteLine(HttpContext.Session.Id);
-			// TODO: Get role from liu api
-			// var role = "user
 
-			return Ok();
-		}
+			var liuid = HttpContext.Session.GetString("liuid") ?? "";
+			var role = HttpContext.Session.GetString("role") ?? "user";
 
-		[HttpGet("role/{token}")]
-		public ActionResult<string?> GetSession(string token)
-		{
-			HttpContext.Session.SetString("apinyckel", "test");
-
-			// TODO: Get role from liu api
-			var role = "user";
-
-			return Ok(role);
-		}
-
-		[HttpPost("session")]
-		public ActionResult<Task> SetSession()
-		{
-			HttpContext.Session.SetString("session", "very random");
-			return Ok();
+			var sessionData = new SessionData { liuid = liuid, role = role };
+			return Ok(sessionData);
 		}
 
 		// [HttpGet("login")]
@@ -46,10 +57,5 @@ namespace backend.src.Controllers
 		// 	Console.WriteLine("Login");
 		// 	return Ok("log in!\n");
 		// }
-	}
-
-	class SessionData()
-	{
-		public required string token { get; set; }
 	}
 }

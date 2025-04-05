@@ -6,7 +6,7 @@ export const load = async ({ url, request, cookies }) => {
 
 	if (liuid == null) redirect(302, '/login');
 
-	const response = await fetch(`http://localhost:5142/login?liuid=${liuid}?role=${role}`, {
+	const response = await fetch(`http://localhost:5142/login?liuid=${liuid}&role=${role}`, {
 		credentials: 'include',
 		headers: {
 			Cookie: request.headers.get('Cookie') || ''

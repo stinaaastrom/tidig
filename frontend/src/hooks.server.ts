@@ -12,14 +12,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const sessionRes = await fetch('http://localhost:5142/session', {
 		headers: {
-			credentials: 'include',
 			Cookie: event.request.headers.get('Cookie') || ''
 		}
 	});
 
-	if (sessionRes.status == 401) {
+	if (sessionRes.status != 200) {
 		redirect(302, '/login');
 	}
 
+	console.log(await sessionRes.json());
 	return response;
 };

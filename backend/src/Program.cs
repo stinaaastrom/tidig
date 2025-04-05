@@ -57,11 +57,11 @@ app.Use(
 	async (context, next) =>
 	{
 		var userId = context.Session.GetString("userId");
+		var liuid = context.Session.GetString("liuid");
 		var isLogin = context.Request.Path.StartsWithSegments("/login");
 
 		if (!isLogin && userId == null)
 		{
-			Console.WriteLine("userId null");
 			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 			return;
 		}
