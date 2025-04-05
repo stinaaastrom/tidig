@@ -7,13 +7,11 @@ import {
 	timesSelectSchema
 } from '$lib/db/schema';
 import { fail } from '@sveltejs/kit';
-import { inArray, lt, sql, desc } from 'drizzle-orm';
-import { and, gte, eq } from 'drizzle-orm';
+import { inArray, lt, sql, desc, and, gte, eq, asc } from 'drizzle-orm';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { z } from 'zod';
 import { CalendarDate, today as getToday, parseDate } from '@internationalized/date';
-import { asc } from 'drizzle-orm';
 
 const taskWithTimesSelectSchema = taskSelectSchema.extend({
 	times: timesSelectSchema
@@ -26,7 +24,9 @@ const taskWithTimesSelectSchema = taskSelectSchema.extend({
 });
 
 const taskWithTimes = z.object({
-	tasks: taskWithTimesSelectSchema.array()
+	tasks: taskWithTimesSelectSchema.array(),
+	year: z.number(),
+	month: z.number()
 });
 
 export const load = async ({ url }) => {
@@ -100,7 +100,10 @@ export const load = async ({ url }) => {
 		})
 	}));
 
-	const form = await superValidate({ tasks: tasksWithFormattedTimes }, zod(taskWithTimes));
+	const form = await superValidate(
+		{ tasks: tasksWithFormattedTimes, year: date.year, month: date.month },
+		zod(taskWithTimes)
+	);
 
 	return {
 		form,
@@ -136,19 +139,17 @@ export const actions = {
 			});
 	},
 	copyMonths: async ({ request }) => {
-		const data = await request.formData();
-		const date = data.get('date');
-		const [year, month, day] = date.split('-');
+		const form = await superValidate(request, zod(taskWithTimes));
 
 		const latestMapping = await db.query.taskMonthMapping.findFirst({
 			orderBy: [desc(taskMonthMapping.year), desc(taskMonthMapping.month)]
 		});
 
 		if (!latestMapping) {
-			return fail(400);
+			return fail(400, { form });
 		}
 
-		// get all tasks for the latest mapping, it should be the same year and month
+		// get all tasks for the latest month with mappings
 		const tasks = await db.query.taskMonthMapping.findMany({
 			where: and(
 				eq(taskMonthMapping.year, latestMapping.year),
@@ -156,14 +157,14 @@ export const actions = {
 			)
 		});
 
-		// insert the same mappings for the new month
+		// copy over the mappings to the new month
 		await db
 			.insert(taskMonthMapping)
 			.values(
 				tasks.map((task) => ({
 					taskId: task.taskId,
-					year: Number(year),
-					month: Number(month)
+					year: form.data.year,
+					month: form.data.month
 				}))
 			)
 			.onConflictDoNothing();

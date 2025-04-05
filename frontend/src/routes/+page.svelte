@@ -216,15 +216,13 @@
 	</div>
 	{#if $form.tasks.length > 0}
 		<button type="submit" class="btn btn-primary mt-4">Spara ändringar</button>
+	{:else}
+		<!-- Make a form action that -->
+		<button formaction="?/copyMonths" type="submit" class="btn btn-success mt-4"
+			>Kopiera uppgifter från tidigare månad</button
+		>
 	{/if}
 </form>
-{#if $form.tasks.length === 0}
-	<!-- Make a form action that -->
-	<form method="POST" use:enhance action="?/copyMonths">
-		<input type="hidden" name="date" value={currentDate} />
-		<button type="submit" class="btn btn-success">Kopiera uppgifter från tidigare månad</button>
-	</form>
-{/if}
 
 <style>
 	th:not(:last-child),
