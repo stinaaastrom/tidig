@@ -135,7 +135,7 @@
 </div>
 
 <!-- Form -->
-<form method="POST" use:enhance>
+<form method="POST" use:enhance action="?/registerTimes">
 	<div class="rounded-box border-base-content/5 bg-base-100 max-h-[75vh] overflow-x-auto border">
 		<table class="table-pin-rows table-pin-cols table">
 			<!-- Form header -->
@@ -204,12 +204,27 @@
 							</td>
 						{/each}
 					</tr>
+				{:else}
+					<tr>
+						<td class="text-center">
+							<div class="h-24 flex items-center justify-center">Inga uppgifter tillagda</div>
+						</td>
+					</tr>
 				{/each}
 			</tbody>
 		</table>
 	</div>
-	<button type="submit" class="btn btn-primary mt-4 w-full">Spara</button>
+	{#if $form.tasks.length > 0}
+		<button type="submit" class="btn btn-primary mt-4">Spara ändringar</button>
+	{/if}
 </form>
+{#if $form.tasks.length === 0}
+	<!-- Make a form action that -->
+	<form method="POST" use:enhance action="?/copyMonths">
+		<input type="hidden" name="date" value={currentDate} />
+		<button type="submit" class="btn btn-success">Kopiera uppgifter från tidigare månad</button>
+	</form>
+{/if}
 
 <style>
 	th:not(:last-child),

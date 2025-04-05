@@ -7,7 +7,7 @@ import {
 	timesSelectSchema
 } from '$lib/db/schema';
 import { fail } from '@sveltejs/kit';
-import { inArray, lt, sql } from 'drizzle-orm';
+import { inArray, lt, sql, desc } from 'drizzle-orm';
 import { and, gte, eq } from 'drizzle-orm';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
@@ -109,7 +109,7 @@ export const load = async ({ url }) => {
 };
 
 export const actions = {
-	default: async ({ request }) => {
+	registerTimes: async ({ request }) => {
 		const form = await superValidate(request, zod(taskWithTimes));
 		if (!form.valid) {
 			return fail(400, { form });
@@ -134,5 +134,38 @@ export const actions = {
 					time: sql.raw(`excluded.${reportedTimesTable.time.name}`)
 				}
 			});
+	},
+	copyMonths: async ({ request }) => {
+		const data = await request.formData();
+		const date = data.get('date');
+		const [year, month, day] = date.split('-');
+
+		const latestMapping = await db.query.taskMonthMapping.findFirst({
+			orderBy: [desc(taskMonthMapping.year), desc(taskMonthMapping.month)]
+		});
+
+		if (!latestMapping) {
+			return fail(400);
+		}
+
+		// get all tasks for the latest mapping, it should be the same year and month
+		const tasks = await db.query.taskMonthMapping.findMany({
+			where: and(
+				eq(taskMonthMapping.year, latestMapping.year),
+				eq(taskMonthMapping.month, latestMapping.month)
+			)
+		});
+
+		// insert the same mappings for the new month
+		await db
+			.insert(taskMonthMapping)
+			.values(
+				tasks.map((task) => ({
+					taskId: task.taskId,
+					year: Number(year),
+					month: Number(month)
+				}))
+			)
+			.onConflictDoNothing();
 	}
 };

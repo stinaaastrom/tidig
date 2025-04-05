@@ -3,6 +3,8 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import {
 	reportedTimesRelations,
 	reportedTimesTable,
+	taskMonthMapping,
+	taskMonthMappingRelations,
 	tasksRelations,
 	tasksTable,
 	usersRelations,
@@ -20,6 +22,8 @@ export const db = drizzle(DATABASE_URL, {
 		usersRelations,
 		usersToTableRelations,
 		reportedTimesTable,
-		reportedTimesRelations
+		reportedTimesRelations,
+		taskMonthMapping,
+		taskMonthMappingRelations
 	}
 });
