@@ -3,6 +3,9 @@
 	import { ArrowLeft, ArrowRight } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import { type CalendarDate } from '@internationalized/date';
+	import SearchBox from './SearchBox.svelte';
+	import type { Task } from '$lib/db/schema';
+	import { invalidateAll } from '$app/navigation';
 
 	let { data } = $props();
 
@@ -104,11 +107,23 @@
 				throw new Error('Invalid month');
 		}
 	};
+
+	const addTaskToMonth = async (task: Task) => {
+		// POST to /api/task/{taskId}/addMonth
+		await fetch(`/api/task/${task.id}/addMonth`, {
+			method: 'POST',
+			body: JSON.stringify({ year: currentDate.year, month: currentDate.month }),
+			headers: {
+				'Content-Type': 'application/json'
+			}
+		});
+		await invalidateAll();
+	};
 </script>
 
 <!-- Header -->
 <div class="flex items-center justify-between">
-	<h1 class="text-2xl">{getMonth(currentDate)} {currentDate.year}</h1>
+	<h1 class="text-2xl font-bold">{getMonth(currentDate)} {currentDate.year}</h1>
 	<div class="join">
 		<div class="tooltip" data-tip="Föregående månad">
 			<a href="/?date={currentDate.subtract({ months: 1 })}" class="btn join-item"><ArrowLeft /></a>
@@ -127,12 +142,19 @@
 			<thead>
 				<tr>
 					<th class="z-10 py-2">
-						<div class="sm:w-40"></div>
+						<!-- <div class="sm:w-40"></div> -->
+						<div class="flex w-40">
+							<!-- <button class="btn btn-primary">
+								<Plus />
+								Uppgift</button
+							> -->
+							<SearchBox onselect={addTaskToMonth} />
+						</div>
 					</th>
 					{#each $form.tasks[0]?.times as time (time.id)}
-						<td class="px-3 py-2">
+						<td class="px-0 py-2">
 							<div
-								class="flex flex-col items-center text-center font-normal"
+								class="flex w-12 flex-col items-center text-center font-normal"
 								class:text-error={getWeekend(time.date)}
 							>
 								<div>{getDayText(time.date)}</div>
@@ -145,7 +167,6 @@
 
 			<!-- Form body -->
 			<tbody>
-				<!-- row 1 -->
 				{#each $form.tasks as task, taskIndex (task.id)}
 					<tr class="hover:bg-base-200">
 						<th class="z-10 py-2" title={task.name}>
@@ -171,9 +192,9 @@
 									/>
 
 									<div
-										class="bg-base-100 rounded-box absolute top-6 left-1/2 z-10 hidden w-24 -translate-x-1/2 p-2 text-center shadow-md peer-focus:block"
+										class="bg-base-100 rounded-box absolute top-6 left-1/2 z-10 hidden w-16 -translate-x-1/2 p-2 text-center shadow-md peer-focus:block"
 									>
-										{formatTime($form.tasks[taskIndex].times[timeIndex].time) || 'Okänt format'}
+										{formatTime($form.tasks[taskIndex].times[timeIndex].time) || 'Okänt'}
 									</div>
 
 									{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.time}

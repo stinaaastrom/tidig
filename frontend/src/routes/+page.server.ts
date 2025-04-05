@@ -1,8 +1,14 @@
 import { db } from '$lib/db';
-import { reportedTimesTable, taskSelectSchema, timesSelectSchema } from '$lib/db/schema';
+import {
+	reportedTimesTable,
+	taskMonthMapping,
+	taskSelectSchema,
+	tasksTable,
+	timesSelectSchema
+} from '$lib/db/schema';
 import { fail } from '@sveltejs/kit';
-import { lt, sql } from 'drizzle-orm';
-import { and, gte } from 'drizzle-orm';
+import { inArray, lt, sql } from 'drizzle-orm';
+import { and, gte, eq } from 'drizzle-orm';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { z } from 'zod';
@@ -26,8 +32,10 @@ const taskWithTimes = z.object({
 export const load = async ({ url }) => {
 	let date: CalendarDate;
 	try {
+		// Try getting a date from params
 		date = parseDate(url.searchParams.get('date') ?? '');
 	} catch {
+		// Fallback to current month (also when)
 		date = getToday('Europe/Stockholm');
 	}
 
@@ -43,7 +51,14 @@ export const load = async ({ url }) => {
 				),
 				orderBy: asc(reportedTimesTable.date)
 			}
-		}
+		},
+		where: inArray(
+			tasksTable.id,
+			db
+				.select({ taskId: taskMonthMapping.taskId })
+				.from(taskMonthMapping)
+				.where(and(eq(taskMonthMapping.year, date.year), eq(taskMonthMapping.month, date.month)))
+		)
 	});
 
 	// Fill in missing dates for each task (requires one day for each month for each task)

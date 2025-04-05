@@ -56,6 +56,26 @@ export const usersToTableRelations = relations(usersToTasksTable, ({ one }) => (
 	})
 }));
 
+export const taskMonthMapping = table(
+	'task_month_mapping',
+	{
+		taskId: t
+			.uuid('task_id')
+			.references(() => tasksTable.id)
+			.notNull(),
+		year: t.integer('year').notNull(),
+		month: t.integer('month').notNull()
+	},
+	(t) => [primaryKey({ columns: [t.taskId, t.year, t.month] })]
+);
+
+export const taskMonthMappingRelations = relations(taskMonthMapping, ({ one }) => ({
+	task: one(tasksTable, {
+		fields: [taskMonthMapping.taskId],
+		references: [tasksTable.id]
+	})
+}));
+
 export const reportedTimesTable = table('reported_times', {
 	id: t.uuid('id').primaryKey().defaultRandom(),
 	date: t.date('date', { mode: 'string' }).notNull(),
