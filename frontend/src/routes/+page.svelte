@@ -121,6 +121,10 @@
 	};
 </script>
 
+<svelte:head>
+	<title>Tidsrapportering</title>
+</svelte:head>
+
 <!-- Header -->
 <div class="flex items-center justify-between">
 	<h1 class="text-2xl font-bold">{getMonth(currentDate)} {currentDate.year}</h1>
