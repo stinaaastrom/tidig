@@ -1,7 +1,12 @@
-export const load = async ({ request, url, cookies }) => {
-	const liuid: string = url.searchParams.get('liuid') ?? '';
+import { redirect } from '@sveltejs/kit';
 
-	const response = await fetch(`http://localhost:5142/login?liuid=${liuid}`, {
+export const load = async ({ url, request, cookies }) => {
+	const liuid: string = url.searchParams.get('liuid') ?? '';
+	const role: string = url.searchParams.get('role') ?? 'user';
+
+	if (liuid == null) redirect(302, '/login');
+
+	const response = await fetch(`http://localhost:5142/login?liuid=${liuid}?role=${role}`, {
 		credentials: 'include',
 		headers: {
 			Cookie: request.headers.get('Cookie') || ''
@@ -13,14 +18,11 @@ export const load = async ({ request, url, cookies }) => {
 	const setCookieHeaders = response.headers.getSetCookie();
 	setCookieHeaders.forEach((header) => {
 		const { name, value, options } = parseSetCookieHeader(header);
-		console.log({ name, value, options });
-		console.log('Cookie bytes:', Array.from(new TextEncoder().encode(value)).join(','));
-		console.log('Cookie base64:', btoa(value));
 		const decodedValue = decodeURIComponent(value);
 		cookies.set(name, decodedValue, options);
 	});
 
-	return {};
+	redirect(302, '/');
 };
 
 function parseSetCookieHeader(header: string) {

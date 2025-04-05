@@ -56,17 +56,8 @@ app.UseSession();
 app.Use(
 	async (context, next) =>
 	{
-		try
-		{
-			Console.WriteLine(context.Request.Cookies.First());
-		}
-		catch { }
-
 		var userId = context.Session.GetString("userId");
-		Console.WriteLine($"userid: {userId}");
-
 		var isLogin = context.Request.Path.StartsWithSegments("/login");
-		Console.WriteLine($"{isLogin} {context.Request.Path}");
 
 		if (!isLogin && userId == null)
 		{
@@ -75,22 +66,6 @@ app.Use(
 			return;
 		}
 
-		await next(context);
-	}
-);
-
-app.Use(
-	async (context, next) =>
-	{
-		var sessionCookie = context.Request.Cookies["session_token"] ?? "no cookie";
-		Console.WriteLine(sessionCookie);
-		Console.WriteLine(
-			"Cookie bytes: " + string.Join(",", System.Text.Encoding.UTF8.GetBytes(sessionCookie))
-		);
-		Console.WriteLine(
-			"Cookie base64: "
-				+ Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(sessionCookie))
-		);
 		await next(context);
 	}
 );

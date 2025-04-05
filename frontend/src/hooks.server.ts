@@ -7,18 +7,19 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	});
 
-	// const sessionRes = await fetch('http://localhost:5142/session', {
-	// 	headers: {
-	// 		credentials: 'include',
-	// 		Cookie: event.request.headers.get('Cookie') || ''
-	// 	}
-	// });
+	const route = event.route.id ?? '';
+	if (route.startsWith('/(auth)')) return response;
 
-	// console.log(sessionRes);
+	const sessionRes = await fetch('http://localhost:5142/session', {
+		headers: {
+			credentials: 'include',
+			Cookie: event.request.headers.get('Cookie') || ''
+		}
+	});
 
-	// if (sessionRes.status == 401 && !event.url.pathname.startsWith('/login')) {
-	// 	// redirect(302, '/login');
-	// }
+	if (sessionRes.status == 401) {
+		redirect(302, '/login');
+	}
 
 	return response;
 };
