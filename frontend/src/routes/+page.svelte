@@ -6,6 +6,9 @@
 	import SearchBox from './SearchBox.svelte';
 	import type { Task } from '$lib/db/schema';
 	import { invalidateAll } from '$app/navigation';
+	import { getRandomQuote } from '$lib/data/quotes';
+
+	const USE_QUOTES = true;
 
 	let { data } = $props();
 
@@ -211,7 +214,18 @@
 				{:else}
 					<tr>
 						<td class="text-center">
-							<div class="h-24 flex items-center justify-center">Inga uppgifter tillagda</div>
+							<div class="h-32 flex items-center justify-center flex-col gap-2">
+								{#if USE_QUOTES}
+									<blockquote class="flex flex-col items-end gap-2">
+										{#key currentDate}
+											<p>"{getRandomQuote()}"</p>
+										{/key}
+										<footer class="text-sm italic">- Sun Tzu, The Art of War</footer>
+									</blockquote>
+								{:else}
+									<p class="text-lg">Inga uppgifter tillagda</p>
+								{/if}
+							</div>
 						</td>
 					</tr>
 				{/each}
