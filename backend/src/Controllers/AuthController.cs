@@ -6,8 +6,8 @@ namespace backend.src.Controllers
 
 	public class SessionData
 	{
-		public required string liuid { get; set; }
-		public required string role { get; set; }
+		public required string LiuId { get; set; }
+		public required string Role { get; set; }
 	}
 
 	[ApiController]
@@ -47,7 +47,7 @@ namespace backend.src.Controllers
 			var liuid = HttpContext.Session.GetString("liuid") ?? "";
 			var role = HttpContext.Session.GetString("role") ?? "user";
 
-			var sessionData = new SessionData { liuid = liuid, role = role };
+			var sessionData = new SessionData { LiuId = liuid, Role = role };
 			return Ok(sessionData);
 		}
 
