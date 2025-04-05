@@ -50,12 +50,5 @@ namespace backend.src.Controllers
 			var sessionData = new SessionData { LiuId = liuid, Role = role };
 			return Ok(sessionData);
 		}
-
-		// [HttpGet("login")]
-		// public ActionResult<string> Login()
-		// {
-		// 	Console.WriteLine("Login");
-		// 	return Ok("log in!\n");
-		// }
 	}
 }
