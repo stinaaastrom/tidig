@@ -1,12 +1,13 @@
 import { redirect } from '@sveltejs/kit';
+import { BACKEND_URL } from '$env/static/private';
 
-export const load = async ({ url, request, cookies }) => {
+export const GET = async ({ url, request, cookies }) => {
 	const liuid: string = url.searchParams.get('liuid') ?? '';
 	const role: string = url.searchParams.get('role') ?? 'user';
 
 	if (liuid == null) redirect(302, '/login');
 
-	const response = await fetch(`http://localhost:5142/login?liuid=${liuid}&role=${role}`, {
+	const response = await fetch(`${BACKEND_URL}/login?liuid=${liuid}&role=${role}`, {
 		credentials: 'include',
 		headers: {
 			Cookie: request.headers.get('Cookie') || ''

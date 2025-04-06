@@ -14,7 +14,6 @@ namespace backend.src.Models
 
 		public DbSet<Task> Task => Set<Task>();
 		public DbSet<User> User => Set<User>();
-		public DbSet<Session> Session => Set<Session>();
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
