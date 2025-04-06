@@ -1,5 +1,4 @@
-// import { db } from '$lib/db';
-// import type { TaskWithUsers } from '$lib/db/schema';
+import { BACKEND_URL } from '$env/static/private';
 
 export const load = async ({ request }) => {
 	// const tasks = (await db.query.tasksTable.findMany({
@@ -12,7 +11,7 @@ export const load = async ({ request }) => {
 	// 	}
 	// })) as TaskWithUsers[];
 
-	const taskRes = await fetch(`http://localhost:5142/tasks`, {
+	const taskRes = await fetch(`${BACKEND_URL}/tasks`, {
 		headers: {
 			credentials: 'include',
 			Cookie: request.headers.get('Cookie') || ''
