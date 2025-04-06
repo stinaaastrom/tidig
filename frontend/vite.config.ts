@@ -6,6 +6,6 @@ import { sveltePhosphorOptimize } from 'phosphor-svelte/vite';
 export default defineConfig({
 	plugins: [sveltePhosphorOptimize(), sveltekit(), tailwindcss()],
 	server: {
-		allowedHosts: ['food.jakobtor.casa']
+		allowedHosts: true
 	}
 });

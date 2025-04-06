@@ -114,7 +114,7 @@ const main = async () => {
 
 	await db.insert(reportedTimesTable).values(
 		users.map((user, index) => ({
-			date: new Date(Date.now() - index * 24 * 60 * 60 * 1000), // Staggered dates
+			date: new Date(Date.now() - index * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // Staggered dates
 			time: Math.floor(Math.random() * 240) + 1, // Random time between 1 and 240 minutes
 			taskId: tasks[index % tasks.length].id,
 			userId: user.id
