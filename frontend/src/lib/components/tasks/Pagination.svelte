@@ -14,7 +14,8 @@
 	{#each Array(totalPages) as _, i (i)}
 		{@const idx = i + 1}
 		<a
-			href="/tasks?{sortParam ? `sort=${sortParam}` : ''}&limit={limit}&skip={(idx - 1) * limit}&searchQuery={searchQuery}"
+			href="/tasks?{sortParam ? `sort=${sortParam}` : ''}&limit={limit}&skip={(idx - 1) *
+				limit}&searchQuery={searchQuery}"
 			class={currentPage === idx ? 'join-item btn btn-primary' : 'join-item btn btn-ghost'}
 		>
 			{idx}

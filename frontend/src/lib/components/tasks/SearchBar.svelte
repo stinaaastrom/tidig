@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+
 	interface Props {
 		searchQuery: string;
 	}
@@ -9,14 +11,22 @@
 	// keep the limit and sort params in the URL
 	function updateSearch(event: Event) {
 		event.preventDefault(); // Prevent the default form submission
+
 		const url = new URL(window.location.href);
 		url.searchParams.set('searchQuery', searchQuery);
+
 		const sort = url.searchParams.get('sort');
 		const limit = url.searchParams.get('limit');
+
 		if (sort) url.searchParams.set('sort', sort);
 		if (limit) url.searchParams.set('limit', limit);
+
 		url.searchParams.set('skip', '0');
-		window.location.href = url.toString();
+
+		// Keep the focus on the search bar
+		goto(url.toString(), {
+			keepFocus: true
+		});
 	}
 </script>
 

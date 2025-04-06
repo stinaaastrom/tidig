@@ -17,16 +17,24 @@
 				<a href="/tasks?sort=name&limit={limit}&skip={skip}&searchQuery={searchQuery}"> Namn </a>
 			</li>
 			<li>
-				<a href="/tasks?sort=activity&limit={limit}&skip={skip}&searchQuery={searchQuery}"> Aktivitet </a>
+				<a href="/tasks?sort=activity&limit={limit}&skip={skip}&searchQuery={searchQuery}">
+					Aktivitet
+				</a>
 			</li>
 			<li>
-				<a href="/tasks?sort=status&limit={limit}&skip={skip}&searchQuery={searchQuery}"> Status </a>
+				<a href="/tasks?sort=status&limit={limit}&skip={skip}&searchQuery={searchQuery}">
+					Status
+				</a>
 			</li>
 			<li>
-				<a href="/tasks?sort=created&limit={limit}&skip={skip}&searchQuery={searchQuery}"> Startdatum </a>
+				<a href="/tasks?sort=created&limit={limit}&skip={skip}&searchQuery={searchQuery}">
+					Startdatum
+				</a>
 			</li>
 			<li>
-				<a href="/tasks?sort=members&limit={limit}&skip={skip}&searchQuery={searchQuery}"> Medlemmar </a>
+				<a href="/tasks?sort=members&limit={limit}&skip={skip}&searchQuery={searchQuery}">
+					Medlemmar
+				</a>
 			</li>
 		</ul>
 	</details>
