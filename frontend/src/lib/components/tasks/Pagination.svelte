@@ -9,11 +9,7 @@
 		limit: number;
 	};
 
-	let { sortParam, searchQuery, limit, currentPage }: Props = $props();
-
-	const totalPages = 20;
-
-	let pagination: ({ type: 'page'; value: number } | { type: 'icon' })[] = $state([]);
+	let { sortParam, searchQuery, totalPages, limit, currentPage }: Props = $props();
 
 	function getPageUrl(idx: number) {
 		if (idx < 1 || idx > totalPages) {
@@ -45,32 +41,29 @@
 
 		return pages;
 	}
-
-	$effect(() => {
-		pagination = getPaginationDisplay(currentPage, totalPages);
-	});
 </script>
 
 <div class="flex flex-col gap-4">
 	<div class="join mt-4 items-center justify-center gap-4">
 		<a
 			href={getPageUrl(currentPage - 1)}
-			class="rounded-lg {currentPage === 1 ? 'btn btn-ghost text-neutral' : 'btn btn-ghost'}"
+			class="btn btn-ghost rounded-lg"
+			class:text-neutral={currentPage === 1}
 		>
 			<CaretLeft size="24" />
 		</a>
 		<div class="join">
-			{#each pagination as item, i (i)}
+			{#each getPaginationDisplay(currentPage, totalPages) as item, i (i)}
 				{#if item.type === 'icon'}
-					<span class="flex w-16 items-end px-2">
+					<span class="flex h-8 w-8 items-end px-2">
 						<DotsThree size="24" />
 					</span>
 				{:else}
 					<a
 						href={getPageUrl(item.value)}
-						class="w-16 {currentPage === item.value
-							? 'join-item btn btn-primary'
-							: 'join-item btn btn-ghost'}"
+						class="join-item btn h-8 w-8"
+						class:btn-primary={currentPage === item.value}
+						class:btn-ghost={currentPage !== item.value}
 					>
 						{item.value}
 					</a>
@@ -79,14 +72,13 @@
 		</div>
 		<a
 			href={getPageUrl(currentPage + 1)}
-			class="rounded-lg {currentPage === totalPages
-				? 'btn btn-ghost text-neutral'
-				: 'btn btn-ghost'}"
+			class="btn btn-ghost rounded-lg"
+			class:text-neutral={currentPage === totalPages}
 		>
 			<CaretRight size="24" />
 		</a>
 	</div>
 	<p class="text-muted-foreground text-center text-[13px]">
-		Visar {currentPage} av {totalPages}
+		Visar {currentPage * limit - 9} till {currentPage * limit}
 	</p>
 </div>

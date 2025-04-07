@@ -5,7 +5,7 @@ import { asc, desc } from 'drizzle-orm';
 export const load = async ({ url }) => {
 	const limit = Number(url.searchParams.get('limit')) || 10;
 	const skip = Number(url.searchParams.get('skip')) || 0;
-	const filter = url.searchParams.get('sort') || 'name';
+	const filter = url.searchParams.get('sort') || 'created';
 	const searchQuery = url.searchParams.get('searchQuery') || '';
 
 	// Fetch all tasks with members and users

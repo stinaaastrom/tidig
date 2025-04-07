@@ -57,7 +57,7 @@
 				<thead>
 					<tr>
 						<th class="w-1/5">
-							<a href={sortLink('name')}> Namn </a>
+							<a href={sortLink('name')}>Namn</a>
 						</th>
 						<th>
 							<a href={sortLink('activity')}>Aktivitet</a>
