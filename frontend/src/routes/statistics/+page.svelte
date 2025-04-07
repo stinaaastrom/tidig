@@ -51,14 +51,14 @@
 		totalHoursWorked += hours;
 	}
 
-	function getLinePosition(context) {
+	function getLinePosition(context: any) {
 		// updates the variables that keep track of the position of the expected work line
 		const { x2, y2 } = context.element;
 		linePosX = x2;
 		linePosY = y2;
 	}
 
-	function drawExtraLine(context) {
+	function drawExtraLine(context: any) {
 		// Extends the line that shows expected work outside the diagram
 		const ctx = context.chart.ctx;
 		const { x, y, options } = context.element;
@@ -120,7 +120,10 @@
 							display: false // remove horizontal background lines
 						},
 						ticks: {
-							display: false // Hide labels on y-axis
+							display: false, // Hide labels on y-axis
+							color: getComputedStyle(document.documentElement)
+								.getPropertyValue('--color-primary-content')
+								.trim()
 						},
 						beginAtZero: true
 					}
@@ -135,6 +138,7 @@
 							weight: 'bold',
 							size: 12
 						},
+
 						labels: {
 							title: {
 								color: getComputedStyle(document.documentElement)
