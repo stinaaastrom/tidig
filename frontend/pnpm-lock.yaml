@@ -36,6 +36,9 @@ importers:
       '@eslint/js':
         specifier: ^9.21.0
         version: 9.21.0
+      '@internationalized/date':
+        specifier: ^3.7.0
+        version: 3.7.0
       '@sveltejs/adapter-node':
         specifier: ^5.2.12
         version: 5.2.12(@sveltejs/kit@2.20.2(@sveltejs/vite-plugin-svelte@5.0.3(svelte@5.25.3)(vite@6.2.0(@types/node@22.13.13)(jiti@2.4.2)(lightningcss@1.29.1)(tsx@4.19.3)))(svelte@5.25.3)(vite@6.2.0(@types/node@22.13.13)(jiti@2.4.2)(lightningcss@1.29.1)(tsx@4.19.3)))

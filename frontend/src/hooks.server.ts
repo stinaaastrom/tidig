@@ -1,16 +1,21 @@
 import { redirect, type Handle } from '@sveltejs/kit';
+import { sequence } from '@sveltejs/kit/hooks';
+import { BACKEND_URL } from '$env/static/private';
 
-export const handle: Handle = async ({ event, resolve }) => {
+const preLoad: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event, {
 		preload: ({ type }) => {
 			return type === 'font' || type === 'js' || type === 'css';
 		}
 	});
+	return response;
+};
 
+const security: Handle = async ({ event, resolve }) => {
 	const route = event.route.id ?? '';
-	if (route.startsWith('/(auth)')) return response;
+	if (route.startsWith('/(auth)')) return resolve(event);
 
-	const sessionRes = await fetch('http://localhost:5142/session', {
+	const sessionRes = await fetch(`${BACKEND_URL}/session`, {
 		headers: {
 			Cookie: event.request.headers.get('Cookie') || ''
 		}
@@ -21,5 +26,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	console.log(await sessionRes.json());
-	return response;
+	return resolve(event);
 };
+
+export const handle = sequence(preLoad, security);
