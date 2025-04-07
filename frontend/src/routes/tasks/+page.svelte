@@ -18,9 +18,9 @@
 		searchQuery = url.searchParams.get('searchQuery') || '';
 	});
 
-	function sortLink(sort: string, title: string) {
+	function sortLink(sort: string) {
 		const href = `/tasks?sort=${sort}&limit=${data.pagination.limit}&skip=${data.pagination.skip}&searchQuery=${searchQuery}`;
-		return `<a href="${href}">${title}</a>`;
+		return `${href}`;
 	}
 </script>
 
@@ -43,38 +43,52 @@
 	</a>
 </div>
 
-<!-- Checking if there are tasks to display -->
-{#if data.tasks.length > 0}
-	<!-- Small screen task list -->
-	<div class="flex flex-col items-center gap-4 sm:hidden">
-		{#each data.tasks as task (task.id)}
-			<TaskCard {task} />
-		{/each}
-		<Pagination {sortParam} {searchQuery} {...data.pagination} />
-	</div>
+<div class="flex flex-col items-center">
+	<!-- Checking if there are tasks to display -->
+	{#if data.tasks.length > 0}
+		<!-- Small screen task list -->
+		<div class="flex w-full flex-col gap-4 sm:hidden">
+			{#each data.tasks as task (task.id)}
+				<TaskCard {task} />
+			{/each}
+		</div>
 
-	<!-- Big screen task list -->
-	<div class="hidden overflow-x-auto text-center sm:block">
-		<table class="table-zebra table table-fixed text-left">
-			<thead>
-				<tr>
-					<th class="w-1/5">{@html sortLink('name', 'Namn')}</th>
-					<th>{@html sortLink('activity', 'Aktivitet')}</th>
-					<th>{@html sortLink('status', 'Status')}</th>
-					<th class="w-1/5">{@html sortLink('created', 'Startdatum')}</th>
-					<th>{@html sortLink('members', 'Medlemmar')}</th>
-					<th></th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each data.tasks as task (task.id)}
-					<TaskRow {task} />
-				{/each}
-			</tbody>
-		</table>
-		<Pagination {sortParam} {searchQuery} {...data.pagination} />
-	</div>
-{:else}
-	<!-- No tasks found -->
-	<div class="text-base-content mt-8 text-center text-lg opacity-60">Inga uppgifter hittades.</div>
-{/if}
+		<!-- Big screen task list -->
+		<div class="hidden overflow-x-auto text-center sm:block">
+			<table class="table table-fixed text-left">
+				<thead>
+					<tr>
+						<th class="w-1/5">
+							<a href={sortLink('name')}> Namn </a>
+						</th>
+						<th>
+							<a href={sortLink('activity')}>Aktivitet</a>
+						</th>
+						<th>
+							<a href={sortLink('activity')}>Status</a>
+						</th>
+						<th class="w-1/5">
+							<a href={sortLink('created')}>Startdatum</a>
+						</th>
+						<th>
+							<a href={sortLink('members')}>Medlemmar</a>
+						</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.tasks as task (task.id)}
+						<TaskRow {task} />
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	{:else}
+		<!-- No tasks found -->
+		<div class="text-base-content mt-8 text-center text-lg opacity-60">
+			Inga uppgifter hittades.
+		</div>
+	{/if}
+
+	<Pagination {sortParam} {searchQuery} {...data.pagination} />
+</div>
