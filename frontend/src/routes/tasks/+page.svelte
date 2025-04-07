@@ -17,6 +17,11 @@
 		sortParam = url.searchParams.get('sort') || '';
 		searchQuery = url.searchParams.get('searchQuery') || '';
 	});
+
+	function sortLink(sort: string, title: string) {
+		const href = `/tasks?sort=${sort}&limit=${data.pagination.limit}&skip=${data.pagination.skip}&searchQuery=${searchQuery}`;
+		return `<a href="${href}">${title}</a>`;
+	}
 </script>
 
 <svelte:head>
@@ -53,46 +58,11 @@
 		<table class="table-zebra table table-fixed text-left">
 			<thead>
 				<tr>
-					<th class="w-1/5">
-						<a
-							href="/tasks?sort=name&limit={data.pagination.limit}&skip={data.pagination
-								.skip}&searchQuery={searchQuery}"
-						>
-							Namn
-						</a>
-					</th>
-					<th>
-						<a
-							href="/tasks?sort=activity&limit={data.pagination.limit}&skip={data.pagination
-								.skip}&searchQuery={searchQuery}"
-						>
-							Aktivitet
-						</a>
-					</th>
-					<th>
-						<a
-							href="/tasks?sort=status&limit={data.pagination.limit}&skip={data.pagination
-								.skip}&searchQuery={searchQuery}"
-						>
-							Status
-						</a>
-					</th>
-					<th class="w-1/5">
-						<a
-							href="/tasks?sort=created&limit={data.pagination.limit}&skip={data.pagination
-								.skip}&searchQuery={searchQuery}"
-						>
-							Startdatum
-						</a>
-					</th>
-					<th>
-						<a
-							href="/tasks?sort=members&limit={data.pagination.limit}&skip={data.pagination
-								.skip}&searchQuery={searchQuery}"
-						>
-							Medlemmar
-						</a>
-					</th>
+					<th class="w-1/5">{@html sortLink('name', 'Namn')}</th>
+					<th>{@html sortLink('activity', 'Aktivitet')}</th>
+					<th>{@html sortLink('status', 'Status')}</th>
+					<th class="w-1/5">{@html sortLink('created', 'Startdatum')}</th>
+					<th>{@html sortLink('members', 'Medlemmar')}</th>
 					<th></th>
 				</tr>
 			</thead>
