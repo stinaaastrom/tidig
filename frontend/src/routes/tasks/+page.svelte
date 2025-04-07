@@ -9,12 +9,10 @@
 	import { page } from '$app/state';
 
 	let { data }: PageProps = $props();
-	let sortParam = $state('');
 	let searchQuery = $state('');
 
 	$effect(() => {
 		const url = page.url;
-		sortParam = url.searchParams.get('sort') || '';
 		searchQuery = url.searchParams.get('searchQuery') || '';
 	});
 
@@ -43,7 +41,7 @@
 	</a>
 </div>
 
-<div class="flex flex-col items-center">
+<div class="flex h-full flex-col items-center justify-between">
 	<!-- Checking if there are tasks to display -->
 	{#if data.tasks.length > 0}
 		<!-- Small screen task list -->
@@ -89,6 +87,7 @@
 			Inga uppgifter hittades.
 		</div>
 	{/if}
-
-	<Pagination {sortParam} {searchQuery} {...data.pagination} />
+	<div class="flex flex-0">
+		<Pagination {...data.pagination} />
+	</div>
 </div>
