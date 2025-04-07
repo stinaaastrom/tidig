@@ -1,5 +1,5 @@
 import { db } from '$lib/db';
-import { type TaskWithUsers } from '$lib/db/schema';
+import type { TaskWithUsers } from '$lib/db/schema';
 import { asc, desc } from 'drizzle-orm';
 
 export const load = async ({ url }) => {
