@@ -104,6 +104,7 @@ export type UserToTask = InferSelectModel<typeof usersToTasksTable>;
 export type ReportedTime = InferSelectModel<typeof reportedTimesTable>;
 
 export type TaskWithUsers = InferSelectModel<typeof tasksTable> & {
+	startDate: Date;
 	members: {
 		user: User;
 	}[];

@@ -41,10 +41,10 @@
 					<td class="text-start font-bold">{task.name}</td>
 					<td>{task.activity}</td>
 					<td>{taskStatusSwedish(task.status)}</td>
-					<td>{task.created.toISOString().split('T')[0]}</td>
+					<td>{new Date(task.startDate).toISOString().split('T')[0]}</td>
 					<td>
 						<a href="/tasks/{task.id}?tab=members" class="flex w-full">
-							<MemberGroup users={task.members.map((member) => member.user)} />
+							<!-- <MemberGroup users={task.members)} /> -->
 						</a>
 					</td>
 					<td>
