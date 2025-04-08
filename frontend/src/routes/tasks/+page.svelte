@@ -20,6 +20,8 @@
 		const href = `/tasks?sort=${sort}&limit=${data.pagination.limit}&skip=${data.pagination.skip}&searchQuery=${searchQuery}`;
 		return `${href}`;
 	}
+	
+
 </script>
 
 <svelte:head>
