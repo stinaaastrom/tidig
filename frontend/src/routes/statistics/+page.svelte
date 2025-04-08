@@ -4,22 +4,22 @@
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import ChartAnnotation from 'chartjs-plugin-annotation';
 	import type { PageProps } from '../$types';
-	import { isNull } from 'drizzle-orm';
+	import Holidays from 'date-holidays';
+	import { browser } from '$app/environment';
+
+
 
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	const today = new Date();
 	let year = $state(today.getFullYear());
 	let employmentRate = $state(0.9); // values from 0.0 to 1.0
-
 	let { data }: PageProps = $props();
 	let selectedTask = $state() as (typeof data.tasks)[number];
 	let selectedPerson = $state(); // chosen person
-
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id));
 
-	console.log(data);
 	let members = $derived(selectedTask?.members?.map((member) => member.user) ?? []);
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
@@ -55,6 +55,26 @@
 		totalHoursWorked += hours;
 	}
 
+	let hd = new Holidays('SE');
+	let holidays = $derived(hd.getHolidays(year));
+	let redDays = $derived(holidays.filter(day => day.type === 'public')); // get red days for a specific year
+	let flexTime:number = $state(0);
+
+	$effect(() => {
+		// updates flex time if year or employment rate changes
+		let workingDays = 0;
+		let currentDate = new Date(year, 0, 1); // 1 jan
+		let endDate = new Date(year, 11, 31); // 31 dec
+		while (currentDate <= endDate) {
+			if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6 ){ // if it is not saturday or sunday
+				workingDays ++;
+			}
+    		currentDate.setDate(currentDate.getDate() + 1);
+		}
+		let expectedWork = employmentRate * 8 * (workingDays - redDays.length)
+		flexTime = totalHoursWorked - expectedWork;
+	});
+
 	// eslint-disable-next-line no-use-before-define
 	function getLinePosition(context: any) {
 		// updates the variables that keep track of the position of the expected work line
@@ -82,6 +102,7 @@
 		}
 		return true;
 	}
+	
 
 	$effect(() => {
 		if (verticalChart) {
@@ -344,6 +365,33 @@
 		// TODO: retrieve data for previous year
 		// update bar chart with previous year's data
 	}
+	const getChartColors = () => ([
+		getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
+		getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(),
+		getComputedStyle(document.documentElement).getPropertyValue('--color-base-600').trim(),
+		getComputedStyle(document.documentElement).getPropertyValue('--color-primary-content').trim()
+		])
+		
+	// update colors on charts when switching between dark- and light-mode
+	if(browser){
+		window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+			console.log("h");
+			if (horizontalChart){
+				horizontalChart.data.datasets[0].backgroundColor = getChartColors();
+				horizontalChart.update();
+				alert('switched');
+			}else if (verticalChart){
+				verticalChart.data.datasets[0].backgroundColor = getChartColors();
+				verticalChart.update();
+				alert('switched');
+			}
+		});
+	}
+
+	
+	
+	
+	
 </script>
 
 <svelte:head>
@@ -430,7 +478,7 @@
 		</div>
 		<div class="flex justify-between">
 			<h2 class="font font-bold">Flextid:</h2>
-			<p>80</p>
+			<p>{flexTime.toFixed(1)}</p>
 		</div>
 	</div>
 </div>
