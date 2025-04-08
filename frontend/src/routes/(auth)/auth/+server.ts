@@ -1,18 +1,14 @@
-import { redirect } from '@sveltejs/kit';
 import { BACKEND_URL } from '$env/static/private';
+import { redirect } from '@sveltejs/kit';
 
-export const GET = async ({ url, request, cookies }) => {
+export const GET = async ({ url, cookies }) => {
 	const liuid: string = url.searchParams.get('liuid') ?? '';
 	const role: string = url.searchParams.get('role') ?? 'user';
 
 	if (liuid == null) redirect(302, '/login');
 
-	const response = await fetch(`${BACKEND_URL}/login?liuid=${liuid}&role=${role}`, {
-		credentials: 'include',
-		headers: {
-			Cookie: request.headers.get('Cookie') || ''
-		}
-	});
+	// TODO: use zodios to fetch the login endpoint
+	const response = await fetch(`${BACKEND_URL}/login?liuid=${liuid}&role=${role}`);
 
 	console.log(response);
 

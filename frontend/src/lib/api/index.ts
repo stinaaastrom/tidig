@@ -1,0 +1,200 @@
+import { makeApi, Zodios, type ZodiosOptions } from "@zodios/core";
+import { z } from "zod";
+
+
+
+export type TaskView = {
+    id: number;
+    activity: string;
+    name: string;
+    users: Array<UserView>;
+    startDate: string;
+    status: TaskStatus;
+};;
+export type UserView = {
+    id: number;
+    liuId: string;
+};;
+export type TaskStatus = 0 | 1;;
+
+const SessionData = z.object({ liuId: z.string(), role: z.string() }).partial();
+const TaskEdit = z.object({ taskId: z.number().int(), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
+const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
+const UserView: z.ZodType<UserView> = z.object({ id: z.number().int(), liuId: z.string().min(1) });
+const TaskStatus = z.union([z.literal(0), z.literal(1)]);
+const TaskView: z.ZodType<TaskView> = z.object({ id: z.number().int(), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus });
+const TaskMember = z.object({ taskId: z.number().int(), liuId: z.string() }).partial();
+const TaskSortedBy = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7)]);
+const sortedBy = TaskSortedBy.optional().default(5);
+
+export const schemas = {
+	SessionData,
+	TaskEdit,
+	TaskCreation,
+	UserView,
+	TaskStatus,
+	TaskView,
+	TaskMember,
+	TaskSortedBy,
+	sortedBy,
+};
+
+const endpoints = makeApi([
+	{
+		method: "get",
+		path: "/login",
+		alias: "Auth_Login",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "liuid",
+				type: "Query",
+				schema: z.string().optional()
+			},
+			{
+				name: "role",
+				type: "Query",
+				schema: z.string().optional()
+			},
+		],
+		response: z.void(),
+	},
+	{
+		method: "get",
+		path: "/seed",
+		alias: "Debug_Seed",
+		requestFormat: "json",
+		response: z.void(),
+	},
+	{
+		method: "get",
+		path: "/session",
+		alias: "Auth_SetSession",
+		requestFormat: "json",
+		response: SessionData,
+	},
+	{
+		method: "put",
+		path: "/task",
+		alias: "Task_UpdateTask",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "body",
+				type: "Body",
+				schema: TaskEdit
+			},
+		],
+		response: z.void(),
+	},
+	{
+		method: "post",
+		path: "/task",
+		alias: "Task_CreateTask",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "body",
+				type: "Body",
+				schema: TaskCreation
+			},
+		],
+		response: TaskView,
+	},
+	{
+		method: "get",
+		path: "/task/:id",
+		alias: "Task_GetTask",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "id",
+				type: "Path",
+				schema: z.number().int()
+			},
+		],
+		response: TaskView,
+	},
+	{
+		method: "put",
+		path: "/task/add-member",
+		alias: "Task_AddTaskMemebers",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "body",
+				type: "Body",
+				schema: TaskMember
+			},
+		],
+		response: z.void(),
+	},
+	{
+		method: "put",
+		path: "/task/remove-member",
+		alias: "Task_RemoveTaskMemebers",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "body",
+				type: "Body",
+				schema: TaskMember
+			},
+		],
+		response: z.void(),
+	},
+	{
+		method: "get",
+		path: "/tasks",
+		alias: "Task_GetTaskList",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "page",
+				type: "Query",
+				schema: z.number().int().optional().default(1)
+			},
+			{
+				name: "pageSize",
+				type: "Query",
+				schema: z.number().int().optional().default(10)
+			},
+			{
+				name: "sortedBy",
+				type: "Query",
+				schema: sortedBy
+			},
+			{
+				name: "search",
+				type: "Query",
+				schema: z.string().optional().default("")
+			},
+		],
+		response: z.array(TaskView),
+	},
+	{
+		method: "get",
+		path: "/users",
+		alias: "User_GetUserList",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "count",
+				type: "Query",
+				schema: z.number().int().optional().default(10)
+			},
+			{
+				name: "search",
+				type: "Query",
+				schema: z.string().optional().default("")
+			},
+		],
+		response: z.array(UserView),
+	},
+]);
+
+export const api = new Zodios(endpoints);
+
+export function createApiClient(baseUrl: string, options?: ZodiosOptions) {
+    return new Zodios(baseUrl, endpoints, options);
+}

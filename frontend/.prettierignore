@@ -2,3 +2,6 @@
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+format.hbs
+src/lib/api/index.ts
+src/lib/api/swagger.json

@@ -18,7 +18,7 @@ namespace backend.src.Controllers
 			if (taskEdit.Name != null)
 				task.Name = taskEdit.Name;
 			if (taskEdit.StartDate != null)
-				task.StartDate = (DateTime)taskEdit.StartDate;
+				task.StartDate = DateTime.Parse(taskEdit.StartDate);
 
 			db.SaveChanges();
 
@@ -104,100 +104,162 @@ namespace backend.src.Controllers
 		}
 
 		[HttpPost("task")]
-		public ActionResult CreateTask(TaskCreation taskCreation)
+		public ActionResult<TaskView> CreateTask(TaskCreation taskCreation)
 		{
 			var liuIds = taskCreation.LiuIds ?? [];
 
 			var matchedUsers = db.User.Where(user => liuIds.Contains(user.LiuId)).ToList();
 
-			db.Task.Add(
+			DateTime startDate;
+			if (taskCreation.StartDate != null)
+			{
+				startDate = DateTime.Parse(taskCreation.StartDate);
+			}
+			else
+			{
+				startDate = DateTime.Today;
+			}
+
+			var task = db.Task.Add(
 				new Task
 				{
 					Name = taskCreation.Name,
 					Activity = taskCreation.Activity,
-					StartDate = taskCreation.StartDate ?? DateTime.Today,
+					StartDate = startDate,
 					Users = matchedUsers,
 				}
 			);
+
 			db.SaveChanges();
 
-			return Ok();
+			return Ok(task.Entity.ToTaskView());
 		}
 
 		[HttpGet("tasks")]
-		public ActionResult<List<TaskView>> GetTaskList()
+		public ActionResult<List<TaskView>> GetTaskList(
+			[FromQuery] int page = 1,
+			[FromQuery] int pageSize = 10,
+			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
+			[FromQuery] string search = ""
+		)
 		{
-			List<TaskView> taskViews = new List<TaskView>();
+			List<TaskView> taskViews = [];
 
-			foreach (Task task in db.Task.ToList())
+			search = $"%{search}%";
+
+			Console.WriteLine($"{page}, {pageSize}, {sortedBy}, {search}");
+
+			int skip = (page - 1) * pageSize;
+			int take = pageSize;
+
+			var tasksQuery = db
+				.Task.Include(task => task.Users)
+				.Where(task => EF.Functions.Like(task.Name, search));
+
+			switch (sortedBy)
 			{
-				var matchedUsers = db
-					.User.Where(user => user.Task.Any(t => t.Id == task.Id))
-					.Select(user => user.LiuId)
-					.ToList();
-
-				TaskStatus status;
-				if (task.EndDate != null)
+				case TaskSortedBy.NameAsc:
 				{
-					status = TaskStatus.archived;
-				}
-				else
-				{
-					status = TaskStatus.active;
+					tasksQuery = tasksQuery.OrderBy(task => task.Name);
+					break;
 				}
 
-				TaskView taskView = new TaskView
+				case TaskSortedBy.NameDesc:
 				{
-					Id = task.Id,
-					Activity = task.Activity,
-					Name = task.Name,
-					Members = [.. matchedUsers],
-					StartDate = task.StartDate,
-					Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
-				};
+					tasksQuery = tasksQuery.OrderByDescending(task => task.Name);
+					break;
+				}
 
-				taskViews.Add(taskView);
+				case TaskSortedBy.ActivityAsc:
+				{
+					tasksQuery = tasksQuery.OrderBy(task => task.Activity);
+					break;
+				}
+
+				case TaskSortedBy.ActivityDesc:
+				{
+					tasksQuery = tasksQuery.OrderBy(task => task.Activity);
+					break;
+				}
+
+				case TaskSortedBy.StartDateAsc:
+				{
+					Console.WriteLine("StartDate");
+					tasksQuery = tasksQuery.OrderBy(task => task.StartDate);
+					break;
+				}
+
+				case TaskSortedBy.StartDateDesc:
+				{
+					Console.WriteLine("StartDate");
+					tasksQuery = tasksQuery.OrderByDescending(task => task.StartDate);
+					break;
+				}
+
+				case TaskSortedBy.EndDateAsc:
+				{
+					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
+					break;
+				}
+
+				case TaskSortedBy.EndDateDesc:
+				{
+					tasksQuery = tasksQuery.OrderByDescending(task => task.EndDate);
+					break;
+				}
 			}
+
+			tasksQuery = tasksQuery.Skip(skip).Take(take);
+			var allTasks = tasksQuery.ToList();
+
+			allTasks.ForEach(task =>
+			{
+				taskViews.Add(task.ToTaskView());
+			});
 
 			return Ok(taskViews);
 		}
 
 		[HttpGet("task/{id}")]
-		public ActionResult<Task> GetTask(int id)
+		public ActionResult<TaskView> GetTask(int id)
 		{
-			var task = db.Task.Find(id);
+			var task = db.Task.Include(task => task.Users).Where(task => task.Id == id).First();
 
 			if (task == null)
 			{
 				return NotFound();
 			}
 
-			var matchedUsers = db
-				.User.Where(user => user.Task.Any(t => t.Id == id))
-				.Select(user => user.LiuId)
-				.ToList();
-
 			TaskStatus status;
 			if (task.EndDate != null)
 			{
-				status = TaskStatus.archived;
+				status = TaskStatus.Archived;
 			}
 			else
 			{
-				status = TaskStatus.active;
+				status = TaskStatus.Active;
 			}
+
+			List<UserView> userViews = [];
+
+			task.Users.ToList()
+				.ForEach(user =>
+				{
+					var userView = new UserView { Id = user.Id, LiuId = user.LiuId };
+					userViews.Add(userView);
+				});
 
 			TaskView taskView = new TaskView
 			{
 				Id = task.Id,
 				Activity = task.Activity,
 				Name = task.Name,
-				Members = [.. matchedUsers],
-				StartDate = task.StartDate,
+				Users = userViews,
+				StartDate = task.StartDate.ToString("yyyy-MM-dd"),
 				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
 			};
 
-			return Ok(taskView);
+			return Ok(task.ToTaskView());
 		}
 	}
 }

@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { taskStatusSwedish } from '$lib/db/schema';
+	// import { taskStatusSwedish } from '$lib/db/schema';
 	import { Plus } from 'phosphor-svelte';
 	import Task from '$lib/components/tasks/Task.svelte';
 	import type { PageProps } from './$types';
-	import MemberGroup from '$lib/components/tasks/MemberGroup.svelte';
+	// import MemberGroup from '$lib/components/tasks/MemberGroup.svelte';
 
 	let { data }: PageProps = $props();
 </script>
@@ -40,7 +40,8 @@
 				<tr class="hover:bg-base-200 min-h-16">
 					<td class="text-start font-bold">{task.name}</td>
 					<td>{task.activity}</td>
-					<td>{taskStatusSwedish(task.status)}</td>
+					<!-- <td>{taskStatusSwedish(task.status)}</td> -->
+					<td>-</td>
 					<td>{new Date(task.startDate).toISOString().split('T')[0]}</td>
 					<td>
 						<a href="/tasks/{task.id}?tab=members" class="flex w-full">

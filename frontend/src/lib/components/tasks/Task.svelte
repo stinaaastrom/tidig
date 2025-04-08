@@ -1,13 +1,12 @@
 <script lang="ts">
-	import { taskStatusSwedish, type TaskWithUsers } from '$lib/db/schema';
+	import type { TaskView } from '$lib/api';
+	// import { taskStatusSwedish } from '$lib/db/schema';
 
 	// import type { Task } from '$lib/types';
 	import MemberGroup from './MemberGroup.svelte';
 
-	import { type Task } from './types';
-
 	interface Props {
-		task: Task;
+		task: TaskView;
 	}
 
 	let { task }: Props = $props();
@@ -23,9 +22,9 @@
 		{task.activity}
 	</div>
 	<div class="flex items-center justify-between">
-		<p class="text-md">Medlemmar: {task.members.length}</p>
+		<p class="text-md">Medlemmar: {task.users.length}</p>
 		<!-- showprofile photos -->
-		<!-- <MemberGroup users={task.members.map((member) => member.user)} /> -->
+		<MemberGroup users={task.users} />
 	</div>
 	<div>
 		<div class="flex items-center justify-between">
@@ -35,7 +34,8 @@
 		<div class="flex items-center justify-between">
 			<p class="font-bold">{new Date(task.startDate).toISOString().split('T')[0]}</p>
 			<p class="font-bold">{task.status}</p>
-			<p class="font-bold">{taskStatusSwedish(task.status)}</p>
+			<!-- <p class="font-bold">{taskStatusSwedish(task.status)}</p> -->
+			<p class="font-bold">-</p>
 		</div>
 	</div>
 </div>

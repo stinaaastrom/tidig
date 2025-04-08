@@ -48,6 +48,23 @@ namespace backend.src.Controllers
 						StartDate = DateTime.Now,
 						Users = [users[1], users[2]],
 					},
+					new Task
+					{
+						Name = "Task1",
+						Activity = "1242",
+						StartDate = DateTime.Now,
+						EndDate = DateTime.Parse("2025-04-20"),
+						Users = [users[2]],
+					},
+					new Task
+					{
+						Name = "Task2",
+						Activity = "1242",
+						StartDate = DateTime.Now,
+						EndDate = DateTime.Parse("2025-05-10"),
+						Users = [users[1]],
+					},
+
 				]
 			);
 

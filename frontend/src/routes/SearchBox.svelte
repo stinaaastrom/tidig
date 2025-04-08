@@ -19,6 +19,7 @@
 
 	let tasks: Task[] = [];
 
+	// TODO: debounce
 	async function fetchTasks() {
 		const response = await fetch(`/api/tasks?search=${searchValue}`, {
 			method: 'GET'

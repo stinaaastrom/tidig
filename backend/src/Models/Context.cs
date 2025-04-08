@@ -13,6 +13,7 @@ namespace backend.src.Models
 			: base(options) { }
 
 		public DbSet<Task> Task => Set<Task>();
+
 		public DbSet<User> User => Set<User>();
 		public DbSet<Session> Session => Set<Session>();
 
@@ -66,8 +67,11 @@ namespace backend.src.Models
 		public required int UserId { get; set; }
 
 		public required DateTime Expiry { get; set; }
+
 		public required string SessionToken { get; set; }
+
 		public string AccessToken { get; set; } = ""; // TODO: is this a hack???
+
 		public string RefreshToken { get; set; } = "";
 	}
 }
