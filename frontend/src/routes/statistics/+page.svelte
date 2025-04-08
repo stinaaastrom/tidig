@@ -29,6 +29,7 @@
 
 	let linePosX = $state(0); //expected work line x-coordinate
 	let linePosY = $state(0); //expected work line y-coordinate
+	let isAdmin = $state(false);
 
 	let months = [
 		'Januari',
@@ -113,7 +114,12 @@
 						grid: {
 							display: false // remove vertical background lines
 						},
-						beginAtZero: true
+						beginAtZero: true,
+						ticks: {
+							color: getComputedStyle(document.documentElement)
+								.getPropertyValue('--color-primary-content')
+								.trim()
+						}
 					},
 					y: {
 						grid: {
@@ -241,7 +247,9 @@
 						},
 						beginAtZero: true,
 						ticks: {
-							color: 'black',
+							color: getComputedStyle(document.documentElement)
+								.getPropertyValue('--color-primary-content')
+								.trim(),
 							font: {
 								family: 'korolev',
 								weight: 500
@@ -250,7 +258,12 @@
 					},
 					y: {
 						display: true,
-						beginAtZero: true
+						beginAtZero: true,
+						ticks: {
+							color: getComputedStyle(document.documentElement)
+								.getPropertyValue('--color-primary-content')
+								.trim()
+						}
 					}
 				},
 				plugins: {
@@ -287,7 +300,7 @@
 								yMin: employmentRate * 160,
 								yMax: employmentRate * 160,
 								borderColor: getComputedStyle(document.documentElement)
-									.getPropertyValue('--color-base-600')
+									.getPropertyValue('--color-primary-content')
 									.trim(),
 								borderWidth: 2,
 								label: {
@@ -331,20 +344,22 @@
 <h1 class="text-2xl font-bold">Min statistik</h1>
 <div class="relative z-31 flex items-center gap-4">
 	<!-- Personer -->
-	<div class="flex flex-col gap-1">
-		<p class="font font-light">Personer</p>
-		<select class="select select-primary w-full justify-center" bind:value={selectedPerson}>
-			<option disabled selected>Person</option>
-			{#each members as person (person.id)}
-				<option value={person}>{person.name}</option>
-			{/each}
-		</select>
-	</div>
+	{#if isAdmin}
+		<div class="flex flex-col gap-1">
+			<p class="font font-light">Personer</p>
+			<select class="select select-primary w-full justify-center" bind:value={selectedPerson}>
+				<option disabled selected>Person</option>
+				{#each members as person (person.id)}
+					<option value={person}>{person.name}</option>
+				{/each}
+			</select>
+		</div>
+	{/if}
 	<!-- Uppgifter -->
 	<div class="flex flex-col gap-1">
 		<p class="font font-light">Uppgifter</p>
 		<select class="select select-primary w-full justify-center" bind:value={selectedTask}>
-			<option disabled selected>Uppgift</option>
+			<option disabled selected>Alla uppgifter</option>
 			{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
 				<option value={task}>{task.name}</option>
 			{/each}
