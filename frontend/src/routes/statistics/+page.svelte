@@ -4,6 +4,7 @@
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import ChartAnnotation from 'chartjs-plugin-annotation';
 	import type { PageProps } from '../$types';
+	import { isNull } from 'drizzle-orm';
 
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
@@ -31,6 +32,8 @@
 	let linePosY = $state(0); //expected work line y-coordinate
 	let isAdmin = $state(false);
 
+	let showLine = $derived(selectedTask == null);
+
 	let months = [
 		'Januari',
 		'Februari',
@@ -52,6 +55,7 @@
 		totalHoursWorked += hours;
 	}
 
+	// eslint-disable-next-line no-use-before-define
 	function getLinePosition(context: any) {
 		// updates the variables that keep track of the position of the expected work line
 		const { x2, y2 } = context.element;
@@ -59,20 +63,23 @@
 		linePosY = y2;
 	}
 
+	// eslint-disable-next-line no-use-before-define
 	function drawExtraLine(context: any) {
 		// Extends the line that shows expected work outside the diagram
-		const ctx = context.chart.ctx;
-		const { x, y, options } = context.element;
-		ctx.save();
-		ctx.lineWidth = options.borderWidth;
-		ctx.strokeStyle = options.borderColor;
-		ctx.lineDashOffset = options.borderDashOffset;
-		ctx.beginPath();
+		if (showLine) {
+			const ctx = context.chart.ctx;
+			const { x, y, options } = context.element;
+			ctx.save();
+			ctx.lineWidth = options.borderWidth;
+			ctx.strokeStyle = options.borderColor;
+			ctx.lineDashOffset = options.borderDashOffset;
+			ctx.beginPath();
 
-		ctx.moveTo(x, y); // end point for annotation line
-		ctx.lineTo(x, y + 50);
-		ctx.stroke();
-		ctx.restore();
+			ctx.moveTo(x, y); // end point for annotation line
+			ctx.lineTo(x, y + 50);
+			ctx.stroke();
+			ctx.restore();
+		}
 		return true;
 	}
 
@@ -192,9 +199,10 @@
 									.getPropertyValue('--color-base-600')
 									.trim(),
 								borderWidth: 2,
+								display: showLine,
 								label: {
 									content: 'Förväntad arbetstid',
-									display: true,
+									display: showLine,
 									position: 'start',
 									yAdjust: 80, // place label below chart
 									color: 'white',
@@ -303,9 +311,10 @@
 									.getPropertyValue('--color-primary-content')
 									.trim(),
 								borderWidth: 2,
+								display: showLine,
 								label: {
 									content: 'Förväntad arbetstid',
-									display: true,
+									display: showLine,
 									position: 'end',
 									xAdjust: 120,
 									color: 'white',
@@ -359,7 +368,7 @@
 	<div class="flex flex-col gap-1">
 		<p class="font font-light">Uppgifter</p>
 		<select class="select select-primary w-full justify-center" bind:value={selectedTask}>
-			<option disabled selected>Alla uppgifter</option>
+			<option value={null} selected>Alla uppgifter</option>
 			{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
 				<option value={task}>{task.name}</option>
 			{/each}
@@ -403,12 +412,14 @@
 	>
 		<!-- Mobile -->
 		<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>
-		<div
-			class="absolute flex justify-center text-nowrap"
-			style="top: {linePosY - 10}px; left: {linePosX + 10}px;"
-		>
-			<h2>Förväntad arbetstid</h2>
-		</div>
+		{#if showLine}
+			<div
+				class="absolute flex justify-center text-nowrap"
+				style="top: {linePosY - 10}px; left: {linePosX + 10}px;"
+			>
+				<h2>Förväntad arbetstid</h2>
+			</div>
+		{/if}
 	</div>
 
 	<!--Summary of work and flex hours-->
