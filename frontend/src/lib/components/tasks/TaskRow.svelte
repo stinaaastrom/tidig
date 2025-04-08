@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { TaskWithUsers } from '$lib/db/schema';
+	import { Star } from 'phosphor-svelte';
 
 	// import type { Task } from '$lib/types';
 	import MemberGroup from './MemberGroup.svelte';
@@ -12,6 +13,9 @@
 </script>
 
 <tr class="hover:bg-base-200 h-18">
+	<td><div class="rating items-center">
+		<input type="checkbox" name={"rating-"+task} class="mask mask-star-2 checked:bg-primary" aria-label="1 star"/>
+	</div></td>
 	<td class="text-start font-bold">{task.name}</td>
 	<td>{task.activity}</td>
 	<td>{task.status}</td>

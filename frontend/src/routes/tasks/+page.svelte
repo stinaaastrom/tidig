@@ -56,6 +56,9 @@
 			<table class="table table-fixed text-left">
 				<thead>
 					<tr>
+						<th class="w-1/15 text-center p-0">
+							<a href={sortLink('favorit')}>Favorit</a>
+						</th>
 						<th class="w-1/5">
 							<a href={sortLink('name')}>Namn</a>
 						</th>
