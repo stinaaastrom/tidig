@@ -8,19 +8,27 @@
 	}
 
 	let { task }: Props = $props();
-	let isFavorite = $state(false) //TODO: get information from database
+	let isFavorite = $state(false); //TODO: get information from database
 
-
-	function favoriseTask(){
+	function favoriseTask() {
 		// TODO: send information to database?
 		isFavorite = !isFavorite;
 	}
 </script>
 
 <tr class="hover:bg-base-200 h-18">
-	<td><div class="rating items-center">
-		<input type="checkbox" name={"rating-"+task} class="mask mask-star-2 checked:bg-primary" checked={isFavorite} aria-label="1 star" onclick={favoriseTask}/>
-	</div></td>
+	<td
+		><div class="rating items-center">
+			<input
+				type="checkbox"
+				name={'rating-' + task}
+				class="mask mask-star-2 checked:bg-primary"
+				checked={isFavorite}
+				aria-label="1 star"
+				onclick={favoriseTask}
+			/>
+		</div></td
+	>
 	<td class="text-start font-bold">{task.name}</td>
 	<td>{task.activity}</td>
 	<td>{task.status}</td>

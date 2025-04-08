@@ -20,8 +20,6 @@
 		const href = `/tasks?sort=${sort}&limit=${data.pagination.limit}&skip=${data.pagination.skip}&searchQuery=${searchQuery}`;
 		return `${href}`;
 	}
-	
-
 </script>
 
 <svelte:head>
@@ -58,7 +56,7 @@
 			<table class="table table-fixed text-left">
 				<thead>
 					<tr>
-						<th class="w-1/15 text-center p-0">
+						<th class="w-1/15 p-0 text-center">
 							<a href={sortLink('favorit')}>Favorit</a>
 						</th>
 						<th class="w-1/5">
