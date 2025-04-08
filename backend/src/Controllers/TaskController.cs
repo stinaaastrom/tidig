@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
+	using Microsoft.EntityFrameworkCore;
 	using Models;
 
 	[ApiController]
@@ -18,6 +19,84 @@ namespace backend.src.Controllers
 				task.Name = taskEdit.Name;
 			if (taskEdit.StartDate != null)
 				task.StartDate = (DateTime)taskEdit.StartDate;
+
+			db.SaveChanges();
+
+			return Ok();
+		}
+
+		[HttpPut("task/add-member")]
+		public ActionResult AddTaskMemebers(TaskMember taskMember)
+		{
+			var task = db
+				.Task.Include(task => task.Users)
+				.Where(task => task.Id == taskMember.TaskId)
+				.Single();
+
+			if (task == null)
+			{
+				return BadRequest();
+			}
+
+			var user = db.User.Where(user => user.LiuId == taskMember.LiuId).SingleOrDefault();
+
+			if (user == null)
+			{
+				return BadRequest();
+			}
+			if (task.Users == null)
+			{
+				return BadRequest();
+			}
+
+			foreach (User user1 in task.Users)
+			{
+				Console.WriteLine(user1.LiuId);
+			}
+
+			if (task.Users.Contains(user))
+			{
+				return BadRequest();
+			}
+
+			task.Users.Add(user);
+
+			db.SaveChanges();
+
+			return Ok();
+		}
+
+		[HttpPut("task/remove-member")]
+		public ActionResult RemoveTaskMemebers(TaskMember taskMember)
+		{
+			var task = db
+				.Task.Include(task => task.Users)
+				.Where(task => task.Id == taskMember.TaskId)
+				.Single();
+
+			Console.WriteLine(task.Users.ToString());
+
+			if (task == null)
+			{
+				return BadRequest();
+			}
+
+			var user = db.User.Where(user => user.LiuId == taskMember.LiuId).SingleOrDefault();
+
+			if (user == null)
+			{
+				return BadRequest();
+			}
+			if (task.Users == null)
+			{
+				return BadRequest();
+			}
+			if (!task.Users.Contains(user))
+			{
+				return BadRequest();
+			}
+
+			task.Users.Remove(user);
 
 			db.SaveChanges();
 

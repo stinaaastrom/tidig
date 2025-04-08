@@ -20,9 +20,16 @@ namespace backend.src.Models
 		public DateTime? EndDate { get; set; }
 	}
 
+
+	public class TaskMember
+	{
+		public required int TaskId { get; set; }
+		public required string LiuId { get; set; }
+	}
+
 	public enum TaskStatus
 	{
-		active,
+		active, // TODO: Maybe active = "active"
 		archived,
 	}
 
@@ -47,6 +54,6 @@ namespace backend.src.Models
 		public DateTime? EndDate { get; set; }
 
 		// Navigation property to represent the many-to-many relationship
-		public ICollection<User> Users { get; set; }
+		public ICollection<User> Users { get; set; } = new List<User>();
 	}
 }
