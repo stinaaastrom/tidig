@@ -6,6 +6,7 @@
 	import type { PageProps } from '../$types';
 	import Holidays from 'date-holidays';
 	import { browser } from '$app/environment';
+	import { time } from 'drizzle-orm/mysql-core';
 
 
 
@@ -34,8 +35,6 @@
 
 	let showLine = $derived(selectedTask == null);
 
-	let timeDifference: number[] = []; // store difference between expected work and registered time for each month
-
 	let months = [
 		'Januari',
 		'Februari',
@@ -61,43 +60,41 @@
 	let holidays = $derived(hd.getHolidays(year));
 	let redDays = $derived(holidays.filter(day => day.type === 'public')); // get red days for a specific year
 	let flexTime:number = $state(0);
-	let expectedWork :number = $state(0);
-
-	$effect(() => {
-		// updates flex time if year or employment rate changes
-		let workingDays = 0;
-		let currentDate = new Date(year, 0, 1); // 1 jan
-		let endDate = new Date(year, 11, 31); // 31 dec
-		while (currentDate <= endDate) {
-			if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6 ){ // if it is not saturday or sunday
-				workingDays ++;
-			}
-    		currentDate.setDate(currentDate.getDate() + 1);
-		}
-		expectedWork = employmentRate * 8 * (workingDays - redDays.length)
-		flexTime = totalHoursWorked - expectedWork;
-	});
+	let expectedWork :number = 160;
+	let flexTimeMonths: number[] =$state([]); // store difference between expected work and registered time for each month
 
 	function isNotRedDay(date: Date){
+		// check is a specific day is a red day
 		let formattedDate = date.toISOString().split('T')[0];
 		return !redDays.some(redDay => redDay.date.split(' ')[0] === formattedDate);
 	}
 
-	function calculateTimeDifference(timeRegistered:number, monthIndex:number){
-		let expectedTime = 0;
-		let currentDate = new Date(year, monthIndex, 1); // 1 day of month
-		let endDate = new Date(year, monthIndex+1, 0); // last day of month
-		
-		while (currentDate <= endDate) {
-			if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6 && isNotRedDay(currentDate)){ // if it is not saturday or sunday
-				expectedTime += 8;
+
+	$effect(() => {
+		console.log("effekten körs")
+		// calculates the difference between expected working time and registered hours for a month
+		let time = 0;
+		let months = [];
+		for (let i =0; i < 12; i ++){
+			let expectedTime = 0;
+			let currentDate = new Date(year, i, 1); // 1 day of month
+			let endDate = new Date(year, i+1, 0); // last day of month
+			
+			while (currentDate <= endDate) {
+				if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6 && isNotRedDay(currentDate)){ // if it is not saturday or sunday
+					expectedTime += 8;
+				}
+				currentDate.setDate(currentDate.getDate() + 1);
 			}
-    		currentDate.setDate(currentDate.getDate() + 1);
+			let difference:number = hoursPerMonth[i] - expectedTime
+			months.push(difference);
+			time += difference;
 		}
-		let difference:number = timeRegistered - expectedTime
-		timeDifference.push(difference);
-		return difference;
-	}
+		flexTime= time;
+		flexTimeMonths = months;
+
+
+	});
 
 	// eslint-disable-next-line no-use-before-define
 	function getLinePosition(context: any) {
@@ -163,6 +160,7 @@
 				},
 				scales: {
 					x: {
+						suggestedMax: Math.max(...hoursPerMonth) +1, 
 						grid: {
 							display: false // remove vertical background lines
 						},
@@ -218,12 +216,42 @@
 									}
 								}
 							},
-							value: {
+							name: {
 								anchor: 'end',
 								align: 'left',
 								offset: 5,
 								formatter: function (value) {
 									return value + ' h';
+								},
+							},
+							value:{
+								anchor: 'end',
+								align: 'end',
+								formatter: function (value, context) {
+									let index = context.dataIndex;
+									let difference = flexTimeMonths[index];
+									if (difference > 0){
+										return '+ '+ difference;
+									}else{
+										return difference;
+									}
+									
+								},
+								color:function (context) {
+									let index = context.dataIndex;
+									let time = flexTimeMonths[index];
+									if (time >= 0) return getComputedStyle(document.documentElement)
+									.getPropertyValue('--color-success')
+									.trim();
+									else return getComputedStyle(document.documentElement)
+									.getPropertyValue('--color-error')
+									.trim();;
+
+								},
+								
+								font: {
+									weight: 'bold',
+									family: 'korolev'
 								},
 							}
 						}
@@ -309,6 +337,7 @@
 					y: {
 						display: true,
 						beginAtZero: true,
+						suggestedMax: Math.max(...hoursPerMonth) +1, 
 						ticks: {
 							color: getComputedStyle(document.documentElement)
 								.getPropertyValue('--color-primary-content')
@@ -343,7 +372,7 @@
 								align: 'end',
 								formatter: function (value, context) {
 									let index = context.dataIndex;
-									let difference = calculateTimeDifference(value, index);
+									let difference = flexTimeMonths[index];
 									if (difference > 0){
 										return '+ '+ difference;
 									}else{
@@ -353,7 +382,7 @@
 								},
 								color:function (context) {
 									let index = context.dataIndex;
-									let time = timeDifference[index];
+									let time = flexTimeMonths[index];
 									if (time >= 0) return getComputedStyle(document.documentElement)
 									.getPropertyValue('--color-success')
 									.trim();
@@ -377,24 +406,13 @@
 						annotations: {
 							line1: {
 								type: 'line',
-								yMin: expectedWork/12,
-								yMax: expectedWork/12,
+								yMin: expectedWork,
+								yMax: expectedWork,
 								borderColor: getComputedStyle(document.documentElement)
 									.getPropertyValue('--color-primary-content')
 									.trim(),
 								borderWidth: 2,
 								display: showLine,
-								label: {
-									content: 'Förväntad arbetstid',
-									display: showLine,
-									position: 'end',
-									xAdjust: 120,
-									color: 'white',
-									font: {
-										family: 'korolev',
-										weight: 500
-									}
-								}
 							}
 						}
 					}
