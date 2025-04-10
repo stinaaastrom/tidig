@@ -35,11 +35,6 @@
 
 	let showLine = $derived(selectedTask == null);
 
-	type Time = { hour: number; minute: number };
-
-	const startTime: Time = { hour: 8, minute: 0 }; // start time for a regular working day, ask customer if it is correct
-	const endTime: Time = { hour: 17, minute: 0 }; // end time for a regular working day
-
 	let months = [
 		'Januari',
 		'Februari',
@@ -68,7 +63,6 @@
 	let overTimeMonths: number[] =$state([]); // "övertid" extra work registered by full-time employees
 	let additionalTimeMonths: number[] =$state([]); // "mertid" extra work registered by part-time employees
 	let diffTimeMonths: number[] =$state([]); // "diff-tid" sum of working time of work outside working hours
-
 	function isNotRedDay(date: Date){
 		// check is a specific day is a red day
 		let formattedDate = date.toISOString().split('T')[0];
@@ -272,6 +266,7 @@
 									.trim(),
 								borderWidth: 2,
 								display: showLine,
+								borderDash:[6,4],
 								label: {
 									content: 'Förväntad arbetstid',
 									display: showLine,
@@ -408,6 +403,7 @@
 						annotations: {
 							line1: {
 								type: 'line',
+								borderDash:[6,4],
 								yMin: employmentRate * expectedWork /MONTHS_IN_YEAR,
 								yMax:employmentRate * expectedWork /MONTHS_IN_YEAR,
 								borderColor: getComputedStyle(document.documentElement)
@@ -448,7 +444,7 @@
 		window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
 			console.log("h");
 			if (horizontalChart){
-				horizontalChart.data.datasets[0].backgroundColor = getChartColors();
+				//horizontalChart.data.datasets[0].backgroundColor = getChartColors();
 				horizontalChart.update();
 				alert('switched');
 			}else if (verticalChart){
@@ -462,14 +458,12 @@
 	
 	
 	
-	
 </script>
-
 <svelte:head>
 	<title>Min statistik</title>
 </svelte:head>
-
-<h1 class="text-2xl font-bold">Min statistik</h1>
+<div class="grid gap-5 pt-10">
+<h1 class="text-4xl font-bold">Min statistik</h1>
 <div class="relative z-31 flex items-center gap-4">
 	<!-- Personer -->
 	{#if isAdmin}
@@ -555,46 +549,48 @@
 		</div>
 	</div>
 </div>
-<div class="pt-10 font-bold">
+
+
+<div class="pt-10 font-bold align-middle border-t text-xl">
 	<h2>Accumulerad diff-, över- och mertid</h2>
 </div>
 
 
 <!--Table for showing summary of data for desktop-->
-<div class="h-[75vh] overflow-x-auto hidden sm:block">
-	<table class="table-pin-cols table-pin-rows table">
-		<thead class="">
+<div class=" hidden sm:block rounded-box border border-base-content bg-base-600">
+	<table class="table-pin-cols table-pin-rows table ">
+		<thead class="bg-primary/50">
 			<tr class="z-20">
-				<th></th>
+				<th class="bg-primary/25 border-b"></th>
 				{#each months as month}
-					<th>{month.substring(0, 3)}</th>
+					<th class="bg-primary/25 border-b">{month.substring(0, 3)}</th>
 				{/each}
-				<th>Totalt</th>
+				<th class="bg-primary/25 border-b">Totalt</th>
 			</tr>
 		</thead>
 		<tbody>
 			<tr class="h-12">
-				<th class="z-10">Difftid</th>
+				<th class="z-10 bg-primary/25 border-b">Difftid</th>
 				{#each overTimeMonths as time}
-					<td class="text-center">{time}</td>
+					<td class="text-center border-b">{time}</td>
 				{/each}
-				<td class="text-center">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+				<td class="text-center bg-primary/10 border-b">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
 			</tr>
 			{#if employmentRate === 1}
 			<tr class="h-12">
-				<th class="z-10">Övertid</th>
+				<th class="z-10 bg-primary/25">Övertid</th>
 				{#each overTimeMonths as time}
 					<td class="text-center">{time}</td>
 				{/each}
-				<td class="text-center">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+				<td class="text-center bg-primary/10">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
 			</tr>
 			{:else}
 			<tr class="h-12">
-				<th class="z-10">Mertid</th>
+				<th class="z-10 bg-primary/25">Mertid</th>
 				{#each overTimeMonths as time}
 					<td class="text-center">{time}</td>
 				{/each}
-				<td class="text-center">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+				<td class="text-center bg-primary/10">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
 			</tr>
 			{/if}
 		</tbody>
@@ -634,4 +630,4 @@
 		</tbody>
 	</table>
 </div>
-
+</div>
