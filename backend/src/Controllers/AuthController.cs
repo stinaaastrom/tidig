@@ -2,14 +2,22 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
+	using System.ComponentModel.DataAnnotations;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
-	public class LoginData { }
+	public class LoginData
+	{
+		[Required]
+		public required Guid SessionId { get; set; }
+	}
 
 	public class SessionData
 	{
+		[Required]
 		public required string LiuId { get; set; }
+
+		[Required]
 		public required string Role { get; set; }
 	}
 
@@ -17,7 +25,7 @@ namespace backend.src.Controllers
 	public class AuthController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpGet("login")]
-		public async Task<ActionResult<Guid>> Login(
+		public async Task<ActionResult<LoginData>> Login(
 			[FromQuery] string liuid,
 			[FromQuery] Role role = Role.User
 		)
@@ -41,7 +49,7 @@ namespace backend.src.Controllers
 				userId = newUser.Id;
 			}
 
-			return Ok(session.Entity.Id);
+			return Ok(new LoginData { SessionId = session.Entity.Id });
 		}
 
 		[HttpGet("session")]
