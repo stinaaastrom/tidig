@@ -6,15 +6,15 @@
 	import type { PageProps } from '../$types';
 	import Holidays from 'date-holidays';
 	import { browser } from '$app/environment';
-	import { time } from 'drizzle-orm/mysql-core';
 
 
 
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	const today = new Date();
+	const MONTHS_IN_YEAR:number = 12;
 	let year = $state(today.getFullYear());
-	let employmentRate = $state(0.9); // values from 0.0 to 1.0
+	let employmentRate = $state(1); // values from 0.0 to 1.0
 	let { data }: PageProps = $props();
 	let selectedTask = $state() as (typeof data.tasks)[number];
 	let selectedPerson = $state(); // chosen person
@@ -34,6 +34,11 @@
 	let isAdmin = $state(false);
 
 	let showLine = $derived(selectedTask == null);
+
+	type Time = { hour: number; minute: number };
+
+	const startTime: Time = { hour: 8, minute: 0 }; // start time for a regular working day, ask customer if it is correct
+	const endTime: Time = { hour: 17, minute: 0 }; // end time for a regular working day
 
 	let months = [
 		'Januari',
@@ -59,9 +64,10 @@
 	let hd = new Holidays('SE');
 	let holidays = $derived(hd.getHolidays(year));
 	let redDays = $derived(holidays.filter(day => day.type === 'public')); // get red days for a specific year
-	let flexTime:number = $state(0);
-	let expectedWork :number = 160;
-	let flexTimeMonths: number[] =$state([]); // store difference between expected work and registered time for each month
+	let expectedWork :number = $state(0); // total expected work for a year
+	let overTimeMonths: number[] =$state([]); // "övertid" extra work registered by full-time employees
+	let additionalTimeMonths: number[] =$state([]); // "mertid" extra work registered by part-time employees
+	let diffTimeMonths: number[] =$state([]); // "diff-tid" sum of working time of work outside working hours
 
 	function isNotRedDay(date: Date){
 		// check is a specific day is a red day
@@ -71,29 +77,25 @@
 
 
 	$effect(() => {
-		console.log("effekten körs")
 		// calculates the difference between expected working time and registered hours for a month
-		let time = 0;
-		let months = [];
-		for (let i =0; i < 12; i ++){
-			let expectedTime = 0;
+		let overTimeTemp = []; // Flex time for each month
+		let expectedTimeTemp = 0; // total expected work time for a year
+		for (let i =0; i < MONTHS_IN_YEAR; i ++){
 			let currentDate = new Date(year, i, 1); // 1 day of month
 			let endDate = new Date(year, i+1, 0); // last day of month
-			
+			let expectedTime = 0; //expected working time for a month
 			while (currentDate <= endDate) {
 				if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6 && isNotRedDay(currentDate)){ // if it is not saturday or sunday
 					expectedTime += 8;
 				}
 				currentDate.setDate(currentDate.getDate() + 1);
 			}
-			let difference:number = hoursPerMonth[i] - expectedTime
-			months.push(difference);
-			time += difference;
+			let difference:number = hoursPerMonth[i] - expectedTime; // calculate flex time
+			expectedTimeTemp += expectedTime;
+			overTimeTemp.push(difference);
 		}
-		flexTime= time;
-		flexTimeMonths = months;
-
-
+		expectedWork = expectedTimeTemp;
+		overTimeMonths = overTimeTemp;
 	});
 
 	// eslint-disable-next-line no-use-before-define
@@ -192,7 +194,7 @@
 						font: {
 							family: 'korolev',
 							weight: 'bold',
-							size: 12
+							size: MONTHS_IN_YEAR
 						},
 
 						labels: {
@@ -229,7 +231,7 @@
 								align: 'end',
 								formatter: function (value, context) {
 									let index = context.dataIndex;
-									let difference = flexTimeMonths[index];
+									let difference = overTimeMonths[index];
 									if (difference > 0){
 										return '+ '+ difference;
 									}else{
@@ -239,7 +241,7 @@
 								},
 								color:function (context) {
 									let index = context.dataIndex;
-									let time = flexTimeMonths[index];
+									let time = overTimeMonths[index];
 									if (time >= 0) return getComputedStyle(document.documentElement)
 									.getPropertyValue('--color-success')
 									.trim();
@@ -262,8 +264,8 @@
 						annotations: {
 							line1: {
 								type: 'line',
-								xMin: employmentRate * 160,
-								xMax: employmentRate * 160,
+								xMin: employmentRate * expectedWork /MONTHS_IN_YEAR,
+								xMax: employmentRate * expectedWork /MONTHS_IN_YEAR,
 								beforeDraw: drawExtraLine,
 								borderColor: getComputedStyle(document.documentElement)
 									.getPropertyValue('--color-base-600')
@@ -353,7 +355,7 @@
 						font: {
 							family: 'korolev',
 							weight: 'bold',
-							size: 12
+							size: MONTHS_IN_YEAR
 						},
 						labels: {
 							name: {
@@ -372,7 +374,7 @@
 								align: 'end',
 								formatter: function (value, context) {
 									let index = context.dataIndex;
-									let difference = flexTimeMonths[index];
+									let difference = overTimeMonths[index];
 									if (difference > 0){
 										return '+ '+ difference;
 									}else{
@@ -382,7 +384,7 @@
 								},
 								color:function (context) {
 									let index = context.dataIndex;
-									let time = flexTimeMonths[index];
+									let time = overTimeMonths[index];
 									if (time >= 0) return getComputedStyle(document.documentElement)
 									.getPropertyValue('--color-success')
 									.trim();
@@ -406,8 +408,8 @@
 						annotations: {
 							line1: {
 								type: 'line',
-								yMin: expectedWork,
-								yMax: expectedWork,
+								yMin: employmentRate * expectedWork /MONTHS_IN_YEAR,
+								yMax:employmentRate * expectedWork /MONTHS_IN_YEAR,
 								borderColor: getComputedStyle(document.documentElement)
 									.getPropertyValue('--color-primary-content')
 									.trim(),
@@ -495,10 +497,12 @@
 	<div class="flex flex-col gap-1">
 		<p class="font font-light">Sysselsättningsgrad</p>
 		<select class="select select-primary w-full justify-center" bind:value={employmentRate}>
-			<option value="1">100%</option>
+			<option value="1" selected>100%</option>
 			<option value="0.9">90%</option>
 			<option value="0.8">80%</option>
+			<option value="0.75">75%</option>
 			<option value="0.5">50%</option>
+			<option value="0.25">25%</option>
 		</select>
 	</div>
 </div>
@@ -547,7 +551,87 @@
 		</div>
 		<div class="flex justify-between">
 			<h2 class="font font-bold">Flextid:</h2>
-			<p>{flexTime.toFixed(1)}</p>
+			<p>{overTimeMonths.reduce((sum, current) => sum + current, 0).toFixed(1)}</p>
 		</div>
 	</div>
 </div>
+<div class="pt-10 font-bold">
+	<h2>Accumulerad diff-, över- och mertid</h2>
+</div>
+
+
+<!--Table for showing summary of data for desktop-->
+<div class="h-[75vh] overflow-x-auto hidden sm:block">
+	<table class="table-pin-cols table-pin-rows table">
+		<thead class="">
+			<tr class="z-20">
+				<th></th>
+				{#each months as month}
+					<th>{month.substring(0, 3)}</th>
+				{/each}
+				<th>Totalt</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr class="h-12">
+				<th class="z-10">Difftid</th>
+				{#each overTimeMonths as time}
+					<td class="text-center">{time}</td>
+				{/each}
+				<td class="text-center">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+			</tr>
+			{#if employmentRate === 1}
+			<tr class="h-12">
+				<th class="z-10">Övertid</th>
+				{#each overTimeMonths as time}
+					<td class="text-center">{time}</td>
+				{/each}
+				<td class="text-center">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+			</tr>
+			{:else}
+			<tr class="h-12">
+				<th class="z-10">Mertid</th>
+				{#each overTimeMonths as time}
+					<td class="text-center">{time}</td>
+				{/each}
+				<td class="text-center">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+			</tr>
+			{/if}
+		</tbody>
+	</table>
+</div>
+
+<!--Table for showing summary of data for mobile-->
+<div class="h-[75vh] overflow-x-auto sm:hidden">
+	<table class="table-pin-cols table-pin-rows table">
+		<thead class="">
+			<tr class="z-20">
+				<th></th>
+				<th>Difftid</th>
+				{#if employmentRate === 1}
+					<th>Övertid</th>
+				{:else}
+					<th>Mertid</th>
+				{/if}
+			</tr>
+		</thead>
+		<tbody>
+			
+			{#each months as month, i}
+				<tr class="h-12">
+					<th>{month}</th>
+					<td>{overTimeMonths[i]}</td>
+					<td>{overTimeMonths[i]}</td>
+				</tr>
+			{/each}
+			<tr class="h-12">
+				<th>Totalt</th>
+				<td>{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+				<td>{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+			</tr>
+				
+			
+		</tbody>
+	</table>
+</div>
+
