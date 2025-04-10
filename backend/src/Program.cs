@@ -3,12 +3,18 @@ using backend.src.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
+using Namotion.Reflection;
 using NSwag;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var loginBypass = false;
+
 if (builder.Environment.IsDevelopment())
 {
+	loginBypass = args.Contains("--login-bypass");
+	Console.WriteLine($"LoginBypass: {loginBypass}");
+
 	builder.Services.AddOpenApiDocument(options =>
 	{
 		options.PostProcess = document =>
@@ -44,17 +50,17 @@ app.MapControllers();
 app.Use(
 	async (context, next) =>
 	{
-		// var isGuid = Guid.TryParse(context.Request.Cookies["session_token"], out Guid sessionToken);
-		// var isLogin = context.Request.Path.StartsWithSegments("/login");
-		// Console.WriteLine($"Login: {isLogin}");
+		var sessionContext = context.RequestServices.GetRequiredService<SessionContext>();
 
-		// if (!isLogin && !isGuid)
-		// {
-		// 	context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-		// 	await context.Response.WriteAsync("Unauthorized");
-		// 	return;
-		// }
+		if (loginBypass)
+		{
+			sessionContext.UserId = 0;
+			sessionContext.LiuId = "fakeuser";
+			sessionContext.Role = Role.User;
 
+			await next(context);
+			return;
+		}
 
 		var isGuid = Guid.TryParse(context.Request.Cookies["session_id"], out Guid sessionToken);
 		var isLogin = context.Request.Path.StartsWithSegments("/login");
@@ -87,7 +93,7 @@ app.Use(
 			return;
 		}
 
-		var sessionContext = context.RequestServices.GetRequiredService<SessionContext>();
+		sessionContext.UserId = session.UserId;
 		sessionContext.LiuId = session.User.LiuId;
 		sessionContext.Role = session.Role;
 
