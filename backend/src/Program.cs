@@ -1,9 +1,7 @@
 using System.Net;
 using backend.src.Models;
-using Microsoft.AspNetCore.Mvc;
+using backend.src.Services;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Distributed;
-using Namotion.Reflection;
 using NSwag;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -33,6 +31,9 @@ builder.Services.AddDbContext<TrsDbContext>(options =>
 
 builder.Services.AddScoped<SessionContext>(); // Our session context
 
+builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
+builder.Services.AddSingleton<ConfigService>(); // Makes environment variables accessible
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -47,6 +48,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 
+// TODO: Should move to its own file
 app.Use(
 	async (context, next) =>
 	{

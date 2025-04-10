@@ -3,7 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend.src.Controllers
 {
 	using System.ComponentModel.DataAnnotations;
+	using System.Security.Cryptography.X509Certificates;
+	using backend.src.Services;
 	using Microsoft.EntityFrameworkCore;
+	using Microsoft.Identity.Client;
 	using Models;
 
 	public class LoginData
@@ -22,8 +25,46 @@ namespace backend.src.Controllers
 	}
 
 	[ApiController]
-	public class AuthController(TrsDbContext db, SessionContext session) : ControllerBase
+	public class AuthController(
+		TrsDbContext db,
+		SessionContext session,
+		ConfigService configService
+	) : ControllerBase
 	{
+		[HttpGet("sso")]
+		public async Task<ActionResult> SSO()
+		{
+			try
+			{
+				var cert = X509CertificateLoader.LoadPkcs12FromFile(
+					configService.GetCertificatePath(),
+					""
+				);
+
+				var app = ConfidentialClientApplicationBuilder
+					.Create(configService.GetClientId())
+					.WithRedirectUri(configService.GetRedirectUri())
+					.WithAuthority(
+						$"https://login.microsoftonline.com/{configService.GetTenantId()}"
+					)
+					.WithCertificate(cert)
+					.Build();
+
+				var scopes = new List<string> { "https://graph.microsoft.com/.default" };
+
+				var res = await app.GetAuthorizationRequestUrl(scopes).ExecuteAsync();
+				Console.WriteLine(res.AbsoluteUri);
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine($"Failed to load certificate: {ex.Message}");
+				return BadRequest();
+			}
+			await db.User.FirstAsync();
+
+			return Ok();
+		}
+
 		[HttpGet("login")]
 		public async Task<ActionResult<LoginData>> Login(
 			[FromQuery] string liuid,

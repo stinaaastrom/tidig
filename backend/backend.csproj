@@ -19,6 +19,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.70.2" />
     <PackageReference Include="NSwag.AspNetCore" Version="14.2.0" />
 
     <Watch Remove="data/**/*" />
