@@ -58,20 +58,27 @@ namespace backend.src.Models
 		public required int TaskId { get; set; }
 	}
 
+	public enum Role
+	{
+		User,
+		Admin,
+	}
+
 	public class Session
 	{
 		[Key]
-		public required int Id { get; set; }
+		public Guid Id { get; set; }
 
 		[ForeignKey("User")]
 		public required int UserId { get; set; }
+		public virtual User User { get; set; }
 
-		public required DateTime Expiry { get; set; }
+		public required Role Role { get; set; }
 
-		public required string SessionToken { get; set; }
+		public DateTime Expiry { get; set; } = DateTime.Now.AddDays(7);
 
-		public string AccessToken { get; set; } = ""; // TODO: is this a hack???
+		// public string AccessToken { get; set; } = "";
 
-		public string RefreshToken { get; set; } = "";
+		// public string RefreshToken { get; set; } = "";
 	}
 }

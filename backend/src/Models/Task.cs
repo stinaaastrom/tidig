@@ -24,7 +24,6 @@ namespace backend.src.Models
 		public string? EndDate { get; set; }
 	}
 
-
 	public class TaskMember
 	{
 		public required int TaskId { get; set; }
