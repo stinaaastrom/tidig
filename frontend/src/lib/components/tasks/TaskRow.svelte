@@ -1,11 +1,9 @@
 <script lang="ts">
-	import type { TaskWithUsers } from '$lib/db/schema';
-
-	// import type { Task } from '$lib/types';
+	import type { TaskView } from '$lib/api';
 	import MemberGroup from './MemberGroup.svelte';
 
 	interface Props {
-		task: TaskWithUsers;
+		task: TaskView;
 	}
 
 	let { task }: Props = $props();
@@ -15,10 +13,10 @@
 	<td class="text-start font-bold">{task.name}</td>
 	<td>{task.activity}</td>
 	<td>{task.status}</td>
-	<td>{task.created.toISOString().split('T')[0]}</td>
+	<td>{task.startDate.split('T')[0]}</td>
 	<td>
 		<a href="/tasks/{task.id}?tab=members" class="justify-left flex w-full">
-			<MemberGroup users={task.members.map((member) => member.user)} />
+			<MemberGroup users={task.users} />
 		</a>
 	</td>
 	<td>

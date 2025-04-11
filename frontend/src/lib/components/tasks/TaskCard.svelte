@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { TaskWithUsers } from '$lib/db/schema';
+	import type { TaskView } from '$lib/api';
 	import MemberGroup from './MemberGroup.svelte';
 
 	interface Props {
-		task: TaskWithUsers;
+		task: TaskView;
 	}
 
 	let { task }: Props = $props();
@@ -19,9 +19,8 @@
 		{task.activity}
 	</div>
 	<div class="flex items-center justify-between">
-		<p class="text-md">Medlemmar: {task.members.length}</p>
-		<!-- showprofile photos -->
-		<MemberGroup users={task.members.map((member) => member.user)} />
+		<p class="text-md">Medlemmar: {task.users.length}</p>
+		<MemberGroup users={task.users} />
 	</div>
 	<div>
 		<div class="flex items-center justify-between">
@@ -29,7 +28,7 @@
 			<p class="text-md">Status</p>
 		</div>
 		<div class="flex items-center justify-between">
-			<p class="font-bold">{task.created.toISOString().split('T')[0]}</p>
+			<p class="font-bold">{task.startDate.split('T')[0]}</p>
 			<p class="font-bold">{task.status}</p>
 		</div>
 	</div>
