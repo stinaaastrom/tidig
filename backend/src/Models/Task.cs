@@ -24,7 +24,6 @@ namespace backend.src.Models
 		public string? EndDate { get; set; }
 	}
 
-
 	public class TaskMember
 	{
 		public required int TaskId { get; set; }
@@ -90,7 +89,7 @@ namespace backend.src.Models
 		public DateTime? EndDate { get; set; }
 
 		// Navigation property to represent the many-to-many relationship
-		public ICollection<User> Users { get; set; }
+		public ICollection<User> Users { get; set; } = [];
 
 		public TaskView ToTaskView()
 		{

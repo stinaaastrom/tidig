@@ -10,7 +10,7 @@ namespace backend.src.Controllers
 	{
 		// /login?liuid=axebe390
 		[HttpGet("seed")]
-		public async Task<ActionResult> Seed()
+		public ActionResult Seed()
 		{
 			db.User.ExecuteDelete();
 			db.Task.ExecuteDelete();
@@ -64,7 +64,6 @@ namespace backend.src.Controllers
 						EndDate = DateTime.Parse("2025-05-10"),
 						Users = [users[1]],
 					},
-
 				]
 			);
 

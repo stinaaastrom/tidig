@@ -32,7 +32,7 @@ namespace backend.src.Models
 
 		public required string LiuId { get; set; }
 
-		public ICollection<Task> Task { get; set; }
+		public ICollection<Task> Task { get; set; } = [];
 	}
 
 	public class TimeReport
