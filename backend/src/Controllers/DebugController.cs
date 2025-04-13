@@ -68,6 +68,8 @@ namespace backend.src.Controllers
 			);
 
 			db.SaveChanges();
+			db.Session.Add(new Session { UserId = 1, Role = Role.User });
+			db.SaveChanges();
 
 			return Ok();
 		}

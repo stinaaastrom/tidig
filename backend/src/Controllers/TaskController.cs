@@ -9,9 +9,9 @@ namespace backend.src.Controllers
 	public class TaskController(TrsDbContext db) : ControllerBase
 	{
 		[HttpPut("task")]
-		public ActionResult UpdateTask(TaskEdit taskEdit)
+		public async Task<ActionResult> UpdateTask(TaskEdit taskEdit)
 		{
-			var task = db.Task.Where(task => task.Id == taskEdit.TaskId).Single();
+			var task = await db.Task.Where(task => task.Id == taskEdit.TaskId).SingleAsync();
 
 			if (taskEdit.Activity != null)
 				task.Activity = taskEdit.Activity;
@@ -139,7 +139,7 @@ namespace backend.src.Controllers
 		public ActionResult<List<TaskView>> GetTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
-			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
+			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateAsc,
 			[FromQuery] string search = ""
 		)
 		{
@@ -207,6 +207,9 @@ namespace backend.src.Controllers
 					tasksQuery = tasksQuery.OrderByDescending(task => task.EndDate);
 					break;
 				}
+
+				default:
+					return BadRequest();
 			}
 
 			tasksQuery = tasksQuery.Skip(skip).Take(take);

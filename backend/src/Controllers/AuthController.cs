@@ -2,53 +2,60 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
+	using System.ComponentModel.DataAnnotations;
+	using Microsoft.EntityFrameworkCore;
 	using Models;
+
+	public class LoginData
+	{
+		[Required]
+		public required Guid SessionId { get; set; }
+	}
 
 	public class SessionData
 	{
+		[Required]
 		public required string LiuId { get; set; }
+
+		[Required]
 		public required string Role { get; set; }
 	}
 
 	[ApiController]
-	public class AuthController(TrsDbContext db) : ControllerBase
+	public class AuthController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpGet("login")]
-		public ActionResult Login([FromQuery] string liuid, [FromQuery] string role)
+		public async Task<ActionResult<LoginData>> Login(
+			[FromQuery] string liuid,
+			[FromQuery] Role role = Role.User
+		)
 		{
 			if (liuid == null)
 				return BadRequest();
 
-			var userId = db
+			var session = await db.Session.AddAsync(new Session { UserId = 1, Role = role });
+			await db.SaveChangesAsync();
+
+			var userId = await db
 				.User.Where(user => user.LiuId == liuid)
 				.Select(user => user.Id)
-				.FirstOrDefault();
+				.FirstOrDefaultAsync();
 
 			if (userId == 0)
 			{
 				var newUser = new User { LiuId = liuid };
-				db.User.Add(newUser);
-				db.SaveChanges();
+				await db.User.AddAsync(newUser);
+				await db.SaveChangesAsync();
 				userId = newUser.Id;
 			}
 
-			HttpContext.Session.SetInt32("userId", userId);
-			HttpContext.Session.SetString("liuid", liuid);
-			HttpContext.Session.SetString("role", role ?? "user");
-
-			return Ok();
+			return Ok(new LoginData { SessionId = session.Entity.Id });
 		}
 
 		[HttpGet("session")]
-		public ActionResult<SessionData> SetSession()
+		public ActionResult<SessionData> GetSession()
 		{
-			Console.WriteLine(HttpContext.Session.Id);
-
-			var liuid = HttpContext.Session.GetString("liuid") ?? "";
-			var role = HttpContext.Session.GetString("role") ?? "user";
-
-			var sessionData = new SessionData { LiuId = liuid, Role = role };
-			return Ok(sessionData);
+			return Ok(new SessionData { LiuId = session.LiuId, Role = "user" });
 		}
 	}
 }
