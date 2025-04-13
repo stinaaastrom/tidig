@@ -1,0 +1,14 @@
+ci:
+  collect:
+    startServerCommand: npm run preview -- --port 5173 --strictPort
+    startServerReadyPattern: Local
+    url: 
+      - http://localhost:5173/
+      # - http://localhost:5173/tasks
+    settings:
+      chromeFlags:
+        - "--no-sandbox"
+        - "--ignore-certificate-errors"
+  upload:
+    target: lhci
+    serverBaseUrl: 'http://milou.lysator.liu.se:49001'
