@@ -30,7 +30,7 @@ steps:
   workingDirectory: frontend
   displayName: Install dependencies
 
-- script: 'lhci autorun --upload.token=$LIGHTHOUSE_BUILD_TOKEN'
+- script: 'frontend/node_modules/.bin/lhci autorun --upload.token=$LIGHTHOUSE_BUILD_TOKEN'
   displayName: 'Check web vitals and upload to `milou`'
   env:
     DATABASE_URL: $(DatabaseUrl)
