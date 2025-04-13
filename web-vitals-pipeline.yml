@@ -21,6 +21,11 @@ steps:
     path: $(npm_config_cache)
   displayName: Cache npm
 
+- task: NodeTool@0
+  inputs:
+    versionSpec: '22.x'
+  displayName: 'Install Node.js'
+
 - script: npm install
   workingDirectory: frontend
   displayName: Install dependencies
