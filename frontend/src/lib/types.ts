@@ -25,6 +25,4 @@ type TaskTimes = {
 	reportedTime: ReportedTime[];
 };
 
-type Theme = 'light' | 'dark' | 'default';
-
-export type { Task, User, TaskStatus, ReportedTime, TaskTimes, Theme };
+export type { Task, User, TaskStatus, ReportedTime, TaskTimes };

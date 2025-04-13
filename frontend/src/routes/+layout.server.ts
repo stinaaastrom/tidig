@@ -1,7 +1,7 @@
-import type { Theme } from '$lib/types.js';
+import { ThemeController } from '$lib/state.svelte';
 
 export const load = async ({ cookies }) => {
-	const theme = (cookies.get('theme') as Theme) || 'default';
+	const theme = new ThemeController(cookies.get('theme') ?? 'default');
 	return {
 		theme
 	};
