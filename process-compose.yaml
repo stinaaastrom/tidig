@@ -14,7 +14,9 @@ processes:
 
   database_migration:
     working_dir: backend
-    command: dotnet ef database update
+    command: |
+      dotnet tool restore
+      dotnet ef database update
 
   backend:
     working_dir: backend
