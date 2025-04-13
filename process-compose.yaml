@@ -1,0 +1,34 @@
+processes:
+  frontend_build:
+    working_dir: frontend
+    command: npm run build
+
+  frontend:
+    working_dir: frontend
+    command: npm run preview -- --port 5173 --strictPort
+    depends_on:
+      frontend_build:
+        condition: process_completed_successfully
+      backend:
+        condition: process_started
+
+  database_migration:
+    working_dir: backend
+    command: dotnet ef database update
+
+  backend:
+    working_dir: backend
+    command: dotnet run --login-bypass
+    depends_on:
+      database_migration:
+        condition: process_completed_successfully
+
+  fullstack:
+    command: |
+      echo "Fullstack started"
+      sleep inf
+    depends_on:
+      backend:
+        condition: process_started
+      frontend:
+        condition: process_started

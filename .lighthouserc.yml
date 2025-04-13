@@ -1,10 +1,11 @@
 ci:
   collect:
-    startServerCommand: npm run preview -- --port 5173 --strictPort
-    startServerReadyPattern: Local
+    startServerCommand: process-compose run fullstack
+    startServerReadyPattern: Fullstack started
+    startServerReadyTimeout: 30000
     url: 
-      - http://localhost:5173/
-      # - http://localhost:5173/tasks
+      # - http://localhost:5173/
+      - http://localhost:5173/tasks
     settings:
       chromeFlags:
         - "--no-sandbox"
