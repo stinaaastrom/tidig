@@ -30,12 +30,6 @@ steps:
   workingDirectory: frontend
   displayName: Install dependencies
 
-- script: npm run build
-  workingDirectory: frontend
-  displayName: Build production build
-  env:
-    DATABASE_URL: $(DatabaseUrl)
-
 - script: 'lhci autorun --upload.token=$LIGHTHOUSE_BUILD_TOKEN'
   displayName: 'Check web vitals and upload to `milou`'
   env:
