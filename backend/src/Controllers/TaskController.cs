@@ -25,7 +25,7 @@ namespace backend.src.Controllers
 			return Ok();
 		}
 
-		[HttpPut("task/add-member")]
+		[HttpPost("task/member")]
 		public ActionResult AddTaskMemebers(TaskMember taskMember)
 		{
 			var task = db
@@ -66,15 +66,13 @@ namespace backend.src.Controllers
 			return Ok();
 		}
 
-		[HttpPut("task/remove-member")]
+		[HttpDelete("task/member")]
 		public ActionResult RemoveTaskMemebers(TaskMember taskMember)
 		{
 			var task = db
 				.Task.Include(task => task.Users)
 				.Where(task => task.Id == taskMember.TaskId)
 				.Single();
-
-			Console.WriteLine(task.Users.ToString());
 
 			if (task == null)
 			{
@@ -83,15 +81,7 @@ namespace backend.src.Controllers
 
 			var user = db.User.Where(user => user.LiuId == taskMember.LiuId).SingleOrDefault();
 
-			if (user == null)
-			{
-				return BadRequest();
-			}
-			if (task.Users == null)
-			{
-				return BadRequest();
-			}
-			if (!task.Users.Contains(user))
+			if (user == null || task.Users == null || !task.Users.Contains(user))
 			{
 				return BadRequest();
 			}

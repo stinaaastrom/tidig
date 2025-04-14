@@ -23,7 +23,7 @@ const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().mi
 const UserView: z.ZodType<UserView> = z.object({ id: z.number().int(), liuId: z.string().min(1) });
 const TaskStatus = z.union([z.literal(0), z.literal(1)]);
 const TaskView: z.ZodType<TaskView> = z.object({ id: z.number().int(), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus });
-const TaskMember = z.object({ taskId: z.number().int(), liuId: z.string() }).partial();
+const TaskMember = z.object({ taskId: z.number().int(), liuId: z.string().min(1) });
 const TaskSortedBy = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7)]);
 const sortedBy = TaskSortedBy.optional().default(5);
 
@@ -116,8 +116,8 @@ const endpoints = makeApi([
 		response: TaskView,
 	},
 	{
-		method: "put",
-		path: "/task/add-member",
+		method: "post",
+		path: "/task/member",
 		alias: "Task_AddTaskMemebers",
 		requestFormat: "json",
 		parameters: [
@@ -130,8 +130,8 @@ const endpoints = makeApi([
 		response: z.void(),
 	},
 	{
-		method: "put",
-		path: "/task/remove-member",
+		method: "delete",
+		path: "/task/member",
 		alias: "Task_RemoveTaskMemebers",
 		requestFormat: "json",
 		parameters: [
