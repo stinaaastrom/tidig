@@ -4,9 +4,6 @@ trigger:
   branches:
     include:
       - '*'
-  paths:
-    include:
-      - frontend
 
 pool:
   name: PUM2
