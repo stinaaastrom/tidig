@@ -16,7 +16,7 @@
 		if (idx < 1 || idx > totalPages) {
 			return '';
 		} else {
-			const href = `/tasks?${sortParam ? `sort=${sortParam}` : ''} &limit=${limit} &skip=${(idx - 1) * limit} ${searchQuery ? `&searchQuery=${sortParam}` : ''}`;
+			const href = `/tasks?sort=${sortParam}&limit=${limit}&skip=${(idx - 1) * limit}&searchQuery=${searchQuery}`;
 			return `${href}`;
 		}
 	}

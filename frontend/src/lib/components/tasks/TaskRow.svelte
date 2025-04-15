@@ -9,9 +9,14 @@
 	let { task }: Props = $props();
 </script>
 
-<tr class="hover:bg-base-200 h-18">
-	<td class="text-start font-bold">{task.name}</td>
-	<td>{task.activity}</td>
+<tr class="hover:bg-base-200 h-16">
+	<td
+		class="max-w-[200px] overflow-hidden text-start font-bold text-ellipsis whitespace-nowrap"
+		title={task.name}>{task.name}</td
+	>
+	<td class="max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap" title={task.activity}
+		>{task.activity}</td
+	>
 	<td>{task.status}</td>
 	<td>{task.startDate.split('T')[0]}</td>
 	<td>

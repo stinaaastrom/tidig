@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plus } from 'phosphor-svelte';
+	import { Plus, ArrowUp } from 'phosphor-svelte';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
 	import SortMenu from '$lib/components/tasks/SortMenu.svelte';
 	import TaskCard from '../../lib/components/tasks/TaskCard.svelte';
@@ -24,6 +24,7 @@
 	});
 
 	function sortLink(sort: string) {
+		sort = `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`;
 		const href = `/tasks?sort=${sort}&limit=${limit}&skip=${skip}&searchQuery=${searchQuery}`;
 		return `${href}`;
 	}
@@ -63,20 +64,45 @@
 			<table class="table table-fixed text-left">
 				<thead>
 					<tr>
+						<th class="flex w-1/5 gap-4">
+							<p>Namn</p>
+							<a href={sortLink('name')}>
+								<button class={sortParam === 'nameAsc' ? 'rotate-0' : 'rotate-180'}
+									><ArrowUp /></button
+								>
+							</a>
+						</th>
+						<th>
+							<p>Aktivitet</p>
+							<a href={sortLink('activity')}>
+								<button class={sortParam === 'activityAsc' ? 'rotate-0' : 'rotate-180'}
+									><ArrowUp /></button
+								>
+							</a>
+						</th>
+						<th>
+							<p>Status</p>
+							<a href={sortLink('status')}>
+								<button class={sortParam === 'statusAsc' ? 'rotate-0' : 'rotate-180'}
+									><ArrowUp /></button
+								>
+							</a>
+						</th>
 						<th class="w-1/5">
-							<a href={sortLink('name')}>Namn</a>
+							<p>Startdatum</p>
+							<a href={sortLink('startDate')}>
+								<button class={sortParam === 'startDateAsc' ? 'rotate-0' : 'rotate-180'}
+									><ArrowUp /></button
+								>
+							</a>
 						</th>
 						<th>
-							<a href={sortLink('activity')}>Aktivitet</a>
-						</th>
-						<th>
-							<a href={sortLink('activity')}>Status</a>
-						</th>
-						<th class="w-1/5">
-							<a href={sortLink('created')}>Startdatum</a>
-						</th>
-						<th>
-							<a href={sortLink('members')}>Medlemmar</a>
+							<p>Medlemmar</p>
+							<a href={sortLink('members')}>
+								<button class={sortParam === 'membersAsc' ? 'rotate-0' : 'rotate-180'}
+									><ArrowUp /></button
+								>
+							</a>
 						</th>
 						<th></th>
 					</tr>
