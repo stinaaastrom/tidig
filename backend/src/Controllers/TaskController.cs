@@ -12,9 +12,13 @@ namespace backend.src.Controllers
 		[HttpPut("task")]
 		public async Task<ActionResult> UpdateTask(TaskEdit taskEdit)
 		{
-			var task = await db
-				.Task.Where(task => task.Id.ToString() == taskEdit.TaskId)
-				.SingleAsync();
+			Guid taskEditId = Guid.Parse(taskEdit.TaskId);
+			if (taskEditId == Guid.Empty)
+			{
+				return BadRequest();
+			}
+
+			var task = await db.Task.Where(task => task.Id == taskEditId).SingleAsync();
 
 			if (taskEdit.Activity != null)
 				task.Activity = taskEdit.Activity;

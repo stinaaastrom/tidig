@@ -187,6 +187,7 @@ namespace backend.src.Models
 		}
 	}
 
+	// TODO: Divide into view and db
 	public class TaskMonthMapping
 	{
 		[Required]
