@@ -7,11 +7,32 @@
 	}
 
 	let { task }: Props = $props();
+	let isFavorite = $state(false); //TODO: get information from database
+
+	function favoriseTask() {
+		// TODO: send information to database?
+		isFavorite = !isFavorite;
+	}
 </script>
 
 <div class="bg-base-200 card card-border flex w-full max-w-2xl flex-col gap-2 p-4">
 	<div class="mb-4 flex items-center justify-between">
-		<h2 class="text-lg font-bold">{task.name}</h2>
+		<div class="rating">
+			<input
+				type="checkbox"
+				name={'rating-' + task}
+				class="mask mask-star-2 checked:bg-primary"
+				checked={isFavorite}
+				aria-label="1 star"
+				onclick={favoriseTask}
+			/>
+		</div>
+		<h2
+			class="max-w-1/2 overflow-hidden text-lg font-bold text-ellipsis whitespace-nowrap"
+			title={task.name}
+		>
+			{task.name}
+		</h2>
 		<a href="/tasks/{task.id}" class="btn btn-primary">Redigera</a>
 	</div>
 	<div class="flex items-center justify-between">

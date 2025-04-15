@@ -7,17 +7,25 @@
 	import Pagination from '$lib/components/tasks/Pagination.svelte';
 	import type { PageProps } from './$types';
 	import { page } from '$app/state';
+	import SortButton from '$lib/components/tasks/SortButton.svelte';
 
 	let { data }: PageProps = $props();
 	let searchQuery = $state('');
+	let currentPage = $state(0);
+	let sortParam = $state('');
+
+	const totalPages = 100;
 
 	$effect(() => {
 		const url = page.url;
 		searchQuery = url.searchParams.get('searchQuery') || '';
+		currentPage = Number(url.searchParams.get('currentPage') || 0);
+		sortParam = url.searchParams.get('sort') || 'startdate';
 	});
 
 	function sortLink(sort: string) {
-		const href = `/tasks?sort=${sort}&limit=${data.pagination.limit}&skip=${data.pagination.skip}&searchQuery=${searchQuery}`;
+		sort = `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`;
+		const href = `/tasks?sort=${sort}&currentPage=${currentPage}&searchQuery=${searchQuery}`;
 		return `${href}`;
 	}
 </script>
@@ -29,17 +37,21 @@
 <div class=" flex flex-col justify-between gap-4 sm:flex-row sm:gap-0">
 	<h1 class="text-2xl font-bold">Uppgifter</h1>
 	<div class="flex flex-row items-center justify-between gap-4">
+		<a href="/tasks/new" class="btn btn-primary btn-md flex items-center gap-2">
+			<p>Skapa ny uppgift</p>
+			<Plus size="24" />
+		</a>
 		<SearchBar {searchQuery} />
-		<SortMenu {...data.pagination} {searchQuery} />
+		<SortMenu {currentPage} {searchQuery} />
 	</div>
 </div>
 
-<div class="bg-base-200 rounded-box flex items-center justify-between p-4 font-medium">
+<!-- <div class="bg-base-200 rounded-box flex items-center justify-between p-4 font-medium">
 	<span> Skapa ny </span>
 	<a href="/tasks/new" class="btn btn-primary btn-lg btn-square">
 		<Plus size="24" />
 	</a>
-</div>
+</div> -->
 
 <div class="flex h-full flex-col items-center justify-between">
 	<!-- Checking if there are tasks to display -->
@@ -56,20 +68,41 @@
 			<table class="table table-fixed text-left">
 				<thead>
 					<tr>
-						<th class="w-1/5">
-							<a href={sortLink('name')}>Namn</a>
-						</th>
-						<th>
-							<a href={sortLink('activity')}>Aktivitet</a>
-						</th>
-						<th>
-							<a href={sortLink('activity')}>Status</a>
+						<th class="w-1/10 p-0">
+							<a href={sortLink('favorite')} class="justify-left flex w-full gap-2">
+								<p>Favorit</p>
+								<SortButton {sortParam} name="favorite" />
+							</a>
 						</th>
 						<th class="w-1/5">
-							<a href={sortLink('created')}>Startdatum</a>
+							<a href={sortLink('name')} class="justify-left flex w-full gap-2">
+								<p>Namn</p>
+								<SortButton {sortParam} name="name" />
+							</a>
 						</th>
 						<th>
-							<a href={sortLink('members')}>Medlemmar</a>
+							<a href={sortLink('activity')} class="justify-left flex w-full gap-2">
+								<p>Aktivitet</p>
+								<SortButton {sortParam} name="activity" />
+							</a>
+						</th>
+						<th>
+							<a href={sortLink('status')} class="justify-left flex w-full gap-2">
+								<p>Status</p>
+								<SortButton {sortParam} name="status" />
+							</a>
+						</th>
+						<th class="w-1/5">
+							<a href={sortLink('startDate')} class="justify-left flex w-full gap-2">
+								<p>Startdatum</p>
+								<SortButton {sortParam} name="startDate" />
+							</a>
+						</th>
+						<th>
+							<a href={sortLink('members')} class="justify-left flex w-full gap-2">
+								<p>Medlemmar</p>
+								<SortButton {sortParam} name="members" />
+							</a>
 						</th>
 						<th></th>
 					</tr>
@@ -88,6 +121,6 @@
 		</div>
 	{/if}
 	<div class="flex flex-0">
-		<Pagination {...data.pagination} />
+		<Pagination {sortParam} {totalPages} {searchQuery} />
 	</div>
 </div>
