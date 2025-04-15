@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plus, Triangle } from 'phosphor-svelte';
+	import { Plus } from 'phosphor-svelte';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
 	import SortMenu from '$lib/components/tasks/SortMenu.svelte';
 	import TaskCard from '../../lib/components/tasks/TaskCard.svelte';
@@ -37,17 +37,21 @@
 <div class=" flex flex-col justify-between gap-4 sm:flex-row sm:gap-0">
 	<h1 class="text-2xl font-bold">Uppgifter</h1>
 	<div class="flex flex-row items-center justify-between gap-4">
+		<a href="/tasks/new" class="btn btn-primary btn-md flex items-center gap-2">
+			<p>Skapa ny uppgift</p>
+			<Plus size="24" />
+		</a>
 		<SearchBar {searchQuery} />
 		<SortMenu {currentPage} {searchQuery} />
 	</div>
 </div>
 
-<div class="bg-base-200 rounded-box flex items-center justify-between p-4 font-medium">
+<!-- <div class="bg-base-200 rounded-box flex items-center justify-between p-4 font-medium">
 	<span> Skapa ny </span>
 	<a href="/tasks/new" class="btn btn-primary btn-lg btn-square">
 		<Plus size="24" />
 	</a>
-</div>
+</div> -->
 
 <div class="flex h-full flex-col items-center justify-between">
 	<!-- Checking if there are tasks to display -->
@@ -64,34 +68,40 @@
 			<table class="table table-fixed text-left">
 				<thead>
 					<tr>
+						<th class="w-1/10 p-0">
+							<a href={sortLink('favorite')} class="justify-left flex w-full gap-2">
+								<p>Favorit</p>
+								<SortButton {sortParam} name="favorite" />
+							</a>
+						</th>
 						<th class="w-1/5">
-							<a href={sortLink('name')} class="justify-left flex w-full gap-4">
+							<a href={sortLink('name')} class="justify-left flex w-full gap-2">
 								<p>Namn</p>
-								<SortButton {sortParam} name="name"/>
+								<SortButton {sortParam} name="name" />
 							</a>
 						</th>
 						<th>
-							<a href={sortLink('activity')} class="justify-left flex w-full gap-4">
+							<a href={sortLink('activity')} class="justify-left flex w-full gap-2">
 								<p>Aktivitet</p>
-								<SortButton {sortParam} name="activity"/>
+								<SortButton {sortParam} name="activity" />
 							</a>
 						</th>
 						<th>
-							<a href={sortLink('status')} class="justify-left flex w-full gap-4">
+							<a href={sortLink('status')} class="justify-left flex w-full gap-2">
 								<p>Status</p>
-								<SortButton {sortParam} name="status"/>
+								<SortButton {sortParam} name="status" />
 							</a>
 						</th>
 						<th class="w-1/5">
-							<a href={sortLink('startDate')} class="justify-left flex w-full gap-4">
+							<a href={sortLink('startDate')} class="justify-left flex w-full gap-2">
 								<p>Startdatum</p>
-								<SortButton {sortParam} name= "startDate"/>
+								<SortButton {sortParam} name="startDate" />
 							</a>
 						</th>
 						<th>
-							<a href={sortLink('members')} class="justify-left flex w-full gap-4">
+							<a href={sortLink('members')} class="justify-left flex w-full gap-2">
 								<p>Medlemmar</p>
-								<SortButton {sortParam} name="members"/>
+								<SortButton {sortParam} name="members" />
 							</a>
 						</th>
 						<th></th>
