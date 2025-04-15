@@ -5,7 +5,7 @@ ci:
     startServerReadyTimeout: 240000
     url: 
       # - http://localhost:5173/
-      - http://localhost:5173/tasks
+      - http://localhost:4173/tasks
     settings:
       chromeFlags:
         - "--no-sandbox"
