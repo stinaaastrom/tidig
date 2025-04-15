@@ -5,9 +5,12 @@
 	import type { PageProps } from '../$types';
 	import Holidays from 'date-holidays';
 	import { browser } from '$app/environment';
-
-
+	import type { ThemeController } from '$lib/state.svelte';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
+
+
+
+
 
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
@@ -19,10 +22,8 @@
 	let selectedPerson = $state(); // chosen person
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id));
-
-
 	let { data } = $props();
-
+	
 
 	console.log(data);
 	let members = $derived(selectedTask?.members?.map((member) => member.user) ?? []);
@@ -64,8 +65,7 @@
 	let holidays = $derived(hd.getHolidays(year));
 	let redDays = $derived(holidays.filter(day => day.type === 'public')); // get red days for a specific year
 	let expectedWork :number = $state(0); // total expected work for a year
-	let overTimeMonths: number[] =$state([]); // "övertid" extra work registered by full-time employees
-	let additionalTimeMonths: number[] =$state([]); // "mertid" extra work registered by part-time employees
+	let extraTimeMonths: number[] =$state([]); // "övertid/mertid" extra work registered by employees
 	let diffTimeMonths: number[] =$state([]); // "diff-tid" sum of working time of work outside working hours
 	function isNotRedDay(date: Date){
 		// check is a specific day is a red day
@@ -93,7 +93,8 @@
 			overTimeTemp.push(difference);
 		}
 		expectedWork = expectedTimeTemp;
-		overTimeMonths = overTimeTemp;
+		diffTimeMonths = overTimeTemp;
+		extraTimeMonths = diffTimeMonths.map(num => num < 0 ? 0 : num); // only store the extra hours worked
 	});
 
 	// eslint-disable-next-line no-use-before-define
@@ -229,7 +230,7 @@
 								align: 'end',
 								formatter: function (value, context) {
 									let index = context.dataIndex;
-									let difference = overTimeMonths[index];
+									let difference = diffTimeMonths[index];
 									if (difference > 0){
 										return '+ '+ difference;
 									}else{
@@ -239,7 +240,7 @@
 								},
 								color:function (context) {
 									let index = context.dataIndex;
-									let time = overTimeMonths[index];
+									let time = diffTimeMonths[index];
 									if (time >= 0) return getComputedStyle(document.documentElement)
 									.getPropertyValue('--color-success')
 									.trim();
@@ -373,7 +374,7 @@
 								align: 'end',
 								formatter: function (value, context) {
 									let index = context.dataIndex;
-									let difference = overTimeMonths[index];
+									let difference = diffTimeMonths[index];
 									if (difference > 0){
 										return '+ '+ difference;
 									}else{
@@ -383,7 +384,7 @@
 								},
 								color:function (context) {
 									let index = context.dataIndex;
-									let time = overTimeMonths[index];
+									let time = diffTimeMonths[index];
 									if (time >= 0) return getComputedStyle(document.documentElement)
 									.getPropertyValue('--color-success')
 									.trim();
@@ -441,26 +442,7 @@
 		getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(),
 		getComputedStyle(document.documentElement).getPropertyValue('--color-base-600').trim(),
 		getComputedStyle(document.documentElement).getPropertyValue('--color-primary-content').trim()
-		])
-		
-	// update colors on charts when switching between dark- and light-mode
-	if(browser){
-		window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-			console.log("h");
-			if (horizontalChart){
-				//horizontalChart.data.datasets[0].backgroundColor = getChartColors();
-				horizontalChart.update();
-				alert('switched');
-			}else if (verticalChart){
-				verticalChart.data.datasets[0].backgroundColor = getChartColors();
-				verticalChart.update();
-				alert('switched');
-			}
-		});
-	}
-
-	
-	
+		])	
 	
 </script>
 <svelte:head>
@@ -549,7 +531,7 @@
 		</div>
 		<div class="flex justify-between">
 			<h2 class="font font-bold">Flextid:</h2>
-			<p>{overTimeMonths.reduce((sum, current) => sum + current, 0).toFixed(1)}</p>
+			<p>{diffTimeMonths.reduce((sum, current) => sum + current, 0).toFixed(1)}</p>
 		</div>
 	</div>
 </div>
@@ -563,38 +545,38 @@
 <!--Table for showing summary of data for desktop-->
 <div class=" hidden sm:block rounded-box border border-base-content bg-base-600">
 	<table class="table-pin-cols table-pin-rows table ">
-		<thead class="bg-primary/50">
+		<thead class="bg-primary/50 ">
 			<tr class="z-20">
-				<th class="bg-primary/25 border-b"></th>
+				<th class="bg-primary/50 border-b overflow-hidden rounded-tl-lg text-base-content"></th>
 				{#each months as month}
-					<th class="bg-primary/25 border-b">{month.substring(0, 3)}</th>
+					<th class="bg-primary/50 border-b text-base-content">{month.substring(0, 3)}</th>
 				{/each}
-				<th class="bg-primary/25 border-b">Totalt</th>
+				<th class="bg-primary/50 border-b overflow-hidden rounded-tr-lg text-base-content">Totalt</th>
 			</tr>
 		</thead>
 		<tbody>
 			<tr class="h-12">
-				<th class="z-10 bg-primary/25 border-b">Difftid</th>
-				{#each overTimeMonths as time}
+				<th class="z-10 bg-primary/50 border-b font-normal">Difftid</th>
+				{#each diffTimeMonths as time}
 					<td class="text-center border-b">{time}</td>
 				{/each}
-				<td class="text-center bg-primary/10 border-b">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+				<td class="text-center bg-primary/10 border-b">{diffTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
 			</tr>
 			{#if employmentRate === 1}
 			<tr class="h-12">
-				<th class="z-10 bg-primary/25">Övertid</th>
-				{#each overTimeMonths as time}
+				<th class="z-10 bg-primary/50 font-normal">Övertid</th>
+				{#each diffTimeMonths as time}
 					<td class="text-center">{time}</td>
 				{/each}
-				<td class="text-center bg-primary/10">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+				<td class="text-center bg-primary/10">{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
 			</tr>
 			{:else}
 			<tr class="h-12">
-				<th class="z-10 bg-primary/25">Mertid</th>
-				{#each overTimeMonths as time}
+				<th class="z-10 bg-primary/50 font-normal">Mertid</th>
+				{#each diffTimeMonths as time}
 					<td class="text-center">{time}</td>
 				{/each}
-				<td class="text-center bg-primary/10">{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+				<td class="text-center bg-primary/10">{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
 			</tr>
 			{/if}
 		</tbody>
@@ -620,14 +602,14 @@
 			{#each months as month, i}
 				<tr class="h-12">
 					<th>{month}</th>
-					<td>{overTimeMonths[i]}</td>
-					<td>{overTimeMonths[i]}</td>
+					<td>{diffTimeMonths[i]}</td>
+					<td>{extraTimeMonths[i]}</td>
 				</tr>
 			{/each}
 			<tr class="h-12">
 				<th>Totalt</th>
-				<td>{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
-				<td>{overTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+				<td>{diffTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+				<td>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
 			</tr>
 				
 			
