@@ -3,14 +3,19 @@
 	import Uppgift from '$lib/components/tasks/TaskReportView.svelte';
 	import type { PageProps } from './$types';
 	import { MagnifyingGlass, X } from 'phosphor-svelte';
+	import type { User } from '$lib/types';
+	import { taskInsertSchema, taskStatusEnum, taskUpdateSchema } from '$lib/db/schema';
+	import MemberGroup from '$lib/components/tasks/MemberGroup.svelte';
 
-	let { data }: PageProps = $props();
+	let { data } = $props();
 	type Task = (typeof data.tasks)[number];
 
 	let activeTab: 'personer' | 'uppgift' = $state('uppgift');
 
 	let selectedTasks = $state<Task[]>([]);
 	let chosenTasks = $state<Task[]>([]);
+
+	let chosenMembers = $state<MemberGroup[]>([]);
 
 	function chooseTask(task: Task) {
 		if (!selectedTasks.includes(task)) {
@@ -31,6 +36,23 @@
 		{ id: '4', name: 'Grupp B' }
 	];
 	let selectedPeople = $state('');
+
+	let users: User[] = $state([]);
+
+	async function searchUsers(taskIds: string[]) {
+		// POST to  /api/users
+		const response = await fetch(`/api/users`, {
+			method: 'POST',
+			body: JSON.stringify({ taskIds }),
+			headers: {
+				'Content-Type': 'application/json'
+			}
+		});
+		if (response.ok) {
+			const data: User[] = await response.json();
+			users = [...users, ...data];
+		}
+	}
 </script>
 
 <!-- Header -->
@@ -39,7 +61,14 @@
 <!-- Controls -->
 <!-- Tabs -->
 <div class="tabs tabs-lift">
-	<input type="radio" name="report_tabs" class="tab" aria-label="Uppgifter" value="info" />
+	<input
+		type="radio"
+		name="report_tabs"
+		class="tab"
+		aria-label="Uppgifter"
+		value="info"
+		checked={true}
+	/>
 
 	<div class="tab-content border-base-300 p-4">
 		{#if activeTab === 'uppgift'}
@@ -96,7 +125,7 @@
 		</div>
 		<!-- Chosen tasks -->
 		<div class="flex flex-col items-center gap-4 pt-2">
-			<div class="border-base-300 max-h-[600px] w-full overflow-y-auto rounded-lg border p-4">
+			<div class="border-base-300 max-h-[400px] w-full overflow-y-auto rounded-lg border p-4">
 				{#if chosenTasks.length > 0}
 					<div class="flex flex-col gap-4">
 						{#each chosenTasks as task}
@@ -123,7 +152,15 @@
 		</div>
 	</div>
 
-	<input type="radio" name="report_tabs" class="tab" aria-label="Medlemmar" value="info2" />
+	<!-- Members Tab -->
+	<input
+		type="radio"
+		name="report_tabs"
+		class="tab"
+		aria-label="Medlemmar"
+		value="info2"
+		disabled={chosenTasks.length === 0}
+	/>
 
 	<div class="tab-content border-base-300 p-4">
 		<!-- Searchbar -->
@@ -143,7 +180,7 @@
 				{#if selectedPeople}
 					<p class="text-lg">Vald: {options.find((o) => o.id === selectedPeople)?.name}</p>
 				{:else}
-					<p class="text-base text-gray-500">Ingen vald</p>
+					<p class="text-base text-gray-500">Ingen person vald</p>
 				{/if}
 			</div>
 		</div>
@@ -152,5 +189,5 @@
 
 <!-- Buttons below -->
 <div class="flex justify-between gap-2 pt-8">
-	<button class="btn btn-primary">Skapa rapport</button>
+	<button class="btn btn-primary" disabled={selectedPeople.length === 0}>Skapa rapport</button>
 </div>

@@ -1,5 +1,5 @@
 import { db } from '$lib/db';
-import type { TaskWithUsers } from '$lib/db/schema';
+import type { TaskWithUsers, TaskReportView } from '$lib/db/schema';
 
 export const load = async () => {
 	const tasks = (await db.query.tasksTable.findMany({
@@ -10,7 +10,7 @@ export const load = async () => {
 				}
 			}
 		}
-	})) as TaskWithUsers[];
+	})) as TaskReportView[];
 	// const tasks = await db.query.tasksTable.findMany();
 	return {
 		tasks: tasks
