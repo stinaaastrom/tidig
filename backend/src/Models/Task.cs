@@ -106,8 +106,7 @@ namespace backend.src.Models
 	public class Task
 	{
 		[Key]
-		[DatabaseGenerated(DatabaseGeneratedOption.Identity)] //TODO: Fix required properties for activity, name, startdate
-		public string Id { get; set; } = Guid.NewGuid().ToString();
+		public Guid Id { get; set; }
 		public required string Activity { get; set; }
 		public required string Name { get; set; }
 		public required DateTime StartDate { get; set; } // What data type for date?
@@ -136,13 +135,13 @@ namespace backend.src.Models
 				.ToList()
 				.ForEach(user =>
 				{
-					var userView = new UserView { Id = user.Id, LiuId = user.LiuId };
+					var userView = new UserView { Id = user.Id.ToString(), LiuId = user.LiuId };
 					userViews.Add(userView);
 				});
 
 			var taskView = new TaskView
 			{
-				Id = Id,
+				Id = Id.ToString(),
 				Activity = Activity,
 				Name = Name,
 				Users = userViews,
@@ -176,7 +175,7 @@ namespace backend.src.Models
 
 			var taskMonthView = new TaskMonthView
 			{
-				Id = Id,
+				Id = Id.ToString(),
 				Activity = Activity,
 				Name = Name,
 				Times = timeViews,
@@ -188,6 +187,7 @@ namespace backend.src.Models
 		}
 	}
 
+	// TODO: Divide into view and db
 	public class TaskMonthMapping
 	{
 		[Required]

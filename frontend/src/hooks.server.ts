@@ -33,15 +33,14 @@ const security: Handle = async ({ event, resolve }) => {
 
 	if (route.startsWith('/(auth)')) return resolve(event);
 
-	let session;
 	try {
-		session = await event.locals.client.Auth_SetSession();
+		const session = await event.locals.client.Auth_GetSession();
+		console.log(session);
 	} catch {
 		console.error('Error fetching, redirecting to login');
-		throw redirect(302, '/login');
+		redirect(302, '/login');
 	}
 
-	console.log(session);
 	return resolve(event);
 };
 

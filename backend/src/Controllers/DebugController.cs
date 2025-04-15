@@ -122,9 +122,6 @@ namespace backend.src.Controllers
 
 			db.Time.AddRange(reportedTimes);
 
-			// Save changes
-			db.SaveChanges();
-			db.Session.Add(new Session { UserId = 1, Role = Role.User });
 			db.SaveChanges();
 
 			return Ok("Seed data inserted successfully");
