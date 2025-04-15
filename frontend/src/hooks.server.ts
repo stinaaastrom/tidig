@@ -30,6 +30,7 @@ const setClient: Handle = async ({ event, resolve }) => {
 
 const security: Handle = async ({ event, resolve }) => {
 	const route = event.route.id ?? '';
+
 	if (route.startsWith('/(auth)')) return resolve(event);
 
 	try {

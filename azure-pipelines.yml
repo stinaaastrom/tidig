@@ -20,7 +20,7 @@ pr:  # Add PR trigger to run pipeline on pull requests
     - 'frontend/**'
 
 pool:
-  vmImage: ubuntu-latest
+  name: PUM2
 
 steps:
 - task: NodeTool@0

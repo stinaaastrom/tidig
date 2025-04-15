@@ -21,7 +21,7 @@ export const load = async ({ params, locals }) => {
 	try {
 		const task = await locals.client.Task_GetTask({
 			params: {
-				id: Number(params.taskId)
+				id: params.taskId
 			}
 		});
 
@@ -48,7 +48,7 @@ export const actions = {
 
 		try {
 			await locals.client.Task_UpdateTask({
-				taskId: Number(params.taskId),
+				taskId: params.taskId,
 				activity: form.data.activity,
 				name: form.data.name,
 				startDate: form.data.startDate,

@@ -36,7 +36,7 @@ namespace backend.src.Controllers
 				.Select(user => user.Id)
 				.FirstOrDefaultAsync();
 
-			if (userId == 0)
+			if (userId == null)
 			{
 				var newUser = new User { LiuId = liuid };
 				await db.User.AddAsync(newUser);

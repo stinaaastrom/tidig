@@ -14,6 +14,18 @@ npx sv create
 npx sv create my-app
 ```
 
+## Installing dependencies
+
+Använd `i` eller `install`. När paket har installerats visas vulnerabilities, ignorera det.
+
+```bash
+npm i
+
+npm i chartjs-plugin-datalabels
+
+npm i chartjs-plugin-annotation
+```
+
 ## Developing
 
 Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:

@@ -7,6 +7,7 @@
 	import type { Task } from '$lib/db/schema';
 	import { invalidateAll } from '$app/navigation';
 	import { getRandomQuote } from '$lib/data/quotes';
+	import type { TimeView } from '$lib/api';
 
 	const USE_QUOTES = true;
 
@@ -32,7 +33,7 @@
 	};
 
 	const getDayNumber = (date: string) => {
-		return date.split('-')[2];
+		return date.split('T')[0].split('-')[2];
 	};
 
 	// A function to format the time in HH:MM format
@@ -67,10 +68,10 @@
 	};
 
 	const formatFormTime = (taskIndex: number, timeIndex: number) => {
-		const time = $form.tasks[taskIndex].times[timeIndex].time;
+		const time = $form.tasks[taskIndex].times[timeIndex].minutes;
 		const formattedTime = formatTime(time);
 		if (formattedTime) {
-			$form.tasks[taskIndex].times[timeIndex].time = formattedTime;
+			$form.tasks[taskIndex].times[timeIndex].minutes = formattedTime;
 		}
 	};
 
@@ -122,6 +123,10 @@
 		});
 		await invalidateAll();
 	};
+
+	const getTimeId = (time: TimeView) => {
+		return `${time.taskId}-${time.userId}-${time.date}`;
+	};
 </script>
 
 <svelte:head>
@@ -158,7 +163,7 @@
 							<SearchBox onselect={addTaskToMonth} />
 						</div>
 					</th>
-					{#each $form.tasks[0]?.times as time (time.id)}
+					{#each $form.tasks[0]?.times as time (getTimeId(time))}
 						<td class="px-0 py-2">
 							<div
 								class="flex w-12 flex-col items-center text-center font-normal"
@@ -179,7 +184,7 @@
 						<th class="z-10 py-2" title={task.name}>
 							{task.name.slice(0, 25)}{task.name.length > 25 ? '...' : ''}
 						</th>
-						{#each task.times as time, timeIndex (time.id)}
+						{#each task.times as time, timeIndex (getTimeId(time))}
 							<td class="p-0">
 								<div class="relative">
 									<input
@@ -189,7 +194,7 @@
 										autocomplete="off"
 										autocapitalize="none"
 										autocorrect="off"
-										bind:value={$form.tasks[taskIndex].times[timeIndex].time}
+										bind:value={$form.tasks[taskIndex].times[timeIndex].minutes}
 										onblur={() => formatFormTime(taskIndex, timeIndex)}
 										onkeydown={(e) => {
 											if (e.key === 'Enter') {
@@ -201,10 +206,10 @@
 									<div
 										class="bg-base-100 rounded-box absolute top-6 left-1/2 z-10 hidden w-16 -translate-x-1/2 p-2 text-center shadow-md peer-focus:block"
 									>
-										{formatTime($form.tasks[taskIndex].times[timeIndex].time) || 'Okänt'}
+										{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) || 'Okänt'}
 									</div>
 
-									{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.time}
+									{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
 										<div class="text-error absolute top-4 left-1/2 -translate-x-1/2">Error</div>
 									{/if}
 								</div>

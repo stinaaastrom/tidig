@@ -25,6 +25,8 @@ if (builder.Environment.IsDevelopment())
 	builder.Services.AddEndpointsApiExplorer();
 }
 
+builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.None);
+
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<TrsDbContext>(options =>
@@ -44,6 +46,19 @@ if (app.Environment.IsDevelopment())
 		options.Path = "/redoc";
 	});
 }
+
+// app.UseCors("AllowFrontend");
+
+app.Use(
+	async (context, next) =>
+	{
+		var method = context.Request.Method;
+		var path = context.Request.Path;
+		var time = DateTime.UtcNow.ToString("o");
+		Console.WriteLine($"[Route Access] {time} - {method} {path}");
+		await next();
+	}
+);
 
 app.MapControllers();
 
