@@ -46,7 +46,7 @@
 	allowDeselect={false}
 	onOpenChange={() => (searchValue = '')}
 	onValueChange={(userId) => {
-		const user = members.find((user) => Number(userId) == user.id);
+		const user = members.find((user) => userId == user.id);
 		if (!user) return;
 		onselect(user);
 	}}

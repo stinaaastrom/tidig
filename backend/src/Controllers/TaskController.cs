@@ -211,7 +211,7 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("task/{id}")]
-		public ActionResult<TaskView> GetTask(int id)
+		public ActionResult<TaskView> GetTask(string id)
 		{
 			var task = db.Task.Include(task => task.Users).Where(task => task.Id == id).First();
 
@@ -250,6 +250,65 @@ namespace backend.src.Controllers
 			};
 
 			return Ok(task.ToTaskView());
+		}
+
+		[HttpPost("task/{id}/month")]
+		public IActionResult GetTaskMonth(string id, [FromBody] TaskMonthMapping taskMonthMapping)
+		{
+			var userId = HttpContext.Session.GetString("userId");
+			if (userId == null)
+			{
+				return Unauthorized();
+			}
+
+			try
+			{
+				db.TaskMonthMappings.Add(
+					new TaskMonthMapping
+					{
+						TaskId = id,
+						Year = taskMonthMapping.Year,
+						Month = taskMonthMapping.Month,
+						UserId = userId,
+					}
+				);
+				db.SaveChanges();
+				return Ok();
+			}
+			catch (DbUpdateException)
+			{
+				return Ok();
+			}
+		}
+
+		[HttpDelete("task/{id}/month")]
+		public IActionResult DeleteTaskMonth(
+			string id,
+			[FromBody] TaskMonthMapping taskMonthMapping
+		)
+		{
+			var userId = HttpContext.Session.GetString("userId");
+			if (userId == null)
+			{
+				return Unauthorized();
+			}
+
+			var taskMonthMappingToDelete = db
+				.TaskMonthMappings.Where(t =>
+					t.TaskId == id
+					&& t.Year == taskMonthMapping.Year
+					&& t.Month == taskMonthMapping.Month
+					&& t.UserId == userId
+				)
+				.FirstOrDefault();
+
+			if (taskMonthMappingToDelete != null)
+			{
+				db.TaskMonthMappings.Remove(taskMonthMappingToDelete);
+				db.SaveChanges();
+			}
+
+			return Ok();
 		}
 	}
 }

@@ -24,7 +24,7 @@ namespace backend.src.Controllers
 				.Select(user => user.Id)
 				.FirstOrDefault();
 
-			if (userId == 0)
+			if (userId == null)
 			{
 				var newUser = new User { LiuId = liuid };
 				db.User.Add(newUser);
@@ -32,7 +32,7 @@ namespace backend.src.Controllers
 				userId = newUser.Id;
 			}
 
-			HttpContext.Session.SetInt32("userId", userId);
+			HttpContext.Session.SetString("userId", userId);
 			HttpContext.Session.SetString("liuid", liuid);
 			HttpContext.Session.SetString("role", role ?? "user");
 
@@ -46,6 +46,11 @@ namespace backend.src.Controllers
 
 			var liuid = HttpContext.Session.GetString("liuid") ?? "";
 			var role = HttpContext.Session.GetString("role") ?? "user";
+
+			if (liuid == "")
+			{
+				return Unauthorized();
+			}
 
 			var sessionData = new SessionData { LiuId = liuid, Role = role };
 			return Ok(sessionData);

@@ -1,497 +1,913 @@
 {
-	"x-generator": "NSwag v14.2.0.0 (NJsonSchema v11.1.0.0 (Newtonsoft.Json v13.0.0.0))",
-	"openapi": "3.0.0",
-	"info": {
-		"title": "TRS API",
-		"version": "v1"
-	},
-	"servers": [
-		{
-			"url": "http://localhost:35123"
-		}
-	],
-	"paths": {
-		"/login": {
-			"get": {
-				"tags": ["Auth"],
-				"operationId": "Auth_Login",
-				"parameters": [
-					{
-						"name": "liuid",
-						"in": "query",
-						"schema": {
-							"type": "string"
-						},
-						"x-position": 1
-					},
-					{
-						"name": "role",
-						"in": "query",
-						"schema": {
-							"type": "string"
-						},
-						"x-position": 2
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "",
-						"content": {
-							"application/octet-stream": {
-								"schema": {
-									"type": "string",
-									"format": "binary"
-								}
-							}
-						}
-					}
-				}
-			}
-		},
-		"/session": {
-			"get": {
-				"tags": ["Auth"],
-				"operationId": "Auth_SetSession",
-				"responses": {
-					"200": {
-						"description": "",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/SessionData"
-								}
-							}
-						}
-					}
-				}
-			}
-		},
-		"/seed": {
-			"get": {
-				"tags": ["Debug"],
-				"operationId": "Debug_Seed",
-				"responses": {
-					"200": {
-						"description": "",
-						"content": {
-							"application/octet-stream": {
-								"schema": {
-									"type": "string",
-									"format": "binary"
-								}
-							}
-						}
-					}
-				}
-			}
-		},
-		"/task": {
-			"put": {
-				"tags": ["Task"],
-				"operationId": "Task_UpdateTask",
-				"requestBody": {
-					"x-name": "taskEdit",
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/TaskEdit"
-							}
-						}
-					},
-					"required": true,
-					"x-position": 1
-				},
-				"responses": {
-					"200": {
-						"description": "",
-						"content": {
-							"application/octet-stream": {
-								"schema": {
-									"type": "string",
-									"format": "binary"
-								}
-							}
-						}
-					}
-				}
-			},
-			"post": {
-				"tags": ["Task"],
-				"operationId": "Task_CreateTask",
-				"requestBody": {
-					"x-name": "taskCreation",
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/TaskCreation"
-							}
-						}
-					},
-					"required": true,
-					"x-position": 1
-				},
-				"responses": {
-					"200": {
-						"description": "",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/TaskView"
-								}
-							}
-						}
-					}
-				}
-			}
-		},
-		"/task/member": {
-			"post": {
-				"tags": ["Task"],
-				"operationId": "Task_AddTaskMemebers",
-				"requestBody": {
-					"x-name": "taskMember",
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/TaskMember"
-							}
-						}
-					},
-					"required": true,
-					"x-position": 1
-				},
-				"responses": {
-					"200": {
-						"description": "",
-						"content": {
-							"application/octet-stream": {
-								"schema": {
-									"type": "string",
-									"format": "binary"
-								}
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"tags": ["Task"],
-				"operationId": "Task_RemoveTaskMemebers",
-				"requestBody": {
-					"x-name": "taskMember",
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/TaskMember"
-							}
-						}
-					},
-					"required": true,
-					"x-position": 1
-				},
-				"responses": {
-					"200": {
-						"description": "",
-						"content": {
-							"application/octet-stream": {
-								"schema": {
-									"type": "string",
-									"format": "binary"
-								}
-							}
-						}
-					}
-				}
-			}
-		},
-		"/tasks": {
-			"get": {
-				"tags": ["Task"],
-				"operationId": "Task_GetTaskList",
-				"parameters": [
-					{
-						"name": "page",
-						"in": "query",
-						"schema": {
-							"type": "integer",
-							"format": "int32",
-							"default": 1
-						},
-						"x-position": 1
-					},
-					{
-						"name": "pageSize",
-						"in": "query",
-						"schema": {
-							"type": "integer",
-							"format": "int32",
-							"default": 10
-						},
-						"x-position": 2
-					},
-					{
-						"name": "sortedBy",
-						"in": "query",
-						"schema": {
-							"default": 5,
-							"oneOf": [
-								{
-									"$ref": "#/components/schemas/TaskSortedBy"
-								}
-							]
-						},
-						"x-position": 3
-					},
-					{
-						"name": "search",
-						"in": "query",
-						"schema": {
-							"type": "string",
-							"default": ""
-						},
-						"x-position": 4
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "array",
-									"items": {
-										"$ref": "#/components/schemas/TaskView"
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		},
-		"/task/{id}": {
-			"get": {
-				"tags": ["Task"],
-				"operationId": "Task_GetTask",
-				"parameters": [
-					{
-						"name": "id",
-						"in": "path",
-						"required": true,
-						"schema": {
-							"type": "integer",
-							"format": "int32"
-						},
-						"x-position": 1
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/TaskView"
-								}
-							}
-						}
-					}
-				}
-			}
-		},
-		"/users": {
-			"get": {
-				"tags": ["User"],
-				"operationId": "User_GetUserList",
-				"parameters": [
-					{
-						"name": "count",
-						"in": "query",
-						"schema": {
-							"type": "integer",
-							"format": "int32",
-							"default": 10
-						},
-						"x-position": 1
-					},
-					{
-						"name": "search",
-						"in": "query",
-						"schema": {
-							"type": "string",
-							"default": ""
-						},
-						"x-position": 2
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "array",
-									"items": {
-										"$ref": "#/components/schemas/UserView"
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	},
-	"components": {
-		"schemas": {
-			"SessionData": {
-				"type": "object",
-				"additionalProperties": false,
-				"properties": {
-					"liuId": {
-						"type": "string"
-					},
-					"role": {
-						"type": "string"
-					}
-				}
-			},
-			"TaskEdit": {
-				"type": "object",
-				"additionalProperties": false,
-				"required": ["taskId"],
-				"properties": {
-					"taskId": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"activity": {
-						"type": "string",
-						"nullable": true
-					},
-					"name": {
-						"type": "string",
-						"nullable": true
-					},
-					"startDate": {
-						"type": "string",
-						"nullable": true
-					},
-					"endDate": {
-						"type": "string",
-						"nullable": true
-					}
-				}
-			},
-			"TaskMember": {
-				"type": "object",
-				"additionalProperties": false,
-				"required": ["taskId", "liuId"],
-				"properties": {
-					"taskId": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"liuId": {
-						"type": "string",
-						"minLength": 1
-					}
-				}
-			},
-			"TaskView": {
-				"type": "object",
-				"additionalProperties": false,
-				"required": ["id", "activity", "name", "users", "startDate", "status"],
-				"properties": {
-					"id": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"activity": {
-						"type": "string",
-						"minLength": 1
-					},
-					"name": {
-						"type": "string",
-						"minLength": 1
-					},
-					"users": {
-						"type": "array",
-						"items": {
-							"$ref": "#/components/schemas/UserView"
-						}
-					},
-					"startDate": {
-						"type": "string",
-						"minLength": 1
-					},
-					"status": {
-						"$ref": "#/components/schemas/TaskStatus"
-					}
-				}
-			},
-			"UserView": {
-				"type": "object",
-				"additionalProperties": false,
-				"required": ["id", "liuId"],
-				"properties": {
-					"id": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"liuId": {
-						"type": "string",
-						"minLength": 1
-					}
-				}
-			},
-			"TaskStatus": {
-				"type": "integer",
-				"description": "",
-				"x-enumNames": ["Active", "Archived"],
-				"enum": [0, 1]
-			},
-			"TaskCreation": {
-				"type": "object",
-				"additionalProperties": false,
-				"required": ["activity", "name"],
-				"properties": {
-					"activity": {
-						"type": "string",
-						"minLength": 1
-					},
-					"name": {
-						"type": "string",
-						"minLength": 1
-					},
-					"startDate": {
-						"type": "string",
-						"nullable": true
-					},
-					"liuIds": {
-						"type": "array",
-						"nullable": true,
-						"items": {
-							"type": "string"
-						}
-					}
-				}
-			},
-			"TaskSortedBy": {
-				"type": "integer",
-				"description": "",
-				"x-enumNames": [
-					"NameAsc",
-					"NameDesc",
-					"ActivityAsc",
-					"ActivityDesc",
-					"StartDateAsc",
-					"StartDateDesc",
-					"EndDateAsc",
-					"EndDateDesc"
-				],
-				"enum": [0, 1, 2, 3, 4, 5, 6, 7]
-			}
-		}
-	}
+  "x-generator": "NSwag v14.2.0.0 (NJsonSchema v11.1.0.0 (Newtonsoft.Json v13.0.0.0))",
+  "openapi": "3.0.0",
+  "info": {
+    "title": "TRS API",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:35123"
+    }
+  ],
+  "paths": {
+    "/login": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "Auth_Login",
+        "parameters": [
+          {
+            "name": "liuid",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "Auth_SetSession",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionData"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/seed": {
+      "get": {
+        "tags": [
+          "Debug"
+        ],
+        "operationId": "Debug_Seed",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/task": {
+      "put": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_UpdateTask",
+        "requestBody": {
+          "x-name": "taskEdit",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskEdit"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_CreateTask",
+        "requestBody": {
+          "x-name": "taskCreation",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskCreation"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/task/member": {
+      "post": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_AddTaskMemebers",
+        "requestBody": {
+          "x-name": "taskMember",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskMember"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_RemoveTaskMemebers",
+        "requestBody": {
+          "x-name": "taskMember",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskMember"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks": {
+      "get": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_GetTaskList",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "x-position": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 2
+          },
+          {
+            "name": "sortedBy",
+            "in": "query",
+            "schema": {
+              "default": 5,
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskSortedBy"
+                }
+              ]
+            },
+            "x-position": 3
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            },
+            "x-position": 4
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/task/{id}": {
+      "get": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_GetTask",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/task/{id}/month": {
+      "post": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_GetTaskMonth",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "taskMonthMapping",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskMonthMapping"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_DeleteTaskMonth",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "requestBody": {
+          "x-name": "taskMonthMapping",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskMonthMapping"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/times": {
+      "get": {
+        "tags": [
+          "Time"
+        ],
+        "operationId": "Time_GetMonthTimes",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            },
+            "x-position": 1
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskMonthView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Time"
+        ],
+        "operationId": "Time_SaveMonthTimes",
+        "requestBody": {
+          "x-name": "taskMonthViews",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TaskMonthView"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskMonthView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_GetUserList",
+        "parameters": [
+          {
+            "name": "count",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 1
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SessionData": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "liuId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "TaskEdit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId"
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "activity": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "TaskMember": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId",
+          "liuId"
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "liuId": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "TaskView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "activity",
+          "name",
+          "users",
+          "startDate",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "activity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserView"
+            }
+          },
+          "startDate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/TaskStatus"
+          }
+        }
+      },
+      "UserView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "liuId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "liuId": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "TaskStatus": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "Active",
+          "Archived"
+        ],
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "TaskCreation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activity",
+          "name"
+        ],
+        "properties": {
+          "activity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "startDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "liuIds": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TaskSortedBy": {
+        "type": "integer",
+        "description": "",
+        "x-enumNames": [
+          "NameAsc",
+          "NameDesc",
+          "ActivityAsc",
+          "ActivityDesc",
+          "StartDateAsc",
+          "StartDateDesc",
+          "EndDateAsc",
+          "EndDateDesc"
+        ],
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "TaskMonthMapping": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId",
+          "userId",
+          "month",
+          "year"
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "userId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "task": {
+            "$ref": "#/components/schemas/Task"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        }
+      },
+      "Task": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "activity": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/User"
+            }
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Time"
+            }
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "liuId": {
+            "type": "string"
+          },
+          "task": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            }
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Time"
+            }
+          }
+        }
+      },
+      "Time": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId",
+          "taskId",
+          "date",
+          "minutes"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 1
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "task": {
+            "$ref": "#/components/schemas/Task"
+          }
+        }
+      },
+      "TaskMonthView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "activity",
+          "name",
+          "times",
+          "startDate",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "activity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeView"
+            }
+          },
+          "startDate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/TaskStatus"
+          }
+        }
+      },
+      "TimeView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId",
+          "taskId",
+          "date",
+          "minutes"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 1
+          },
+          "minutes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
 }
