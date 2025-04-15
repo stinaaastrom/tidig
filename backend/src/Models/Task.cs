@@ -26,7 +26,10 @@ namespace backend.src.Models
 
 	public class TaskMember
 	{
+		[Required]
 		public required int TaskId { get; set; }
+
+		[Required]
 		public required string LiuId { get; set; }
 	}
 
