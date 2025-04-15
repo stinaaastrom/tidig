@@ -69,7 +69,7 @@ app.Use(
 
 		if (loginBypass)
 		{
-			sessionContext.UserId = 0;
+			sessionContext.UserId = Guid.NewGuid();
 			sessionContext.LiuId = "fakeuser";
 			sessionContext.Role = Role.User;
 

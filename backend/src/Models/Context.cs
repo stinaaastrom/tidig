@@ -70,8 +70,7 @@ namespace backend.src.Models
 	public class User
 	{
 		[Key]
-		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-		public string Id { get; set; } = Guid.NewGuid().ToString();
+		public Guid Id { get; set; }
 
 		public required string LiuId { get; set; }
 
@@ -118,8 +117,8 @@ namespace backend.src.Models
 		public Guid Id { get; set; }
 
 		[ForeignKey("User")]
-		public required int UserId { get; set; }
-		public virtual User User { get; set; }
+		public required Guid UserId { get; set; }
+		public virtual User User { get; set; } = null!;
 
 		public required Role Role { get; set; }
 

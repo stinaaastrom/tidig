@@ -31,12 +31,12 @@ namespace backend.src.Controllers
 			[FromQuery] Role role
 		)
 		{
-			var userId = await db
+			Guid userId = await db
 				.User.Where(user => user.LiuId == liuid)
 				.Select(user => user.Id)
 				.FirstOrDefaultAsync();
 
-			if (userId == null)
+			if (userId == Guid.Empty)
 			{
 				var newUser = new User { LiuId = liuid };
 				await db.User.AddAsync(newUser);
