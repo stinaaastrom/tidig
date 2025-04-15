@@ -64,41 +64,41 @@
 			<table class="table table-fixed text-left">
 				<thead>
 					<tr>
-						<th class="flex w-1/5 gap-4">
-							<p>Namn</p>
-							<a href={sortLink('name')}>
+						<th class="w-1/5">
+							<a href={sortLink('name')} class="flex w-full justify-left gap-4">
+								<p>Namn</p>
 								<button class={sortParam === 'nameAsc' ? 'rotate-0' : 'rotate-180'}
 									><ArrowUp /></button
 								>
 							</a>
 						</th>
 						<th>
-							<p>Aktivitet</p>
-							<a href={sortLink('activity')}>
+							<a href={sortLink('activity')} class="flex w-full justify-left gap-4">
+								<p>Aktivitet</p>
 								<button class={sortParam === 'activityAsc' ? 'rotate-0' : 'rotate-180'}
 									><ArrowUp /></button
 								>
 							</a>
 						</th>
 						<th>
-							<p>Status</p>
-							<a href={sortLink('status')}>
+							<a href={sortLink('status')} class="flex w-full justify-left gap-4">
+								<p>Status</p>
 								<button class={sortParam === 'statusAsc' ? 'rotate-0' : 'rotate-180'}
 									><ArrowUp /></button
 								>
 							</a>
 						</th>
 						<th class="w-1/5">
-							<p>Startdatum</p>
-							<a href={sortLink('startDate')}>
+							<a href={sortLink('startDate')} class="flex w-full justify-left gap-4">
+								<p>Startdatum</p>
 								<button class={sortParam === 'startDateAsc' ? 'rotate-0' : 'rotate-180'}
 									><ArrowUp /></button
 								>
 							</a>
 						</th>
 						<th>
-							<p>Medlemmar</p>
-							<a href={sortLink('members')}>
+							<a href={sortLink('members')} class="flex w-full justify-left gap-4">
+								<p>Medlemmar</p>
 								<button class={sortParam === 'membersAsc' ? 'rotate-0' : 'rotate-180'}
 									><ArrowUp /></button
 								>

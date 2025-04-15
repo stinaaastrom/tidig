@@ -168,7 +168,7 @@ namespace backend.src.Controllers
 
 				case TaskSortedBy.ActivityDesc:
 				{
-					tasksQuery = tasksQuery.OrderBy(task => task.Activity);
+					tasksQuery = tasksQuery.OrderByDescending(task => task.Activity);
 					break;
 				}
 
