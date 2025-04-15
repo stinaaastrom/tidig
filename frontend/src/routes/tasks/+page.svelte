@@ -7,6 +7,7 @@
 	import Pagination from '$lib/components/tasks/Pagination.svelte';
 	import type { PageProps } from './$types';
 	import { page } from '$app/state';
+	import SortButton from '$lib/components/tasks/SortButton.svelte';
 
 	let { data }: PageProps = $props();
 	let searchQuery = $state('');
@@ -66,61 +67,31 @@
 						<th class="w-1/5">
 							<a href={sortLink('name')} class="justify-left flex w-full gap-4">
 								<p>Namn</p>
-								<button
-									class={sortParam === 'nameAsc'
-										? 'rotate-180'
-										: sortParam === 'nameDesc'
-											? 'rotate-0'
-											: 'hidden'}><Triangle size="16" weight="fill" /></button
-								>
+								<SortButton {sortParam} name="name"/>
 							</a>
 						</th>
 						<th>
 							<a href={sortLink('activity')} class="justify-left flex w-full gap-4">
 								<p>Aktivitet</p>
-								<button
-									class={sortParam === 'activityAsc'
-										? 'rotate-180'
-										: sortParam === 'activityDesc'
-											? 'rotate-0'
-											: 'hidden'}><Triangle size="16" weight="fill" /></button
-								>
+								<SortButton {sortParam} name="activity"/>
 							</a>
 						</th>
 						<th>
 							<a href={sortLink('status')} class="justify-left flex w-full gap-4">
 								<p>Status</p>
-								<button
-									class={sortParam === 'statusAsc'
-										? 'rotate-180'
-										: sortParam === 'statusDesc'
-											? 'rotate-0'
-											: 'hidden'}><Triangle size="16" weight="fill" /></button
-								>
+								<SortButton {sortParam} name="status"/>
 							</a>
 						</th>
 						<th class="w-1/5">
 							<a href={sortLink('startDate')} class="justify-left flex w-full gap-4">
 								<p>Startdatum</p>
-								<button
-									class={sortParam === 'startDateAsc'
-										? 'rotate-180'
-										: sortParam === 'startDateDesc'
-											? 'rotate-0'
-											: 'hidden'}><Triangle size="16" weight="fill" /></button
-								>
+								<SortButton {sortParam} name= "startDate"/>
 							</a>
 						</th>
 						<th>
 							<a href={sortLink('members')} class="justify-left flex w-full gap-4">
 								<p>Medlemmar</p>
-								<button
-									class={sortParam === 'membersAsc'
-										? 'rotate-180'
-										: sortParam === 'membersDesc'
-											? 'rotate-0'
-											: 'hidden'}><Triangle size="16" weight="fill" /></button
-								>
+								<SortButton {sortParam} name="members"/>
 							</a>
 						</th>
 						<th></th>
