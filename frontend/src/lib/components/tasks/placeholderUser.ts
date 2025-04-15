@@ -1,12 +1,14 @@
-import type { User } from '$lib/db/schema';
+// import type { User } from '$lib/db/schema';
 
-function getInitials(user: User) {
-	const names = user.name.split(' ');
+import type { UserView } from '$lib/api';
+
+function getInitials(user: UserView) {
+	const names = user.liuId.split(' ');
 	return names.map((name) => name[0]).join('') ?? 'JT';
 }
 
-function getEmail(user: User) {
-	return user.name.split(' ').join('.').toLowerCase() + '@liu.se';
+function getEmail(user: UserView) {
+	return user.liuId.split(' ').join('.').toLowerCase() + '@liu.se';
 }
 const colors = [
 	'bg-neutral text-neutral-content',
@@ -26,8 +28,8 @@ function hashStringToNumber(str: string) {
 	return hash;
 }
 
-function getColor(user: User) {
-	const index = hashStringToNumber(user.id) % colors.length;
+function getColor(user: UserView) {
+	const index = hashStringToNumber(user.liuId) % colors.length;
 	return colors[index];
 }
 

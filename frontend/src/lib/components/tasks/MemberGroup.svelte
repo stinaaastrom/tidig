@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { User } from '$lib/db/schema';
+	import type { UserView } from '$lib/api';
 	import { getColor, getInitials } from './placeholderUser';
 
 	type Props = {
-		users: User[];
+		users: UserView[];
 	};
 
 	let { users }: Props = $props();

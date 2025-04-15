@@ -1,29 +1,35 @@
 <script lang="ts">
-	import { userSelectSchema, type User } from '$lib/db/schema';
+	import type { UserView } from '$lib/api';
 	import { Combobox } from 'bits-ui';
 	import { MagnifyingGlass } from 'phosphor-svelte';
-	import { z } from 'zod';
 
 	type Props = {
 		open?: boolean;
-		onselect?: (user: User) => void;
+		onselect?: (member: UserView) => void;
 	};
 
 	let { onselect = () => {}, open = $bindable(false) }: Props = $props();
 
 	let searchValue = $state('');
 	let value = $state('');
-	let fetching = $state() as Promise<User[]>;
+	let fetching = $state() as Promise<UserView[]>;
+	// Used to hide the loading spinner when the input is empty
+	let fetchCount = $state(0);
 
-	let users: User[] = [];
+	let members: UserView[] = [];
 
+	// TODO: debounce
 	async function fetchUsers() {
 		const response = await fetch(`/api/users?search=${searchValue}`, {
 			method: 'GET'
 		});
 
-		users = z.array(userSelectSchema).parse(await response.json());
-		return users;
+		// users = z.array(userSelectSchema).parse(await response.json());
+		// TODO: parse this
+		members = await response.json();
+
+		fetchCount++;
+		return members;
 	}
 
 	async function handleInput(e: Event & { currentTarget: HTMLInputElement }) {
@@ -40,7 +46,7 @@
 	allowDeselect={false}
 	onOpenChange={() => (searchValue = '')}
 	onValueChange={(userId) => {
-		const user = users.find((user) => userId == user.id);
+		const user = members.find((user) => userId == user.id);
 		if (!user) return;
 		onselect(user);
 	}}
@@ -56,19 +62,25 @@
 		<Combobox.Trigger class="absolute top-2 left-2">
 			<MagnifyingGlass size="16" />
 		</Combobox.Trigger>
+		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, 500))])}
+			{#if fetchCount > 0}
+				<span class="loading loading-spinner loading-sm absolute top-1/2 right-2 -translate-y-1/2"
+				></span>
+			{/if}
+		{/await}
 	</div>
 	<Combobox.Portal>
 		<Combobox.Content
-			class="card bg-base-100 relative w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm select-none"
+			class="card bg-base-100 relative z-20 w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm select-none"
 		>
 			{#await fetching then users}
 				{#each users as user (user.id)}
 					<Combobox.Item
-						value={user.id}
-						label={user.name}
+						value={String(user.id)}
+						label={user.liuId}
 						class="data-highlighted:bg-base-200 rounded-md p-2"
 					>
-						{user.name}
+						{user.liuId}
 					</Combobox.Item>
 				{:else}
 					<span class="rounded-md p-2 bg-base-200"> Inga personer hittades </span>

@@ -2,12 +2,12 @@
 	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
 	import { Chart, registerables } from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
-	import ChartAnnotation from 'chartjs-plugin-annotation';
 	import type { PageProps } from '../$types';
 	import Holidays from 'date-holidays';
 	import { browser } from '$app/environment';
 
 
+	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
@@ -15,12 +15,16 @@
 	const MONTHS_IN_YEAR:number = 12;
 	let year = $state(today.getFullYear());
 	let employmentRate = $state(1); // values from 0.0 to 1.0
-	let { data }: PageProps = $props();
 	let selectedTask = $state() as (typeof data.tasks)[number];
 	let selectedPerson = $state(); // chosen person
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id));
 
+
+	let { data } = $props();
+
+
+	console.log(data);
 	let members = $derived(selectedTask?.members?.map((member) => member.user) ?? []);
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
@@ -93,23 +97,23 @@
 	});
 
 	// eslint-disable-next-line no-use-before-define
-	function getLinePosition(context: any) {
+	function getLinePosition(context: EventContext) {
 		// updates the variables that keep track of the position of the expected work line
 		const { x2, y2 } = context.element;
 		linePosX = x2;
 		linePosY = y2;
 	}
 
-	// eslint-disable-next-line no-use-before-define
-	function drawExtraLine(context: any) {
+	function drawExtraLine(context: EventContext) {
 		// Extends the line that shows expected work outside the diagram
 		if (showLine) {
 			const ctx = context.chart.ctx;
 			const { x, y, options } = context.element;
 			ctx.save();
-			ctx.lineWidth = options.borderWidth;
-			ctx.strokeStyle = options.borderColor;
-			ctx.lineDashOffset = options.borderDashOffset;
+			ctx.lineWidth = typeof options.borderWidth === 'number' ? options.borderWidth : 1;
+			ctx.strokeStyle = typeof options.borderColor === 'string' ? options.borderColor : '#000';
+			ctx.lineDashOffset =
+				typeof options.borderDashOffset === 'number' ? options.borderDashOffset : 0;
 			ctx.beginPath();
 
 			ctx.moveTo(x, y); // end point for annotation line
