@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plus, ArrowUp } from 'phosphor-svelte';
+	import { Plus, Triangle } from 'phosphor-svelte';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
 	import SortMenu from '$lib/components/tasks/SortMenu.svelte';
 	import TaskCard from '../../lib/components/tasks/TaskCard.svelte';
@@ -10,22 +10,21 @@
 
 	let { data }: PageProps = $props();
 	let searchQuery = $state('');
-	let skip = $state(0);
+	let currentPage = $state(0);
 	let sortParam = $state('');
 
-	const limit = 10;
 	const totalPages = 100;
 
 	$effect(() => {
 		const url = page.url;
 		searchQuery = url.searchParams.get('searchQuery') || '';
-		skip = Number(url.searchParams.get('skip') || 0);
+		currentPage = Number(url.searchParams.get('currentPage') || 0);
 		sortParam = url.searchParams.get('sort') || 'startdate';
 	});
 
 	function sortLink(sort: string) {
 		sort = `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`;
-		const href = `/tasks?sort=${sort}&limit=${limit}&skip=${skip}&searchQuery=${searchQuery}`;
+		const href = `/tasks?sort=${sort}&currentPage=${currentPage}&searchQuery=${searchQuery}`;
 		return `${href}`;
 	}
 </script>
@@ -38,7 +37,7 @@
 	<h1 class="text-2xl font-bold">Uppgifter</h1>
 	<div class="flex flex-row items-center justify-between gap-4">
 		<SearchBar {searchQuery} />
-		<SortMenu {limit} {skip} {searchQuery} />
+		<SortMenu {currentPage} {searchQuery} />
 	</div>
 </div>
 
@@ -65,42 +64,62 @@
 				<thead>
 					<tr>
 						<th class="w-1/5">
-							<a href={sortLink('name')} class="flex w-full justify-left gap-4">
+							<a href={sortLink('name')} class="justify-left flex w-full gap-4">
 								<p>Namn</p>
-								<button class={sortParam === 'nameAsc' ? 'rotate-0' : 'rotate-180'}
-									><ArrowUp /></button
+								<button
+									class={sortParam === 'nameAsc'
+										? 'rotate-180'
+										: sortParam === 'nameDesc'
+											? 'rotate-0'
+											: 'hidden'}><Triangle size="16" weight="fill" /></button
 								>
 							</a>
 						</th>
 						<th>
-							<a href={sortLink('activity')} class="flex w-full justify-left gap-4">
+							<a href={sortLink('activity')} class="justify-left flex w-full gap-4">
 								<p>Aktivitet</p>
-								<button class={sortParam === 'activityAsc' ? 'rotate-0' : 'rotate-180'}
-									><ArrowUp /></button
+								<button
+									class={sortParam === 'activityAsc'
+										? 'rotate-180'
+										: sortParam === 'activityDesc'
+											? 'rotate-0'
+											: 'hidden'}><Triangle size="16" weight="fill" /></button
 								>
 							</a>
 						</th>
 						<th>
-							<a href={sortLink('status')} class="flex w-full justify-left gap-4">
+							<a href={sortLink('status')} class="justify-left flex w-full gap-4">
 								<p>Status</p>
-								<button class={sortParam === 'statusAsc' ? 'rotate-0' : 'rotate-180'}
-									><ArrowUp /></button
+								<button
+									class={sortParam === 'statusAsc'
+										? 'rotate-180'
+										: sortParam === 'statusDesc'
+											? 'rotate-0'
+											: 'hidden'}><Triangle size="16" weight="fill" /></button
 								>
 							</a>
 						</th>
 						<th class="w-1/5">
-							<a href={sortLink('startDate')} class="flex w-full justify-left gap-4">
+							<a href={sortLink('startDate')} class="justify-left flex w-full gap-4">
 								<p>Startdatum</p>
-								<button class={sortParam === 'startDateAsc' ? 'rotate-0' : 'rotate-180'}
-									><ArrowUp /></button
+								<button
+									class={sortParam === 'startDateAsc'
+										? 'rotate-180'
+										: sortParam === 'startDateDesc'
+											? 'rotate-0'
+											: 'hidden'}><Triangle size="16" weight="fill" /></button
 								>
 							</a>
 						</th>
 						<th>
-							<a href={sortLink('members')} class="flex w-full justify-left gap-4">
+							<a href={sortLink('members')} class="justify-left flex w-full gap-4">
 								<p>Medlemmar</p>
-								<button class={sortParam === 'membersAsc' ? 'rotate-0' : 'rotate-180'}
-									><ArrowUp /></button
+								<button
+									class={sortParam === 'membersAsc'
+										? 'rotate-180'
+										: sortParam === 'membersDesc'
+											? 'rotate-0'
+											: 'hidden'}><Triangle size="16" weight="fill" /></button
 								>
 							</a>
 						</th>
@@ -121,6 +140,6 @@
 		</div>
 	{/if}
 	<div class="flex flex-0">
-		<Pagination {sortParam} {totalPages} {limit} {searchQuery} />
+		<Pagination {sortParam} {totalPages} {searchQuery} />
 	</div>
 </div>

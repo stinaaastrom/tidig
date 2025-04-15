@@ -9,7 +9,7 @@
 	let { searchQuery }: Props = $props();
 
 	// Update the search query when the form is submitted
-	// keep the limit and sort params in the URL
+	// keep the pageSize and sort params in the URL
 	function updateSearch(event: Event) {
 		event.preventDefault(); // Prevent the default form submission
 
@@ -17,12 +17,12 @@
 		url.searchParams.set('searchQuery', searchQuery);
 
 		const sort = url.searchParams.get('sort');
-		const limit = url.searchParams.get('limit');
+		const pageSize = url.searchParams.get('pageSize');
 
 		if (sort) url.searchParams.set('sort', sort);
-		if (limit) url.searchParams.set('limit', limit);
+		if (pageSize) url.searchParams.set('pageSize', pageSize);
 
-		url.searchParams.set('skip', '0');
+		url.searchParams.set('currentPage', '1');
 
 		// Keep the focus on the search bar
 		goto(url.toString(), {
