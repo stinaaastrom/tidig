@@ -18,7 +18,7 @@
 	let taskIds = $derived(tasks.map((task) => task.id));
 
 	console.log(data);
-	let members = $derived(selectedTask?.members?.map((member) => member.user) ?? []);
+	let members = $derived(selectedTask.users);
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
 	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element
@@ -356,7 +356,7 @@
 			<select class="select select-primary w-full justify-center" bind:value={selectedPerson}>
 				<option disabled selected>Person</option>
 				{#each members as person (person.id)}
-					<option value={person}>{person.name}</option>
+					<option value={person}>{person.liuId}</option>
 				{/each}
 			</select>
 		</div>

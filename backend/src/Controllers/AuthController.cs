@@ -41,7 +41,7 @@ namespace backend.src.Controllers
 				.Select(user => user.Id)
 				.FirstOrDefaultAsync();
 
-			if (userId == 0)
+			if (userId == null)
 			{
 				var newUser = new User { LiuId = liuid };
 				await db.User.AddAsync(newUser);
@@ -49,13 +49,28 @@ namespace backend.src.Controllers
 				userId = newUser.Id;
 			}
 
-			return Ok(new LoginData { SessionId = session.Entity.Id });
+			HttpContext.Session.SetString("userId", userId);
+			HttpContext.Session.SetString("liuid", liuid);
+			HttpContext.Session.SetString("role", role ?? "user");
+
+			return Ok();
 		}
 
 		[HttpGet("session")]
 		public ActionResult<SessionData> GetSession()
 		{
-			return Ok(new SessionData { LiuId = session.LiuId, Role = "user" });
+			Console.WriteLine(HttpContext.Session.Id);
+
+			var liuid = HttpContext.Session.GetString("liuid") ?? "";
+			var role = HttpContext.Session.GetString("role") ?? "user";
+
+			if (liuid == "")
+			{
+				return Unauthorized();
+			}
+
+			var sessionData = new SessionData { LiuId = liuid, Role = role };
+			return Ok(sessionData);
 		}
 	}
 }

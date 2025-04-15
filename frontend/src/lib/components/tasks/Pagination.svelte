@@ -1,21 +1,22 @@
 <script lang="ts">
 	import { CaretLeft, CaretRight, DotsThree } from 'phosphor-svelte';
+	import { page } from '$app/state';
 
 	type Props = {
 		sortParam?: string;
 		searchQuery?: string;
 		totalPages: number;
-		currentPage: number;
-		limit: number;
 	};
 
-	let { sortParam, searchQuery, totalPages, limit, currentPage }: Props = $props();
+	let currentPage = $state(1);
+
+	let { sortParam, searchQuery, totalPages }: Props = $props();
 
 	function getPageUrl(idx: number) {
 		if (idx < 1 || idx > totalPages) {
 			return '';
 		} else {
-			const href = `/tasks?${sortParam ? `sort=${sortParam}` : ''} &limit=${limit} &skip=${(idx - 1) * limit} ${searchQuery ? `&searchQuery=${sortParam}` : ''}`;
+			const href = `/tasks?sort=${sortParam}&currentPage=${idx}&searchQuery=${searchQuery}`;
 			return `${href}`;
 		}
 	}
@@ -41,6 +42,11 @@
 
 		return pages;
 	}
+
+	$effect(() => {
+		const url = page.url;
+		currentPage = Number(url.searchParams.get('currentPage') || 1);
+	});
 </script>
 
 <div class="flex flex-col gap-4">
@@ -79,6 +85,6 @@
 		</a>
 	</div>
 	<p class="text-muted-foreground text-center text-[13px]">
-		Visar {currentPage * limit - 9} till {currentPage * limit}
+		Visar {currentPage * 10 - 9} till {currentPage * 10}
 	</p>
 </div>

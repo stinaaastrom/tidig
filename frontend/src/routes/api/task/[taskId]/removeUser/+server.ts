@@ -8,7 +8,7 @@ export const POST = async ({ request, params, locals }) => {
 
 	try {
 		await locals.client.Task_RemoveTaskMemebers({
-			taskId: Number(taskId),
+			taskId: taskId,
 			// TODO: change to string taskId in db
 			liuId: userId
 		});

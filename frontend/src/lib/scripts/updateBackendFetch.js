@@ -110,7 +110,7 @@ const generateApiClient = () => {
 	return new Promise((resolve, reject) => {
 		console.log('Generating API client from swagger spec...');
 
-		const command = 'npm run generate:types';
+		const command = 'npm run types:generate';
 		console.log(`Running: ${command}`);
 
 		exec(

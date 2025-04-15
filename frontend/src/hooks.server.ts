@@ -30,16 +30,18 @@ const setClient: Handle = async ({ event, resolve }) => {
 
 const security: Handle = async ({ event, resolve }) => {
 	const route = event.route.id ?? '';
+
 	if (route.startsWith('/(auth)')) return resolve(event);
 
+	let session;
 	try {
-		await event.locals.client.Auth_SetSession();
+		session = await event.locals.client.Auth_SetSession();
 	} catch {
 		console.error('Error fetching, redirecting to login');
 		throw redirect(302, '/login');
 	}
 
-	// console.log(session);
+	console.log(session);
 	return resolve(event);
 };
 

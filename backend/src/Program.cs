@@ -25,6 +25,18 @@ if (builder.Environment.IsDevelopment())
 	builder.Services.AddEndpointsApiExplorer();
 }
 
+builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.None);
+
+builder.Services.AddDistributedMemoryCache(); // Used by session middleware
+
+builder.Services.AddSession(options =>
+{
+	options.Cookie.Name = "session_token";
+	options.IdleTimeout = TimeSpan.FromHours(2);
+	options.Cookie.HttpOnly = true;
+	options.Cookie.IsEssential = true;
+});
+
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<TrsDbContext>(options =>
@@ -44,6 +56,19 @@ if (app.Environment.IsDevelopment())
 		options.Path = "/redoc";
 	});
 }
+
+app.UseCors("AllowFrontend");
+
+app.Use(
+	async (context, next) =>
+	{
+		var method = context.Request.Method;
+		var path = context.Request.Path;
+		var time = DateTime.UtcNow.ToString("o");
+		Console.WriteLine($"[Route Access] {time} - {method} {path}");
+		await next();
+	}
+);
 
 app.MapControllers();
 
