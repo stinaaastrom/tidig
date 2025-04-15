@@ -16,5 +16,5 @@
 			? 'rotate-0'
 			: 'hidden'} "
 >
-	<Triangle size="8" weight="fill" />
+	<Triangle size="12" weight="fill" />
 </button>

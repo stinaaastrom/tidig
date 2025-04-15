@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Plus } from 'phosphor-svelte';
+	import { Plus, Info } from 'phosphor-svelte';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
 	import SortMenu from '$lib/components/tasks/SortMenu.svelte';
 	import TaskCard from '../../lib/components/tasks/TaskCard.svelte';
@@ -43,6 +43,12 @@
 		</a>
 		<SearchBar {searchQuery} />
 		<SortMenu {currentPage} {searchQuery} />
+		<div
+			class="tooltip tooltip-bottom"
+			data-tip="För att sortera uppgifter kan du klicka på kolumnnamnen i tabellen. Klicka på stjärnorna för att favorisera en uppgift."
+		>
+			<Info size="32" />
+		</div>
 	</div>
 </div>
 
