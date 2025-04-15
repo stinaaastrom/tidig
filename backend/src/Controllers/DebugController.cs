@@ -122,7 +122,6 @@ namespace backend.src.Controllers
 
 			db.Time.AddRange(reportedTimes);
 
-			// Save changes
 			db.SaveChanges();
 
 			return Ok("Seed data inserted successfully");

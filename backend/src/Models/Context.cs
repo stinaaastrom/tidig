@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics;
@@ -69,8 +70,7 @@ namespace backend.src.Models
 	public class User
 	{
 		[Key]
-		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-		public string Id { get; set; } = Guid.NewGuid().ToString();
+		public Guid Id { get; set; }
 
 		public required string LiuId { get; set; }
 
@@ -102,20 +102,30 @@ namespace backend.src.Models
 		public required string TaskId { get; set; }
 	}
 
+	public enum Role
+	{
+		[Description("user")]
+		User,
+
+		[Description("admin")]
+		Admin,
+	}
+
 	public class Session
 	{
 		[Key]
-		public required string Id { get; set; } = Guid.NewGuid().ToString();
+		public Guid Id { get; set; }
 
 		[ForeignKey("User")]
-		public required string UserId { get; set; }
+		public required Guid UserId { get; set; }
+		public virtual User User { get; set; } = null!;
 
-		public required DateTime Expiry { get; set; }
+		public required Role Role { get; set; }
 
-		public required string SessionToken { get; set; }
+		public DateTime Expiry { get; set; } = DateTime.Now.AddDays(7);
 
-		public string AccessToken { get; set; } = ""; // TODO: is this a hack???
+		// public string AccessToken { get; set; } = "";
 
-		public string RefreshToken { get; set; } = "";
+		// public string RefreshToken { get; set; } = "";
 	}
 }

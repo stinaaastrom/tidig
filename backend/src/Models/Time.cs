@@ -6,10 +6,10 @@ namespace backend.src.Models
 	public class Time
 	{
 		[Required]
-		public required string UserId { get; set; }
+		public required Guid UserId { get; set; }
 
 		[Required]
-		public required string TaskId { get; set; }
+		public required Guid TaskId { get; set; }
 
 		[Required]
 		[Column(TypeName = "date")]
@@ -26,8 +26,8 @@ namespace backend.src.Models
 		{
 			return new TimeView
 			{
-				UserId = UserId,
-				TaskId = TaskId,
+				UserId = UserId.ToString(),
+				TaskId = TaskId.ToString(),
 				Date = Date,
 				Minutes = ConvertMinutesToTime(Minutes),
 			};
