@@ -10,14 +10,21 @@
 
 	let { data }: PageProps = $props();
 	let searchQuery = $state('');
+	let skip = $state(0);
+	let sortParam = $state('');
+
+	const limit = 10;
+	const totalPages = 100;
 
 	$effect(() => {
 		const url = page.url;
 		searchQuery = url.searchParams.get('searchQuery') || '';
+		skip = Number(url.searchParams.get('skip') || 0);
+		sortParam = url.searchParams.get('sort') || 'startdate';
 	});
 
 	function sortLink(sort: string) {
-		const href = `/tasks?sort=${sort}&limit=${data.pagination.limit}&skip=${data.pagination.skip}&searchQuery=${searchQuery}`;
+		const href = `/tasks?sort=${sort}&limit=${limit}&skip=${skip}&searchQuery=${searchQuery}`;
 		return `${href}`;
 	}
 </script>
@@ -30,7 +37,7 @@
 	<h1 class="text-2xl font-bold">Uppgifter</h1>
 	<div class="flex flex-row items-center justify-between gap-4">
 		<SearchBar {searchQuery} />
-		<SortMenu {...data.pagination} {searchQuery} />
+		<SortMenu {limit} {skip} {searchQuery} />
 	</div>
 </div>
 
@@ -88,6 +95,6 @@
 		</div>
 	{/if}
 	<div class="flex flex-0">
-		<Pagination {...data.pagination} />
+		<Pagination {sortParam} {totalPages} {limit} {searchQuery} />
 	</div>
 </div>

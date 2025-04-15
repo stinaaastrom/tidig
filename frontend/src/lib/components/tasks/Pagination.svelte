@@ -5,11 +5,12 @@
 		sortParam?: string;
 		searchQuery?: string;
 		totalPages: number;
-		currentPage: number;
 		limit: number;
 	};
 
-	let { sortParam, searchQuery, totalPages, limit, currentPage }: Props = $props();
+	let currentPage = $state(1);
+
+	let { sortParam, searchQuery, totalPages, limit }: Props = $props();
 
 	function getPageUrl(idx: number) {
 		if (idx < 1 || idx > totalPages) {
