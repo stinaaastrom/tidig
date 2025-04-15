@@ -25,7 +25,7 @@ if (builder.Environment.IsDevelopment())
 	builder.Services.AddEndpointsApiExplorer();
 }
 
-builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.None);
+// builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.None);
 
 builder.Services.AddControllers();
 
@@ -47,7 +47,7 @@ if (app.Environment.IsDevelopment())
 	});
 }
 
-// app.UseCors("AllowFrontend");
+app.UseCors("AllowFrontend");
 
 app.Use(
 	async (context, next) =>

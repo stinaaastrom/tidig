@@ -850,10 +850,12 @@
         "properties": {
           "userId": {
             "type": "string",
+            "format": "guid",
             "minLength": 1
           },
           "taskId": {
             "type": "string",
+            "format": "guid",
             "minLength": 1
           },
           "date": {

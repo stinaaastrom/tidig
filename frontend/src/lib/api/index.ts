@@ -2,7 +2,7 @@ import { makeApi, Zodios, type ZodiosOptions } from '@zodios/core';
 import { z } from 'zod';
 
 export type TaskView = {
-	id: number;
+	id: string;
 	activity: string;
 	name: string;
 	users: Array<UserView>;
@@ -10,15 +10,60 @@ export type TaskView = {
 	status: TaskStatus;
 };
 export type UserView = {
-	id: number;
+	id: string;
 	liuId: string;
 };
 export type TaskStatus = 0 | 1;
+export type TaskMonthMapping = {
+	taskId: string;
+	userId: string;
+	month: number;
+	year: number;
+	task?: Task | undefined;
+	user?: User | undefined;
+};
+export type Task = Partial<{
+	id: string;
+	activity: string;
+	name: string;
+	startDate: string;
+	endDate: string | null;
+	users: Array<User>;
+	times: Array<Time>;
+}>;
+export type User = Partial<{
+	id: string;
+	liuId: string;
+	task: Array<Task>;
+	times: Array<Time>;
+}>;
+export type Time = {
+	userId: string;
+	taskId: string;
+	date: string;
+	minutes: number;
+	user?: User | undefined;
+	task?: Task | undefined;
+};
+export type TaskMonthView = {
+	id: string;
+	activity: string;
+	name: string;
+	times: Array<TimeView>;
+	startDate: string;
+	status: TaskStatus;
+};
+export type TimeView = {
+	userId: string;
+	taskId: string;
+	date: string;
+	minutes: string;
+};
 
 const LoginData = z.object({ sessionId: z.string().min(1) });
 const SessionData = z.object({ liuId: z.string().min(1), role: z.string().min(1) });
 const TaskEdit = z.object({
-	taskId: z.number().int(),
+	taskId: z.string().min(1),
 	activity: z.string().nullish(),
 	name: z.string().nullish(),
 	startDate: z.string().nullish(),
@@ -30,17 +75,17 @@ const TaskCreation = z.object({
 	startDate: z.string().nullish(),
 	liuIds: z.array(z.string()).nullish()
 });
-const UserView: z.ZodType<UserView> = z.object({ id: z.number().int(), liuId: z.string().min(1) });
+const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1) });
 const TaskStatus = z.union([z.literal(0), z.literal(1)]);
 const TaskView: z.ZodType<TaskView> = z.object({
-	id: z.number().int(),
+	id: z.string().min(1),
 	activity: z.string().min(1),
 	name: z.string().min(1),
 	users: z.array(UserView),
 	startDate: z.string().min(1),
 	status: TaskStatus
 });
-const TaskMember = z.object({ taskId: z.number().int(), liuId: z.string() }).partial();
+const TaskMember = z.object({ taskId: z.string().min(1), liuId: z.string().min(1) });
 const TaskSortedBy = z.union([
 	z.literal(0),
 	z.literal(1),
@@ -52,6 +97,56 @@ const TaskSortedBy = z.union([
 	z.literal(7)
 ]);
 const sortedBy = TaskSortedBy.optional().default(4);
+const Time: z.ZodType<Time> = z.lazy(() =>
+	z.object({
+		userId: z.string().min(1),
+		taskId: z.string().min(1),
+		date: z.string().min(1).datetime({ offset: true }),
+		minutes: z.number().int(),
+		user: User.optional(),
+		task: Task.optional()
+	})
+);
+const User: z.ZodType<User> = z.lazy(() =>
+	z
+		.object({ id: z.string(), liuId: z.string(), task: z.array(Task), times: z.array(Time) })
+		.partial()
+);
+const Task: z.ZodType<Task> = z.lazy(() =>
+	z
+		.object({
+			id: z.string(),
+			activity: z.string(),
+			name: z.string(),
+			startDate: z.string().datetime({ offset: true }),
+			endDate: z.string().datetime({ offset: true }).nullable(),
+			users: z.array(User),
+			times: z.array(Time)
+		})
+		.partial()
+);
+const TaskMonthMapping: z.ZodType<TaskMonthMapping> = z.object({
+	taskId: z.string().min(1),
+	userId: z.string().min(1),
+	month: z.number().int(),
+	year: z.number().int(),
+	task: Task.optional(),
+	user: User.optional()
+});
+const TimeView: z.ZodType<TimeView> = z.object({
+	userId: z.string().min(1),
+	taskId: z.string().min(1),
+	date: z.string().min(1).datetime({ offset: true }),
+	minutes: z.string().min(1)
+});
+const TaskMonthView: z.ZodType<TaskMonthView> = z.object({
+	id: z.string().min(1),
+	activity: z.string().min(1),
+	name: z.string().min(1),
+	times: z.array(TimeView),
+	startDate: z.string().min(1),
+	status: TaskStatus
+});
 const Role = z.union([z.literal(0), z.literal(1)]);
 
 export const schemas = {
@@ -65,6 +160,12 @@ export const schemas = {
 	TaskMember,
 	TaskSortedBy,
 	sortedBy,
+	Time,
+	User,
+	Task,
+	TaskMonthMapping,
+	TimeView,
+	TaskMonthView,
 	Role
 };
 
@@ -170,16 +271,21 @@ const endpoints = makeApi([
 		requestFormat: 'json',
 		parameters: [
 			{
+				name: 'body',
+				type: 'Body',
+				schema: TaskMonthMapping
+			},
+			{
 				name: 'id',
 				type: 'Path',
-				schema: z.number().int()
+				schema: z.string()
 			}
 		],
 		response: z.void()
 	},
 	{
-		method: 'put',
-		path: '/task/add-member',
+		method: 'post',
+		path: '/task/member',
 		alias: 'Task_AddTaskMemebers',
 		requestFormat: 'json',
 		parameters: [
@@ -192,8 +298,8 @@ const endpoints = makeApi([
 		response: z.void()
 	},
 	{
-		method: 'put',
-		path: '/task/remove-member',
+		method: 'delete',
+		path: '/task/member',
 		alias: 'Task_RemoveTaskMemebers',
 		requestFormat: 'json',
 		parameters: [

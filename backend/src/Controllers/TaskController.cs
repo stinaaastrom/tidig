@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
+	using System.Threading.Tasks;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
@@ -28,12 +29,18 @@ namespace backend.src.Controllers
 		}
 
 		[HttpPost("task/member")]
-		public ActionResult AddTaskMemebers(TaskMember taskMember)
+		public async Task<ActionResult> AddTaskMemebers(TaskMember taskMember)
 		{
-			var task = db
+			Guid taskMemberId = Guid.Parse(taskMember.TaskId);
+			if (taskMemberId == Guid.Empty)
+			{
+				return BadRequest();
+			}
+
+			var task = await db
 				.Task.Include(task => task.Users)
-				.Where(task => task.Id.ToString() == taskMember.TaskId)
-				.Single();
+				.Where(task => task.Id == taskMemberId)
+				.SingleOrDefaultAsync();
 
 			if (task == null)
 			{
@@ -71,9 +78,15 @@ namespace backend.src.Controllers
 		[HttpDelete("task/member")]
 		public ActionResult RemoveTaskMemebers(TaskMember taskMember)
 		{
+			Guid taskMemberId = Guid.Parse(taskMember.TaskId);
+			if (taskMemberId == Guid.Empty)
+			{
+				return BadRequest();
+			}
+
 			var task = db
 				.Task.Include(task => task.Users)
-				.Where(task => task.Id.ToString() == taskMember.TaskId)
+				.Where(task => task.Id == taskMemberId)
 				.Single();
 
 			if (task == null)
@@ -113,7 +126,7 @@ namespace backend.src.Controllers
 			}
 
 			var task = db.Task.Add(
-				new Task
+				new Models.Task
 				{
 					Name = taskCreation.Name,
 					Activity = taskCreation.Activity,
@@ -216,26 +229,31 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("task/{id}")]
-		public ActionResult<TaskView> GetTask(string id)
+		public ActionResult<TaskView> GetTask(Guid id)
 		{
+			if (id == Guid.Empty)
+			{
+				return BadRequest();
+			}
+
 			var task = db
 				.Task.Include(task => task.Users)
-				.Where(task => task.Id.ToString() == id)
-				.First();
+				.Where(task => task.Id == id)
+				.FirstOrDefault();
 
 			if (task == null)
 			{
 				return NotFound();
 			}
 
-			TaskStatus status;
+			Models.TaskStatus status;
 			if (task.EndDate != null)
 			{
-				status = TaskStatus.Archived;
+				status = Models.TaskStatus.Archived;
 			}
 			else
 			{
-				status = TaskStatus.Active;
+				status = Models.TaskStatus.Active;
 			}
 
 			List<UserView> userViews = [];
