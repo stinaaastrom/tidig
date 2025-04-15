@@ -79,8 +79,9 @@ app.Use(
 
 		var isGuid = Guid.TryParse(context.Request.Cookies["session_id"], out Guid sessionToken);
 		var isLogin = context.Request.Path.StartsWithSegments("/login");
+		var isSeed = context.Request.Path.StartsWithSegments("/seed");
 
-		if (isLogin)
+		if (isLogin || isSeed)
 		{
 			await next(context);
 			return;
@@ -90,7 +91,7 @@ app.Use(
 		{
 			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 			context.Response.ContentType = "text/plain";
-			await context.Response.WriteAsync("Unauthorized wrong format");
+			await context.Response.WriteAsync("Unauthorized no session");
 			return;
 		}
 
