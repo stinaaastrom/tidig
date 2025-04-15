@@ -4,6 +4,7 @@ namespace backend.src.Controllers
 {
 	using System.ComponentModel.DataAnnotations;
 	using Microsoft.EntityFrameworkCore;
+	using Microsoft.OpenApi.Extensions;
 	using Models;
 
 	public class LoginData
@@ -26,16 +27,10 @@ namespace backend.src.Controllers
 	{
 		[HttpGet("login")]
 		public async Task<ActionResult<LoginData>> Login(
-			[FromQuery] string liuid,
-			[FromQuery] Role role = Role.User
+			[Required] [FromQuery] string liuid,
+			[FromQuery] Role role
 		)
 		{
-			if (liuid == null)
-				return BadRequest();
-
-			var session = await db.Session.AddAsync(new Session { UserId = 1, Role = role });
-			await db.SaveChangesAsync();
-
 			var userId = await db
 				.User.Where(user => user.LiuId == liuid)
 				.Select(user => user.Id)
@@ -49,13 +44,18 @@ namespace backend.src.Controllers
 				userId = newUser.Id;
 			}
 
+			var session = await db.Session.AddAsync(new Session { UserId = userId, Role = role });
+			await db.SaveChangesAsync();
+
 			return Ok(new LoginData { SessionId = session.Entity.Id });
 		}
 
 		[HttpGet("session")]
 		public ActionResult<SessionData> GetSession()
 		{
-			return Ok(new SessionData { LiuId = session.LiuId, Role = "user" });
+			return Ok(
+				new SessionData { LiuId = session.LiuId, Role = session.Role.GetDisplayName() }
+			);
 		}
 	}
 }

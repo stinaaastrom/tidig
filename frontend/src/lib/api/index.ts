@@ -17,7 +17,8 @@ export type UserView = {
 };;
 export type TaskStatus = 0 | 1;;
 
-const SessionData = z.object({ liuId: z.string(), role: z.string() }).partial();
+const LoginData = z.object({ sessionId: z.string().min(1) });
+const SessionData = z.object({ liuId: z.string().min(1), role: z.string().min(1) });
 const TaskEdit = z.object({ taskId: z.number().int(), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
 const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const UserView: z.ZodType<UserView> = z.object({ id: z.number().int(), liuId: z.string().min(1) });
@@ -25,9 +26,11 @@ const TaskStatus = z.union([z.literal(0), z.literal(1)]);
 const TaskView: z.ZodType<TaskView> = z.object({ id: z.number().int(), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus });
 const TaskMember = z.object({ taskId: z.number().int(), liuId: z.string() }).partial();
 const TaskSortedBy = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7)]);
-const sortedBy = TaskSortedBy.optional().default(5);
+const sortedBy = TaskSortedBy.optional().default(4);
+const Role = z.union([z.literal(0), z.literal(1)]);
 
 export const schemas = {
+	LoginData,
 	SessionData,
 	TaskEdit,
 	TaskCreation,
@@ -37,6 +40,7 @@ export const schemas = {
 	TaskMember,
 	TaskSortedBy,
 	sortedBy,
+	Role,
 };
 
 const endpoints = makeApi([
@@ -54,10 +58,10 @@ const endpoints = makeApi([
 			{
 				name: "role",
 				type: "Query",
-				schema: z.string().optional()
+				schema: z.union([z.literal(0), z.literal(1)]).optional()
 			},
 		],
-		response: z.void(),
+		response: z.object({ sessionId: z.string().min(1) }),
 	},
 	{
 		method: "get",
@@ -69,7 +73,7 @@ const endpoints = makeApi([
 	{
 		method: "get",
 		path: "/session",
-		alias: "Auth_SetSession",
+		alias: "Auth_GetSession",
 		requestFormat: "json",
 		response: SessionData,
 	},

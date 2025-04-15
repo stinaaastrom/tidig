@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics;
@@ -60,7 +61,10 @@ namespace backend.src.Models
 
 	public enum Role
 	{
+		[Description("user")]
 		User,
+
+		[Description("admin")]
 		Admin,
 	}
 

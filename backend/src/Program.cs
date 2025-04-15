@@ -75,7 +75,7 @@ app.Use(
 		{
 			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 			context.Response.ContentType = "text/plain";
-			await context.Response.WriteAsync("Unauthorized");
+			await context.Response.WriteAsync("Unauthorized wrong format");
 			return;
 		}
 
@@ -89,7 +89,7 @@ app.Use(
 		{
 			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 			context.Response.ContentType = "text/plain";
-			await context.Response.WriteAsync("Unauthorized");
+			await context.Response.WriteAsync("Unauthorized session null");
 			return;
 		}
 
