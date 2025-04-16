@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
-	using System.Threading.Tasks;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
@@ -130,7 +129,7 @@ namespace backend.src.Controllers
 			}
 
 			var task = db.Task.Add(
-				new Models.Task
+				new Task
 				{
 					Name = taskCreation.Name,
 					Activity = taskCreation.Activity,
@@ -250,14 +249,14 @@ namespace backend.src.Controllers
 				return NotFound();
 			}
 
-			Models.TaskStatus status;
+			TaskStatus status;
 			if (task.EndDate != null)
 			{
-				status = Models.TaskStatus.Archived;
+				status = TaskStatus.Archived;
 			}
 			else
 			{
-				status = Models.TaskStatus.Active;
+				status = TaskStatus.Active;
 			}
 
 			List<UserView> userViews = [];

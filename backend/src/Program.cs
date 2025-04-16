@@ -109,6 +109,16 @@ app.Use(
 			return;
 		}
 
+		if (session.Expiry < DateTime.Now)
+		{
+			db.Session.Remove(session);
+			await db.SaveChangesAsync();
+			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+			context.Response.ContentType = "text/plain";
+			await context.Response.WriteAsync("Session expired");
+			return;
+		}
+
 		sessionContext.UserId = session.UserId;
 		sessionContext.LiuId = session.User.LiuId;
 		sessionContext.Role = session.Role;
