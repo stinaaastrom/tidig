@@ -24,13 +24,19 @@ namespace backend.src.Models
 		public string? EndDate { get; set; }
 	}
 
+	public class TaskMemberCreation
+	{
+		public required Guid TaskId { get; set; }
+		public required string LiuId { get; set; }
+	}
+
 	public class TaskMember
 	{
 		[Required]
-		public required string TaskId { get; set; }
-
-		[Required]
-		public required string LiuId { get; set; }
+		public required Guid TaskId { get; set; }
+		public Task Task { get; set; } = null!;
+		public required Guid UserId { get; set; }
+		public User User { get; set; } = null!;
 	}
 
 	public enum TaskStatus
@@ -47,8 +53,11 @@ namespace backend.src.Models
 		ActivityDesc,
 		StartDateAsc,
 		StartDateDesc,
-		EndDateAsc,
-		EndDateDesc,
+		StatusAsc,
+		StatusDesc,
+		FavouriteAsc,
+		UsersAsc,
+		UsersDesc,
 	}
 
 	public class UserView
@@ -61,6 +70,30 @@ namespace backend.src.Models
 	}
 
 	public class TaskView
+	{
+		[Required]
+		public required string Id { get; set; }
+
+		[Required]
+		public required string Activity { get; set; }
+
+		[Required]
+		public required string Name { get; set; }
+
+		[Required]
+		public required List<UserView> Users { get; set; }
+
+		[Required]
+		public required string StartDate { get; set; }
+
+		[Required]
+		public required TaskStatus Status { get; set; }
+
+		[Required]
+		public required bool IsFavourite { get; set; }
+	}
+
+	public class TaskViewAdmin
 	{
 		[Required]
 		public required string Id { get; set; }
@@ -113,11 +146,10 @@ namespace backend.src.Models
 		public DateTime? EndDate { get; set; }
 
 		// Navigation property to represent the many-to-many relationship
-		public ICollection<User> Users { get; set; } = [];
+		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
+		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
 
-		public ICollection<Time> Times { get; set; } = [];
-
-		public TaskView ToTaskView()
+		public TaskViewAdmin ToTaskViewAdmin()
 		{
 			TaskStatus status;
 			if (EndDate != null)
@@ -131,12 +163,52 @@ namespace backend.src.Models
 
 			List<UserView> userViews = [];
 
-			Users
+			TaskMembers
 				.ToList()
 				.ForEach(user =>
 				{
-					var userView = new UserView { Id = user.Id.ToString(), LiuId = user.LiuId };
+					var userView = new UserView
+					{
+						Id = user.UserId.ToString(),
+						LiuId = user.User.LiuId,
+					}; //TODO: Fix placeholder for liuid.
 					userViews.Add(userView);
+				});
+
+			var taskView = new TaskViewAdmin
+			{
+				Id = Id.ToString(),
+				Activity = Activity,
+				Name = Name,
+				Users = userViews,
+				StartDate = StartDate.ToString("yyyy-MM-dd"),
+				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
+			};
+
+			return taskView;
+		}
+
+		public ICollection<Time> Times { get; set; } = [];
+
+		public TaskView ToTaskView(bool isFavourite)
+		{
+			TaskStatus status = EndDate != null ? TaskStatus.Archived : TaskStatus.Active;
+
+			List<UserView> userViews = new List<UserView>();
+
+			TaskMembers
+				?.ToList()
+				.ForEach(user =>
+				{
+					if (user?.User != null)
+					{
+						var userView = new UserView
+						{
+							Id = user.UserId.ToString(),
+							LiuId = user.User.LiuId,
+						};
+						userViews.Add(userView);
+					}
 				});
 
 			var taskView = new TaskView
@@ -146,7 +218,8 @@ namespace backend.src.Models
 				Name = Name,
 				Users = userViews,
 				StartDate = StartDate.ToString("yyyy-MM-dd"),
-				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
+				Status = status,
+				IsFavourite = isFavourite,
 			};
 
 			return taskView;

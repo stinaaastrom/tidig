@@ -6,20 +6,18 @@ export const load = async ({ locals, url }) => {
 		const sortParam = url.searchParams.get('sort') || '';
 
 		// Map sort string to enum value
-		const sortMap: Record<string, 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7> = {
-			//8 | 9> = {
+		const sortMap: Record<string, 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10> = {
 			nameAsc: 0,
 			nameDesc: 1,
 			activityAsc: 2,
 			activityDesc: 3,
 			startDateAsc: 4,
 			startDateDesc: 5,
-			endDateAsc: 6,
-			endDateDesc: 7
-			// usersAsc: 6,
-			// usersDesc: 7,
-			// favoriteAsc: 8,
-			// favoriteDesc: 9,
+			statusAsc: 6,
+			statusDesc: 7,
+			favouriteAsc: 8,
+			UsersAsc: 9,
+			UsersDesc: 10
 		};
 
 		const sortQuery = sortMap[sortParam] ?? undefined;

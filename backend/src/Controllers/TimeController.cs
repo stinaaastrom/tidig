@@ -39,7 +39,7 @@ namespace backend.src.Controllers
 
 			var allTasks = db
 				.Task.Where(task =>
-					task.Users.Any(user => user.Id == userId)
+					task.TaskMembers.Any(user => user.User.Id == userId)
 					&& db.TaskMonthMappings.Any(map =>
 						map.TaskId == task.Id.ToString()
 						&& map.UserId == userId.ToString()
