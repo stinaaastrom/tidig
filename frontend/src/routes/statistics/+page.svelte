@@ -2,14 +2,8 @@
 	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
 	import { Chart, registerables } from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
-	import type { PageProps } from '../$types';
 	import Holidays from 'date-holidays';
-	import { browser } from '$app/environment';
-	import type { ThemeController } from '$lib/state.svelte';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
-
-
-
 
 
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
@@ -437,12 +431,6 @@
 		// TODO: retrieve data for previous year
 		// update bar chart with previous year's data
 	}
-	const getChartColors = () => ([
-		getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim(),
-		getComputedStyle(document.documentElement).getPropertyValue('--color-base-400').trim(),
-		getComputedStyle(document.documentElement).getPropertyValue('--color-base-600').trim(),
-		getComputedStyle(document.documentElement).getPropertyValue('--color-primary-content').trim()
-		])	
 	
 </script>
 <svelte:head>
