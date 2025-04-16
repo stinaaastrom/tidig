@@ -1,11 +1,7 @@
 <script lang="ts">
-	import SettingMultiToggle from '$lib/components/settings/SettingMultiToggle.svelte';
 	import Uppgift from '$lib/components/tasks/TaskReportView.svelte';
-	import type { PageProps } from './$types';
 	import { MagnifyingGlass, X } from 'phosphor-svelte';
 	import type { User } from '$lib/types';
-	import { taskInsertSchema, taskStatusEnum, taskUpdateSchema } from '$lib/db/schema';
-	import MemberGroup from '$lib/components/tasks/MemberGroup.svelte';
 
 	let { data } = $props();
 	type Task = (typeof data.tasks)[number];
@@ -14,14 +10,6 @@
 
 	let selectedTasks = $state<Task[]>([]);
 	let chosenTasks = $state<Task[]>([]);
-
-	let chosenMembers = $state<MemberGroup[]>([]);
-
-	function chooseTask(task: Task) {
-		if (!selectedTasks.includes(task)) {
-			selectedTasks = [...selectedTasks, task];
-		}
-	}
 
 	function confirmSelectedTasks() {
 		const newTasks = selectedTasks.filter((t) => !chosenTasks.some((c) => c.id === t.id));
@@ -87,8 +75,8 @@
 		<div class="flex flex-col items-center gap-4 pt-2">
 			<div class="border-base-300 max-h-[600px] w-full overflow-y-auto rounded-lg border p-4">
 				<div class="flex flex-col gap-4">
-					{#if data.tasks.filter((task) => !chosenTasks.some((c) => c.id === task.id)).length > 0}
-						{#each data.tasks.filter((task) => !chosenTasks.some((c) => c.id === task.id)) as task (task.id)}
+					{#if data.tasks.filter((task: Task) => !chosenTasks.some((c) => c.id === task.id)).length > 0}
+						{#each data.tasks.filter((task: Task) => !chosenTasks.some((c) => c.id === task.id)) as task (task.id)}
 							<!-- svelte-ignore a11y_click_events_have_key_events -->
 							<!-- svelte-ignore a11y_no_static_element_interactions -->
 							<div
