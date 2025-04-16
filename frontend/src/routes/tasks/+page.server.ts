@@ -1,4 +1,3 @@
-
 export const load = async ({ locals, url }) => {
 	try {
 		const currentPage = Number(url.searchParams.get('currentPage')) || 1;

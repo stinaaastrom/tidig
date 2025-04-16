@@ -1,16 +1,8 @@
 <script lang="ts">
+	import type { TaskView } from '$lib/api';
+
 	type Props = {
-		tasks: {
-			userId: string | null;
-			taskId: string | null;
-			task: {
-				id: string;
-				name: string;
-				status: 'active' | 'archived';
-				activity: string | null;
-				created: Date;
-			} | null;
-		}[];
+		tasks: TaskView[];
 	};
 
 	let { tasks }: Props = $props();
@@ -24,11 +16,20 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each tasks as task (task.task?.id)}
+			{#each tasks as task (task)}
 				<tr>
-					<td>{task.task?.name}</td>
+					<td>
+						<a href={`/tasks/${task.id}`} class="link">
+							{task.name}
+						</a>
+					</td>
 				</tr>
 			{/each}
+			{#if tasks.length === 0}
+				<tr>
+					<td>Inga uppgifter tilldelade</td>
+				</tr>
+			{/if}
 		</tbody>
 	</table>
 </div>

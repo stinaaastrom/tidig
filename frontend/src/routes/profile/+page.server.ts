@@ -1,20 +1,19 @@
-import { db } from '$lib/db';
+export const load = async ({ locals }) => {
+	try {
+		const [session, tasks] = await Promise.all([
+			locals.client.Auth_GetSession(),
+			locals.client.Task_GetTaskList()
+		]);
 
-export const load = async ({ url }) => {
-	const profile = url.searchParams.get('profile') || '';
-
-	const user = await db.query.usersTable.findFirst({
-		where: (usersTable, { eq }) => eq(usersTable.id, profile),
-		with: {
-			tasks: {
-				with: {
-					task: true
-				}
-			}
-		}
-	});
-
-	return {
-		user
-	};
+		return {
+			session,
+			tasks
+		};
+	} catch (error) {
+		console.error('Error loading data:', error);
+		return {
+			session: null,
+			tasks: []
+		};
+	}
 };
