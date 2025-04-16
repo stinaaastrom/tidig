@@ -4,8 +4,11 @@ ci:
     startServerReadyPattern: Fullstack started
     startServerReadyTimeout: 240000
     url: 
-      # - http://localhost:5173/
+      - http://localhost:4173/
       - http://localhost:4173/tasks
+      - http://localhost:4173/reports
+      - http://localhost:4173/statistics
+      - http://localhost:4173/settings
     settings:
       chromeFlags:
         - "--no-sandbox"
