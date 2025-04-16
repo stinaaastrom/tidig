@@ -6,36 +6,36 @@
 trigger:
   branches:
     include:
-      - '*' # This will trigger on all branches
+    - '*'  # This will trigger on all branches
   paths:
     include:
-      - 'frontend/**'
+    - 'frontend/**'
 
-pr: # Add PR trigger to run pipeline on pull requests
+pr:  # Add PR trigger to run pipeline on pull requests
   branches:
     include:
-      - main
+    - main
   paths:
     include:
-      - 'frontend/**'
+    - 'frontend/**'
 
 pool:
-  vmImage: ubuntu-latest
+  name: PUM2
 
 steps:
-  - task: NodeTool@0
-    inputs:
-      versionSpec: '22.x'
-    displayName: 'Install Node.js'
+- task: NodeTool@0
+  inputs:
+    versionSpec: '22.x'
+  displayName: 'Install Node.js'
 
-  - script: |
-      npm install
-      npm run check
-    workingDirectory: frontend
-    displayName: 'Run type check'
+- script: |
+    npm install
+    npm run check
+  workingDirectory: frontend
+  displayName: 'Run type check'
 
-  - script: |
-      npm install
-      npm run lint
-    workingDirectory: frontend
-    displayName: 'Run linting'
+- script: |
+    npm install
+    npm run lint
+  workingDirectory: frontend
+  displayName: 'Run linting'

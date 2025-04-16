@@ -1,38 +1,56 @@
-# sv
+# Frontend
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+OBS: För att öppna den här markdown-filen på ett läsbart sätt: Högerklicka på filen i menyn och välj "Open Preview".
 
-## Creating a project
+## Komma igång
 
-If you're seeing this, you've probably already done this step. Congrats!
+### 1. Hämta senaste commit från main
 
-```bash
-# create a new project in the current directory
-npx sv create
+Se till att du är på main branchen och hämta senaste committen:
 
-# create a new project in my-app
-npx sv create my-app
+```sh
+git checkout main
+git pull origin main
 ```
 
-## Developing
+### 1. Installera Node.js
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+För att köra frontend måste du först installera Node.js.
 
-```bash
+- Ladda ner och installera Node.js (https://nodejs.org/en).
+
+Testa att installationen lyckades genom att köra:
+
+```sh
+node --version
+npm --version
+```
+
+### 2. Installera projektets beroenden
+
+Navigera till frontend-mappen och kör följande kommando för att installera alla beroenden:
+
+```sh
+npm install
+```
+
+### 3. Environment-fil (.env)
+
+Skapa en .env-fil i rotkatalogen för frontend med följande innehåll:
+
+```sh
+DATABASE_URL="postgres://admin:t389bt6uFkkhtH@pg.jakobtor.casa:5432/sara_dev?sslmode=disable"
+BACKEND_URL="http://localhost:5142"
+```
+
+### 4. Starta frontend
+
+När alla steg ovan är klara, kör följande kommando för att starta frontend:
+
+```sh
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+## Bekräfta koppling till backend
 
-To create a production version of your app:
-
-```bash
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+Se till att backend kör på port 5142 enligt backend-instruktionerna. Nu kan du öppna din frontend i webbläsaren och kontrollera att allt fungerar.
