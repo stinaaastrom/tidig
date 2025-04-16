@@ -25,21 +25,4 @@
   <ItemGroup>
     <ProjectReference Include="..\backend.csproj" />
   </ItemGroup>
-<!-- 
-  <ItemGroup>
-    <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
-    <Compile Remove="**/Migrations/**" />
-    <None Include="**/Migrations/**" />
-  </ItemGroup>
-<ItemGroup>
-    <CoverletIgnore Include="[*]*.Migrations.*" />
-</ItemGroup> -->
-
-  <!-- <PropertyGroup>
-    <CollectCoverage>true</CollectCoverage>
-    <CoverletOutputFormat>cobertura</CoverletOutputFormat>
-    <Exclude>[*]*.Migrations.*</Exclude>
-  </PropertyGroup> -->
-
-
 </Project>
