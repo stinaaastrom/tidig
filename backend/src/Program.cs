@@ -22,16 +22,15 @@ if (builder.Environment.IsDevelopment())
 			document.Info = new OpenApiInfo { Version = "v1", Title = "TRS API" };
 		};
 	});
+
 	builder.Services.AddEndpointsApiExplorer();
+
+	builder.Services.AddDbContext<TrsDbContext>(options =>
+		options.UseSqlite("Data Source=data/logs.db")
+	);
 }
 
-// builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.None);
-
-builder.Services.AddControllers();
-
-builder.Services.AddDbContext<TrsDbContext>(options =>
-	options.UseSqlite("Data Source=data/logs.db")
-);
+builder.Services.AddControllers(); // TODO: DONT ADD DEBUGCONTROLLER INN PROD
 
 builder.Services.AddScoped<SessionContext>(); // Our session context
 

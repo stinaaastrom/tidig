@@ -14,7 +14,8 @@ namespace backend.src.Controllers
 			// Clear existing data
 			db.User.ExecuteDelete();
 			db.Task.ExecuteDelete();
-			db.Database.ExecuteSqlRaw("DELETE from sqlite_sequence");
+
+			// db.Database.ExecuteSqlRaw("DELETE from sqlite_sequence");
 
 			// Create users
 			List<User> users = new List<User>
@@ -92,28 +93,28 @@ namespace backend.src.Controllers
 			{
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-1),
+					Date = DateTime.Today.AddDays(-1),
 					Minutes = 120,
 					TaskId = tasks[0].Id, // Set foreign key
 					UserId = users[0].Id, // Set foreign key
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-2),
+					Date = DateTime.Today.AddDays(-2),
 					Minutes = 90,
 					TaskId = tasks[1].Id, // Set foreign key
 					UserId = users[2].Id, // Set foreign key
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-3),
+					Date = DateTime.Today.AddDays(-3),
 					Minutes = 150,
 					TaskId = tasks[2].Id, // Set foreign key
 					UserId = users[1].Id, // Set foreign key
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-4),
+					Date = DateTime.Today.AddDays(-4),
 					Minutes = 200,
 					TaskId = tasks[3].Id, // Set foreign key
 					UserId = users[2].Id, // Set foreign key
