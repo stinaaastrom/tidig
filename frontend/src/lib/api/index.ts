@@ -3,6 +3,11 @@ import { z } from "zod";
 
 
 
+export type SessionData = {
+    liuId: string;
+    role: Role;
+};;
+export type Role = "User" | "Admin";;
 export type TaskView = {
     id: string;
     activity: string;
@@ -33,7 +38,8 @@ export type TimeView = {
 };;
 
 const LoginData = z.object({ sessionId: z.string().min(1) });
-const SessionData = z.object({ liuId: z.string().min(1), role: z.string().min(1) });
+const Role = z.enum(["User", "Admin"]);
+const SessionData: z.ZodType<SessionData> = z.object({ liuId: z.string().min(1), role: Role });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
 const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1) });
@@ -49,10 +55,10 @@ const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().in
 const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string().min(1) });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
 const FavouriteCreation = z.object({ taskId: z.string() }).partial();
-const Role = z.enum(["User", "Admin"]);
 
 export const schemas = {
 	LoginData,
+	Role,
 	SessionData,
 	TaskEdit,
 	TaskCreation,
@@ -69,7 +75,6 @@ export const schemas = {
 	TimeView,
 	TaskMonthView,
 	FavouriteCreation,
-	Role,
 };
 
 const endpoints = makeApi([
