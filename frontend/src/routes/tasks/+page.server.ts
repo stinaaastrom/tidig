@@ -1,33 +1,20 @@
+import { schemas } from '$lib/api';
+
 export const load = async ({ locals, url }) => {
 	try {
-		const currentPage = Number(url.searchParams.get('currentPage')) || 1;
+		const page = Number(url.searchParams.get('currentPage')) || 1;
 		const pageSize = 4;
-		const searchParam = url.searchParams.get('searchQuery') || '';
-		const sortParam = url.searchParams.get('sort') || '';
+		const search = url.searchParams.get('searchQuery') || '';
+		const sortedBy = schemas.TaskSortedBy.catch("NameDesc").parse(url.searchParams.get('sort'));
 
-		// Map sort string to enum value
-		const sortMap: Record<string, 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10> = {
-			nameAsc: 0,
-			nameDesc: 1,
-			activityAsc: 2,
-			activityDesc: 3,
-			startDateAsc: 4,
-			startDateDesc: 5,
-			statusAsc: 6,
-			statusDesc: 7,
-			favouriteAsc: 8,
-			UsersAsc: 9,
-			UsersDesc: 10
-		};
-
-		const sortQuery = sortMap[sortParam] ?? undefined;
+		console.log(url.searchParams.get('sort'))
 
 		const tasks = await locals.client.Task_GetTaskList({
 			queries: {
-				page: currentPage,
-				pageSize: pageSize,
-				search: searchParam,
-				sortedBy: sortQuery
+				page,
+				pageSize,
+				search,
+				sortedBy
 			}
 		});
 
