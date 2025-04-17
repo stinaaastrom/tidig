@@ -7,8 +7,6 @@ export const load = async ({ locals, url }) => {
 		const search = url.searchParams.get('searchQuery') || '';
 		const sortedBy = schemas.TaskSortedBy.catch("NameDesc").parse(url.searchParams.get('sort'));
 
-		console.log(url.searchParams.get('sort'))
-
 		const tasks = await locals.client.Task_GetTaskList({
 			queries: {
 				page,
