@@ -5,7 +5,7 @@ export const load = async ({ locals, url }) => {
 		const page = Number(url.searchParams.get('currentPage')) || 1;
 		const pageSize = 4;
 		const search = url.searchParams.get('searchQuery') || '';
-		const sortedBy = schemas.TaskSortedBy.catch("NameDesc").parse(url.searchParams.get('sort'));
+		const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('sort'));
 
 		const tasks = await locals.client.Task_GetTaskList({
 			queries: {
