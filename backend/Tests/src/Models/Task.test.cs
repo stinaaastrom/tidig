@@ -6,7 +6,7 @@ namespace backend.Tests.src.Models
 	public class ToTaskViewTest
 	{
 		[Fact]
-		public async void Test1()
+		public async System.Threading.Tasks.Task Test1()
 		{
 			using var trsDb = new TrsDb();
 			var db = trsDb.Context;
