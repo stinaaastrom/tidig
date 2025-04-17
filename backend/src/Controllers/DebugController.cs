@@ -8,6 +8,16 @@ namespace backend.src.Controllers
 	[ApiController]
 	public class DebugController(TrsDbContext db) : ControllerBase
 	{
+		[HttpGet("reset")]
+		public ActionResult Reset()
+		{
+			db.Database.EnsureDeleted();
+			db.Database.EnsureCreated();
+			db.Database.Migrate();
+
+			return Ok("Database reset successfully");
+		}
+
 		[HttpGet("seed")]
 		public ActionResult Seed()
 		{
@@ -15,7 +25,7 @@ namespace backend.src.Controllers
 			// Clear existing data
 			db.User.ExecuteDelete();
 			db.Task.ExecuteDelete();
-			db.Database.ExecuteSqlRaw("DELETE from sqlite_sequence");
+			//db.Database.ExecuteSqlRaw("DELETE from sqlite_sequence");
 
 			// Users
 			List<User> users = new List<User>
