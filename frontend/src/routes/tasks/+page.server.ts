@@ -1,7 +1,7 @@
 export const load = async ({ locals, url }) => {
 	try {
 		const currentPage = Number(url.searchParams.get('currentPage')) || 1;
-		const pageSize = 4;
+
 		const searchParam = url.searchParams.get('searchQuery') || '';
 		const sortParam = url.searchParams.get('sort') || '';
 
@@ -25,7 +25,7 @@ export const load = async ({ locals, url }) => {
 		const tasks = await locals.client.Task_GetTaskList({
 			queries: {
 				page: currentPage,
-				pageSize: pageSize,
+				pageSize: 10,
 				search: searchParam,
 				sortedBy: sortQuery
 			}

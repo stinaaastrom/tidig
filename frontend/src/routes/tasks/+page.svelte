@@ -11,7 +11,7 @@
 
 	let { data }: PageProps = $props();
 	let searchQuery = $state('');
-	let currentPage = $state(0);
+	let currentPage = $state(1);
 	let sortParam = $state('');
 
 	const totalPages = 100;
@@ -80,7 +80,7 @@
 								<SortButton {sortParam} name="favorite" />
 							</a>
 						</th>
-						<th class="w-1/5">
+						<th class="w-1/6">
 							<a href={sortLink('name')} class="justify-left flex w-full gap-2">
 								<p>Namn</p>
 								<SortButton {sortParam} name="name" />

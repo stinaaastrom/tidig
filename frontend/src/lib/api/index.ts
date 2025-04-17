@@ -11,6 +11,7 @@ export type TaskView = {
     startDate: string;
     status: TaskStatus;
     isFavourite: boolean;
+	totalPages: number;
 };;
 export type UserView = {
     id: string;
