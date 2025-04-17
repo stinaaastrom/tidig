@@ -11,13 +11,17 @@ export type TaskView = {
     startDate: string;
     status: TaskStatus;
     isFavourite: boolean;
-	totalPages: number;
 };;
 export type UserView = {
     id: string;
     liuId: string;
 };;
 export type TaskStatus = 0 | 1;;
+export type TaskViewResponse = Partial<{
+    tasks: Array<TaskView>;
+    totalCount: number;
+    totalPages: number;
+}>;;
 export type TaskMonthMapping = {
     taskId: string;
     userId: string;
@@ -88,6 +92,7 @@ const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity
 const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
 const TaskSortedBy = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9), z.literal(10)]);
 const sortedBy = TaskSortedBy.optional().default(8);
+const TaskViewResponse: z.ZodType<TaskViewResponse> = z.object({ tasks: z.array(TaskView), totalCount: z.number().int(), totalPages: z.number().int() }).partial();
 const sortedBy__2 = TaskSortedBy.optional().default(5);
 const Favourite: z.ZodType<Favourite> = z.lazy(() => z.object({ userId: z.string(), user: User, taskId: z.string(), task: Task }).partial());
 const Time: z.ZodType<Time> = z.lazy(() => z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.number().int(), user: User.optional(), task: Task.optional() }));
@@ -111,6 +116,7 @@ export const schemas = {
 	TaskMemberCreation,
 	TaskSortedBy,
 	sortedBy,
+	TaskViewResponse,
 	sortedBy__2,
 	Favourite,
 	Time,
@@ -152,7 +158,7 @@ const endpoints = makeApi([
 				schema: z.string().optional().default("")
 			},
 		],
-		response: z.array(TaskView),
+		response: TaskViewResponse,
 	},
 	{
 		method: "post",
@@ -350,7 +356,7 @@ const endpoints = makeApi([
 				schema: z.string().optional().default("")
 			},
 		],
-		response: z.array(TaskView),
+		response: TaskViewResponse,
 	},
 	{
 		method: "get",

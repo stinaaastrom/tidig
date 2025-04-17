@@ -273,10 +273,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TaskView"
-                  }
+                  "$ref": "#/components/schemas/TaskViewResponse"
                 }
               }
             }
@@ -340,10 +337,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TaskView"
-                  }
+                  "$ref": "#/components/schemas/TaskViewResponse"
                 }
               }
             }
@@ -845,6 +839,26 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "TaskViewResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskView"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

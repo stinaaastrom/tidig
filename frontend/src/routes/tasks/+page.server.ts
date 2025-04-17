@@ -1,10 +1,8 @@
 export const load = async ({ locals, url }) => {
 	try {
 		const currentPage = Number(url.searchParams.get('currentPage')) || 1;
-
 		const searchParam = url.searchParams.get('searchQuery') || '';
 		const sortParam = url.searchParams.get('sort') || '';
-
 		// Map sort string to enum value
 		const sortMap: Record<string, 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10> = {
 			nameAsc: 0,
@@ -19,10 +17,9 @@ export const load = async ({ locals, url }) => {
 			UsersAsc: 9,
 			UsersDesc: 10
 		};
-
 		const sortQuery = sortMap[sortParam] ?? undefined;
 
-		const tasks = await locals.client.Task_GetTaskList({
+		const response = await locals.client.Task_GetTaskList({
 			queries: {
 				page: currentPage,
 				pageSize: 10,
@@ -32,12 +29,16 @@ export const load = async ({ locals, url }) => {
 		});
 
 		return {
-			tasks
+			tasks: response.tasks || [],
+			totalCount: response.totalCount || 0,
+			totalPages: response.totalPages || 1
 		};
 	} catch (error) {
 		console.error('Error fetching tasks:', error);
 		return {
-			tasks: []
+			tasks: [],
+			totalCount: 0,
+			totalPages: 1
 		};
 	}
 };

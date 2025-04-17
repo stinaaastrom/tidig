@@ -279,4 +279,13 @@ namespace backend.src.Models
 		public Task Task { get; set; } = null!;
 		public User User { get; set; } = null!;
 	}
+
+	public class TaskViewResponse
+	{
+		[Required]
+		public required List<TaskView> Tasks { get; set; }
+
+		[Required]
+		public required int TotalPages { get; set; }
+	}
 }

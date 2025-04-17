@@ -192,7 +192,7 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("tasks")]
-		public ActionResult<List<TaskView>> GetTaskList(
+		public ActionResult<TaskViewResponse> GetTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
@@ -202,8 +202,6 @@ namespace backend.src.Controllers
 			List<TaskView> taskViews = [];
 
 			search = $"%{search}%";
-
-			Console.WriteLine($"{page}, {pageSize}, {sortedBy}, {search}");
 
 			int skip = (page - 1) * pageSize;
 			int take = pageSize;
@@ -272,11 +270,22 @@ namespace backend.src.Controllers
 				taskViews.Add(task.ToTaskView(isFavourite));
 			});
 
-			return Ok(taskViews);
+			int totalCount = tasksQuery.Count();
+			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+
+			var response = new TaskViewResponse
+			{
+				Tasks = taskViews,
+				TotalPages = totalPages
+			};
+
+			return Ok(response);
 		}
 
+
+
 		[HttpGet("admin/tasks")]
-		public ActionResult<List<TaskView>> GetAdminTaskList(
+		public ActionResult<TaskViewResponse> GetAdminTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
@@ -346,7 +355,15 @@ namespace backend.src.Controllers
 				taskViews.Add(task.ToTaskView(isFavourite));
 			});
 
-			return Ok(taskViews);
+			int totalCount = tasksQuery.Count();
+			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+
+			var response = new TaskViewResponse
+			{
+				Tasks = taskViews,
+				TotalPages = totalPages
+			};
+			return Ok(response);
 		}
 
 		[HttpGet("task/{id_string}")]

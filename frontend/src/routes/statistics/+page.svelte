@@ -3,7 +3,6 @@
 	import { Chart, registerables } from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
-
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	const today = new Date();
@@ -16,6 +15,17 @@
 
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id));
+
+	// const today = new Date();
+	// let year = $state(today.getFullYear());
+	// let employmentRate = $state(0.9); // values from 0.0 to 1.0
+
+	// let { data } = $props();
+	// let selectedTask = $state() as (typeof data.tasks)[number];
+	// let selectedPerson = $state(); // chosen person
+
+	// let tasks: typeof data.tasks = $state([]);
+	// let taskIds = $derived(tasks.map((task) => task.id));
 
 	console.log(data);
 	let members = $derived(selectedTask.users);

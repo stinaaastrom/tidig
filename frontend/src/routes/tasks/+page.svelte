@@ -14,8 +14,6 @@
 	let currentPage = $state(1);
 	let sortParam = $state('');
 
-	const totalPages = 100;
-
 	$effect(() => {
 		const url = page.url;
 		searchQuery = url.searchParams.get('searchQuery') || '';
@@ -51,13 +49,6 @@
 		</div>
 	</div>
 </div>
-
-<!-- <div class="bg-base-200 rounded-box flex items-center justify-between p-4 font-medium">
-	<span> Skapa ny </span>
-	<a href="/tasks/new" class="btn btn-primary btn-lg btn-square">
-		<Plus size="24" />
-	</a>
-</div> -->
 
 <div class="flex h-full flex-col items-center justify-between">
 	<!-- Checking if there are tasks to display -->
@@ -127,6 +118,6 @@
 		</div>
 	{/if}
 	<div class="flex flex-0">
-		<Pagination {sortParam} {totalPages} {searchQuery} />
+		<Pagination {sortParam} totalPages={data.totalPages} {searchQuery} />
 	</div>
 </div>
