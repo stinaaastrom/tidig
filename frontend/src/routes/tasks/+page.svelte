@@ -66,39 +66,39 @@
 				<thead>
 					<tr>
 						<th class="w-1/10 p-0">
-							<a href={sortLink('favorite')} class="justify-left flex w-full gap-2">
+							<a href={sortLink('Favorite')} class="justify-left flex w-full gap-2">
 								<p>Favorit</p>
-								<SortButton {sortParam} name="favorite" />
+								<SortButton {sortParam} name="Favorite" />
 							</a>
 						</th>
 						<th class="w-1/6">
-							<a href={sortLink('name')} class="justify-left flex w-full gap-2">
+							<a href={sortLink('Name')} class="justify-left flex w-full gap-2">
 								<p>Namn</p>
-								<SortButton {sortParam} name="name" />
+								<SortButton {sortParam} name="Name" />
 							</a>
 						</th>
 						<th>
-							<a href={sortLink('activity')} class="justify-left flex w-full gap-2">
+							<a href={sortLink('Activity')} class="justify-left flex w-full gap-2">
 								<p>Aktivitet</p>
-								<SortButton {sortParam} name="activity" />
+								<SortButton {sortParam} name="Activity" />
 							</a>
 						</th>
 						<th>
-							<a href={sortLink('status')} class="justify-left flex w-full gap-2">
+							<a href={sortLink('Status')} class="justify-left flex w-full gap-2">
 								<p>Status</p>
-								<SortButton {sortParam} name="status" />
+								<SortButton {sortParam} name="Status" />
 							</a>
 						</th>
 						<th class="w-1/5">
-							<a href={sortLink('startDate')} class="justify-left flex w-full gap-2">
+							<a href={sortLink('StartDate')} class="justify-left flex w-full gap-2">
 								<p>Startdatum</p>
-								<SortButton {sortParam} name="startDate" />
+								<SortButton {sortParam} name="StartDate" />
 							</a>
 						</th>
 						<th>
-							<a href={sortLink('members')} class="justify-left flex w-full gap-2">
+							<a href={sortLink('Members')} class="justify-left flex w-full gap-2">
 								<p>Medlemmar</p>
-								<SortButton {sortParam} name="members" />
+								<SortButton {sortParam} name="Members" />
 							</a>
 						</th>
 						<th></th>

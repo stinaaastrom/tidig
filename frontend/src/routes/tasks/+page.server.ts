@@ -30,14 +30,12 @@ export const load = async ({ locals, url }) => {
 
 		return {
 			tasks: response.tasks || [],
-			totalCount: response.totalCount || 0,
 			totalPages: response.totalPages || 1
 		};
 	} catch (error) {
 		console.error('Error fetching tasks:', error);
 		return {
 			tasks: [],
-			totalCount: 0,
 			totalPages: 1
 		};
 	}

@@ -845,16 +845,16 @@
       "TaskViewResponse": {
         "type": "object",
         "additionalProperties": false,
+        "required": [
+          "tasks",
+          "totalPages"
+        ],
         "properties": {
           "tasks": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TaskView"
             }
-          },
-          "totalCount": {
-            "type": "integer",
-            "format": "int32"
           },
           "totalPages": {
             "type": "integer",
