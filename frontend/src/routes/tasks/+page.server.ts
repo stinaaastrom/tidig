@@ -27,6 +27,8 @@ export const load = async ({ locals, url }) => {
 				sortedBy: sortQuery
 			}
 		});
+		console.log('tasks:', response.tasks.length);
+		console.log('TotalPages:', response.totalPages);
 
 		return {
 			tasks: response.tasks || [],

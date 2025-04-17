@@ -259,10 +259,12 @@ namespace backend.src.Controllers
 					return BadRequest();
 			}
 
+			int totalCount = tasksQuery.Count();
+
 			tasksQuery = tasksQuery.Skip(skip).Take(take);
 			var allTasks = tasksQuery.ToList();
 
-			Console.WriteLine(allTasks[0].TaskMembers);
+			// Console.WriteLine(allTasks[0].TaskMembers);
 
 			allTasks.ForEach(task =>
 			{
@@ -270,15 +272,18 @@ namespace backend.src.Controllers
 				taskViews.Add(task.ToTaskView(isFavourite));
 			});
 
-			int totalCount = tasksQuery.Count();
+			// Calculate total count of tasks
+
+
+			// Calculate total pages based on the total count and page size
 			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
 
+			// Create the response object with tasks and total pages
 			var response = new TaskViewResponse
 			{
 				Tasks = taskViews,
 				TotalPages = totalPages
 			};
-
 			return Ok(response);
 		}
 
@@ -346,6 +351,8 @@ namespace backend.src.Controllers
 					return BadRequest();
 			}
 
+			int totalCount = tasksQuery.Count();
+
 			tasksQuery = tasksQuery.Skip(skip).Take(take);
 			var allTasks = tasksQuery.ToList();
 
@@ -354,8 +361,7 @@ namespace backend.src.Controllers
 				bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);
 				taskViews.Add(task.ToTaskView(isFavourite));
 			});
-
-			int totalCount = tasksQuery.Count();
+			
 			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
 
 			var response = new TaskViewResponse

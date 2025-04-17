@@ -27,7 +27,7 @@
 	// let tasks: typeof data.tasks = $state([]);
 	// let taskIds = $derived(tasks.map((task) => task.id));
 
-	console.log(data);
+	// console.log(data);
 	let members = $derived(selectedTask.users);
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
