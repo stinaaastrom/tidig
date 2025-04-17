@@ -17,51 +17,6 @@ export type UserView = {
     liuId: string;
 };;
 export type TaskStatus = 0 | 1;;
-export type TaskMonthMapping = {
-    taskId: string;
-    userId: string;
-    month: number;
-    year: number;
-    task?: Task | undefined;
-    user?: User | undefined;
-};;
-export type Task = Partial<{
-    id: string;
-    activity: string;
-    name: string;
-    startDate: string;
-    endDate: string | null;
-    taskMembers: Array<TaskMember>;
-    favourites: Array<Favourite>;
-    times: Array<Time>;
-}>;;
-export type TaskMember = {
-    taskId: string;
-    task?: Task | undefined;
-    userId?: string | undefined;
-    user?: User | undefined;
-};;
-export type User = Partial<{
-    id: string;
-    liuId: string;
-    taskMembers: Array<TaskMember>;
-    favourites: Array<Favourite>;
-    times: Array<Time>;
-}>;;
-export type Favourite = Partial<{
-    userId: string;
-    user: User;
-    taskId: string;
-    task: Task;
-}>;;
-export type Time = {
-    userId: string;
-    taskId: string;
-    date: string;
-    minutes: number;
-    user?: User | undefined;
-    task?: Task | undefined;
-};;
 export type TaskMonthView = {
     id: string;
     activity: string;
@@ -88,12 +43,9 @@ const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).p
 const TaskSortedBy = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9), z.literal(10)]);
 const sortedBy = TaskSortedBy.optional().default(8);
 const sortedBy__2 = TaskSortedBy.optional().default(5);
-const Favourite: z.ZodType<Favourite> = z.lazy(() => z.object({ userId: z.string(), user: User, taskId: z.string(), task: Task }).partial());
-const Time: z.ZodType<Time> = z.lazy(() => z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.number().int(), user: User.optional(), task: Task.optional() }));
-const User: z.ZodType<User> = z.lazy(() => z.object({ id: z.string(), liuId: z.string(), taskMembers: z.array(TaskMember), favourites: z.array(Favourite), times: z.array(Time) }).partial());
-const TaskMember: z.ZodType<TaskMember> = z.lazy(() => z.object({ taskId: z.string().min(1), task: Task.optional(), userId: z.string().optional(), user: User.optional() }));
-const Task: z.ZodType<Task> = z.lazy(() => z.object({ id: z.string(), activity: z.string(), name: z.string(), startDate: z.string().datetime({ offset: true }), endDate: z.string().datetime({ offset: true }).nullable(), taskMembers: z.array(TaskMember), favourites: z.array(Favourite), times: z.array(Time) }).partial());
-const TaskMonthMapping: z.ZodType<TaskMonthMapping> = z.object({ taskId: z.string().min(1), userId: z.string().min(1), month: z.number().int(), year: z.number().int(), task: Task.optional(), user: User.optional() });
+const TaskMonthRequest = z.object({ taskId: z.string().min(1), year: z.number().int(), month: z.number().int() });
+const TaskMonthMapping = z.object({ taskId: z.string().min(1), userId: z.string().min(1), month: z.number().int(), year: z.number().int() });
+const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().int() });
 const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string().min(1) });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
 const FavouriteCreation = z.object({ taskId: z.string() }).partial();
@@ -111,12 +63,9 @@ export const schemas = {
 	TaskSortedBy,
 	sortedBy,
 	sortedBy__2,
-	Favourite,
-	Time,
-	User,
-	TaskMember,
-	Task,
+	TaskMonthRequest,
 	TaskMonthMapping,
+	CopyMonthRequest,
 	TimeView,
 	TaskMonthView,
 	FavouriteCreation,
@@ -258,38 +207,14 @@ const endpoints = makeApi([
 	},
 	{
 		method: "post",
-		path: "/task/:id/month",
-		alias: "Task_GetTaskMonth",
+		path: "/task/copyMonths",
+		alias: "Task_CopyTaskMonths",
 		requestFormat: "json",
 		parameters: [
 			{
 				name: "body",
 				type: "Body",
-				schema: TaskMonthMapping
-			},
-			{
-				name: "id",
-				type: "Path",
-				schema: z.string()
-			},
-		],
-		response: z.void(),
-	},
-	{
-		method: "delete",
-		path: "/task/:id/month",
-		alias: "Task_DeleteTaskMonth",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "body",
-				type: "Body",
-				schema: TaskMonthMapping
-			},
-			{
-				name: "id",
-				type: "Path",
-				schema: z.string()
+				schema: CopyMonthRequest
 			},
 		],
 		response: z.void(),
@@ -318,6 +243,34 @@ const endpoints = makeApi([
 				name: "body",
 				type: "Body",
 				schema: TaskMemberCreation
+			},
+		],
+		response: z.void(),
+	},
+	{
+		method: "post",
+		path: "/task/month",
+		alias: "Task_AddTaskMonth",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "body",
+				type: "Body",
+				schema: TaskMonthRequest
+			},
+		],
+		response: z.void(),
+	},
+	{
+		method: "delete",
+		path: "/task/month",
+		alias: "Task_DeleteTaskMonth",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "body",
+				type: "Body",
+				schema: TaskMonthMapping
 			},
 		],
 		response: z.void(),
