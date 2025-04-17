@@ -534,7 +534,7 @@
 			<thead class="bg-primary/50">
 				<tr class="z-20">
 					<th class="bg-primary/50 text-base-content z-10 rounded-tl-lg border-b"></th>
-					{#each months as month}
+					{#each months as month (month)}
 						<th class="bg-primary/50 text-base-content border-b">{month.substring(0, 3)}</th>
 					{/each}
 					<th class="bg-primary/50 text-base-content rounded-tr-lg border-b">Totalt</th>
@@ -543,7 +543,7 @@
 			<tbody>
 				<tr class="h-12">
 					<th class="bg-primary/50 z-10 border-b font-normal">Difftid</th>
-					{#each diffTimeMonths as time}
+					{#each diffTimeMonths as time (time)}
 						<td class="border-b text-center">{time}</td>
 					{/each}
 					<td class="bg-primary/10 border-b text-center"
@@ -553,7 +553,7 @@
 				{#if employmentRate === 1}
 					<tr class="h-12">
 						<th class="bg-primary/50 z-10 rounded-bl-lg font-normal">Övertid</th>
-						{#each extraTimeMonths as time}
+						{#each extraTimeMonths as time (time)}
 							<td class="text-center">{time}</td>
 						{/each}
 						<td class="bg-primary/10 text-center"
@@ -563,7 +563,7 @@
 				{:else}
 					<tr class="h-12">
 						<th class="bg-primary/50 z-10 font-normal">Mertid</th>
-						{#each diffTimeMonths as time}
+						{#each diffTimeMonths as time (time)}
 							<td class="text-center">{time}</td>
 						{/each}
 						<td class="bg-primary/10 rounded-bl-lg text-center"
@@ -596,7 +596,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each months as month, i}
+				{#each months as month, i (month)}
 					<tr class="h-12">
 						<th>{month}</th>
 						<td>{diffTimeMonths[i]}</td>
