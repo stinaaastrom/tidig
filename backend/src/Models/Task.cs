@@ -148,8 +148,15 @@ namespace backend.src.Models
 
 		public TaskViewAdmin ToTaskViewAdmin()
 		{
-			TaskStatus status = EndDate != null ? TaskStatus.Archived : TaskStatus.Active;
-
+			TaskStatus status;
+			if (EndDate != null)
+			{
+				status = TaskStatus.Archived;
+			}
+			else
+			{
+				status = TaskStatus.Active;
+			}
 			List<UserView> userViews = new List<UserView>();
 
 			TaskMembers
@@ -181,8 +188,15 @@ namespace backend.src.Models
 
 		public TaskView ToTaskView(bool isFavourite)
 		{
-			TaskStatus status = EndDate != null ? TaskStatus.Archived : TaskStatus.Active;
-
+			TaskStatus status;
+			if (EndDate != null)
+			{
+				status = TaskStatus.Archived;
+			}
+			else
+			{
+				status = TaskStatus.Active;
+			}
 			List<UserView> userViews = new List<UserView>();
 
 			TaskMembers
@@ -216,8 +230,15 @@ namespace backend.src.Models
 
 		public TaskMonthView ToTaskMonthView()
 		{
-			TaskStatus status = EndDate != null ? TaskStatus.Archived : TaskStatus.Active;
-
+			TaskStatus status;
+			if (EndDate != null)
+			{
+				status = TaskStatus.Archived;
+			}
+			else
+			{
+				status = TaskStatus.Active;
+			}
 			List<TimeView> timeViews = new List<TimeView>();
 
 			Times
