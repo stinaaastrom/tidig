@@ -1,0 +1,30 @@
+processes:
+
+  backend:
+    working_dir: backend
+    command: |
+      dotnet tool restore
+      dotnet ef database update
+      dotnet run --login-bypass
+    ready_log_line: info
+
+  frontend:
+    working_dir: frontend
+    command: | 
+      npm install
+      npm run build
+      npm run preview
+    ready_log_line: ➜
+    depends_on:
+      backend:
+        condition: process_started
+
+  fullstack:
+    command: |
+      echo "Fullstack started"
+      sleep inf
+    depends_on:
+      backend:
+        condition: process_log_ready
+      frontend:
+        condition: process_log_ready

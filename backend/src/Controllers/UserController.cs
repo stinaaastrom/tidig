@@ -4,31 +4,10 @@ namespace backend.src.Controllers
 {
 	using Microsoft.EntityFrameworkCore;
 	using Models;
-	using Namotion.Reflection;
 
-	/*
-	TODO: first time users log in we neeed to create them!
-	*/
 	[ApiController]
-	public class UserController(TrsDbContext db) : ControllerBase
+	public class UserController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
-		// [HttpPost("user")]
-		// public ActionResult CreateUser(string LiU_ID)
-		// {
-		// 	// Check if the user already exists
-		// 	var existingUser = db.User.SingleOrDefault(user => user.LiuId == LiU_ID);
-		// 	if (existingUser != null)
-		// 	{
-		// 		return BadRequest("User already exists.");
-		// 	}
-
-		// 	// Create a new user
-		// 	db.Add(new User { LiuId = LiU_ID });
-		// 	db.SaveChanges();
-
-		// 	return Ok();
-		// }
-
 		[HttpGet("users")]
 		public ActionResult<List<UserView>> GetUserList(
 			[FromQuery] int count = 10,
@@ -40,18 +19,132 @@ namespace backend.src.Controllers
 			search = $"%{search}%";
 
 			var users = db
-				.User.Include(user => user.Task)
+				.User.Include(user => user.TaskMembers)
 				.Where(user => EF.Functions.Like(user.LiuId, search))
 				.Take(count)
 				.ToList();
 
 			users.ForEach(user =>
 			{
-				var userView = new UserView { Id = user.Id, LiuId = user.LiuId };
+				var userView = new UserView { Id = user.Id.ToString(), LiuId = user.LiuId };
 				userViews.Add(userView);
 			});
 
 			return Ok(userViews);
+		}
+
+		[HttpPost("favourite")] // TODO: Make sure user is a member of the task before adding a favourite.
+		public ActionResult AddFavourite(FavouriteCreation favourite)
+		{
+			if (favourite.TaskId == Guid.Empty)
+			{
+				Console.WriteLine("Invalid favourite data.");
+				return BadRequest();
+			}
+
+			var task = db
+				.Task.Include(task => task.Favourites)
+				.Where(task => task.Id == favourite.TaskId)
+				.SingleOrDefault();
+
+			if (task == null)
+			{
+				return BadRequest();
+			}
+
+			var user = db
+				.User.Where(user => user.Id == session.UserId)
+				.Select(user => user.Id)
+				.SingleOrDefault();
+
+			if (user == Guid.Empty)
+			{
+				Console.WriteLine("User not found.");
+				return BadRequest();
+			}
+
+			foreach (Favourite fav in task.Favourites)
+			{
+				Console.WriteLine(fav.UserId);
+			}
+
+			// Make sure we dont add double.
+			if (task.Favourites.Any(fav => fav.UserId == user))
+			{
+				return BadRequest();
+			}
+			Console.WriteLine("Adding favourite");
+
+			task.Favourites.Add(
+				new Favourite
+				{
+					TaskId = task.Id,
+					UserId = user,
+					User = db.User.Where(u => u.Id == user).SingleOrDefault(),
+					Task = db.Task.Where(t => t.Id == task.Id).SingleOrDefault(),
+				}
+			);
+
+			db.SaveChanges();
+
+			return Ok();
+		}
+
+		[HttpDelete("favourite")]
+		public ActionResult RemoveFavourite(FavouriteCreation favourite)
+		{
+			if (favourite.TaskId == Guid.Empty)
+			{
+				return BadRequest();
+			}
+
+			var task = db
+				.Task.Include(task => task.Favourites)
+				.Where(task => task.Id == favourite.TaskId)
+				.SingleOrDefault();
+
+			if (task == null)
+			{
+				return BadRequest();
+			}
+
+			var user = db
+				.User.Where(user => user.Id == session.UserId)
+				.Select(user => user.Id)
+				.SingleOrDefault();
+
+			if (user == Guid.Empty)
+			{
+				return BadRequest();
+			}
+
+			foreach (Favourite fav in task.Favourites)
+			{
+				Console.WriteLine(fav.UserId);
+			}
+
+			// Make sure the favourization exists.
+			if (!task.Favourites.Any(fav => fav.UserId == user))
+			{
+				Console.WriteLine("Favourite not found.");
+				Console.WriteLine("UserId: " + user);
+				Console.WriteLine("TaskId: " + task.Id);
+				return BadRequest();
+			}
+
+			var favouriteToRemove = task.Favourites.SingleOrDefault(fav => fav.UserId == user);
+
+			if (favouriteToRemove != null)
+			{
+				task.Favourites.Remove(favouriteToRemove);
+				db.SaveChanges();
+			}
+			else
+			{
+				return BadRequest();
+			}
+
+			return Ok();
 		}
 	}
 }

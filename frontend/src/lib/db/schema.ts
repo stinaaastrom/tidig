@@ -109,3 +109,9 @@ export type TaskWithUsers = InferSelectModel<typeof tasksTable> & {
 		user: User;
 	}[];
 };
+
+export type TaskReportView = InferSelectModel<typeof tasksTable> & {
+	members: {
+		user: User;
+	}[];
+};

@@ -1,0 +1,37 @@
+name: Check web vitals with Lighthouse
+
+trigger:
+  branches:
+    include:
+      - '*'
+
+pool:
+  name: PUM2
+
+variables:
+  npm_config_cache: $(Pipeline.Workspace)/frontend/.npm
+
+steps:
+- task: Cache@2
+  inputs:
+    key: 'npm | "$(Agent.OS)" | frontend/package-lock.json'
+    path: $(npm_config_cache)
+  displayName: Cache npm
+
+- task: NodeTool@0
+  inputs:
+    versionSpec: '22.x'
+  displayName: 'Install Node.js'
+
+- script: npm install
+  workingDirectory: frontend
+  displayName: Install dependencies
+
+- script: 'frontend/node_modules/.bin/lhci autorun --upload.token=$LIGHTHOUSE_BUILD_TOKEN'
+  displayName: 'Check web vitals and upload to `milou`'
+  env:
+    DATABASE_URL: $(DatabaseUrl)
+    BACKEND_URL: "http://localhost:5142"
+    LIGHTHOUSE_BUILD_TOKEN: $(LighthouseBuildToken)
+    CHROME_PATH: /home/sermuns/Applications/ungoogled-chromium_133.0.6943.98-1_linux/chrome
+    LHCI_BUILD_CONTEXT__CURRENT_BRANCH: $(Build.SourceBranchName)

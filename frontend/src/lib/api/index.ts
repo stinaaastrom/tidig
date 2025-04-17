@@ -10,6 +10,7 @@ export type TaskView = {
     users: Array<UserView>;
     startDate: string;
     status: TaskStatus;
+    isFavourite: boolean;
 };;
 export type UserView = {
     id: string;
@@ -30,14 +31,28 @@ export type Task = Partial<{
     name: string;
     startDate: string;
     endDate: string | null;
-    users: Array<User>;
+    taskMembers: Array<TaskMember>;
+    favourites: Array<Favourite>;
     times: Array<Time>;
 }>;;
+export type TaskMember = {
+    taskId: string;
+    task?: Task | undefined;
+    userId?: string | undefined;
+    user?: User | undefined;
+};;
 export type User = Partial<{
     id: string;
     liuId: string;
-    task: Array<Task>;
+    taskMembers: Array<TaskMember>;
+    favourites: Array<Favourite>;
     times: Array<Time>;
+}>;;
+export type Favourite = Partial<{
+    userId: string;
+    user: User;
+    taskId: string;
+    task: Task;
 }>;;
 export type Time = {
     userId: string;
@@ -62,41 +77,110 @@ export type TimeView = {
     minutes: string;
 };;
 
-const SessionData = z.object({ liuId: z.string(), role: z.string() }).partial();
+const LoginData = z.object({ sessionId: z.string().min(1) });
+const SessionData = z.object({ liuId: z.string().min(1), role: z.string().min(1) });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
 const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1) });
 const TaskStatus = z.union([z.literal(0), z.literal(1)]);
-const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus });
-const TaskMember = z.object({ taskId: z.string().min(1), liuId: z.string().min(1) });
-const TaskSortedBy = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7)]);
-const sortedBy = TaskSortedBy.optional().default(5);
+const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
+const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
+const TaskSortedBy = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9), z.literal(10)]);
+const sortedBy = TaskSortedBy.optional().default(8);
+const sortedBy__2 = TaskSortedBy.optional().default(5);
+const Favourite: z.ZodType<Favourite> = z.lazy(() => z.object({ userId: z.string(), user: User, taskId: z.string(), task: Task }).partial());
 const Time: z.ZodType<Time> = z.lazy(() => z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.number().int(), user: User.optional(), task: Task.optional() }));
-const User: z.ZodType<User> = z.lazy(() => z.object({ id: z.string(), liuId: z.string(), task: z.array(Task), times: z.array(Time) }).partial());
-const Task: z.ZodType<Task> = z.lazy(() => z.object({ id: z.string(), activity: z.string(), name: z.string(), startDate: z.string().datetime({ offset: true }), endDate: z.string().datetime({ offset: true }).nullable(), users: z.array(User), times: z.array(Time) }).partial());
+const User: z.ZodType<User> = z.lazy(() => z.object({ id: z.string(), liuId: z.string(), taskMembers: z.array(TaskMember), favourites: z.array(Favourite), times: z.array(Time) }).partial());
+const TaskMember: z.ZodType<TaskMember> = z.lazy(() => z.object({ taskId: z.string().min(1), task: Task.optional(), userId: z.string().optional(), user: User.optional() }));
+const Task: z.ZodType<Task> = z.lazy(() => z.object({ id: z.string(), activity: z.string(), name: z.string(), startDate: z.string().datetime({ offset: true }), endDate: z.string().datetime({ offset: true }).nullable(), taskMembers: z.array(TaskMember), favourites: z.array(Favourite), times: z.array(Time) }).partial());
 const TaskMonthMapping: z.ZodType<TaskMonthMapping> = z.object({ taskId: z.string().min(1), userId: z.string().min(1), month: z.number().int(), year: z.number().int(), task: Task.optional(), user: User.optional() });
 const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string().min(1) });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
+const FavouriteCreation = z.object({ taskId: z.string() }).partial();
+const Role = z.union([z.literal(0), z.literal(1)]);
 
 export const schemas = {
+	LoginData,
 	SessionData,
 	TaskEdit,
 	TaskCreation,
 	UserView,
 	TaskStatus,
 	TaskView,
-	TaskMember,
+	TaskMemberCreation,
 	TaskSortedBy,
 	sortedBy,
+	sortedBy__2,
+	Favourite,
 	Time,
 	User,
+	TaskMember,
 	Task,
 	TaskMonthMapping,
 	TimeView,
 	TaskMonthView,
+	FavouriteCreation,
+	Role,
 };
 
 const endpoints = makeApi([
+	{
+		method: "get",
+		path: "/admin/tasks",
+		alias: "Task_GetAdminTaskList",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "page",
+				type: "Query",
+				schema: z.number().int().optional().default(1)
+			},
+			{
+				name: "pageSize",
+				type: "Query",
+				schema: z.number().int().optional().default(10)
+			},
+			{
+				name: "sortedBy",
+				type: "Query",
+				schema: sortedBy__2
+			},
+			{
+				name: "search",
+				type: "Query",
+				schema: z.string().optional().default("")
+			},
+		],
+		response: z.array(TaskView),
+	},
+	{
+		method: "post",
+		path: "/favourite",
+		alias: "User_AddFavourite",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "body",
+				type: "Body",
+				schema: z.object({ taskId: z.string() }).partial()
+			},
+		],
+		response: z.void(),
+	},
+	{
+		method: "delete",
+		path: "/favourite",
+		alias: "User_RemoveFavourite",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "body",
+				type: "Body",
+				schema: z.object({ taskId: z.string() }).partial()
+			},
+		],
+		response: z.void(),
+	},
 	{
 		method: "get",
 		path: "/login",
@@ -111,10 +195,10 @@ const endpoints = makeApi([
 			{
 				name: "role",
 				type: "Query",
-				schema: z.string().optional()
+				schema: z.union([z.literal(0), z.literal(1)]).optional()
 			},
 		],
-		response: z.void(),
+		response: z.object({ sessionId: z.string().min(1) }),
 	},
 	{
 		method: "get",
@@ -126,7 +210,7 @@ const endpoints = makeApi([
 	{
 		method: "get",
 		path: "/session",
-		alias: "Auth_SetSession",
+		alias: "Auth_GetSession",
 		requestFormat: "json",
 		response: SessionData,
 	},
@@ -160,12 +244,12 @@ const endpoints = makeApi([
 	},
 	{
 		method: "get",
-		path: "/task/:id",
+		path: "/task/:id_string",
 		alias: "Task_GetTask",
 		requestFormat: "json",
 		parameters: [
 			{
-				name: "id",
+				name: "id_string",
 				type: "Path",
 				schema: z.string()
 			},
@@ -219,7 +303,7 @@ const endpoints = makeApi([
 			{
 				name: "body",
 				type: "Body",
-				schema: TaskMember
+				schema: TaskMemberCreation
 			},
 		],
 		response: z.void(),
@@ -233,7 +317,7 @@ const endpoints = makeApi([
 			{
 				name: "body",
 				type: "Body",
-				schema: TaskMember
+				schema: TaskMemberCreation
 			},
 		],
 		response: z.void(),

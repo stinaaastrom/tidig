@@ -6,7 +6,7 @@ namespace backend.src.Controllers
 	using Models;
 
 	[ApiController]
-	public class TimeController(TrsDbContext db) : ControllerBase
+	public class TimeController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpGet("times")]
 		public ActionResult<List<TaskMonthView>> GetMonthTimes(
@@ -14,15 +14,7 @@ namespace backend.src.Controllers
 			[FromQuery] int month = 0
 		)
 		{
-			// Console.WriteLine("Running GetMonthTimes");
-			// var userId = HttpContext.Items["UserId"] as string; // Correct retrieval
-			var userId = HttpContext.Session.GetString("userId");
-
-			if (userId == null)
-			{
-				Console.WriteLine("User is not logged in.");
-				return Unauthorized(); // Or handle the case where the user is not logged in.
-			}
+			var userId = session.UserId;
 
 			// Get the current date and time.
 			DateTime now = DateTime.Now;
@@ -38,7 +30,7 @@ namespace backend.src.Controllers
 				month = now.Month;
 			}
 
-			DateTime firstDayOfMonth = new DateTime(year, month, 1);
+			DateTime firstDayOfMonth = new(year, month, 1);
 			DateTime lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
 
 			// console log first and last
@@ -47,10 +39,10 @@ namespace backend.src.Controllers
 
 			var allTasks = db
 				.Task.Where(task =>
-					task.Users.Any(user => user.Id == userId)
+					task.TaskMembers.Any(user => user.User.Id == userId)
 					&& db.TaskMonthMappings.Any(map =>
-						map.TaskId == task.Id
-						&& map.UserId == userId
+						map.TaskId == task.Id.ToString()
+						&& map.UserId == userId.ToString()
 						&& map.Month == firstDayOfMonth.Month
 						&& map.Year == firstDayOfMonth.Year
 					)
@@ -82,7 +74,7 @@ namespace backend.src.Controllers
 						taskView.Times.Add(
 							new TimeView
 							{
-								UserId = userId,
+								UserId = userId.ToString(),
 								TaskId = taskView.Id,
 								Date = date,
 								Minutes = "00:00",
@@ -105,16 +97,11 @@ namespace backend.src.Controllers
 			[FromBody] List<TaskMonthView> taskMonthViews
 		)
 		{
-			var userId = HttpContext.Session.GetString("userId");
-
-			if (userId == null)
-			{
-				return Unauthorized();
-			}
+			var userId = session.UserId;
 
 			foreach (var taskMonthView in taskMonthViews)
 			{
-				var task = db.Task.FirstOrDefault(t => t.Id == taskMonthView.Id);
+				var task = db.Task.FirstOrDefault(t => t.Id == Guid.Parse(taskMonthView.Id));
 
 				if (task == null)
 				{
@@ -138,7 +125,7 @@ namespace backend.src.Controllers
 					// Check if a time entry already exists for this user, task and date
 					var existingTime = db.Time.FirstOrDefault(t =>
 						t.UserId == userId
-						&& t.TaskId == taskMonthView.Id
+						&& t.TaskId == Guid.Parse(taskMonthView.Id)
 						&& t.Date.Date == timeView.Date.Date
 					);
 
@@ -154,7 +141,7 @@ namespace backend.src.Controllers
 							new Time
 							{
 								UserId = userId,
-								TaskId = taskMonthView.Id,
+								TaskId = Guid.Parse(taskMonthView.Id),
 								Date = timeView.Date.Date,
 								Minutes = totalMinutes,
 							}
