@@ -15,6 +15,26 @@
 		dataType: 'json'
 	});
 	// const proxyCreated = dateProxy(form, 'created', { format: 'date' });
+
+	let archiveDialog: HTMLDialogElement;
+
+	const confirmArchive = (event: Event) => {
+		event.preventDefault();
+		archiveDialog.showModal();
+	};
+
+	const proceedArchive = () => {
+		const form = document.querySelector('form');
+		if (form) {
+			const input = document.createElement('input');
+			input.type = 'hidden';
+			input.name = '_action';
+			input.value = 'archive';
+			form.appendChild(input);
+			form.action = '?/archive';
+			form.submit();
+		}
+	};
 </script>
 
 <form
@@ -72,12 +92,43 @@
 		<input bind:value={$form.startDate} name="created" type="date" class="input w-full" />
 	</fieldset>
 
+	<!-- Archive button -->
+	{#if data.existingTask}
+		<fieldset class="fieldset mt-4">
+			<legend class="fieldset-legend">Arkiveringsdatum</legend>
+			<div class="flex items-center gap-2">
+				<input name="archiveDate" type="date" class="input flex-1" />
+				<button
+					onclick={confirmArchive}
+					type="button"
+					class="btn btn-error px-3 py-2 text-sm text-white"
+				>
+					Arkivera nu
+				</button>
+			</div>
+		</fieldset>
+	{/if}
+
+	<!-- Archive dialog -->
+	<dialog bind:this={archiveDialog} class="modal" style="scrollbar-gutter: auto">
+		<div class="modal-box">
+			<h3 class="text-lg font-bold">Bekräfta arkivering</h3>
+			<p class="py-4">Vill du verkligen arkivera uppgiften?</p>
+			<div class="modal-action flex gap-2">
+				<button type="button" onclick={() => archiveDialog.close()} class="btn"> Avbryt </button>
+				<button type="button" onclick={proceedArchive} class="btn btn-error text-white">
+					Ja, arkivera
+				</button>
+			</div>
+		</div>
+	</dialog>
+
 	<!-- <fieldset class="fieldset">
 		<legend class="fieldset-legend">Slutdatum</legend>
 		<input bind:value={$form.} name="created" type="date" class="input w-full" />
 	</fieldset> -->
 
-	<button type="submit" class="btn btn-primary w-full">
+	<button type="submit" class="btn btn-primary mt-8 w-full">
 		{data.existingTask ? 'Spara' : 'Skapa'}
 	</button>
 </form>
