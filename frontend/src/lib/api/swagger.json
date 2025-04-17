@@ -248,7 +248,7 @@
             "name": "sortedBy",
             "in": "query",
             "schema": {
-              "default": 8,
+              "default": "FavouriteAsc",
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/TaskSortedBy"
@@ -315,7 +315,7 @@
             "name": "sortedBy",
             "in": "query",
             "schema": {
-              "default": 5,
+              "default": "StartDateDesc",
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/TaskSortedBy"
@@ -686,15 +686,15 @@
         }
       },
       "Role": {
-        "type": "integer",
+        "type": "string",
         "description": "",
         "x-enumNames": [
           "User",
           "Admin"
         ],
         "enum": [
-          0,
-          1
+          "User",
+          "Admin"
         ]
       },
       "SessionData": {
@@ -710,8 +710,7 @@
             "minLength": 1
           },
           "role": {
-            "type": "string",
-            "minLength": 1
+            "$ref": "#/components/schemas/Role"
           }
         }
       },
@@ -819,15 +818,15 @@
         }
       },
       "TaskStatus": {
-        "type": "integer",
+        "type": "string",
         "description": "",
         "x-enumNames": [
           "Active",
           "Archived"
         ],
         "enum": [
-          0,
-          1
+          "Active",
+          "Archived"
         ]
       },
       "TaskCreation": {
@@ -860,7 +859,7 @@
         }
       },
       "TaskSortedBy": {
-        "type": "integer",
+        "type": "string",
         "description": "",
         "x-enumNames": [
           "NameAsc",
@@ -876,17 +875,17 @@
           "UsersDesc"
         ],
         "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10
+          "NameAsc",
+          "NameDesc",
+          "ActivityAsc",
+          "ActivityDesc",
+          "StartDateAsc",
+          "StartDateDesc",
+          "StatusAsc",
+          "StatusDesc",
+          "FavouriteAsc",
+          "UsersAsc",
+          "UsersDesc"
         ]
       },
       "TaskMonthRequest": {

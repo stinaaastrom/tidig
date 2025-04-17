@@ -1,8 +1,9 @@
 import { ThemeController } from '$lib/state.svelte';
 
-export const load = async ({ cookies }) => {
+export const load = async ({ cookies, locals }) => {
 	const theme = new ThemeController(cookies.get('theme') ?? 'default');
 	return {
-		theme
+		theme,
+		session: locals.session
 	};
 };

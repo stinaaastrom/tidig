@@ -44,6 +44,13 @@ builder
 		options.JsonSerializerOptions.Converters.Add(new DateTimeConverter());
 	});
 
+builder
+	.Services.AddControllers()
+	.AddJsonOptions(options =>
+	{
+		options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+	});
+
 builder.Services.AddScoped<SessionContext>(); // Our session context
 
 var app = builder.Build();
