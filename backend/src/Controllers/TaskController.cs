@@ -464,5 +464,21 @@ namespace backend.src.Controllers
 
 			return Ok();
 		}
+
+		//curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"
+		[HttpGet("members-of-tasks/{taskIds}")]
+		public IActionResult GetMembersOfTasks(string taskIds)
+		{
+			var taskIdList = taskIds.Split(',').Select(Guid.Parse).ToList();
+			Console.WriteLine("TaskIds: " + taskIdList[0].ToString());
+			var members = db
+				.Task.Include(task => task.TaskMembers)
+				.Where(task => taskIdList.Contains(task.Id))
+				.SelectMany(task => task.TaskMembers)
+				.Select(tm => new UserView { Id = tm.UserId.ToString(), LiuId = tm.User.LiuId })
+				.ToList();
+
+			return Ok(members);
+		}
 	}
 }
