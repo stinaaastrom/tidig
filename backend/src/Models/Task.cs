@@ -301,13 +301,4 @@ namespace backend.src.Models
 		[Required]
 		public required int Month { get; set; }
 	}
-
-	public class TaskViewResponse
-	{
-		[Required]
-		public required List<TaskView> Tasks { get; set; }
-
-		[Required]
-		public required int TotalPages { get; set; }
-	}
 }

@@ -5,11 +5,10 @@
 	import TaskCard from '../../lib/components/tasks/TaskCard.svelte';
 	import TaskRow from '../../lib/components/tasks/TaskRow.svelte';
 	import Pagination from '$lib/components/tasks/Pagination.svelte';
-	import type { PageProps } from './$types';
 	import { page } from '$app/state';
 	import SortButton from '$lib/components/tasks/SortButton.svelte';
 
-	let { data }: PageProps = $props();
+	let { data } = $props();
 	let searchQuery = $state('');
 	let currentPage = $state(1);
 	let sortParam = $state('');
@@ -117,7 +116,7 @@
 			Inga uppgifter hittades.
 		</div>
 	{/if}
-	<div class="flex flex-0">
+	<div class="flex-0 flex">
 		<Pagination {sortParam} totalPages={data.totalPages} {searchQuery} />
 	</div>
 </div>

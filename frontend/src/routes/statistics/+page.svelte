@@ -1,5 +1,4 @@
 <script lang="ts">
-	import type { PageProps } from './$types';
 	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
 	import { Chart, registerables } from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
@@ -10,7 +9,7 @@
 	let year = $state(today.getFullYear());
 	let employmentRate = $state(0.9); // values from 0.0 to 1.0
 
-	let { data }: PageProps = $props();
+	let { data } = $props();
 	let selectedTask = $state() as (typeof data.tasks)[number];
 	let selectedPerson = $state(); // chosen person
 
@@ -347,7 +346,7 @@
 </svelte:head>
 
 <h1 class="text-2xl font-bold">Min statistik</h1>
-<div class="relative z-31 flex items-center gap-4">
+<div class="z-31 relative flex items-center gap-4">
 	<!-- Personer -->
 	{#if isAdmin}
 		<div class="flex flex-col gap-1">
@@ -381,7 +380,7 @@
 		</select>
 	</div>
 </div>
-<div class="relative z-21 flex items-center gap-2">
+<div class="z-21 relative flex items-center gap-2">
 	<h1 class="text-2xl">{year}</h1>
 	<div class="tooltip tooltip-bottom z-22" data-tip="Föregående år">
 		<button class="btn btn-square" onclick={previousYear}>
@@ -398,13 +397,13 @@
 <!-- Vertical barchart for desktop, horizontal for mobile -->
 <div class="flex w-full flex-col items-center justify-between overflow-visible">
 	<div
-		class="chart-container relative z-11 flex h-176 w-full items-center justify-center sm:hidden"
+		class="chart-container z-11 h-176 relative flex w-full items-center justify-center sm:hidden"
 	>
 		<!-- Desktop -->
 		<canvas bind:this={canvasVertical} bind:this={canvasVertical}></canvas>
 	</div>
 	<div
-		class="chart-container content-box relative z-11 flex hidden h-146 w-full items-center justify-center pb-10 sm:block"
+		class="chart-container content-box z-11 h-146 relative flex hidden w-full items-center justify-center pb-10 sm:block"
 	>
 		<!-- Mobile -->
 		<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>

@@ -192,7 +192,7 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("tasks")]
-		public ActionResult<TaskViewResponse> GetTaskList(
+		public ActionResult<Paginated<TaskView>> GetTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
@@ -277,18 +277,12 @@ namespace backend.src.Controllers
 			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
 
 			// Create the response object with tasks and total pages
-			var response = new TaskViewResponse
-			{
-				Tasks = taskViews,
-				TotalPages = totalPages
-			};
+			var response = new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages };
 			return Ok(response);
 		}
 
-
-
 		[HttpGet("admin/tasks")]
-		public ActionResult<TaskViewResponse> GetAdminTaskList(
+		public ActionResult<Paginated<TaskView>> GetAdminTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
@@ -362,14 +356,10 @@ namespace backend.src.Controllers
 				bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);
 				taskViews.Add(task.ToTaskView(isFavourite));
 			});
-			
+
 			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
 
-			var response = new TaskViewResponse
-			{
-				Tasks = taskViews,
-				TotalPages = totalPages
-			};
+			var response = new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages };
 			return Ok(response);
 		}
 

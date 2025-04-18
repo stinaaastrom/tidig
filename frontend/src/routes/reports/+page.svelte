@@ -1,10 +1,9 @@
 <script lang="ts">
-	import type { PageProps } from './$types';
 	import TaskReportView from '$lib/components/tasks/TaskReportView.svelte';
 	import { MagnifyingGlass, X } from 'phosphor-svelte';
 	import type { TaskView } from '$lib/api';
 
-	let { data }: PageProps = $props();
+	let { data } = $props();
 
 	let activeTab: 'personer' | 'uppgift' = $state('uppgift');
 

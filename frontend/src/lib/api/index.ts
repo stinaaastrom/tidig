@@ -21,59 +21,11 @@ export type UserView = {
     id: string;
     liuId: string;
 };;
-
-export type TaskViewResponse = {
-    tasks: Array<TaskView>;
+export type TaskStatus = "Active" | "Archived";;
+export type PaginatedOfTaskView = {
+    items: Array<TaskView>;
     totalPages: number;
 };;
-export type TaskMonthMapping = {
-    taskId: string;
-    userId: string;
-    month: number;
-    year: number;
-    task?: Task | undefined;
-    user?: User | undefined;
-};;
-export type Task = Partial<{
-    id: string;
-    activity: string;
-    name: string;
-    startDate: string;
-    endDate: string | null;
-    taskMembers: Array<TaskMember>;
-    favourites: Array<Favourite>;
-    times: Array<Time>;
-}>;;
-export type TaskMember = {
-    taskId: string;
-    task?: Task | undefined;
-    userId?: string | undefined;
-    user?: User | undefined;
-};;
-export type User = Partial<{
-    id: string;
-    liuId: string;
-    taskMembers: Array<TaskMember>;
-    favourites: Array<Favourite>;
-    times: Array<Time>;
-}>;;
-export type Favourite = Partial<{
-    userId: string;
-    user: User;
-    taskId: string;
-    task: Task;
-}>;;
-export type Time = {
-    userId: string;
-    taskId: string;
-    date: string;
-    minutes: number;
-    user?: User | undefined;
-    task?: Task | undefined;
-};;
-
-export type TaskStatus = "Active" | "Archived";;
-
 export type TaskMonthView = {
     id: string;
     activity: string;
@@ -100,13 +52,8 @@ const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity
 const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
 const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
 const sortedBy = TaskSortedBy.optional().default("FavouriteAsc");
+const PaginatedOfTaskView: z.ZodType<PaginatedOfTaskView> = z.object({ items: z.array(TaskView), totalPages: z.number().int() });
 const sortedBy__2 = TaskSortedBy.optional().default("StartDateDesc");
-const TaskViewResponse: z.ZodType<TaskViewResponse> = z.object({ tasks: z.array(TaskView), totalPages: z.number().int() });
-const Favourite: z.ZodType<Favourite> = z.lazy(() => z.object({ userId: z.string(), user: User, taskId: z.string(), task: Task }).partial());
-const Time: z.ZodType<Time> = z.lazy(() => z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.number().int(), user: User.optional(), task: Task.optional() }));
-const User: z.ZodType<User> = z.lazy(() => z.object({ id: z.string(), liuId: z.string(), taskMembers: z.array(TaskMember), favourites: z.array(Favourite), times: z.array(Time) }).partial());
-const TaskMember: z.ZodType<TaskMember> = z.lazy(() => z.object({ taskId: z.string().min(1), task: Task.optional(), userId: z.string().optional(), user: User.optional() }));
-const Task: z.ZodType<Task> = z.lazy(() => z.object({ id: z.string(), activity: z.string(), name: z.string(), startDate: z.string().datetime({ offset: true }), endDate: z.string().datetime({ offset: true }).nullable(), taskMembers: z.array(TaskMember), favourites: z.array(Favourite), times: z.array(Time) }).partial());
 const TaskMonthRequest = z.object({ taskId: z.string().min(1), year: z.number().int(), month: z.number().int() });
 const TaskMonthMapping = z.object({ taskId: z.string().min(1), userId: z.string().min(1), month: z.number().int(), year: z.number().int() });
 const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().int() });
@@ -126,7 +73,7 @@ export const schemas = {
 	TaskMemberCreation,
 	TaskSortedBy,
 	sortedBy,
-	TaskViewResponse,
+	PaginatedOfTaskView,
 	sortedBy__2,
 	TaskMonthRequest,
 	TaskMonthMapping,
@@ -164,7 +111,7 @@ const endpoints = makeApi([
 				schema: z.string().optional().default("")
 			},
 		],
-		response: TaskViewResponse,
+		response: PaginatedOfTaskView,
 	},
 	{
 		method: "post",
@@ -366,7 +313,7 @@ const endpoints = makeApi([
 				schema: z.string().optional().default("")
 			},
 		],
-		response: TaskViewResponse,
+		response: PaginatedOfTaskView,
 	},
 	{
 		method: "get",

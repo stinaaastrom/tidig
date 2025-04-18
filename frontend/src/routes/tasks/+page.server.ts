@@ -16,7 +16,7 @@ export const load = async ({ locals, url }) => {
 			}
 		});
 		return {
-			tasks: response.tasks || [],
+			tasks: response.items || [],
 			totalPages: response.totalPages || 1
 		};
 	} catch (error) {
