@@ -264,12 +264,6 @@ namespace backend.src.Controllers
 			tasksQuery = tasksQuery.Skip(skip).Take(take);
 			var allTasks = tasksQuery.ToList();
 
-<<<<<<< HEAD
-			// Console.WriteLine(allTasks[0].TaskMembers);
-=======
-			Console.WriteLine(allTasks[0].Users);
->>>>>>> 3930a9dc165c9256a85319360291edce9a77ee4c
-
 			allTasks.ForEach(task =>
 			{
 				bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);

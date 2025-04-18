@@ -11,13 +11,8 @@ using backend.src.Models;
 namespace backend.Migrations
 {
     [DbContext(typeof(TrsDbContext))]
-<<<<<<<< HEAD:backend/Migrations/20250417175456_InitialCreate.Designer.cs
-    [Migration("20250417175456_InitialCreate")]
+    [Migration("20250418090826_InitialCreate")]
     partial class InitialCreate
-========
-    [Migration("20250417155957_M")]
-    partial class M
->>>>>>>> 3930a9dc165c9256a85319360291edce9a77ee4c:backend/Migrations/20250417155957_M.Designer.cs
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
