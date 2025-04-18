@@ -7,7 +7,8 @@
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	const today = new Date();
-	let year = $state(today.getFullYear());
+	let currentYear = today.getFullYear();
+	let year = $state(currentYear);
 	let employmentRate = $state(0.9); // values from 0.0 to 1.0
 
 	let { data } = $props();
@@ -382,18 +383,18 @@
 		</select>
 	</div>
 </div>
+<!-- Switch years -->
 <div class="relative z-21 flex items-center gap-2">
 	<h1 class="text-2xl">{year}</h1>
-	<div class="tooltip tooltip-bottom z-22" data-tip="Föregående år">
-		<button class="btn btn-square" onclick={previousYear}>
-			<ArrowLeft size="16" />
-		</button>
-	</div>
-	<div class="tooltip tooltip-bottom z-22" data-tip="Nästa år">
-		<button class="btn btn-square" onclick={nextYear}>
-			<ArrowRight size="16" />
-		</button>
-	</div>
+	<button class="btn btn-square tooltip tooltip-bottom z-22" data-tip="Föregående år" onclick={previousYear}>
+		<ArrowLeft size="16" />
+	</button>
+	<!-- Do not show future years -->
+	{#if year < currentYear}
+	<button class="btn btn-square tooltip tooltip-bottom z-22" data-tip="Nästa år" onclick={nextYear}>
+		<ArrowRight size="16" />
+	</button>
+	{/if}
 </div>
 
 <!-- Vertical barchart for desktop, horizontal for mobile -->
