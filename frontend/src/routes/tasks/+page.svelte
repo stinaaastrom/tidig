@@ -5,16 +5,13 @@
 	import TaskCard from '../../lib/components/tasks/TaskCard.svelte';
 	import TaskRow from '../../lib/components/tasks/TaskRow.svelte';
 	import Pagination from '$lib/components/tasks/Pagination.svelte';
-	import type { PageProps } from './$types';
 	import { page } from '$app/state';
 	import SortButton from '$lib/components/tasks/SortButton.svelte';
 
-	let { data }: PageProps = $props();
+	let { data } = $props();
 	let searchQuery = $state('');
-	let currentPage = $state(0);
+	let currentPage = $state(1);
 	let sortParam = $state('');
-
-	const totalPages = 100;
 
 	$effect(() => {
 		const url = page.url;
@@ -52,13 +49,6 @@
 	</div>
 </div>
 
-<!-- <div class="bg-base-200 rounded-box flex items-center justify-between p-4 font-medium">
-	<span> Skapa ny </span>
-	<a href="/tasks/new" class="btn btn-primary btn-lg btn-square">
-		<Plus size="24" />
-	</a>
-</div> -->
-
 <div class="flex h-full flex-col items-center justify-between">
 	<!-- Checking if there are tasks to display -->
 	{#if data.tasks.length > 0}
@@ -80,7 +70,7 @@
 								<SortButton {sortParam} name="Favorite" />
 							</a>
 						</th>
-						<th class="w-1/5">
+						<th class="w-1/6">
 							<a href={sortLink('Name')} class="justify-left flex w-full gap-2">
 								<p>Namn</p>
 								<SortButton {sortParam} name="Name" />
@@ -127,6 +117,6 @@
 		</div>
 	{/if}
 	<div class="flex flex-0">
-		<Pagination {sortParam} {totalPages} {searchQuery} />
+		<Pagination {sortParam} totalPages={data.totalPages} {searchQuery} />
 	</div>
 </div>

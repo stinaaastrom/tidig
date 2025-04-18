@@ -273,10 +273,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TaskView"
-                  }
+                  "$ref": "#/components/schemas/PaginatedOfTaskView"
                 }
               }
             }
@@ -340,10 +337,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TaskView"
-                  }
+                  "$ref": "#/components/schemas/PaginatedOfTaskView"
                 }
               }
             }
@@ -855,6 +849,26 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "PaginatedOfTaskView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "totalPages"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskView"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

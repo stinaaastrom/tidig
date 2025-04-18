@@ -192,7 +192,7 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("tasks")]
-		public ActionResult<List<TaskView>> GetTaskList(
+		public ActionResult<Paginated<TaskView>> GetTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
@@ -202,8 +202,6 @@ namespace backend.src.Controllers
 			List<TaskView> taskViews = [];
 
 			search = $"%{search}%";
-
-			Console.WriteLine($"{page}, {pageSize}, {sortedBy}, {search}");
 
 			int skip = (page - 1) * pageSize;
 			int take = pageSize;
@@ -261,10 +259,10 @@ namespace backend.src.Controllers
 					return BadRequest();
 			}
 
+			int totalCount = tasksQuery.Count();
+
 			tasksQuery = tasksQuery.Skip(skip).Take(take);
 			var allTasks = tasksQuery.ToList();
-
-			Console.WriteLine(allTasks[0].Users);
 
 			allTasks.ForEach(task =>
 			{
@@ -272,11 +270,19 @@ namespace backend.src.Controllers
 				taskViews.Add(task.ToTaskView(isFavourite));
 			});
 
-			return Ok(taskViews);
+			// Calculate total count of tasks
+
+
+			// Calculate total pages based on the total count and page size
+			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+
+			// Create the response object with tasks and total pages
+			var response = new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages };
+			return Ok(response);
 		}
 
 		[HttpGet("admin/tasks")]
-		public ActionResult<List<TaskView>> GetAdminTaskList(
+		public ActionResult<Paginated<TaskView>> GetAdminTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
@@ -340,6 +346,8 @@ namespace backend.src.Controllers
 					return BadRequest();
 			}
 
+			int totalCount = tasksQuery.Count();
+
 			tasksQuery = tasksQuery.Skip(skip).Take(take);
 			var allTasks = tasksQuery.ToList();
 
@@ -349,7 +357,10 @@ namespace backend.src.Controllers
 				taskViews.Add(task.ToTaskView(isFavourite));
 			});
 
-			return Ok(taskViews);
+			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+
+			var response = new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages };
+			return Ok(response);
 		}
 
 		[HttpGet("task/{id_string}")]
