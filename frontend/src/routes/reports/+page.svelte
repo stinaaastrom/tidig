@@ -6,8 +6,6 @@
 
 	let { data }: PageProps = $props();
 
-	type Task = (typeof data.tasks)[number];
-
 	let activeTab: 'personer' | 'uppgift' = $state('uppgift');
 
 	let selectedTasks = $state<TaskView[]>([]);
