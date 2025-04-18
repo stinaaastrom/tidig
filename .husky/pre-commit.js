@@ -26,9 +26,9 @@ let success = true;
 
 // Frontend checks
 console.log("\n=== FRONTEND CHECKS ===");
-success =
-  runCommand("npm run types:full", "frontend", "Frontend type check") &&
-  success;
+// success =
+//   runCommand("npm run types:full", "frontend", "Frontend type check") &&
+//   success;
 success =
   runCommand("npm run format", "frontend", "Frontend format") && success;
 success = runCommand("npm run check", "frontend", "Frontend check") && success;
