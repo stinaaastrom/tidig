@@ -4,10 +4,10 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { type CalendarDate } from '@internationalized/date';
 	import SearchBox from './SearchBox.svelte';
-	import type { Task } from '$lib/db/schema';
+	// import type { Task } from '$lib/db/schema';
 	import { invalidateAll } from '$app/navigation';
 	import { getRandomQuote } from '$lib/data/quotes';
-	import type { TimeView } from '$lib/api';
+	import type { TimeView, TaskView } from '$lib/api';
 
 	const USE_QUOTES = true;
 
@@ -112,7 +112,7 @@
 		}
 	};
 
-	const addTaskToMonth = async (task: Task) => {
+	const addTaskToMonth = async (task: TaskView) => {
 		// POST to /api/task/{taskId}/addMonth
 		await fetch(`/api/task/${task.id}/addMonth`, {
 			method: 'POST',

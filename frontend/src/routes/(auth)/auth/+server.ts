@@ -1,15 +1,13 @@
+import { schemas } from '$lib/api/index.js';
 import { redirect } from '@sveltejs/kit';
 
 export const GET = async ({ url, cookies, locals }) => {
-	const liuid: string = url.searchParams.get('liuid') ?? '';
-	const roleParam: string = url.searchParams.get('role') ?? '';
+	const liuid = url.searchParams.get('liuid') ?? '';
+	const role = schemas.Role.catch('User').parse(url.searchParams.get('role'));
 
 	if (liuid == null) redirect(302, '/login');
 
 	try {
-		let role: 0 | 1 = 0;
-		if (roleParam == 'admin') role = 1;
-
 		const session = await locals.client.Auth_Login({
 			queries: {
 				liuid,

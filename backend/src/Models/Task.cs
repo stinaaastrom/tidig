@@ -146,10 +146,14 @@ namespace backend.src.Models
 		public DateTime? EndDate { get; set; }
 
 		// Navigation property to represent the many-to-many relationship
-		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
+		public ICollection<TaskMember> Users { get; set; } = new List<TaskMember>();
 		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
 
-		public TaskViewAdmin ToTaskViewAdmin()
+		public ICollection<Time> Times { get; set; } = [];
+
+		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
+
+		public TaskView ToTaskView()
 		{
 			TaskStatus status;
 			if (EndDate != null)
@@ -163,7 +167,7 @@ namespace backend.src.Models
 
 			List<UserView> userViews = [];
 
-			TaskMembers
+			Users
 				.ToList()
 				.ForEach(user =>
 				{
@@ -175,12 +179,14 @@ namespace backend.src.Models
 					userViews.Add(userView);
 				});
 
-			var taskView = new TaskViewAdmin
+			var taskView = new TaskView
 			{
 				Id = Id.ToString(),
 				Activity = Activity,
 				Name = Name,
 				Users = userViews,
+				// TODO: Fix placeholder here
+				IsFavourite = true,
 				StartDate = StartDate.ToString("yyyy-MM-dd"),
 				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
 			};
@@ -188,15 +194,13 @@ namespace backend.src.Models
 			return taskView;
 		}
 
-		public ICollection<Time> Times { get; set; } = [];
-
 		public TaskView ToTaskView(bool isFavourite)
 		{
 			TaskStatus status = EndDate != null ? TaskStatus.Archived : TaskStatus.Active;
 
 			List<UserView> userViews = new List<UserView>();
 
-			TaskMembers
+			Users
 				?.ToList()
 				.ForEach(user =>
 				{
@@ -260,24 +264,42 @@ namespace backend.src.Models
 		}
 	}
 
-	// TODO: Divide into view and db
+	// TODO: Divide into view and db.
+	// Jakob: Not needed, this is only for the database.
 	public class TaskMonthMapping
 	{
 		[Required]
-		public required string TaskId { get; set; }
+		public required Guid TaskId { get; set; }
 
 		[Required]
-		public required string UserId { get; set; }
+		public required Guid UserId { get; set; }
 
 		[Required]
 		public required int Month { get; set; }
 
 		[Required]
 		public required int Year { get; set; }
+	}
 
-		// Navigation properties
-		public Task Task { get; set; } = null!;
-		public User User { get; set; } = null!;
+	public class TaskMonthRequest
+	{
+		[Required]
+		public required string TaskId { get; set; }
+
+		[Required]
+		public required int Year { get; set; }
+
+		[Required]
+		public required int Month { get; set; }
+	}
+
+	public class CopyMonthRequest
+	{
+		[Required]
+		public required int Year { get; set; }
+
+		[Required]
+		public required int Month { get; set; }
 	}
 
 	public class TaskViewResponse
