@@ -13,7 +13,8 @@
 		"format": "prettier --write .",
 		"lint": "prettier --check . && eslint .",
 		"types:generate": "openapi-zod-client src/lib/api/swagger.json -o src/lib/api/index.ts --export-schemas --export-types -t src/lib/api/format.hbs",
-		"types:full": "node src/lib/scripts/updateBackendFetch.js"
+		"types:full": "node src/lib/scripts/updateBackendFetch.js",
+		"postinstall": "npm install --prefix .."
 	},
 	"devDependencies": {
 		"@eslint/compat": "^1.2.8",
