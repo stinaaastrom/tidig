@@ -89,10 +89,10 @@ const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z
 const TaskStatus = z.union([z.literal(0), z.literal(1)]);
 const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
 const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
-const TaskSortedBy = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7), z.literal(8), z.literal(9), z.literal(10)]);
-const sortedBy = TaskSortedBy.optional().default(8);
+const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
+const sortedBy = TaskSortedBy.optional().default("FavouriteAsc");
+const sortedBy__2 = TaskSortedBy.optional().default("StartDateDesc");
 const TaskViewResponse: z.ZodType<TaskViewResponse> = z.object({ tasks: z.array(TaskView), totalPages: z.number().int() });
-const sortedBy__2 = TaskSortedBy.optional().default(5);
 const Favourite: z.ZodType<Favourite> = z.lazy(() => z.object({ userId: z.string(), user: User, taskId: z.string(), task: Task }).partial());
 const Time: z.ZodType<Time> = z.lazy(() => z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.number().int(), user: User.optional(), task: Task.optional() }));
 const User: z.ZodType<User> = z.lazy(() => z.object({ id: z.string(), liuId: z.string(), taskMembers: z.array(TaskMember), favourites: z.array(Favourite), times: z.array(Time) }).partial());

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { PageProps } from './$types';
 	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
 	import { Chart, registerables } from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
@@ -9,25 +10,13 @@
 	let year = $state(today.getFullYear());
 	let employmentRate = $state(0.9); // values from 0.0 to 1.0
 
-	let { data } = $props();
+	let { data }: PageProps = $props();
 	let selectedTask = $state() as (typeof data.tasks)[number];
 	let selectedPerson = $state(); // chosen person
 
 	let tasks: typeof data.tasks = $state([]);
-	let taskIds = $derived(tasks.map((task) => task.id));
+	let taskIds = $derived(tasks.map((task) => task.id as string)); // task ids
 
-	// const today = new Date();
-	// let year = $state(today.getFullYear());
-	// let employmentRate = $state(0.9); // values from 0.0 to 1.0
-
-	// let { data } = $props();
-	// let selectedTask = $state() as (typeof data.tasks)[number];
-	// let selectedPerson = $state(); // chosen person
-
-	// let tasks: typeof data.tasks = $state([]);
-	// let taskIds = $derived(tasks.map((task) => task.id));
-
-	// console.log(data);
 	let members = $derived(selectedTask.users);
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element

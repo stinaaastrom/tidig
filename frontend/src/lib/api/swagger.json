@@ -248,7 +248,7 @@
             "name": "sortedBy",
             "in": "query",
             "schema": {
-              "default": 8,
+              "default": "FavouriteAsc",
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/TaskSortedBy"
@@ -312,7 +312,7 @@
             "name": "sortedBy",
             "in": "query",
             "schema": {
-              "default": 5,
+              "default": "StartDateDesc",
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/TaskSortedBy"
@@ -879,17 +879,17 @@
           "UsersDesc"
         ],
         "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10
+          "NameAsc",
+          "NameDesc",
+          "ActivityAsc",
+          "ActivityDesc",
+          "StartDateAsc",
+          "StartDateDesc",
+          "StatusAsc",
+          "StatusDesc",
+          "FavouriteAsc",
+          "UsersAsc",
+          "UsersDesc"
         ]
       },
       "TaskMonthMapping": {
