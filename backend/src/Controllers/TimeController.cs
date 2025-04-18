@@ -77,7 +77,7 @@ namespace backend.src.Controllers
 								UserId = userId.ToString(),
 								TaskId = taskView.Id,
 								Date = date,
-								Minutes = "00:00",
+								Minutes = "",
 							}
 						);
 					}

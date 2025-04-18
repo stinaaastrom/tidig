@@ -1022,8 +1022,7 @@
             "minLength": 1
           },
           "minutes": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           }
         }
       },

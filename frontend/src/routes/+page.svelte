@@ -8,6 +8,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import { getRandomQuote } from '$lib/data/quotes';
 	import type { TimeView, TaskView } from '$lib/api';
+	import * as csv from '$lib/csv.svelte';
 
 	const USE_QUOTES = true;
 
@@ -18,6 +19,10 @@
 	});
 
 	let currentDate = $state(parseDate(data.dateStart));
+
+	$effect(() => {
+		console.log($state.snapshot(currentDate.toString()));
+	});
 
 	$effect(() => {
 		currentDate = parseDate(data.dateStart);
@@ -204,13 +209,13 @@
 									/>
 
 									<div
-										class="bg-base-100 rounded-box absolute top-6 left-1/2 z-10 hidden w-16 -translate-x-1/2 p-2 text-center shadow-md peer-focus:block"
+										class="bg-base-100 rounded-box absolute left-1/2 top-6 z-10 hidden w-16 -translate-x-1/2 p-2 text-center shadow-md peer-focus:block"
 									>
 										{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) || 'Okänt'}
 									</div>
 
 									{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
-										<div class="text-error absolute top-4 left-1/2 -translate-x-1/2">Error</div>
+										<div class="text-error absolute left-1/2 top-4 -translate-x-1/2">Error</div>
 									{/if}
 								</div>
 							</td>
@@ -237,14 +242,24 @@
 			</tbody>
 		</table>
 	</div>
-	{#if $form.tasks.length > 0}
-		<button type="submit" class="btn btn-primary mt-4">Spara ändringar</button>
-	{:else}
-		<!-- Make a form action that -->
-		<button formaction="?/copyMonths" type="submit" class="btn btn-success mt-4"
-			>Kopiera uppgifter från tidigare månad</button
-		>
-	{/if}
+
+	<div class="flex justify-between">
+		{#if $form.tasks.length > 0}
+			<button type="submit" class="btn btn-primary mt-4">Spara ändringar</button>
+			<div class="flex gap-2">
+				<button
+					onclick={() => console.log(csv.download($form.tasks, currentDate))}
+					type="button"
+					class="btn btn-primary btn-outline mt-4">Exportera CSV</button
+				>
+				<button type="button" class="btn btn-primary btn-outline mt-4">Importera CSV</button>
+			</div>
+		{:else}
+			<button formaction="?/copyMonths" type="submit" class="btn btn-success mt-4"
+				>Kopiera uppgifter från tidigare månad</button
+			>
+		{/if}
+	</div>
 </form>
 
 <style>
