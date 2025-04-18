@@ -116,7 +116,7 @@
 			Inga uppgifter hittades.
 		</div>
 	{/if}
-	<div class="flex-0 flex">
+	<div class="flex flex-0">
 		<Pagination {sortParam} totalPages={data.totalPages} {searchQuery} />
 	</div>
 </div>
