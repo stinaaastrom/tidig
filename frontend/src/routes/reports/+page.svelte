@@ -3,6 +3,7 @@
 	import { MagnifyingGlass, X } from 'phosphor-svelte';
 	import type { TaskView } from '$lib/api';
 
+
 	let { data } = $props();
 
 	let activeTab: 'personer' | 'uppgift' = $state('uppgift');

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import UserIcon from 'C:/Users/anton/pum2-tidsredovisningssystem/frontend/src/lib/components/tasks/UserIcon.svelte';
+	import UserIcon from '$lib/components/tasks/UserIcon.svelte';
 
 	export let liuId;
 </script>

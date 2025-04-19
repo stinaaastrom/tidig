@@ -33,7 +33,7 @@
 	<div class="flex h-full flex-col gap-4">
 		<ProfileDetails liuId={data.liuId} />
 		<div class=" flex flex-col justify-between gap-4 sm:flex-row sm:gap-0">
-			<h1 class="text-2xl font-bold">Aktiva uppgifter</h1>
+			<h1 class="text-2xl font-bold">{data.liuId}'s aktiva uppgifter:</h1>
 			<div class="flex flex-row items-center justify-between gap-4">
 				<SearchBar {searchQuery} />
 				<SortMenu />
