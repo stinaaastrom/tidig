@@ -1,5 +1,5 @@
 <script lang="ts">
-	import UserIcon from '$lib/components/tasks/UserIcon.svelte';
+	import UserIcon from '$lib/components/users/UserIcon.svelte';
 
 	export let liuId;
 </script>

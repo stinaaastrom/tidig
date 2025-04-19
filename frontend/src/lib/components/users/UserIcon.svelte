@@ -39,8 +39,6 @@
 	const randomColor = getColor(liuId);
 </script>
 
-<div
-	class={`rounded-full ${iconSize} flex items-center justify-center ${textSize} font-bold ${randomColor}`}
->
+<div class={`rounded-full ${iconSize} flex items-center justify-center ${textSize} ${randomColor}`}>
 	{initials}
 </div>

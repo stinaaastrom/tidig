@@ -2,11 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { MagnifyingGlass } from 'phosphor-svelte';
 
-	interface Props {
-		searchQuery: string;
-	}
-
-	let { searchQuery }: Props = $props();
+	let searchQuery = $state('');
 
 	// Update the search query when the form is submitted
 	// keep the pageSize and sort params in the URL
@@ -29,7 +25,7 @@
 <!-- Search bar component -->
 <search>
 	<form>
-		<label class="input max-w-50">
+		<label class="input w-50">
 			<MagnifyingGlass size="16" />
 			<input
 				oninput={updateSearch}
