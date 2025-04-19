@@ -16,7 +16,6 @@
 // 	};
 // };
 
-
 export const load = async ({ locals, url }) => {
 	try {
 		const tasks = await locals.client.Task_GetTaskList();

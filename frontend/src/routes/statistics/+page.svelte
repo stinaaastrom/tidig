@@ -386,14 +386,22 @@
 <!-- Switch years -->
 <div class="relative z-21 flex items-center gap-2">
 	<h1 class="text-2xl">{year}</h1>
-	<button class="btn btn-square tooltip tooltip-bottom z-22" data-tip="Föregående år" onclick={previousYear}>
+	<button
+		class="btn btn-square tooltip tooltip-bottom z-22"
+		data-tip="Föregående år"
+		onclick={previousYear}
+	>
 		<ArrowLeft size="16" />
 	</button>
 	<!-- Do not show future years -->
 	{#if year < currentYear}
-	<button class="btn btn-square tooltip tooltip-bottom z-22" data-tip="Nästa år" onclick={nextYear}>
-		<ArrowRight size="16" />
-	</button>
+		<button
+			class="btn btn-square tooltip tooltip-bottom z-22"
+			data-tip="Nästa år"
+			onclick={nextYear}
+		>
+			<ArrowRight size="16" />
+		</button>
 	{/if}
 </div>
 
