@@ -10,20 +10,20 @@
 
 	let { data } = $props();
 	let searchQuery = $state('');
-	let currentPage = $state(1);
 	let sortParam = $state('');
 
 	$effect(() => {
 		const url = page.url;
 		searchQuery = url.searchParams.get('searchQuery') || '';
-		currentPage = Number(url.searchParams.get('currentPage') || 0);
+
 		sortParam = url.searchParams.get('sort') || 'startdate';
 	});
 
 	function sortLink(sort: string) {
+		const url = new URL(page.url);
 		sort = `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`;
-		const href = `/tasks?sort=${sort}&currentPage=${currentPage}&searchQuery=${searchQuery}`;
-		return `${href}`;
+		url.searchParams.set('sort', sort);
+		return `${url.pathname}?${url.searchParams.toString()}`;
 	}
 </script>
 
@@ -39,7 +39,7 @@
 			<Plus size="24" />
 		</a>
 		<SearchBar {searchQuery} />
-		<SortMenu {currentPage} {searchQuery} />
+		<SortMenu />
 		<div
 			class="tooltip tooltip-bottom"
 			data-tip="För att sortera uppgifter kan du klicka på kolumnnamnen i tabellen. Klicka på stjärnorna för att favorisera en uppgift."
@@ -117,6 +117,6 @@
 		</div>
 	{/if}
 	<div class="flex flex-0">
-		<Pagination {sortParam} totalPages={data.totalPages} {searchQuery} />
+		<Pagination totalPages={data.totalPages} />
 	</div>
 </div>

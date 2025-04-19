@@ -8,6 +8,8 @@
 		theme: ThemeController;
 	};
 
+	let liuId = 'antta671';
+
 	let { theme }: Props = $props();
 
 	let open = $state(false);
@@ -118,7 +120,9 @@
 					bind:group={theme.selectedTheme}
 				/>
 			</div>
-			<a href="/settings" class="btn btn-ghost justify-start font-light">Inställningar</a>
+			<a href={`/profile?user=${liuId}`} class="btn btn-ghost justify-start font-light">Profil</a>
+
+			<a href="/settings" class="btn btn-ghost justify-start font-light"> Inställningar </a>
 			<button class="btn btn-ghost justify-start font-light">Logga ut</button>
 		</div>
 	</div>

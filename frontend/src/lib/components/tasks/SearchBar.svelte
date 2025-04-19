@@ -16,12 +16,6 @@
 		const url = new URL(window.location.href);
 		url.searchParams.set('searchQuery', searchQuery);
 
-		const sort = url.searchParams.get('sort');
-		const pageSize = url.searchParams.get('pageSize');
-
-		if (sort) url.searchParams.set('sort', sort);
-		if (pageSize) url.searchParams.set('pageSize', pageSize);
-
 		url.searchParams.set('currentPage', '1');
 
 		// Keep the focus on the search bar

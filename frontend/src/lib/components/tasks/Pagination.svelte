@@ -3,22 +3,20 @@
 	import { page } from '$app/state';
 
 	type Props = {
-		sortParam?: string;
-		searchQuery?: string;
 		totalPages: number;
 	};
 
 	let currentPage = $state(1);
 
-	let { sortParam, searchQuery, totalPages }: Props = $props();
+	let { totalPages }: Props = $props();
 
 	function getPageUrl(idx: number) {
-		if (idx < 1 || idx > totalPages) {
-			return '';
-		} else {
-			const href = `/tasks?sort=${sortParam}&currentPage=${idx}&searchQuery=${searchQuery}`;
-			return `${href}`;
-		}
+		if (idx < 1 || idx > totalPages) return '';
+
+		const url = new URL(page.url);
+		url.searchParams.set('currentPage', idx.toString());
+
+		return `${url.pathname}?${url.searchParams.toString()}`;
 	}
 
 	function getPaginationDisplay(
