@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
+	using System.ComponentModel.DataAnnotations;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
@@ -469,16 +470,37 @@ namespace backend.src.Controllers
 		[HttpGet("members-of-tasks/{taskIds}")]
 		public IActionResult GetMembersOfTasks(string taskIds)
 		{
-			var taskIdList = taskIds.Split(',').Select(Guid.Parse).ToList();
-			Console.WriteLine("TaskIds: " + taskIdList[0].ToString());
+			List<Guid> taskIdList;
+			try
+			{
+				taskIdList = taskIds.Split(',').Select(Guid.Parse).ToList();
+			}
+			catch (FormatException)
+			{
+				Console.WriteLine("Error parsing task IDs: ");
+				return BadRequest();
+			}
+
+			if (taskIdList == null || taskIdList.Count == 0)
+			{
+				return BadRequest();
+			}
+
+			// Extract members from the tasks.
 			var members = db
 				.Task.Include(task => task.TaskMembers)
 				.Where(task => taskIdList.Contains(task.Id))
 				.SelectMany(task => task.TaskMembers)
 				.Select(tm => new UserView { Id = tm.UserId.ToString(), LiuId = tm.User.LiuId })
-				.GroupBy(u => u.Id)
-				.Select(g => g.First())
 				.ToList();
+
+			if (members == null || members.Count == 0)
+			{
+				return BadRequest();
+			}
+
+			// Remove potential duplicates.
+			members = members.GroupBy(m => m.Id).Select(g => g.First()).ToList();
 
 			return Ok(members);
 		}
