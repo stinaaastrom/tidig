@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
+	using System.ComponentModel.DataAnnotations;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
@@ -157,6 +158,82 @@ namespace backend.src.Controllers
 				taskMonthViews.First().Times.First().Date.Year,
 				taskMonthViews.First().Times.First().Date.Month
 			);
+		}
+
+		//--------------------------Statistic frontend view--------------------------//
+		[HttpGet("times/{year}/{taksid?}")]
+		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYear(
+			string year,
+			string? taksId = null
+		)
+		{
+			var userId = session.UserId;
+
+			if (!int.TryParse(year, out int parsedYear))
+			{
+				return BadRequest("Invalid year format.");
+			}
+
+			if (taksId == null)
+			{
+				//Return total hours for all task the user is in -for each month that year
+				var times = await db
+					.Time.Where(t => t.UserId == userId && t.Date.Year == parsedYear)
+					.ToListAsync();
+
+				var timeDataMonths = times
+					.GroupBy(t => new { t.Date.Year, t.Date.Month })
+					.Select(g =>
+					{
+						int totalMinutes = g.Sum(t => t.Minutes);
+						int hours = totalMinutes / 60;
+						int minutes = totalMinutes % 60;
+
+						return new TimeDataMonth
+						{
+							UserId = userId.ToString(),
+							TotalTimeHours = hours,
+							TotalTimeMinutes = minutes,
+							YearMonth = $"{g.Key.Year}-{g.Key.Month:D2}" //Looks like: "2025-04"
+						};
+					})
+					.ToList();
+				return Ok(timeDataMonths);
+			}
+			else
+			{
+				//Return total hours for the task that matches the id,-for each month that year
+				if (!Guid.TryParse(taksId, out Guid parsedTaskId))
+				{
+					return BadRequest("Invalid task ID format.");
+				}
+
+				var times = await db
+					.Time.Where(t =>
+						t.UserId == userId && t.TaskId == parsedTaskId && t.Date.Year == parsedYear
+					)
+					.ToListAsync();
+
+				var timeDataMonths = times
+					.GroupBy(t => new { t.Date.Year, t.Date.Month })
+					.Select(g =>
+					{
+						int totalMinutes = g.Sum(t => t.Minutes);
+						int hours = totalMinutes / 60;
+						int minutes = totalMinutes % 60;
+
+						return new TimeDataMonth
+						{
+							UserId = userId.ToString(),
+							TaskId = parsedTaskId.ToString(),
+							TotalTimeHours = hours,
+							TotalTimeMinutes = minutes,
+							YearMonth = $"{g.Key.Year}-{g.Key.Month:D2}" //Looks like: "2025-04"
+						};
+					})
+					.ToList();
+				return Ok(timeDataMonths);
+			}
 		}
 	}
 }

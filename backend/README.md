@@ -73,5 +73,11 @@ id kan bytas ut mot exempelvis 1
 curl http://localhost:5142/tasks/{id}
 ```
 
+### Se rapporterad tid för en användare, för varje månad, under ett specefikt år.
+### year ska vara string, och taskid är valfritt att ha med. Med taskid får du tid för en specefik task
+```sh
+curl -X GET http://localhost:5142/times/{year}/{taskid?}
+```
+
 # TODO: 
 - [] Lägg till hur man använder våra nya fina ändpunkter. 

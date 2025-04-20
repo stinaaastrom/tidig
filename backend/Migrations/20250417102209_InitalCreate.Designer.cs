@@ -11,8 +11,8 @@ using backend.src.Models;
 namespace backend.Migrations
 {
     [DbContext(typeof(TrsDbContext))]
-    [Migration("20250417082536_hotfix")]
-    partial class hotfix
+    [Migration("20250417102209_InitalCreate")]
+    partial class InitalCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

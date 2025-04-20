@@ -15,7 +15,11 @@ namespace backend.src.Controllers
 			// Clear existing data
 			db.User.ExecuteDelete();
 			db.Task.ExecuteDelete();
-			db.Database.ExecuteSqlRaw("DELETE from sqlite_sequence");
+			try
+			{
+				db.Database.ExecuteSqlRaw("DELETE FROM sqlite_sequence");
+			}
+			catch (Microsoft.Data.Sqlite.SqliteException) { }
 
 			// Users
 			List<User> users = new List<User>

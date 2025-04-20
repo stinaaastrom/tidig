@@ -55,4 +55,19 @@ namespace backend.src.Models
 		[Required]
 		public required string Minutes { get; set; }
 	}
+
+	public class TimeDataMonth
+	{
+		[Required]
+		public required string UserId { get; set; }
+
+		public string? TaskId { get; set; }
+
+		[Required]
+		public required int TotalTimeHours { get; set; }
+		public required int TotalTimeMinutes { get; set; }
+
+		[Required]
+		public required string YearMonth { get; set; }
+	}
 }
