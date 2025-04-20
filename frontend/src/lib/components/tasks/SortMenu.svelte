@@ -1,18 +1,13 @@
 <script lang="ts">
 	import { page } from '$app/state';
 
-	type Props = {
-		currentPage: number;
-		searchQuery: string;
-	};
-
-	let { currentPage, searchQuery }: Props = $props();
 	let sortParam = $state('');
 
 	function sortLink(sort: string) {
+		const url = new URL(page.url);
 		sort = `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`;
-		const href = `/tasks?sort=${sort}&currentPage=${currentPage}&searchQuery=${searchQuery}`;
-		return `${href}`;
+		url.searchParams.set('sort', sort);
+		return `${url.pathname}?${url.searchParams.toString()}`;
 	}
 
 	$effect(() => {
