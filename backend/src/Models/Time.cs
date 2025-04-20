@@ -68,6 +68,9 @@ namespace backend.src.Models
 		public required int TotalTimeMinutes { get; set; }
 
 		[Required]
-		public required string YearMonth { get; set; }
+		public required int Year { get; set; }
+
+		[Required]
+		public required int Month { get; set; }
 	}
 }

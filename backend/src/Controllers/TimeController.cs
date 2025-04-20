@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
+	using System.Collections.Immutable;
 	using System.ComponentModel.DataAnnotations;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
@@ -194,10 +195,32 @@ namespace backend.src.Controllers
 							UserId = userId.ToString(),
 							TotalTimeHours = hours,
 							TotalTimeMinutes = minutes,
-							YearMonth = $"{g.Key.Year}-{g.Key.Month:D2}" //Looks like: "2025-04"
+							Year = g.Key.Year,
+							Month = g.Key.Month,
 						};
 					})
 					.ToList();
+
+				var existingmonths = timeDataMonths.Select(td => td.Month).ToHashSet();
+				for (int month = 1; month <= 12; month++)
+				{
+					if (existingmonths.Contains(month))
+					{
+						continue;
+					}
+
+					timeDataMonths.Add(
+						new TimeDataMonth
+						{
+							UserId = userId.ToString(),
+							TotalTimeHours = 0,
+							TotalTimeMinutes = 0,
+							Year = parsedYear,
+							Month = month,
+						}
+					);
+				}
+				timeDataMonths = [.. timeDataMonths.OrderBy(td => td.Month)];
 				return Ok(timeDataMonths);
 			}
 			else
@@ -228,10 +251,34 @@ namespace backend.src.Controllers
 							TaskId = parsedTaskId.ToString(),
 							TotalTimeHours = hours,
 							TotalTimeMinutes = minutes,
-							YearMonth = $"{g.Key.Year}-{g.Key.Month:D2}" //Looks like: "2025-04"
+							Year = g.Key.Year,
+							Month = g.Key.Month,
 						};
 					})
 					.ToList();
+
+				var existingmonths = timeDataMonths.Select(td => td.Month).ToHashSet();
+				for (int month = 1; month <= 12; month++)
+				{
+					if (existingmonths.Contains(month))
+					{
+						continue;
+					}
+
+					timeDataMonths.Add(
+						new TimeDataMonth
+						{
+							UserId = userId.ToString(),
+							TaskId = parsedTaskId.ToString(),
+							TotalTimeHours = 0,
+							TotalTimeMinutes = 0,
+							Year = parsedYear,
+							Month = month,
+						}
+					);
+				}
+				timeDataMonths = [.. timeDataMonths.OrderBy(td => td.Month)];
+
 				return Ok(timeDataMonths);
 			}
 		}
