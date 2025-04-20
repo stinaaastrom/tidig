@@ -20,13 +20,22 @@ export const load = async ({ locals }) => {
 	try {
 		const tasks = await locals.client.Task_GetTaskList();
 
+		const times_list = await locals.client.Time_GetStatistics({
+			params: {
+			  year: "2025",
+			}
+		  }
+		);
+
 		return {
-			tasks
+			tasks,
+			times_list
 		};
 	} catch (error) {
 		console.error('Error fetching tasks:', error);
 		return {
-			tasks: []
+			tasks: [],
+			times_list: []
 		};
 	}
 };

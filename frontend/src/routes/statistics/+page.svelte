@@ -3,6 +3,7 @@
 	import { Chart, registerables } from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
+	import type { TaskView, TimeDataMonthView } from '$lib/api/index.js';
 
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
@@ -11,14 +12,24 @@
 	let employmentRate = $state(0.9); // values from 0.0 to 1.0
 
 	let { data } = $props();
-	let selectedTask = $state() as (typeof data.tasks)[number];
+	
+	let times_list = data.times_list; 
+	console.log("printing list:");
+	console.log(times_list); 
+	
+	// Do not assume we have a task in the list!
+	// What happens if data.tasks is empty? Crashes?
+	let selectedTask = $state() as TaskView //(typeof data.tasks)[number];	
 	let selectedPerson = $state(); // chosen person
 
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id));
 
-	console.log(data);
-	let members = $derived(selectedTask.users);
+	// Warning: selectedTask is undefined the first time page is loaded!
+	if (selectedTask != undefined) { // captures initial value of selectedTask
+		let members = $derived(selectedTask.users);	
+	}
+	
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
 	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element
@@ -46,8 +57,16 @@
 		'November',
 		'December'
 	];
-	let hoursPerMonth = [30, 32, 67, 103, 200, 150, 160, 148, 125, 167, 155, 90];
-
+	
+	// Add hours per month
+	//let hoursPerMonth = [30, 32, 67, 103, 200, 150, 160, 148, 125, 167, 155, 90];
+	let hoursPerMonth: int[] = [];
+	times_list.forEach((timeObj: TimeDataMonthView) =>
+	{
+		hoursPerMonth.push(timeObj.totalTimeHours);
+	});
+	
+	
 	let totalHoursWorked = $state(0);
 	for (const hours of hoursPerMonth) {
 		totalHoursWorked += hours;

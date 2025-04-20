@@ -164,10 +164,10 @@ namespace backend.src.Controllers
 		}
 
 		//--------------------------Statistic frontend view--------------------------//
-		[HttpGet("times/{year}/{taksid?}")]
+		[HttpGet("times/{year}/{taskId?}")]
 		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYear(
 			string year,
-			string? taksId = null
+			string? taskId = null
 		)
 		{
 			var userId = session.UserId;
@@ -177,7 +177,7 @@ namespace backend.src.Controllers
 				return BadRequest("Invalid year format.");
 			}
 
-			if (taksId == null)
+			if (taskId == null)
 			{
 				//Return total hours for all task the user is in -for each month that year
 				var times = await db
@@ -228,7 +228,7 @@ namespace backend.src.Controllers
 			else
 			{
 				//Return total hours for the task that matches the id,-for each month that year
-				if (!Guid.TryParse(taksId, out Guid parsedTaskId))
+				if (!Guid.TryParse(taskId, out Guid parsedTaskId))
 				{
 					return BadRequest("Invalid task ID format.");
 				}
