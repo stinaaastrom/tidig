@@ -476,6 +476,8 @@ namespace backend.src.Controllers
 				.Where(task => taskIdList.Contains(task.Id))
 				.SelectMany(task => task.TaskMembers)
 				.Select(tm => new UserView { Id = tm.UserId.ToString(), LiuId = tm.User.LiuId })
+				.GroupBy(u => u.Id)
+				.Select(g => g.First())
 				.ToList();
 
 			return Ok(members);
