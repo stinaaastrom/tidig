@@ -65,6 +65,8 @@ namespace backend.src.Models
 
 		[Required]
 		public required int TotalTimeHours { get; set; }
+
+		[Required]
 		public required int TotalTimeMinutes { get; set; }
 
 		[Required]
@@ -72,5 +74,21 @@ namespace backend.src.Models
 
 		[Required]
 		public required int Month { get; set; }
+	}
+
+	public class AdminViewTimeData
+	{
+		public string? TaskId { get; set; }
+
+		[Required]
+		public required int Year { get; set; }
+
+		public required int? Month { get; set; }
+
+		[Required]
+		public required int TotalTimeHours { get; set; }
+
+		[Required]
+		public required int TotalTimeMinutes { get; set; }
 	}
 }

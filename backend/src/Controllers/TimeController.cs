@@ -4,6 +4,8 @@ namespace backend.src.Controllers
 {
 	using System.Collections.Immutable;
 	using System.ComponentModel.DataAnnotations;
+	using System.Threading.Tasks;
+	using Microsoft.AspNetCore.Http.HttpResults;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
@@ -282,5 +284,41 @@ namespace backend.src.Controllers
 				return Ok(timeDataMonths);
 			}
 		}
+
+		////--------------------------Admin view reported times--------------------------//
+		/*[HttpGet("admin/times/{year}")]
+		// För varje task (som har med all info om task), visa total
+		// arbetad tid som alla arbetare redovisat detta år
+		// och total tid per månad detta år.
+		//retur en lista av task, som för varje task har en lista med total tid och tid varje månad.
+		public async Task<ActionResult<List<TaskMonthAdminData>>> GetMonthTimesAdmin(string year)
+		{
+			if (session.Role == Role.User)
+			{
+				return BadRequest("Unauthorized user");
+			}
+			if (!int.TryParse(year, out int parsedYear))
+			{
+				return BadRequest("Invalid year format.");
+			}
+
+			//Get all the reported time for this year
+			var allTime = await db
+				.Time.Where(t => t.Date.Year == parsedYear)
+				.GroupBy(t => new
+				{
+					t.TaskId,
+					Year = t.Date.Year,
+					Month = t.Date.Month,
+				})
+				.Select(g => new
+				{
+					TaskId = g.Key.TaskId,
+					Year = g.Key.Year,
+					Month = g.Key.Month,
+					TotalMins = g.Sum(t => t.Minutes),
+				})
+				.ToListAsync();
+		}*/
 	}
 }
