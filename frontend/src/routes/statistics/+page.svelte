@@ -541,7 +541,7 @@
 			<tbody>
 				<tr class="h-12">
 					<th class="bg-primary/50 z-10 border-b font-normal">Difftid</th>
-					{#each diffTimeMonths as time (time)}
+					{#each diffTimeMonths as time, i (i)}
 						<td class="border-b text-center">{time}</td>
 					{/each}
 					<td class="bg-primary/10 border-b text-center"
@@ -551,7 +551,7 @@
 				{#if employmentRate === 1}
 					<tr class="h-12">
 						<th class="bg-primary/50 z-10 rounded-bl-lg font-normal">Övertid</th>
-						{#each extraTimeMonths as time (time)}
+						{#each extraTimeMonths as time, i (i)}
 							<td class="text-center">{time}</td>
 						{/each}
 						<td class="bg-primary/10 text-center"
@@ -561,7 +561,7 @@
 				{:else}
 					<tr class="h-12">
 						<th class="bg-primary/50 z-10 font-normal">Mertid</th>
-						{#each diffTimeMonths as time (time)}
+						{#each diffTimeMonths as time, i (i)}
 							<td class="text-center">{time}</td>
 						{/each}
 						<td class="bg-primary/10 rounded-bl-lg text-center"
