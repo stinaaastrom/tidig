@@ -5,7 +5,6 @@
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
-	console.log('start');
 
 	const today = new Date();
 	const MONTHS_IN_YEAR: number = 12;
@@ -16,6 +15,12 @@
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id as string)); // task ids
 	let { data } = $props();
+	let theme = $state(data.theme);
+	$effect(() => {
+		document.documentElement.setAttribute('data-theme', theme);
+	});
+	// let theme = $state(document.cookie.split('; ').find(row => row.startsWith('theme=')));
+
 
 	let members = $derived(selectedTask.users);
 
@@ -611,3 +616,4 @@
 		</table>
 	</div>
 </div>
+<p>{theme}</p>

@@ -35,6 +35,7 @@
 		const oneYearFromNow = new Date();
 		oneYearFromNow.setFullYear(oneYearFromNow.getFullYear() + 1);
 		document.cookie = `theme=${theme.selectedTheme}; expires=${oneYearFromNow.toUTCString()}; path=/`;
+		console.log('theme set')
 	});
 </script>
 
