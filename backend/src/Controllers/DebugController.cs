@@ -77,7 +77,7 @@ namespace backend.src.Controllers
 					Name = "Babysitting",
 					Activity = "8632",
 					StartDate = DateTime.Now,
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -99,7 +99,7 @@ namespace backend.src.Controllers
 					Name = "Lisam",
 					Activity = "9215",
 					StartDate = DateTime.Now,
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -121,7 +121,7 @@ namespace backend.src.Controllers
 					Name = "Coding",
 					Activity = "1242",
 					StartDate = DateTime.Now,
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -144,7 +144,7 @@ namespace backend.src.Controllers
 					Activity = "1242",
 					StartDate = DateTime.Now,
 					EndDate = DateTime.Parse("2025-04-20"),
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -167,7 +167,7 @@ namespace backend.src.Controllers
 					Activity = "1242",
 					StartDate = DateTime.Now,
 					EndDate = DateTime.Parse("2025-05-10"),
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -189,7 +189,7 @@ namespace backend.src.Controllers
 					Name = "Project Kickoff",
 					Activity = "14091023",
 					StartDate = DateTime.Now.AddDays(-10),
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -211,7 +211,7 @@ namespace backend.src.Controllers
 					Name = "Design Review",
 					Activity = "68901312",
 					StartDate = DateTime.Now.AddDays(-5),
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{

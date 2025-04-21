@@ -43,7 +43,7 @@ namespace backend.src.Controllers
 
 			Console.WriteLine("AddTaskMemebers");
 			var task = db
-				.Task.Include(task => task.Users)
+				.Task.Include(task => task.TaskMembers)
 				.ThenInclude(tm => tm.User)
 				.Where(task => task.Id == taskMember.TaskId)
 				.Single();
@@ -66,22 +66,22 @@ namespace backend.src.Controllers
 				Console.WriteLine("User not found.");
 				return BadRequest();
 			}
-			if (task.Users == null)
+			if (task.TaskMembers == null)
 			{
 				return BadRequest();
 			}
 
-			foreach (TaskMember tm1 in task.Users)
+			foreach (TaskMember tm1 in task.TaskMembers)
 			{
 				Console.WriteLine(tm1.UserId);
 			}
 
-			if (task.Users.Any(tm => tm.UserId == user))
+			if (task.TaskMembers.Any(tm => tm.UserId == user))
 			{
 				return BadRequest();
 			}
 
-			task.Users.Add(
+			task.TaskMembers.Add(
 				new TaskMember
 				{
 					TaskId = task.Id,
@@ -104,11 +104,11 @@ namespace backend.src.Controllers
 			}
 
 			var task = db
-				.Task.Include(task => task.Users)
+				.Task.Include(task => task.TaskMembers)
 				.Where(task => task.Id == taskMember.TaskId)
 				.Single();
 
-			Console.WriteLine(task.Users.ToString());
+			Console.WriteLine(task.TaskMembers.ToString());
 
 			if (task == null)
 			{
@@ -125,19 +125,19 @@ namespace backend.src.Controllers
 				Console.WriteLine("User not found.");
 				return BadRequest();
 			}
-			if (task.Users == null)
+			if (task.TaskMembers == null)
 			{
 				return BadRequest();
 			}
 
-			var taskMemberToRemove = task.Users.SingleOrDefault(tm => tm.UserId == user);
+			var taskMemberToRemove = task.TaskMembers.SingleOrDefault(tm => tm.UserId == user);
 
 			if (taskMemberToRemove == null)
 			{
 				return BadRequest();
 			}
 
-			task.Users.Remove(taskMemberToRemove);
+			task.TaskMembers.Remove(taskMemberToRemove);
 
 			db.SaveChanges();
 
@@ -166,13 +166,13 @@ namespace backend.src.Controllers
 				Name = taskCreation.Name,
 				Activity = taskCreation.Activity,
 				StartDate = startDate,
-				Users = [],
+				TaskMembers = [],
 				Favourites = [],
 			};
 
 			foreach (User matchedUser in matchedUsers)
 			{
-				task.Users.Add(
+				task.TaskMembers.Add(
 					new TaskMember
 					{
 						TaskId = task.Id,
@@ -207,7 +207,7 @@ namespace backend.src.Controllers
 			int take = pageSize;
 
 			var tasksQuery = db
-				.Task.Include(task => task.Users)
+				.Task.Include(task => task.TaskMembers)
 				.Include(task => task.Favourites)
 				.Where(task =>
 					EF.Functions.Like(task.Name, search) || EF.Functions.Like(task.Activity, search)
@@ -250,10 +250,10 @@ namespace backend.src.Controllers
 					);
 					break;
 				case TaskSortedBy.UsersAsc:
-					tasksQuery = tasksQuery.OrderBy(task => task.Users.Count());
+					tasksQuery = tasksQuery.OrderBy(task => task.TaskMembers.Count());
 					break;
 				case TaskSortedBy.UsersDesc:
-					tasksQuery = tasksQuery.OrderByDescending(task => task.Users.Count());
+					tasksQuery = tasksQuery.OrderByDescending(task => task.TaskMembers.Count());
 					break;
 				default:
 					return BadRequest();
@@ -299,10 +299,10 @@ namespace backend.src.Controllers
 			int take = pageSize;
 
 			var tasksQuery = db
-				.Task.Include(task => task.Users)
+				.Task.Include(task => task.TaskMembers)
 				.Where(task =>
 					EF.Functions.Like(task.Name, search)
-					&& task.Users.Any(user => user.UserId == session.UserId)
+					&& task.TaskMembers.Any(user => user.UserId == session.UserId)
 				);
 
 			switch (sortedBy)
@@ -337,10 +337,10 @@ namespace backend.src.Controllers
 					);
 					break;
 				case TaskSortedBy.UsersAsc:
-					tasksQuery = tasksQuery.OrderBy(task => task.Users.Count());
+					tasksQuery = tasksQuery.OrderBy(task => task.TaskMembers.Count());
 					break;
 				case TaskSortedBy.UsersDesc:
-					tasksQuery = tasksQuery.OrderByDescending(task => task.Users.Count());
+					tasksQuery = tasksQuery.OrderByDescending(task => task.TaskMembers.Count());
 					break;
 				default:
 					return BadRequest();
@@ -376,7 +376,7 @@ namespace backend.src.Controllers
 			Console.WriteLine("GetTask: " + id.ToString());
 
 			var task = db
-				.Task.Include(task => task.Users)
+				.Task.Include(task => task.TaskMembers)
 				.Where(task => task.Id == id)
 				.FirstOrDefault();
 
@@ -398,7 +398,7 @@ namespace backend.src.Controllers
 
 			List<UserView> userViews = [];
 
-			task.Users.ToList()
+			task.TaskMembers.ToList()
 				.ForEach(user =>
 				{
 					var userView = new UserView

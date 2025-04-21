@@ -146,7 +146,7 @@ namespace backend.src.Models
 		public DateTime? EndDate { get; set; }
 
 		// Navigation property to represent the many-to-many relationship
-		public ICollection<TaskMember> Users { get; set; } = new List<TaskMember>();
+		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
 		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
 
 		public ICollection<Time> Times { get; set; } = [];
@@ -167,7 +167,7 @@ namespace backend.src.Models
 
 			List<UserView> userViews = [];
 
-			Users
+			TaskMembers
 				.ToList()
 				.ForEach(user =>
 				{
@@ -200,7 +200,7 @@ namespace backend.src.Models
 
 			List<UserView> userViews = new List<UserView>();
 
-			Users
+			TaskMembers
 				?.ToList()
 				.ForEach(user =>
 				{
