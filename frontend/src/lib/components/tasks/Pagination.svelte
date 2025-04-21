@@ -47,7 +47,7 @@
 	});
 </script>
 
-<div class="flex flex-col gap-4">
+<div class="flex flex-col gap-4 pb-20">
 	<div class="join mt-4 items-center justify-center gap-4">
 		<a
 			href={getPageUrl(currentPage - 1)}

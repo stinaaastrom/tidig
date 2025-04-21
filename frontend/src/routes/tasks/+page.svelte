@@ -12,7 +12,7 @@
 	<title>Uppgifter</title>
 </svelte:head>
 
-<div class="flex h-fit flex-col items-center gap-10 sm:gap-20">
+<div class="flex h-full flex-col items-center gap-10 sm:gap-20">
 	<!-- Header for the tasks page -->
 	<div class="flex w-full flex-row gap-4">
 		<h1 class="text-2xl font-bold">Uppgifter</h1>
@@ -31,10 +31,10 @@
 			<!-- Checking if there are tasks to display -->
 			{#if data.tasks.length > 0}
 				<!-- Small screen task list -->
-				<SmallTaskList tasks={data.tasks} />
+				<SmallTaskList {...data} />
 
 				<!-- Big screen task list -->
-				<BigTaskList tasks={data.tasks} />
+				<BigTaskList {...data} routePrefix="/tasks" />
 			{:else}
 				<!-- No tasks found -->
 				<div class="text-base-content mt-8 text-center text-lg opacity-60">
@@ -43,5 +43,4 @@
 			{/if}
 		</div>
 	</div>
-	<Pagination totalPages={data.totalPages} />
 </div>

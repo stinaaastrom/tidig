@@ -4,10 +4,16 @@
 	import SortMenu from '$lib/components/tasks/SortMenu.svelte';
 	import SmallTaskList from '$lib/components/tasks/SmallTaskList.svelte';
 	import BigTaskList from '$lib/components/tasks/BigTaskList.svelte';
-	import Pagination from '$lib/components/tasks/Pagination.svelte';
 	import ProfileDetails from '$lib/components/users/profile/ProfileDetails.svelte';
 
 	let { data } = $props();
+
+	let user = $state('');
+
+	$effect(() => {
+		const url = new URL(window.location.href);
+		user = url.searchParams.get('user') || '';
+	});
 </script>
 
 <div class="flex h-full flex-col items-center justify-between gap-10 sm:gap-30">
@@ -32,10 +38,10 @@
 				<!-- Checking if there are tasks to display -->
 				{#if data.tasks.length > 0}
 					<!-- Small screen task list -->
-					<SmallTaskList tasks={data.tasks} />
+					<SmallTaskList {...data} />
 
 					<!-- Big screen task list -->
-					<BigTaskList tasks={data.tasks} />
+					<BigTaskList {...data} routePrefix="/profile" />
 				{:else}
 					<!-- No tasks found -->
 					<div class="text-base-content mt-8 text-center text-lg opacity-60">
@@ -44,6 +50,5 @@
 				{/if}
 			</div>
 		</div>
-		<Pagination totalPages={data.totalPages} />
 	</div>
 </div>
