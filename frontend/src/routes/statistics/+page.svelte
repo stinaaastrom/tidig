@@ -4,7 +4,6 @@
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
-
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 	console.log('start');
 
@@ -15,10 +14,9 @@
 	let selectedTask = $state() as (typeof data.tasks)[number];
 	let selectedPerson = $state(); // chosen person
 	let tasks: typeof data.tasks = $state([]);
-	let taskIds = $derived(tasks.map((task) => task.id));
+	let taskIds = $derived(tasks.map((task) => task.id as string)); // task ids
 	let { data } = $props();
 
-	console.log(data);
 	let members = $derived(selectedTask.users);
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
@@ -446,7 +444,7 @@
 				<select class="select select-primary w-full justify-center" bind:value={selectedPerson}>
 					<option disabled selected>Person</option>
 					{#each members as person (person.id)}
-						<option value={person}>{person.liuId}</option>
+						<option value={person}>{person.id}</option>
 					{/each}
 				</select>
 			</div>

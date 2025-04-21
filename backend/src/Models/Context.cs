@@ -30,13 +30,13 @@ namespace backend.src.Models
 			modelBuilder
 				.Entity<TaskMember>()
 				.HasOne(tm => tm.User)
-				.WithMany(u => u.TaskMembers)
+				.WithMany(u => u.Users)
 				.HasForeignKey(ut => ut.UserId);
 
 			modelBuilder
 				.Entity<TaskMember>()
 				.HasOne(tm => tm.Task)
-				.WithMany(t => t.TaskMembers)
+				.WithMany(t => t.Users)
 				.HasForeignKey(ut => ut.TaskId);
 
 			// Configure Favourite relationship
@@ -102,9 +102,11 @@ namespace backend.src.Models
 
 		public required string LiuId { get; set; }
 
-		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
+		public ICollection<TaskMember> Users { get; set; } = new List<TaskMember>();
 		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
 		public ICollection<Time> Times { get; set; } = [];
+
+		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
 	}
 
 	public class TimeReport

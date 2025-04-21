@@ -1,39 +1,29 @@
 <script lang="ts">
-	import { taskSelectSchema, type Task } from '$lib/db/schema';
+	import type { TaskView } from '$lib/api';
 	import { Combobox } from 'bits-ui';
 	import { MagnifyingGlass } from 'phosphor-svelte';
-	import { z } from 'zod';
 
 	type Props = {
 		open?: boolean;
-		onselect?: (task: Task) => void;
+		onselect?: (task: TaskView) => void;
 	};
 
 	let { onselect = () => {}, open = $bindable(false) }: Props = $props();
 
 	let searchValue = $state('');
 	let value = $state('');
-	let fetching = $state() as Promise<Task[]>;
+	let fetching = $state() as Promise<TaskView[]>;
 	// Used to hide the loading spinner when the input is empty
 	let fetchCount = $state(0);
 
-	let tasks: Task[] = [];
+	let tasks: TaskView[] = [];
 
 	// TODO: debounce
 	async function fetchTasks() {
 		const response = await fetch(`/api/tasks?search=${searchValue}`, {
 			method: 'GET'
 		});
-		const tasksRaw = await response.json();
-		if (!Array.isArray(tasksRaw)) {
-			throw new Error('Invalid response from server');
-		}
-		tasks = z.array(taskSelectSchema).parse(
-			tasksRaw.map((task) => ({
-				...task,
-				created: new Date(task.created)
-			}))
-		);
+		tasks = await response.json();
 		fetchCount++;
 		return tasks;
 	}

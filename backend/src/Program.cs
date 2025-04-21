@@ -1,4 +1,7 @@
+using System;
 using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using backend.src.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +35,21 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<TrsDbContext>(options =>
 	options.UseSqlite("Data Source=data/logs.db")
 );
+
+builder
+	.Services.AddControllers()
+	.AddJsonOptions(options =>
+	{
+		options.JsonSerializerOptions.Converters.Add(new DateTimeOffsetConverter());
+		options.JsonSerializerOptions.Converters.Add(new DateTimeConverter());
+	});
+
+builder
+	.Services.AddControllers()
+	.AddJsonOptions(options =>
+	{
+		options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+	});
 
 builder.Services.AddScoped<SessionContext>(); // Our session context
 

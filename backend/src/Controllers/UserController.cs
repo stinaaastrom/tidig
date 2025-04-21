@@ -19,7 +19,7 @@ namespace backend.src.Controllers
 			search = $"%{search}%";
 
 			var users = db
-				.User.Include(user => user.TaskMembers)
+				.User.Include(user => user.Users)
 				.Where(user => EF.Functions.Like(user.LiuId, search))
 				.Take(count)
 				.ToList();
