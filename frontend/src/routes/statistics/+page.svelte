@@ -116,13 +116,50 @@
 		}
 		return true;
 	}
+	// all the colors used in the charts
+	let color_primary = getComputedStyle(document.documentElement)
+		.getPropertyValue('--color-primary')
+		.trim();
+	let color_base = getComputedStyle(document.documentElement)
+		.getPropertyValue('--color-base-400')
+		.trim();
+	let color_primary_content = getComputedStyle(document.documentElement)
+		.getPropertyValue('--color-primary-content')
+		.trim();
+	let color_success = getComputedStyle(document.documentElement)
+		.getPropertyValue('--color-success')
+		.trim();
+	let color_error = getComputedStyle(document.documentElement)
+		.getPropertyValue('--color-error')
+		.trim();
+
+	function updateColors() {
+		color_primary = getComputedStyle(document.documentElement)
+			.getPropertyValue('--color-primary')
+			.trim();
+		color_base = getComputedStyle(document.documentElement)
+			.getPropertyValue('--color-base-400')
+			.trim();
+		color_primary_content = getComputedStyle(document.documentElement)
+			.getPropertyValue('--color-primary-content')
+			.trim();
+		color_success = getComputedStyle(document.documentElement)
+			.getPropertyValue('--color-success')
+			.trim();
+		color_error = getComputedStyle(document.documentElement)
+			.getPropertyValue('--color-error')
+			.trim();
+	}
 
 	$effect(() => {
 		if (verticalChart) {
 			// canvas can only hold one chart at a time
 			verticalChart.destroy();
 		}
-		theme; // update the chart when the theme changes
+		if (theme) {
+			updateColors();
+		}
+
 		verticalChart = new Chart(canvasVertical, {
 			type: 'bar',
 			data: {
@@ -131,12 +168,8 @@
 					{
 						label: 'Arbetade timmar',
 						data: hoursPerMonth,
-						backgroundColor: getComputedStyle(document.documentElement)
-							.getPropertyValue('--color-primary')
-							.trim(),
-						borderColor: getComputedStyle(document.documentElement)
-							.getPropertyValue('--color-base-400')
-							.trim(),
+						backgroundColor: color_primary,
+						borderColor: color_base,
 						borderWidth: 1,
 						borderRadius: 15
 					}
@@ -159,9 +192,7 @@
 						},
 						beginAtZero: true,
 						ticks: {
-							color: getComputedStyle(document.documentElement)
-								.getPropertyValue('--color-primary-content')
-								.trim()
+							color: color_primary_content
 						}
 					},
 					y: {
@@ -170,9 +201,7 @@
 						},
 						ticks: {
 							display: false, // Hide labels on y-axis
-							color: getComputedStyle(document.documentElement)
-								.getPropertyValue('--color-primary-content')
-								.trim()
+							color: color_primary_content
 						},
 						beginAtZero: true
 					}
@@ -190,9 +219,7 @@
 
 						labels: {
 							title: {
-								color: getComputedStyle(document.documentElement)
-									.getPropertyValue('--color-primary-content')
-									.trim(),
+								color: color_primary_content,
 								font: {
 									weight: 'bold',
 									family: 'korolev'
@@ -232,14 +259,8 @@
 								color: function (context) {
 									let index = context.dataIndex;
 									let time = diffTimeMonths[index];
-									if (time >= 0)
-										return getComputedStyle(document.documentElement)
-											.getPropertyValue('--color-success')
-											.trim();
-									else
-										return getComputedStyle(document.documentElement)
-											.getPropertyValue('--color-error')
-											.trim();
+									if (time >= 0) return color_success;
+									else return color_error;
 								},
 
 								font: {
@@ -289,7 +310,9 @@
 			// canvas can only hold one chart at a time
 			horizontalChart.destroy();
 		}
-		theme; // update the chart when the theme changes
+		if (theme) {
+			updateColors();
+		}
 		horizontalChart = new Chart(canvasHorizontal, {
 			type: 'bar',
 			data: {
@@ -298,12 +321,8 @@
 					{
 						label: 'Arbetade timmar',
 						data: hoursPerMonth,
-						backgroundColor: getComputedStyle(document.documentElement)
-							.getPropertyValue('--color-primary')
-							.trim(),
-						borderColor: getComputedStyle(document.documentElement)
-							.getPropertyValue('--color-base-400')
-							.trim(),
+						backgroundColor: color_primary,
+						borderColor: color_base,
 						borderWidth: 1,
 						borderRadius: 15
 					}
@@ -320,9 +339,7 @@
 						},
 						beginAtZero: true,
 						ticks: {
-							color: getComputedStyle(document.documentElement)
-								.getPropertyValue('--color-primary-content')
-								.trim(),
+							color: color_primary_content,
 							font: {
 								family: 'korolev',
 								weight: 500
@@ -334,9 +351,7 @@
 						beginAtZero: true,
 						suggestedMax: Math.max(...hoursPerMonth) + 1,
 						ticks: {
-							color: getComputedStyle(document.documentElement)
-								.getPropertyValue('--color-primary-content')
-								.trim()
+							color: color_primary_content
 						}
 					}
 				},
@@ -355,9 +370,7 @@
 								anchor: 'end',
 								align: 'start',
 								offset: 5,
-								color: getComputedStyle(document.documentElement)
-									.getPropertyValue('--color-primary-content')
-									.trim(),
+								color: color_primary_content,
 								formatter: function (value) {
 									return value + ' h';
 								}
@@ -377,14 +390,8 @@
 								color: function (context) {
 									let index = context.dataIndex;
 									let time = diffTimeMonths[index];
-									if (time >= 0)
-										return getComputedStyle(document.documentElement)
-											.getPropertyValue('--color-success')
-											.trim();
-									else
-										return getComputedStyle(document.documentElement)
-											.getPropertyValue('--color-error')
-											.trim();
+									if (time >= 0) return color_success;
+									else return color_error;
 								},
 
 								font: {
@@ -404,9 +411,7 @@
 								borderDash: [6, 4],
 								yMin: (employmentRate * expectedWork) / MONTHS_IN_YEAR,
 								yMax: (employmentRate * expectedWork) / MONTHS_IN_YEAR,
-								borderColor: getComputedStyle(document.documentElement)
-									.getPropertyValue('--color-primary-content')
-									.trim(),
+								borderColor: color_primary_content,
 								borderWidth: 2,
 								display: showLine
 							}
