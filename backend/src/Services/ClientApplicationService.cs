@@ -14,6 +14,12 @@ namespace backend.src.Services
 		{
 			// FIXME: Add custom configuration exception
 
+			// strinfigy config
+			// Console.WriteLine("Config:");
+			// foreach (var key in config.AsEnumerable())
+			// {
+			// 	Console.WriteLine($"{key.Key}: {key.Value}");
+			// }
 			var partialPath = config["CertificatePath"] ?? throw new Exception();
 			var certificatePath =
 				Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), partialPath)) ?? "";

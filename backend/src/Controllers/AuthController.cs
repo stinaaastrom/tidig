@@ -33,14 +33,13 @@ namespace backend.src.Controllers
 	) : ControllerBase
 	{
 		[HttpGet("sso-uri")]
-		public async Task<ActionResult> GetSSOUri()
+		public async Task<ActionResult<AuthRequest>> GetSSOUri()
 		{
 			var res = await clientApp
 				.app.GetAuthorizationRequestUrl(clientApp.scopes)
 				.ExecuteAsync();
-			Console.WriteLine(res.AbsoluteUri);
 
-			return Ok();
+			return Ok(new AuthRequest { LoginUri = res.AbsoluteUri });
 		}
 
 		[HttpGet("auth")]
