@@ -2,16 +2,23 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
+	using System.Threading.Tasks;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
 	[ApiController]
-	public class TaskController(TrsDbContext db) : ControllerBase
+	public class TaskController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpPut("task")]
 		public async Task<ActionResult> UpdateTask(TaskEdit taskEdit)
 		{
-			var task = await db.Task.Where(task => task.Id == taskEdit.TaskId).SingleAsync();
+			Guid taskEditId = Guid.Parse(taskEdit.TaskId);
+			if (taskEditId == Guid.Empty)
+			{
+				return BadRequest();
+			}
+
+			var task = await db.Task.Where(task => task.Id == taskEditId).SingleAsync();
 
 			if (taskEdit.Activity != null)
 				task.Activity = taskEdit.Activity;
@@ -25,13 +32,19 @@ namespace backend.src.Controllers
 			return Ok();
 		}
 
-		[HttpPut("task/add-member")]
-		public ActionResult AddTaskMemebers(TaskMember taskMember)
+		[HttpPost("task/member")]
+		public async Task<ActionResult> AddTaskMemebers(TaskMember taskMember)
 		{
-			var task = db
+			Guid taskMemberId = Guid.Parse(taskMember.TaskId);
+			if (taskMemberId == Guid.Empty)
+			{
+				return BadRequest();
+			}
+
+			var task = await db
 				.Task.Include(task => task.Users)
-				.Where(task => task.Id == taskMember.TaskId)
-				.Single();
+				.Where(task => task.Id == taskMemberId)
+				.SingleOrDefaultAsync();
 
 			if (task == null)
 			{
@@ -66,15 +79,19 @@ namespace backend.src.Controllers
 			return Ok();
 		}
 
-		[HttpPut("task/remove-member")]
+		[HttpDelete("task/member")]
 		public ActionResult RemoveTaskMemebers(TaskMember taskMember)
 		{
+			Guid taskMemberId = Guid.Parse(taskMember.TaskId);
+			if (taskMemberId == Guid.Empty)
+			{
+				return BadRequest();
+			}
+
 			var task = db
 				.Task.Include(task => task.Users)
-				.Where(task => task.Id == taskMember.TaskId)
+				.Where(task => task.Id == taskMemberId)
 				.Single();
-
-			Console.WriteLine(task.Users.ToString());
 
 			if (task == null)
 			{
@@ -83,15 +100,7 @@ namespace backend.src.Controllers
 
 			var user = db.User.Where(user => user.LiuId == taskMember.LiuId).SingleOrDefault();
 
-			if (user == null)
-			{
-				return BadRequest();
-			}
-			if (task.Users == null)
-			{
-				return BadRequest();
-			}
-			if (!task.Users.Contains(user))
+			if (user == null || task.Users == null || !task.Users.Contains(user))
 			{
 				return BadRequest();
 			}
@@ -121,7 +130,7 @@ namespace backend.src.Controllers
 			}
 
 			var task = db.Task.Add(
-				new Task
+				new Models.Task
 				{
 					Name = taskCreation.Name,
 					Activity = taskCreation.Activity,
@@ -178,7 +187,7 @@ namespace backend.src.Controllers
 
 				case TaskSortedBy.ActivityDesc:
 				{
-					tasksQuery = tasksQuery.OrderBy(task => task.Activity);
+					tasksQuery = tasksQuery.OrderByDescending(task => task.Activity);
 					break;
 				}
 
@@ -224,23 +233,31 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("task/{id}")]
-		public ActionResult<TaskView> GetTask(int id)
+		public ActionResult<TaskView> GetTask(Guid id)
 		{
-			var task = db.Task.Include(task => task.Users).Where(task => task.Id == id).First();
+			if (id == Guid.Empty)
+			{
+				return BadRequest();
+			}
+
+			var task = db
+				.Task.Include(task => task.Users)
+				.Where(task => task.Id == id)
+				.FirstOrDefault();
 
 			if (task == null)
 			{
 				return NotFound();
 			}
 
-			TaskStatus status;
+			Models.TaskStatus status;
 			if (task.EndDate != null)
 			{
-				status = TaskStatus.Archived;
+				status = Models.TaskStatus.Archived;
 			}
 			else
 			{
-				status = TaskStatus.Active;
+				status = Models.TaskStatus.Active;
 			}
 
 			List<UserView> userViews = [];
@@ -248,13 +265,13 @@ namespace backend.src.Controllers
 			task.Users.ToList()
 				.ForEach(user =>
 				{
-					var userView = new UserView { Id = user.Id, LiuId = user.LiuId };
+					var userView = new UserView { Id = user.Id.ToString(), LiuId = user.LiuId };
 					userViews.Add(userView);
 				});
 
 			TaskView taskView = new TaskView
 			{
-				Id = task.Id,
+				Id = task.Id.ToString(),
 				Activity = task.Activity,
 				Name = task.Name,
 				Users = userViews,
@@ -263,6 +280,56 @@ namespace backend.src.Controllers
 			};
 
 			return Ok(task.ToTaskView());
+		}
+
+		[HttpPost("task/{id}/month")]
+		public IActionResult GetTaskMonth(string id, [FromBody] TaskMonthMapping taskMonthMapping)
+		{
+			var userId = session.UserId;
+			try
+			{
+				db.TaskMonthMappings.Add(
+					new TaskMonthMapping
+					{
+						TaskId = id,
+						Year = taskMonthMapping.Year,
+						Month = taskMonthMapping.Month,
+						UserId = userId.ToString(),
+					}
+				);
+				db.SaveChanges();
+				return Ok();
+			}
+			catch (DbUpdateException)
+			{
+				return Ok();
+			}
+		}
+
+		[HttpDelete("task/{id}/month")]
+		public IActionResult DeleteTaskMonth(
+			string id,
+			[FromBody] TaskMonthMapping taskMonthMapping
+		)
+		{
+			var userId = session.UserId;
+
+			var taskMonthMappingToDelete = db
+				.TaskMonthMappings.Where(t =>
+					t.TaskId == id
+					&& t.Year == taskMonthMapping.Year
+					&& t.Month == taskMonthMapping.Month
+					&& t.UserId == userId.ToString()
+				)
+				.FirstOrDefault();
+
+			if (taskMonthMappingToDelete != null)
+			{
+				db.TaskMonthMappings.Remove(taskMonthMappingToDelete);
+				db.SaveChanges();
+			}
+
+			return Ok();
 		}
 	}
 }

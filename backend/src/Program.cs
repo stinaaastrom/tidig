@@ -23,6 +23,8 @@ if (builder.Environment.IsDevelopment())
 	builder.Services.AddEndpointsApiExplorer();
 }
 
+// builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.None);
+
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<TrsDbContext>(options =>
@@ -46,6 +48,19 @@ if (app.Environment.IsDevelopment())
 	});
 }
 
+app.UseCors("AllowFrontend");
+
+app.Use(
+	async (context, next) =>
+	{
+		var method = context.Request.Method;
+		var path = context.Request.Path;
+		var time = DateTime.UtcNow.ToString("o");
+		Console.WriteLine($"[Route Access] {time} - {method} {path}");
+		await next();
+	}
+);
+
 app.MapControllers();
 
 // TODO: Should move to its own file
@@ -56,7 +71,7 @@ app.Use(
 
 		if (loginBypass)
 		{
-			sessionContext.UserId = 0;
+			sessionContext.UserId = Guid.NewGuid();
 			sessionContext.LiuId = "fakeuser";
 			sessionContext.Role = Role.User;
 
@@ -66,8 +81,9 @@ app.Use(
 
 		var isGuid = Guid.TryParse(context.Request.Cookies["session_id"], out Guid sessionToken);
 		var isLogin = context.Request.Path.StartsWithSegments("/login");
+		var isSeed = context.Request.Path.StartsWithSegments("/seed");
 
-		if (isLogin)
+		if (isLogin || isSeed)
 		{
 			await next(context);
 			return;
@@ -77,7 +93,7 @@ app.Use(
 		{
 			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 			context.Response.ContentType = "text/plain";
-			await context.Response.WriteAsync("Unauthorized");
+			await context.Response.WriteAsync("Unauthorized no session");
 			return;
 		}
 
@@ -91,7 +107,7 @@ app.Use(
 		{
 			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 			context.Response.ContentType = "text/plain";
-			await context.Response.WriteAsync("Unauthorized");
+			await context.Response.WriteAsync("Unauthorized session null");
 			return;
 		}
 

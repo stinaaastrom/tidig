@@ -1,37 +1,25 @@
-import { BACKEND_URL } from '$env/static/private';
 import { redirect } from '@sveltejs/kit';
 
-export const GET = async ({ url, cookies }) => {
+export const GET = async ({ url, cookies, locals }) => {
 	const liuid: string = url.searchParams.get('liuid') ?? '';
-	const role: string = url.searchParams.get('role') ?? 'user';
+	const roleParam: string = url.searchParams.get('role') ?? '';
 
 	if (liuid == null) redirect(302, '/login');
 
-	// TODO: use zodios to fetch the login endpoint
-	const response = await fetch(`${BACKEND_URL}/login?liuid=${liuid}&role=${role}`);
+	try {
+		let role: 0 | 1 = 0;
+		if (roleParam == 'admin') role = 1;
 
-	console.log(response);
-
-	const setCookieHeaders = response.headers.getSetCookie();
-	setCookieHeaders.forEach((header) => {
-		const { name, value, options } = parseSetCookieHeader(header);
-		const decodedValue = decodeURIComponent(value);
-		cookies.set(name, decodedValue, options);
-	});
-
+		const session = await locals.client.Auth_Login({
+			queries: {
+				liuid,
+				role
+			}
+		});
+		const sessionId = session.sessionId;
+		cookies.set('session_id', sessionId, { path: '/' });
+	} catch (err) {
+		console.error(err);
+	}
 	redirect(302, '/');
 };
-
-function parseSetCookieHeader(header: string) {
-	const parts = header.split(';').map((p) => p.trim());
-	const [name, value] = parts[0].split('=').map((s) => s.trim());
-
-	return {
-		name,
-		value,
-		options: {
-			path: '/'
-			// Add any other cookie options you need
-		}
-	};
-}

@@ -4,6 +4,9 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- FIXME: might be a bad idea to suppress this... -->
+    <NoWarn>$(NoWarn);CS8981</NoWarn> 
   </PropertyGroup>
 
   <ItemGroup>

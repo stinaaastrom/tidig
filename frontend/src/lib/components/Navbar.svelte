@@ -2,13 +2,13 @@
 	import { ArrowRight, List, MagnifyingGlass, Minus, X } from 'phosphor-svelte';
 	import { page } from '$app/state';
 	import { onNavigate } from '$app/navigation';
-	import type { Theme } from '$lib/types';
+	import type { ThemeController } from '$lib/state.svelte';
 
 	type Props = {
-		theme: Theme;
+		theme: ThemeController;
 	};
 
-	let { theme = 'default' }: Props = $props();
+	let { theme }: Props = $props();
 
 	let open = $state(false);
 
@@ -26,12 +26,11 @@
 	// To avoid flickering on page load, a theme cookie is set
 	// the backend will read this cookie and set the theme accordingly
 	// before the page is rendered
-	const saveThemePreference = (theme: Theme) => {
+	$effect(() => {
 		const oneYearFromNow = new Date();
 		oneYearFromNow.setFullYear(oneYearFromNow.getFullYear() + 1);
-
-		document.cookie = `theme=${theme}; expires=${oneYearFromNow.toUTCString()}; path=/`;
-	};
+		document.cookie = `theme=${theme.selectedTheme}; expires=${oneYearFromNow.toUTCString()}; path=/`;
+	});
 </script>
 
 <div
@@ -100,8 +99,7 @@
 					name="options"
 					aria-label="Mörkt"
 					value="dark"
-					bind:group={theme}
-					onchange={() => saveThemePreference('dark')}
+					bind:group={theme.selectedTheme}
 				/>
 				<input
 					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
@@ -109,8 +107,7 @@
 					name="options"
 					aria-label="Ljust"
 					value="light"
-					bind:group={theme}
-					onchange={() => saveThemePreference('light')}
+					bind:group={theme.selectedTheme}
 				/>
 				<input
 					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
@@ -118,8 +115,7 @@
 					name="options"
 					aria-label="Auto"
 					value="default"
-					bind:group={theme}
-					onchange={() => saveThemePreference('default')}
+					bind:group={theme.selectedTheme}
 				/>
 			</div>
 			<a href="/settings" class="btn btn-ghost justify-start font-light">Inställningar</a>
