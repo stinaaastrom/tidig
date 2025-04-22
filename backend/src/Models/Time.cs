@@ -22,7 +22,7 @@ namespace backend.src.Models
 		public User User { get; set; } = null!;
 		public Task Task { get; set; } = null!;
 
-		public TimeView toView()
+		public TimeView ToView()
 		{
 			return new TimeView
 			{

@@ -1,8 +1,6 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics;
-using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.src.Models
@@ -30,13 +28,13 @@ namespace backend.src.Models
 			modelBuilder
 				.Entity<TaskMember>()
 				.HasOne(tm => tm.User)
-				.WithMany(u => u.Users)
+				.WithMany(u => u.TaskMembers)
 				.HasForeignKey(ut => ut.UserId);
 
 			modelBuilder
 				.Entity<TaskMember>()
 				.HasOne(tm => tm.Task)
-				.WithMany(t => t.Users)
+				.WithMany(t => t.TaskMembers)
 				.HasForeignKey(ut => ut.TaskId);
 
 			// Configure Favourite relationship
@@ -91,6 +89,16 @@ namespace backend.src.Models
 					t.Month,
 					t.Year,
 				});
+
+			// Composite key for TimeReport
+			modelBuilder
+				.Entity<TimeReport>()
+				.HasKey(tr => new
+				{
+					tr.UserId,
+					tr.TaskId,
+					tr.Date,
+				});
 		}
 	}
 
@@ -102,7 +110,7 @@ namespace backend.src.Models
 
 		public required string LiuId { get; set; }
 
-		public ICollection<TaskMember> Users { get; set; } = new List<TaskMember>();
+		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
 		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
 		public ICollection<Time> Times { get; set; } = [];
 
@@ -111,10 +119,10 @@ namespace backend.src.Models
 
 	public class TimeReport
 	{
-		[Key, ForeignKey("User")]
+		[Key]
 		public required string UserId { get; set; }
 
-		[Key, ForeignKey("Task")]
+		[Key]
 		public required string TaskId { get; set; }
 
 		[Key]
@@ -125,18 +133,18 @@ namespace backend.src.Models
 
 	public class Favourite
 	{
-		[Key, ForeignKey("User")]
+		[Key]
 		public required Guid UserId { get; set; }
 		public required User User { get; set; }
 
-		[Key, ForeignKey("Task")]
+		[Key]
 		public required Guid TaskId { get; set; }
 		public required Task Task { get; set; }
 	}
 
 	public class FavouriteCreation
 	{
-		[Key, ForeignKey("Task")]
+		[Key]
 		public required Guid TaskId { get; set; }
 	}
 
@@ -161,9 +169,5 @@ namespace backend.src.Models
 		public required Role Role { get; set; }
 
 		public DateTime Expiry { get; set; } = DateTime.Now.AddDays(7);
-
-		// public string AccessToken { get; set; } = "";
-
-		// public string RefreshToken { get; set; } = "";
 	}
 }

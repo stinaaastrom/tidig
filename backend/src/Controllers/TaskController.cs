@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
+	using System.ComponentModel.DataAnnotations;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
@@ -43,7 +44,7 @@ namespace backend.src.Controllers
 
 			Console.WriteLine("AddTaskMemebers");
 			var task = db
-				.Task.Include(task => task.Users)
+				.Task.Include(task => task.TaskMembers)
 				.ThenInclude(tm => tm.User)
 				.Where(task => task.Id == taskMember.TaskId)
 				.Single();
@@ -66,22 +67,22 @@ namespace backend.src.Controllers
 				Console.WriteLine("User not found.");
 				return BadRequest();
 			}
-			if (task.Users == null)
+			if (task.TaskMembers == null)
 			{
 				return BadRequest();
 			}
 
-			foreach (TaskMember tm1 in task.Users)
+			foreach (TaskMember tm1 in task.TaskMembers)
 			{
 				Console.WriteLine(tm1.UserId);
 			}
 
-			if (task.Users.Any(tm => tm.UserId == user))
+			if (task.TaskMembers.Any(tm => tm.UserId == user))
 			{
 				return BadRequest();
 			}
 
-			task.Users.Add(
+			task.TaskMembers.Add(
 				new TaskMember
 				{
 					TaskId = task.Id,
@@ -104,11 +105,11 @@ namespace backend.src.Controllers
 			}
 
 			var task = db
-				.Task.Include(task => task.Users)
+				.Task.Include(task => task.TaskMembers)
 				.Where(task => task.Id == taskMember.TaskId)
 				.Single();
 
-			Console.WriteLine(task.Users.ToString());
+			Console.WriteLine(task.TaskMembers.ToString());
 
 			if (task == null)
 			{
@@ -125,19 +126,19 @@ namespace backend.src.Controllers
 				Console.WriteLine("User not found.");
 				return BadRequest();
 			}
-			if (task.Users == null)
+			if (task.TaskMembers == null)
 			{
 				return BadRequest();
 			}
 
-			var taskMemberToRemove = task.Users.SingleOrDefault(tm => tm.UserId == user);
+			var taskMemberToRemove = task.TaskMembers.SingleOrDefault(tm => tm.UserId == user);
 
 			if (taskMemberToRemove == null)
 			{
 				return BadRequest();
 			}
 
-			task.Users.Remove(taskMemberToRemove);
+			task.TaskMembers.Remove(taskMemberToRemove);
 
 			db.SaveChanges();
 
@@ -166,13 +167,13 @@ namespace backend.src.Controllers
 				Name = taskCreation.Name,
 				Activity = taskCreation.Activity,
 				StartDate = startDate,
-				Users = [],
+				TaskMembers = [],
 				Favourites = [],
 			};
 
 			foreach (User matchedUser in matchedUsers)
 			{
-				task.Users.Add(
+				task.TaskMembers.Add(
 					new TaskMember
 					{
 						TaskId = task.Id,
@@ -192,7 +193,7 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("tasks")]
-		public ActionResult<List<TaskView>> GetTaskList(
+		public ActionResult<Paginated<TaskView>> GetTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
@@ -203,13 +204,11 @@ namespace backend.src.Controllers
 
 			search = $"%{search}%";
 
-			Console.WriteLine($"{page}, {pageSize}, {sortedBy}, {search}");
-
 			int skip = (page - 1) * pageSize;
 			int take = pageSize;
 
 			var tasksQuery = db
-				.Task.Include(task => task.Users)
+				.Task.Include(task => task.TaskMembers)
 				.Include(task => task.Favourites)
 				.Where(task =>
 					EF.Functions.Like(task.Name, search) || EF.Functions.Like(task.Activity, search)
@@ -252,19 +251,19 @@ namespace backend.src.Controllers
 					);
 					break;
 				case TaskSortedBy.UsersAsc:
-					tasksQuery = tasksQuery.OrderBy(task => task.Users.Count());
+					tasksQuery = tasksQuery.OrderBy(task => task.TaskMembers.Count());
 					break;
 				case TaskSortedBy.UsersDesc:
-					tasksQuery = tasksQuery.OrderByDescending(task => task.Users.Count());
+					tasksQuery = tasksQuery.OrderByDescending(task => task.TaskMembers.Count());
 					break;
 				default:
 					return BadRequest();
 			}
 
+			int totalCount = tasksQuery.Count();
+
 			tasksQuery = tasksQuery.Skip(skip).Take(take);
 			var allTasks = tasksQuery.ToList();
-
-			Console.WriteLine(allTasks[0].Users);
 
 			allTasks.ForEach(task =>
 			{
@@ -272,11 +271,19 @@ namespace backend.src.Controllers
 				taskViews.Add(task.ToTaskView(isFavourite));
 			});
 
-			return Ok(taskViews);
+			// Calculate total count of tasks
+
+
+			// Calculate total pages based on the total count and page size
+			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+
+			// Create the response object with tasks and total pages
+			var response = new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages };
+			return Ok(response);
 		}
 
 		[HttpGet("admin/tasks")]
-		public ActionResult<List<TaskView>> GetAdminTaskList(
+		public ActionResult<Paginated<TaskView>> GetAdminTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
@@ -293,10 +300,10 @@ namespace backend.src.Controllers
 			int take = pageSize;
 
 			var tasksQuery = db
-				.Task.Include(task => task.Users)
+				.Task.Include(task => task.TaskMembers)
 				.Where(task =>
 					EF.Functions.Like(task.Name, search)
-					&& task.Users.Any(user => user.UserId == session.UserId)
+					&& task.TaskMembers.Any(user => user.UserId == session.UserId)
 				);
 
 			switch (sortedBy)
@@ -331,14 +338,16 @@ namespace backend.src.Controllers
 					);
 					break;
 				case TaskSortedBy.UsersAsc:
-					tasksQuery = tasksQuery.OrderBy(task => task.Users.Count());
+					tasksQuery = tasksQuery.OrderBy(task => task.TaskMembers.Count());
 					break;
 				case TaskSortedBy.UsersDesc:
-					tasksQuery = tasksQuery.OrderByDescending(task => task.Users.Count());
+					tasksQuery = tasksQuery.OrderByDescending(task => task.TaskMembers.Count());
 					break;
 				default:
 					return BadRequest();
 			}
+
+			int totalCount = tasksQuery.Count();
 
 			tasksQuery = tasksQuery.Skip(skip).Take(take);
 			var allTasks = tasksQuery.ToList();
@@ -349,7 +358,10 @@ namespace backend.src.Controllers
 				taskViews.Add(task.ToTaskView(isFavourite));
 			});
 
-			return Ok(taskViews);
+			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+
+			var response = new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages };
+			return Ok(response);
 		}
 
 		[HttpGet("task/{id_string}")]
@@ -365,7 +377,7 @@ namespace backend.src.Controllers
 			Console.WriteLine("GetTask: " + id.ToString());
 
 			var task = db
-				.Task.Include(task => task.Users)
+				.Task.Include(task => task.TaskMembers)
 				.Where(task => task.Id == id)
 				.FirstOrDefault();
 
@@ -387,7 +399,7 @@ namespace backend.src.Controllers
 
 			List<UserView> userViews = [];
 
-			task.Users.ToList()
+			task.TaskMembers.ToList()
 				.ForEach(user =>
 				{
 					var userView = new UserView
@@ -464,6 +476,45 @@ namespace backend.src.Controllers
 			}
 
 			return Ok();
+		}
+
+		//curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"
+		[HttpGet("members-of-tasks/{taskIds}")]
+		public IActionResult GetMembersOfTasks(string taskIds)
+		{
+			List<Guid> taskIdList;
+			try
+			{
+				taskIdList = taskIds.Split(',').Select(Guid.Parse).ToList();
+			}
+			catch (FormatException)
+			{
+				Console.WriteLine("Error parsing task IDs: ");
+				return BadRequest();
+			}
+
+			if (taskIdList == null || taskIdList.Count == 0)
+			{
+				return BadRequest();
+			}
+
+			// Extract members from the tasks.
+			var members = db
+				.Task.Include(task => task.TaskMembers)
+				.Where(task => taskIdList.Contains(task.Id))
+				.SelectMany(task => task.TaskMembers)
+				.Select(tm => new UserView { Id = tm.UserId.ToString(), LiuId = tm.User.LiuId })
+				.ToList();
+
+			if (members == null || members.Count == 0)
+			{
+				return BadRequest();
+			}
+
+			// Remove potential duplicates.
+			members = members.GroupBy(m => m.Id).Select(g => g.First()).ToList();
+
+			return Ok(members);
 		}
 
 		[HttpPost("task/copyMonths")]

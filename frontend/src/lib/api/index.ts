@@ -22,6 +22,10 @@ export type UserView = {
     liuId: string;
 };;
 export type TaskStatus = "Active" | "Archived";;
+export type PaginatedOfTaskView = {
+    items: Array<TaskView>;
+    totalPages: number;
+};;
 export type TaskMonthView = {
     id: string;
     activity: string;
@@ -48,6 +52,7 @@ const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity
 const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
 const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
 const sortedBy = TaskSortedBy.optional().default("FavouriteAsc");
+const PaginatedOfTaskView: z.ZodType<PaginatedOfTaskView> = z.object({ items: z.array(TaskView), totalPages: z.number().int() });
 const sortedBy__2 = TaskSortedBy.optional().default("StartDateDesc");
 const TaskMonthRequest = z.object({ taskId: z.string().min(1), year: z.number().int(), month: z.number().int() });
 const TaskMonthMapping = z.object({ taskId: z.string().min(1), userId: z.string().min(1), month: z.number().int(), year: z.number().int() });
@@ -68,6 +73,7 @@ export const schemas = {
 	TaskMemberCreation,
 	TaskSortedBy,
 	sortedBy,
+	PaginatedOfTaskView,
 	sortedBy__2,
 	TaskMonthRequest,
 	TaskMonthMapping,
@@ -105,7 +111,7 @@ const endpoints = makeApi([
 				schema: z.string().optional().default("")
 			},
 		],
-		response: z.array(TaskView),
+		response: PaginatedOfTaskView,
 	},
 	{
 		method: "post",
@@ -307,7 +313,7 @@ const endpoints = makeApi([
 				schema: z.string().optional().default("")
 			},
 		],
-		response: z.array(TaskView),
+		response: PaginatedOfTaskView,
 	},
 	{
 		method: "get",
