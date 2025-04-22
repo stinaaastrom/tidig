@@ -4,7 +4,9 @@
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
-	import type { TaskView, TaskMonthView, TimeDataMonth } from '$lib/api/index.js';
+	import type { TaskView, TaskMonthView } from '$lib/api/index.js';
+	let { data } = $props();
+
 
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
@@ -22,16 +24,12 @@
 	let employmentRate = $state(1); // values from 0.0 to 1.0
 	
 	let times_list = data.times_list; 
-	console.log("printing list:");
-	console.log(times_list); 
 	
-	// Do not assume we have a task in the list!
 	// What happens if data.tasks is empty? Crashes?
 	let selectedTask = $state() as TaskView //(typeof data.tasks)[number];	
 	//let selectedPerson = $state(); // chosen person
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id as string)); // task ids
-	let { data } = $props();
 	let theme = $derived(data.theme.current);
 
 	//let members = $derived(selectedTask.users);
@@ -66,7 +64,7 @@
 	// Add hours per month
 	//let hoursPerMonth = [30, 32, 67, 103, 200, 150, 160, 148, 125, 167, 155, 90];
 	let hoursPerMonth: number[] = [];
-	times_list.forEach((timeObj: TimeDataMonth) =>
+	times_list.forEach((timeObj) =>
 	{
 		hoursPerMonth.push(timeObj.totalTimeHours);
 	});
