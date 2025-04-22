@@ -136,6 +136,25 @@ namespace backend.Migrations
                     b.ToTable("Time");
                 });
 
+            modelBuilder.Entity("backend.src.Models.TimeReport", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TaskId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Minutes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("UserId", "TaskId", "Date");
+
+                    b.ToTable("TimeReport");
+                });
+
             modelBuilder.Entity("backend.src.Models.User", b =>
                 {
                     b.Property<Guid>("Id")

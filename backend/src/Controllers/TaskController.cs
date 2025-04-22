@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
+	using System.ComponentModel.DataAnnotations;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
@@ -475,6 +476,45 @@ namespace backend.src.Controllers
 			}
 
 			return Ok();
+		}
+
+		//curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"
+		[HttpGet("members-of-tasks/{taskIds}")]
+		public IActionResult GetMembersOfTasks(string taskIds)
+		{
+			List<Guid> taskIdList;
+			try
+			{
+				taskIdList = taskIds.Split(',').Select(Guid.Parse).ToList();
+			}
+			catch (FormatException)
+			{
+				Console.WriteLine("Error parsing task IDs: ");
+				return BadRequest();
+			}
+
+			if (taskIdList == null || taskIdList.Count == 0)
+			{
+				return BadRequest();
+			}
+
+			// Extract members from the tasks.
+			var members = db
+				.Task.Include(task => task.TaskMembers)
+				.Where(task => taskIdList.Contains(task.Id))
+				.SelectMany(task => task.TaskMembers)
+				.Select(tm => new UserView { Id = tm.UserId.ToString(), LiuId = tm.User.LiuId })
+				.ToList();
+
+			if (members == null || members.Count == 0)
+			{
+				return BadRequest();
+			}
+
+			// Remove potential duplicates.
+			members = members.GroupBy(m => m.Id).Select(g => g.First()).ToList();
+
+			return Ok(members);
 		}
 
 		[HttpPost("task/copyMonths")]

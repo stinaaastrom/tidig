@@ -8,6 +8,16 @@ namespace backend.src.Controllers
 	[ApiController]
 	public class DebugController(TrsDbContext db) : ControllerBase
 	{
+		[HttpGet("reset")]
+		public ActionResult Reset()
+		{
+			db.Database.EnsureDeleted();
+			db.Database.EnsureCreated();
+			db.Database.Migrate();
+
+			return Ok("Database reset successfully");
+		}
+
 		[HttpGet("seed")]
 		public ActionResult Seed()
 		{
