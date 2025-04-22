@@ -549,6 +549,83 @@
         }
       }
     },
+    "/times/{year}": {
+      "get": {
+        "tags": [
+          "Time"
+        ],
+        "operationId": "Time_GetTimeDataYear",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimeDataMonth"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/times/{year}/{taskId}": {
+      "get": {
+        "tags": [
+          "Time"
+        ],
+        "operationId": "Time_GetTimeDataYearTask",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimeDataMonth"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users": {
       "get": {
         "tags": [
@@ -1132,6 +1209,43 @@
           "minutes": {
             "type": "string",
             "minLength": 1
+          }
+        }
+      },
+      "TimeDataMonth": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId",
+          "totalTimeHours",
+          "totalTimeMinutes",
+          "year",
+          "month"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "taskId": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalTimeHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalTimeMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

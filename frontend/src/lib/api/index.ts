@@ -77,16 +77,6 @@ export type TimeView = {
     minutes: string;
 };;
 
-// Specifically for statistics view
-export type TimeDataMonthView = {
-	userId: string;
-	taskId?: string | null; // ? means can be ommited
-	totalTimeHours: number;
-	totalTimeMinutes: number;
-	year: number; // Unclear if it is a number or string
-	month: number;	
-};;
-
 const LoginData = z.object({ sessionId: z.string().min(1) });
 const SessionData = z.object({ liuId: z.string().min(1), role: z.string().min(1) });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
@@ -106,17 +96,9 @@ const Task: z.ZodType<Task> = z.lazy(() => z.object({ id: z.string(), activity: 
 const TaskMonthMapping: z.ZodType<TaskMonthMapping> = z.object({ taskId: z.string().min(1), userId: z.string().min(1), month: z.number().int(), year: z.number().int(), task: Task.optional(), user: User.optional() });
 const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string().min(1) });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
+const TimeDataMonth = z.object({ userId: z.string().min(1), taskId: z.string().nullish(), totalTimeHours: z.number().int(), totalTimeMinutes: z.number().int(), year: z.number().int(), month: z.number().int() });
 const FavouriteCreation = z.object({ taskId: z.string() }).partial();
 const Role = z.union([z.literal(0), z.literal(1)]);
-
-const TimeDataMonthView: z.ZodType<TimeDataMonthView> = z.object({
-	userId: z.string(),
-	taskId: z.string().nullable(), // hotfix for TimeController which sets taskId=null when requesting time for months for ALL tasks
-	totalTimeHours: z.number(),
-	totalTimeMinutes: z.number(),
-	year: z.number(),   // assume year is a number
-	month: z.number()
-  });
 
 export const schemas = {
 	LoginData,
@@ -138,9 +120,9 @@ export const schemas = {
 	TaskMonthMapping,
 	TimeView,
 	TaskMonthView,
+	TimeDataMonth,
 	FavouriteCreation,
 	Role,
-	TimeDataMonthView,
 };
 
 const endpoints = makeApi([
@@ -277,39 +259,6 @@ const endpoints = makeApi([
 		response: TaskView,
 	},
 	{
-		method: "get",
-		path: "/times/:year/:taskId",
-		alias: "Time_GetTaskStatistics",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "year",
-				type: "Path",
-				schema: z.string()
-			},
-			{
-				name: "taskId", // Must be exact same name as in the path
-				type: "Path",
-				schema: z.string()
-			}
-		],
-		response: z.array(TimeDataMonthView),
-	},
-	
-	{
-		method: "get",
-		path: "/times/:year",
-		alias: "Time_GetStatistics",
-		requestFormat: "json",
-		parameters: [
-			{ name: "year", type: "Path", schema: z.string() }
-		],
-		response: z.array(TimeDataMonthView),
-	},
-	
-	
-	
-	{
 		method: "post",
 		path: "/task/:id/month",
 		alias: "Task_GetTaskMonth",
@@ -436,6 +385,39 @@ const endpoints = makeApi([
 			},
 		],
 		response: z.array(TaskMonthView),
+	},
+	{
+		method: "get",
+		path: "/times/:year",
+		alias: "Time_GetTimeDataYear",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "year",
+				type: "Path",
+				schema: z.string()
+			},
+		],
+		response: z.array(TimeDataMonth),
+	},
+	{
+		method: "get",
+		path: "/times/:year/:taskId",
+		alias: "Time_GetTimeDataYearTask",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "year",
+				type: "Path",
+				schema: z.string()
+			},
+			{
+				name: "taskId",
+				type: "Path",
+				schema: z.string()
+			},
+		],
+		response: z.array(TimeDataMonth),
 	},
 	{
 		method: "get",

@@ -3,7 +3,7 @@
 	import { Chart, registerables } from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
-	import type { TaskView, TimeDataMonthView } from '$lib/api/index.js';
+	import type { TaskView, TaskMonthView, TimeDataMonth } from '$lib/api/index.js';
 
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
@@ -26,10 +26,9 @@
 	let taskIds = $derived(tasks.map((task) => task.id));
 
 	// Warning: selectedTask is undefined the first time page is loaded!
-	if (selectedTask != undefined) { // captures initial value of selectedTask
-		let members = $derived(selectedTask.users);	
-	}
-	
+	//if (selectedTask != undefined) { // captures initial value of selectedTask
+	//	let members = $derived(selectedTask.users);	
+	//}	
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
 	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element
@@ -60,8 +59,8 @@
 	
 	// Add hours per month
 	//let hoursPerMonth = [30, 32, 67, 103, 200, 150, 160, 148, 125, 167, 155, 90];
-	let hoursPerMonth: int[] = [];
-	times_list.forEach((timeObj: TimeDataMonthView) =>
+	let hoursPerMonth: number[] = [];
+	times_list.forEach((timeObj: TimeDataMonth) =>
 	{
 		hoursPerMonth.push(timeObj.totalTimeHours);
 	});
@@ -374,9 +373,10 @@
 			<p class="font font-light">Personer</p>
 			<select class="select select-primary w-full justify-center" bind:value={selectedPerson}>
 				<option disabled selected>Person</option>
+				<!--
 				{#each members as person (person.id)}
 					<option value={person}>{person.liuId}</option>
-				{/each}
+				{/each} -->
 			</select>
 		</div>
 	{/if}

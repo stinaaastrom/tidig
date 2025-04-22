@@ -20,9 +20,9 @@ export const load = async ({ locals }) => {
 	try {
 		const tasks = await locals.client.Task_GetTaskList();
 
-		const times_list = await locals.client.Time_GetStatistics({
+		const times_list = await locals.client.Time_GetTimeDataYear({
 			params: {
-			  year: "2025",
+			  year: "2025"
 			}
 		  }
 		);
