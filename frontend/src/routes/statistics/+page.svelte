@@ -3,7 +3,6 @@
 	import { Chart, registerables } from 'chart.js/auto';
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
-
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	const today = new Date();
@@ -15,9 +14,8 @@
 	let selectedPerson = $state(); // chosen person
 
 	let tasks: typeof data.tasks = $state([]);
-	let taskIds = $derived(tasks.map((task) => task.id));
+	let taskIds = $derived(tasks.map((task) => task.id as string)); // task ids
 
-	console.log(data);
 	let members = $derived(selectedTask.users);
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element

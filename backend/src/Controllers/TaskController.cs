@@ -193,7 +193,7 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("tasks")]
-		public ActionResult<List<TaskView>> GetTaskList(
+		public ActionResult<Paginated<TaskView>> GetTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
@@ -203,8 +203,6 @@ namespace backend.src.Controllers
 			List<TaskView> taskViews = [];
 
 			search = $"%{search}%";
-
-			Console.WriteLine($"{page}, {pageSize}, {sortedBy}, {search}");
 
 			int skip = (page - 1) * pageSize;
 			int take = pageSize;
@@ -262,10 +260,10 @@ namespace backend.src.Controllers
 					return BadRequest();
 			}
 
+			int totalCount = tasksQuery.Count();
+
 			tasksQuery = tasksQuery.Skip(skip).Take(take);
 			var allTasks = tasksQuery.ToList();
-
-			Console.WriteLine(allTasks[0].TaskMembers);
 
 			allTasks.ForEach(task =>
 			{
@@ -273,11 +271,19 @@ namespace backend.src.Controllers
 				taskViews.Add(task.ToTaskView(isFavourite));
 			});
 
-			return Ok(taskViews);
+			// Calculate total count of tasks
+
+
+			// Calculate total pages based on the total count and page size
+			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+
+			// Create the response object with tasks and total pages
+			var response = new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages };
+			return Ok(response);
 		}
 
 		[HttpGet("admin/tasks")]
-		public ActionResult<List<TaskView>> GetAdminTaskList(
+		public ActionResult<Paginated<TaskView>> GetAdminTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
@@ -295,7 +301,10 @@ namespace backend.src.Controllers
 
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
-				.Where(task => EF.Functions.Like(task.Name, search));
+				.Where(task =>
+					EF.Functions.Like(task.Name, search)
+					&& task.TaskMembers.Any(user => user.UserId == session.UserId)
+				);
 
 			switch (sortedBy)
 			{
@@ -338,6 +347,8 @@ namespace backend.src.Controllers
 					return BadRequest();
 			}
 
+			int totalCount = tasksQuery.Count();
+
 			tasksQuery = tasksQuery.Skip(skip).Take(take);
 			var allTasks = tasksQuery.ToList();
 
@@ -347,7 +358,10 @@ namespace backend.src.Controllers
 				taskViews.Add(task.ToTaskView(isFavourite));
 			});
 
-			return Ok(taskViews);
+			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+
+			var response = new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages };
+			return Ok(response);
 		}
 
 		[HttpGet("task/{id_string}")]
@@ -383,8 +397,6 @@ namespace backend.src.Controllers
 				status = TaskStatus.Active;
 			}
 
-			Console.WriteLine("TaskMembers: " + task.TaskMembers.ToString());
-
 			List<UserView> userViews = [];
 
 			task.TaskMembers.ToList()
@@ -416,8 +428,8 @@ namespace backend.src.Controllers
 			return Ok(task.ToTaskView(isFavourite: false));
 		}
 
-		[HttpPost("task/{id}/month")]
-		public IActionResult GetTaskMonth(string id, [FromBody] TaskMonthMapping taskMonthMapping)
+		[HttpPost("task/month")]
+		public IActionResult AddTaskMonth([FromBody] TaskMonthRequest taskMonthRequest)
 		{
 			var userId = session.UserId;
 			try
@@ -425,35 +437,35 @@ namespace backend.src.Controllers
 				db.TaskMonthMappings.Add(
 					new TaskMonthMapping
 					{
-						TaskId = id,
-						Year = taskMonthMapping.Year,
-						Month = taskMonthMapping.Month,
-						UserId = userId.ToString(),
+						TaskId = Guid.Parse(taskMonthRequest.TaskId),
+						Year = taskMonthRequest.Year,
+						Month = taskMonthRequest.Month,
+						UserId = userId,
 					}
 				);
 				db.SaveChanges();
+
+				Console.WriteLine("TaskMonthMapping added");
 				return Ok();
 			}
 			catch (DbUpdateException)
 			{
+				Console.WriteLine("TaskMonthMapping already exists");
 				return Ok();
 			}
 		}
 
-		[HttpDelete("task/{id}/month")]
-		public IActionResult DeleteTaskMonth(
-			string id,
-			[FromBody] TaskMonthMapping taskMonthMapping
-		)
+		[HttpDelete("task/month")]
+		public IActionResult DeleteTaskMonth([FromBody] TaskMonthMapping taskMonthMapping)
 		{
 			var userId = session.UserId;
 
 			var taskMonthMappingToDelete = db
 				.TaskMonthMappings.Where(t =>
-					t.TaskId == id
+					t.TaskId == taskMonthMapping.TaskId
 					&& t.Year == taskMonthMapping.Year
 					&& t.Month == taskMonthMapping.Month
-					&& t.UserId == userId.ToString()
+					&& t.UserId == userId
 				)
 				.FirstOrDefault();
 
@@ -503,6 +515,52 @@ namespace backend.src.Controllers
 			members = members.GroupBy(m => m.Id).Select(g => g.First()).ToList();
 
 			return Ok(members);
+		}
+
+		[HttpPost("task/copyMonths")]
+		public IActionResult CopyTaskMonths([FromBody] CopyMonthRequest CopyMonthRequest)
+		{
+			var userId = session.UserId;
+
+			// find the latest task month and year a user has
+			var latestTaskMonthMapping = db
+				.TaskMonthMappings.Where(t => t.UserId == userId)
+				.OrderByDescending(t => t.Year)
+				.ThenByDescending(t => t.Month)
+				.FirstOrDefault();
+			if (latestTaskMonthMapping == null)
+			{
+				return NotFound("No task month mapping found");
+			}
+
+			// 	find all task month mappings for the latest month and year
+			var taskMonthMappingsToCopy = db
+				.TaskMonthMappings.Where(t =>
+					t.UserId == userId
+					&& t.Year == latestTaskMonthMapping.Year
+					&& t.Month == latestTaskMonthMapping.Month
+				)
+				.ToList();
+			if (taskMonthMappingsToCopy == null)
+			{
+				return NotFound("No task month mapping found");
+			}
+
+			// copy the task month mappings to the new month and year
+			foreach (var taskMonthMapping in taskMonthMappingsToCopy)
+			{
+				db.TaskMonthMappings.Add(
+					new TaskMonthMapping
+					{
+						TaskId = taskMonthMapping.TaskId,
+						Year = CopyMonthRequest.Year,
+						Month = CopyMonthRequest.Month,
+						UserId = userId,
+					}
+				);
+			}
+			db.SaveChanges();
+			return Ok();
 		}
 	}
 }

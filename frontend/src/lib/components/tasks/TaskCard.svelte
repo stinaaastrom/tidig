@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { TaskView } from '$lib/api';
-	import MemberGroup from './MemberGroup.svelte';
+	import MemberGroup from '../users/MemberGroup.svelte';
 
 	interface Props {
 		task: TaskView;

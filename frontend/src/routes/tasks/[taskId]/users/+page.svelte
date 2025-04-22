@@ -3,7 +3,8 @@
 	import SearchBox from '../SearchBox.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
-	import { getColor, getEmail, getInitials } from '$lib/components/tasks/placeholderUser';
+	import { getEmail } from '$lib/components/tasks/placeholderUser';
+	import UserIcon from '$lib/components/users/UserIcon.svelte';
 
 	let { data } = $props();
 
@@ -40,11 +41,7 @@
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
 	{#each data.users as user (user.id)}
 		<li class="list-row items-center">
-			<div class="avatar avatar-placeholder">
-				<div class="{getColor(user)} size-10 rounded-full">
-					<span class="text-lg">{getInitials(user)}</span>
-				</div>
-			</div>
+			<UserIcon liuId={user.liuId} iconSize="w-8 h-8" textSize="text-sm" />
 			<div class="list-col-grow">
 				<div>{user.liuId}</div>
 				<div class="text-xs font-semibold opacity-60">{getEmail(user)}</div>

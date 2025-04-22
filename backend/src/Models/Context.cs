@@ -112,7 +112,9 @@ namespace backend.src.Models
 
 		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
 		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
-		public ICollection<Time> Times { get; set; } = new List<Time>();
+		public ICollection<Time> Times { get; set; } = [];
+
+		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
 	}
 
 	public class TimeReport
