@@ -6,6 +6,15 @@
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
+	type Holiday = {
+		date: string;
+		start: Date;
+		end: Date;
+		name: string;
+		type: string;
+		[extra: string]: any; // fånga upp ev. andra fält
+	};
+
 	const today = new Date();
 	const MONTHS_IN_YEAR: number = 12;
 	let year = $state(today.getFullYear());
@@ -53,8 +62,13 @@
 	}
 
 	let hd = new Holidays('SE');
-	let holidays = $derived(hd.getHolidays(year));
-	let redDays = $derived(holidays.filter((day) => day.type === 'public')); // get red days for a specific year
+	let redDays: Holiday[] = $state([]); // get red days for a specific year
+
+	$effect(() => {
+		let holidays = hd.getHolidays(year);
+		redDays = holidays.filter((day) => day.type === 'public'); // get red days for a specific year
+	});
+
 	let expectedWork: number = $state(0); // total expected work for a year
 	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
 
@@ -444,6 +458,7 @@
 	<h1 class="text-4xl font-bold">Min statistik</h1>
 	<div class="relative z-31 flex items-center gap-4">
 		<!-- Personer -->
+		<!-- Not implemented with backend yet
 		{#if isAdmin}
 			<div class="flex flex-col gap-1">
 				<p class="font font-light">Personer</p>
@@ -454,7 +469,7 @@
 					{/each}
 				</select>
 			</div>
-		{/if}
+		{/if}-->
 		<!-- Uppgifter -->
 		<div class="flex flex-col gap-1">
 			<p class="font font-light">Uppgifter</p>

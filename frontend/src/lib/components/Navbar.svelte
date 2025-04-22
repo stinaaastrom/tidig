@@ -13,7 +13,7 @@
 
 	let { theme, session }: Props = $props();
 
-	let liuId = session?.liuId;
+	let liuId = session.liuId;
 
 	let open = $state(false);
 
