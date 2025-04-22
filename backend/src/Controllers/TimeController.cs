@@ -45,8 +45,8 @@ namespace backend.src.Controllers
 				.Task.Where(task =>
 					task.TaskMembers.Any(user => user.User.Id == userId)
 					&& db.TaskMonthMappings.Any(map =>
-						map.TaskId == task.Id.ToString()
-						&& map.UserId == userId.ToString()
+						map.TaskId == task.Id
+						&& map.UserId == userId
 						&& map.Month == firstDayOfMonth.Month
 						&& map.Year == firstDayOfMonth.Year
 					)

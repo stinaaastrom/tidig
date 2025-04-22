@@ -3,12 +3,17 @@
 	import { page } from '$app/state';
 	import { onNavigate } from '$app/navigation';
 	import type { ThemeController } from '$lib/state.svelte';
+	import UserIcon from './users/UserIcon.svelte';
+	import type { SessionData } from '$lib/api';
 
 	type Props = {
 		theme: ThemeController;
+		session: SessionData;
 	};
 
-	let { theme }: Props = $props();
+	let { theme, session }: Props = $props();
+
+	let liuId = session.liuId;
 
 	let open = $state(false);
 
@@ -78,15 +83,15 @@
 			role="button"
 			tabindex="0"
 		>
-			<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
-			<span class="hidden flex-col sm:flex"> jakto054 </span>
+			<UserIcon {liuId} iconSize="w-8 h-8" textSize="text-md" />
+			<span class="hidden flex-col sm:flex"> {liuId} </span>
 		</div>
 		<div
 			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content top-11 z-1 flex w-56 flex-col justify-start gap-4 p-4 font-light shadow-sm"
 			tabindex="-1"
 		>
 			<div class="flex items-center gap-4">
-				<img class="h-8 w-8" alt="Profilbild" src="/profile.png" />
+				<UserIcon {liuId} iconSize="w-8 h-8" textSize="text-md" />
 				<div>
 					<h2 class="font-bold">Jakob Tormalm</h2>
 					<h3>jakto054@liu.se</h3>
@@ -118,7 +123,9 @@
 					bind:group={theme.selectedTheme}
 				/>
 			</div>
-			<a href="/settings" class="btn btn-ghost justify-start font-light">Inställningar</a>
+			<a href={`/profile?user=${liuId}`} class="btn btn-ghost justify-start font-light">Profil</a>
+
+			<a href="/settings" class="btn btn-ghost justify-start font-light"> Inställningar </a>
 			<button class="btn btn-ghost justify-start font-light">Logga ut</button>
 		</div>
 	</div>
