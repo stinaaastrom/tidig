@@ -5,7 +5,6 @@
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
-	console.log('start');
 
 	const today = new Date();
 	const MONTHS_IN_YEAR: number = 12;
@@ -16,6 +15,7 @@
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id as string)); // task ids
 	let { data } = $props();
+	let theme = $derived(data.theme.current);
 
 	let members = $derived(selectedTask.users);
 
@@ -27,7 +27,7 @@
 
 	let linePosX = $state(0); //expected work line x-coordinate
 	let linePosY = $state(0); //expected work line y-coordinate
-	let isAdmin = $state(false);
+	let isAdmin = $state(false); // if admin show users as well
 
 	let showLine = $derived(selectedTask == null);
 
@@ -70,7 +70,6 @@
 	$effect(() => {
 		// calculates the difference between expected working time and registered hours for a month
 		let overTimeTemp = []; // Flex time for each month
-		console.log('effect');
 		let expectedTimeTemp = 0; // total expected work time for a year
 		for (let i = 0; i < MONTHS_IN_YEAR; i++) {
 			let currentDate = new Date(year, i, 1); // 1 day of month
@@ -123,6 +122,7 @@
 			// canvas can only hold one chart at a time
 			verticalChart.destroy();
 		}
+		theme; // update the chart when the theme changes
 		verticalChart = new Chart(canvasVertical, {
 			type: 'bar',
 			data: {
@@ -289,6 +289,7 @@
 			// canvas can only hold one chart at a time
 			horizontalChart.destroy();
 		}
+		theme; // update the chart when the theme changes
 		horizontalChart = new Chart(canvasHorizontal, {
 			type: 'bar',
 			data: {
@@ -463,12 +464,12 @@
 		<div class="flex flex-col gap-1">
 			<p class="font font-light">Sysselsättningsgrad</p>
 			<select class="select select-primary w-full justify-center" bind:value={employmentRate}>
-				<option value="1" selected>100%</option>
-				<option value="0.9">90%</option>
-				<option value="0.8">80%</option>
-				<option value="0.75">75%</option>
-				<option value="0.5">50%</option>
-				<option value="0.25">25%</option>
+				<option value={1} selected>100%</option>
+				<option value={0.9}>90%</option>
+				<option value={0.8}>80%</option>
+				<option value={0.75}>75%</option>
+				<option value={0.5}>50%</option>
+				<option value={0.25}>25%</option>
 			</select>
 		</div>
 	</div>
@@ -516,98 +517,105 @@
 				<p>{totalHoursWorked}</p>
 			</div>
 			<div class="flex justify-between">
-				<h2 class="font font-bold">Flextid:</h2>
+				<h2 class="font font-bold">Difftid:</h2>
 				<p>{diffTimeMonths.reduce((sum, current) => sum + current, 0).toFixed(1)}</p>
 			</div>
 		</div>
 	</div>
+	{#if selectedTask === null}
+		<!-- if all tasks are selected -->
+		<div class="border-t pt-10 align-middle text-xl font-bold">
+			<h2>Accumulerad diff-, över- och mertid</h2>
+		</div>
 
-	<div class="border-t pt-10 align-middle text-xl font-bold">
-		<h2>Accumulerad diff-, över- och mertid</h2>
-	</div>
-
-	<!--Table for showing summary of data for desktop-->
-	<div class=" rounded-box border-base-content bg-base-600 hidden overflow-hidden border sm:block">
-		<table class="table-pin-cols table-pin-rows table">
-			<thead class="bg-primary/50">
-				<tr class="z-20">
-					<th class="bg-primary/50 text-base-content z-10 rounded-tl-lg border-b"></th>
-					{#each months as month (month)}
-						<th class="bg-primary/50 text-base-content border-b">{month.substring(0, 3)}</th>
-					{/each}
-					<th class="bg-primary/50 text-base-content rounded-tr-lg border-b">Totalt</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr class="h-12">
-					<th class="bg-primary/50 z-10 border-b font-normal">Difftid</th>
-					{#each diffTimeMonths as time, i (i)}
-						<td class="border-b text-center">{time}</td>
-					{/each}
-					<td class="bg-primary/10 border-b text-center"
-						>{diffTimeMonths.reduce((sum, current) => sum + current, 0)}</td
-					>
-				</tr>
-				{#if employmentRate === 1}
-					<tr class="h-12">
-						<th class="bg-primary/50 z-10 rounded-bl-lg font-normal">Övertid</th>
-						{#each extraTimeMonths as time, i (i)}
-							<td class="text-center">{time}</td>
+		<!--Table for showing summary of data for desktop-->
+		<div
+			class=" rounded-box border-base-content bg-base-600 hidden overflow-hidden border sm:block"
+		>
+			<table class="table-pin-cols table-pin-rows table">
+				<thead class="bg-primary/50">
+					<tr class="z-20">
+						<th class="bg-primary/50 text-base-content z-10 rounded-tl-lg border-b"></th>
+						{#each months as month (month)}
+							<th class="bg-primary/50 text-base-content border-b">{month.substring(0, 3)}</th>
 						{/each}
-						<td class="bg-primary/10 text-center"
-							>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
-						>
+						<th class="bg-primary/50 text-base-content rounded-tr-lg border-b">Totalt</th>
 					</tr>
-				{:else}
+				</thead>
+				<tbody>
 					<tr class="h-12">
-						<th class="bg-primary/50 z-10 font-normal">Mertid</th>
+						<th class="bg-primary/50 z-10 border-b font-normal">Difftid</th>
 						{#each diffTimeMonths as time, i (i)}
-							<td class="text-center">{time}</td>
+							<td class="border-b text-center">{time}</td>
 						{/each}
-						<td class="bg-primary/10 rounded-bl-lg text-center"
+						<td class="bg-primary/10 border-b text-center"
+							>{diffTimeMonths.reduce((sum, current) => sum + current, 0)}</td
+						>
+					</tr>
+					{#if employmentRate === 1}
+						<tr class="h-12">
+							<th class="bg-primary/50 z-10 rounded-bl-lg font-normal">Övertid</th>
+							{#each extraTimeMonths as time, i (i)}
+								<td class="text-center">{time}</td>
+							{/each}
+							<td class="bg-primary/10 text-center"
+								>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
+							>
+						</tr>
+					{:else}
+						<tr class="h-12">
+							<th class="bg-primary/50 z-10 font-normal">Mertid</th>
+							{#each diffTimeMonths as time, i (i)}
+								<td class="text-center">{time}</td>
+							{/each}
+							<td class="bg-primary/10 rounded-bl-lg text-center"
+								>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
+							>
+						</tr>
+					{/if}
+				</tbody>
+			</table>
+		</div>
+
+		<!--Table for showing summary of data for mobile-->
+		<div
+			class="rounded-box border-base-content bg-base-600 h-[75vh] overflow-x-auto border sm:hidden"
+		>
+			<table class="table-pin-cols table-pin-rows table">
+				<thead>
+					<tr class="z-20">
+						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tl-lg border-b"></th>
+						<th class="bg-primary/50 text-base-content overflow-hidden border-b">Difftid</th>
+						{#if employmentRate === 1}
+							<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b"
+								>Övertid</th
+							>
+						{:else}
+							<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b"
+								>Mertid</th
+							>
+						{/if}
+					</tr>
+				</thead>
+				<tbody>
+					{#each months as month, i (month)}
+						<tr class="h-12">
+							<th>{month}</th>
+							<td>{diffTimeMonths[i]}</td>
+							<td>{extraTimeMonths[i]}</td>
+						</tr>
+					{/each}
+					<tr class="h-12">
+						<th class="bg-primary/10">Totalt</th>
+						<td class="bg-primary/10"
+							>{diffTimeMonths.reduce((sum, current) => sum + current, 0)}</td
+						>
+						<td class="bg-primary/10"
 							>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
 						>
 					</tr>
-				{/if}
-			</tbody>
-		</table>
-	</div>
-
-	<!--Table for showing summary of data for mobile-->
-	<div
-		class="rounded-box border-base-content bg-base-600 h-[75vh] overflow-x-auto border sm:hidden"
-	>
-		<table class="table-pin-cols table-pin-rows table">
-			<thead>
-				<tr class="z-20">
-					<th class="bg-primary/50 text-base-content overflow-hidden rounded-tl-lg border-b"></th>
-					<th class="bg-primary/50 text-base-content overflow-hidden border-b">Difftid</th>
-					{#if employmentRate === 1}
-						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b"
-							>Övertid</th
-						>
-					{:else}
-						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b"
-							>Mertid</th
-						>
-					{/if}
-				</tr>
-			</thead>
-			<tbody>
-				{#each months as month, i (month)}
-					<tr class="h-12">
-						<th>{month}</th>
-						<td>{diffTimeMonths[i]}</td>
-						<td>{extraTimeMonths[i]}</td>
-					</tr>
-				{/each}
-				<tr class="h-12">
-					<th class="bg-primary/10">Totalt</th>
-					<td class="bg-primary/10">{diffTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
-					<td class="bg-primary/10">{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
-					>
-				</tr>
-			</tbody>
-		</table>
-	</div>
+				</tbody>
+			</table>
+		</div>
+	{/if}
 </div>
