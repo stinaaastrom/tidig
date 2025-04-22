@@ -12,7 +12,6 @@
 		end: Date;
 		name: string;
 		type: string;
-		[extra: string]: any; // fånga upp ev. andra fält
 	};
 
 	const today = new Date();
@@ -20,13 +19,13 @@
 	let year = $state(today.getFullYear());
 	let employmentRate = $state(1); // values from 0.0 to 1.0
 	let selectedTask = $state() as (typeof data.tasks)[number];
-	let selectedPerson = $state(); // chosen person
+	//let selectedPerson = $state(); // chosen person
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id as string)); // task ids
 	let { data } = $props();
 	let theme = $derived(data.theme.current);
 
-	let members = $derived(selectedTask.users);
+	//let members = $derived(selectedTask.users);
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
 	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element
@@ -36,7 +35,7 @@
 
 	let linePosX = $state(0); //expected work line x-coordinate
 	let linePosY = $state(0); //expected work line y-coordinate
-	let isAdmin = $state(false); // if admin show users as well
+	//let isAdmin = $state(false); // if admin show users as well
 
 	let showLine = $derived(selectedTask == null);
 
