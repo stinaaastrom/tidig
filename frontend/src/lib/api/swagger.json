@@ -36,7 +36,7 @@
         "tags": [
           "Auth"
         ],
-        "operationId": "Auth_Auth",
+        "operationId": "Auth_CreateSession",
         "parameters": [
           {
             "name": "code",

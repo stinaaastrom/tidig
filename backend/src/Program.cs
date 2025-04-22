@@ -81,16 +81,17 @@ app.Use(
 			return;
 		}
 
-		var isGuid = Guid.TryParse(context.Request.Cookies["session_id"], out Guid sessionToken);
-		var isLogin = context.Request.Path.StartsWithSegments("/login");
-		var isSeed = context.Request.Path.StartsWithSegments("/seed");
-
-		if (isLogin || isSeed)
+		string[] publicPaths = ["/login", "/seed", "/sso-uri", "/auth"];
+		foreach (var path in publicPaths)
 		{
-			await next(context);
-			return;
+			if (context.Request.Path.StartsWithSegments(path))
+			{
+				await next(context);
+				return;
+			}
 		}
 
+		var isGuid = Guid.TryParse(context.Request.Cookies["session_id"], out Guid sessionToken);
 		if (!isGuid)
 		{
 			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;

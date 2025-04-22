@@ -106,7 +106,7 @@ const endpoints = makeApi([
 	{
 		method: "get",
 		path: "/auth",
-		alias: "Auth_Auth",
+		alias: "Auth_CreateSession",
 		requestFormat: "json",
 		parameters: [
 			{

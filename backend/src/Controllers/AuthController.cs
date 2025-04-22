@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Graph;
 
 namespace backend.src.Controllers
 {
@@ -9,21 +10,6 @@ namespace backend.src.Controllers
 	using Microsoft.Identity.Client;
 	using Microsoft.OpenApi.Extensions;
 	using Models;
-
-	public class LoginData
-	{
-		[Required]
-		public required Guid SessionId { get; set; }
-	}
-
-	public class SessionData
-	{
-		[Required]
-		public required string LiuId { get; set; }
-
-		[Required]
-		public required string Role { get; set; }
-	}
 
 	[ApiController]
 	public class AuthController(
@@ -43,19 +29,48 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("auth")]
-		public async Task<ActionResult> Auth([FromQuery] string code)
+		public async Task<ActionResult> CreateSession([Required] [FromQuery] string code)
 		{
 			var res = await clientApp
 				.app.AcquireTokenByAuthorizationCode(clientApp.scopes, code)
 				.ExecuteAsync();
 
-			var accessToken = res.AccessToken;
+			var groupClaims = res.ClaimsPrincipal.FindAll("groups");
+			foreach (var groupClaim in groupClaims)
+			{
+				string groupId = groupClaim.Value;
+				Console.WriteLine($"User is a member of group: {groupId}");
+			}
+
+			var claim = res.ClaimsPrincipal.Claims.Where(c => c.Type == "name").First();
+
+			// Hämta/Skapa användare
+			// - Lägg till fält AccountId
+			// Skapa session i db
+			// - Hacka in liuid från innan @ i mejl
+			// Skicka session till frontend
+
+			// Guid userId = await db
+			// 	.User.Where(user => user.LiuId == liuid)
+			// 	.Select(user => user.Id)
+			// 	.FirstOrDefaultAsync();
+
+			// if (userId == Guid.Empty)
+			// {
+			// 	var newUser = new User { LiuId = liuid };
+			// 	await db.User.AddAsync(newUser);
+			// 	await db.SaveChangesAsync();
+			// 	userId = newUser.Id;
+			// }
+
+			// var session = await db.Session.AddAsync(new Session { UserId = userId, Role = role });
+			// await db.SaveChangesAsync();
 
 			return Ok();
 		}
 
 		[HttpGet("login")]
-		public async Task<ActionResult<LoginData>> Login(
+		public async Task<ActionResult<AuthResponse>> Login(
 			[Required] [FromQuery] string liuid,
 			[FromQuery] Role role
 		)
@@ -76,7 +91,7 @@ namespace backend.src.Controllers
 			var session = await db.Session.AddAsync(new Session { UserId = userId, Role = role });
 			await db.SaveChangesAsync();
 
-			return Ok(new LoginData { SessionId = session.Entity.Id });
+			return Ok(new AuthResponse { SessionId = session.Entity.Id });
 		}
 
 		[HttpGet("session")]
