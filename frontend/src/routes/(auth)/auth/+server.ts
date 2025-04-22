@@ -4,6 +4,8 @@ export const GET = async ({ url, cookies, locals }) => {
 	const liuid: string = url.searchParams.get('liuid') ?? '';
 	const roleParam: string = url.searchParams.get('role') ?? '';
 
+	console.log(url);
+
 	if (liuid == null) redirect(302, '/login');
 
 	try {

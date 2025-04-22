@@ -29,39 +29,28 @@ namespace backend.src.Controllers
 	public class AuthController(
 		TrsDbContext db,
 		SessionContext session,
-		ConfigService configService
+		ClientApplicationService clientApp
 	) : ControllerBase
 	{
-		[HttpGet("sso")]
-		public async Task<ActionResult> SSO()
+		[HttpGet("sso-uri")]
+		public async Task<ActionResult> GetSSOUri()
 		{
-			try
-			{
-				var cert = X509CertificateLoader.LoadPkcs12FromFile(
-					configService.GetCertificatePath(),
-					""
-				);
+			var res = await clientApp
+				.app.GetAuthorizationRequestUrl(clientApp.scopes)
+				.ExecuteAsync();
+			Console.WriteLine(res.AbsoluteUri);
 
-				var app = ConfidentialClientApplicationBuilder
-					.Create(configService.GetClientId())
-					.WithRedirectUri(configService.GetRedirectUri())
-					.WithAuthority(
-						$"https://login.microsoftonline.com/{configService.GetTenantId()}"
-					)
-					.WithCertificate(cert)
-					.Build();
+			return Ok();
+		}
 
-				var scopes = new List<string> { "https://graph.microsoft.com/.default" };
+		[HttpGet("auth")]
+		public async Task<ActionResult> Auth([FromQuery] string code)
+		{
+			var res = await clientApp
+				.app.AcquireTokenByAuthorizationCode(clientApp.scopes, code)
+				.ExecuteAsync();
 
-				var res = await app.GetAuthorizationRequestUrl(scopes).ExecuteAsync();
-				Console.WriteLine(res.AbsoluteUri);
-			}
-			catch (Exception ex)
-			{
-				Console.WriteLine($"Failed to load certificate: {ex.Message}");
-				return BadRequest();
-			}
-			await db.User.FirstAsync();
+			var accessToken = res.AccessToken;
 
 			return Ok();
 		}
