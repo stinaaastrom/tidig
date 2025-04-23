@@ -4,4 +4,4 @@ data
 !data/.gitkeep
 **/*.db
 keys/*
-env.sh
+.env

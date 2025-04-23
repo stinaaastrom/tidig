@@ -203,6 +203,7 @@ namespace backend.src.Models
 		public required int Year { get; set; }
 
 		// Navigation properties
+		// FIXME: ADD VIRTUAL
 		public Task Task { get; set; } = null!;
 		public User User { get; set; } = null!;
 	}

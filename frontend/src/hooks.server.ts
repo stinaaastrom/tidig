@@ -35,6 +35,7 @@ const security: Handle = async ({ event, resolve }) => {
 
 	try {
 		const session = await event.locals.client.Auth_GetSession();
+		// TODO: Add all session data to locals
 		console.log(session);
 	} catch {
 		console.error('Error fetching, redirecting to login');

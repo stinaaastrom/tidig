@@ -51,48 +51,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/login": {
-      "get": {
-        "tags": [
-          "Auth"
-        ],
-        "operationId": "Auth_Login",
-        "parameters": [
-          {
-            "name": "liuid",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          },
-          {
-            "name": "role",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Role"
-            },
-            "x-position": 2
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LoginData"
+                  "$ref": "#/components/schemas/AuthResponse"
                 }
               }
             }
@@ -594,7 +555,7 @@
           }
         }
       },
-      "LoginData": {
+      "AuthResponse": {
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -607,18 +568,6 @@
             "minLength": 1
           }
         }
-      },
-      "Role": {
-        "type": "integer",
-        "description": "",
-        "x-enumNames": [
-          "User",
-          "Admin"
-        ],
-        "enum": [
-          0,
-          1
-        ]
       },
       "SessionData": {
         "type": "object",
@@ -885,6 +834,9 @@
           "id": {
             "type": "string",
             "format": "guid"
+          },
+          "accountId": {
+            "type": "string"
           },
           "liuId": {
             "type": "string"

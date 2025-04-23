@@ -5,12 +5,12 @@ export const GET = async ({ url, cookies, locals }) => {
 	if (!code) redirect(302, '/login');
 
 	try {
-		await locals.client.Auth_CreateSession({
+		const { sessionId } = await locals.client.Auth_CreateSession({
 			queries: {
 				code
 			}
 		});
-		cookies.set('session_id', '', { path: '/' });
+		cookies.set('session_id', sessionId, { path: '/' });
 	} catch (err) {
 		console.error(err);
 	}

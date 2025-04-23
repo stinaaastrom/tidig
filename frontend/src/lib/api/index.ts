@@ -35,6 +35,7 @@ export type Task = Partial<{
 }>;;
 export type User = Partial<{
     id: string;
+    accountId: string;
     liuId: string;
     task: Array<Task>;
     times: Array<Time>;
@@ -63,7 +64,7 @@ export type TimeView = {
 };;
 
 const AuthRequest = z.object({ loginUri: z.string().min(1) });
-const LoginData = z.object({ sessionId: z.string().min(1) });
+const AuthResponse = z.object({ sessionId: z.string().min(1) });
 const SessionData = z.object({ liuId: z.string().min(1), role: z.string().min(1) });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
 const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
@@ -74,16 +75,15 @@ const TaskMember = z.object({ taskId: z.string().min(1), liuId: z.string().min(1
 const TaskSortedBy = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6), z.literal(7)]);
 const sortedBy = TaskSortedBy.optional().default(4);
 const Time: z.ZodType<Time> = z.lazy(() => z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.number().int(), user: User.optional(), task: Task.optional() }));
-const User: z.ZodType<User> = z.lazy(() => z.object({ id: z.string(), liuId: z.string(), task: z.array(Task), times: z.array(Time) }).partial());
+const User: z.ZodType<User> = z.lazy(() => z.object({ id: z.string(), accountId: z.string(), liuId: z.string(), task: z.array(Task), times: z.array(Time) }).partial());
 const Task: z.ZodType<Task> = z.lazy(() => z.object({ id: z.string(), activity: z.string(), name: z.string(), startDate: z.string().datetime({ offset: true }), endDate: z.string().datetime({ offset: true }).nullable(), users: z.array(User), times: z.array(Time) }).partial());
 const TaskMonthMapping: z.ZodType<TaskMonthMapping> = z.object({ taskId: z.string().min(1), userId: z.string().min(1), month: z.number().int(), year: z.number().int(), task: Task.optional(), user: User.optional() });
 const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string().min(1) });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
-const Role = z.union([z.literal(0), z.literal(1)]);
 
 export const schemas = {
 	AuthRequest,
-	LoginData,
+	AuthResponse,
 	SessionData,
 	TaskEdit,
 	TaskCreation,
@@ -99,7 +99,6 @@ export const schemas = {
 	TaskMonthMapping,
 	TimeView,
 	TaskMonthView,
-	Role,
 };
 
 const endpoints = makeApi([
@@ -113,25 +112,6 @@ const endpoints = makeApi([
 				name: "code",
 				type: "Query",
 				schema: z.string().optional()
-			},
-		],
-		response: z.void(),
-	},
-	{
-		method: "get",
-		path: "/login",
-		alias: "Auth_Login",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "liuid",
-				type: "Query",
-				schema: z.string().optional()
-			},
-			{
-				name: "role",
-				type: "Query",
-				schema: z.union([z.literal(0), z.literal(1)]).optional()
 			},
 		],
 		response: z.object({ sessionId: z.string().min(1) }),

@@ -29,70 +29,94 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("auth")]
-		public async Task<ActionResult> CreateSession([Required] [FromQuery] string code)
+		public async Task<ActionResult<AuthResponse>> CreateSession(
+			[Required] [FromQuery] string code
+		)
 		{
 			var res = await clientApp
 				.app.AcquireTokenByAuthorizationCode(clientApp.scopes, code)
 				.ExecuteAsync();
 
-			var groupClaims = res.ClaimsPrincipal.FindAll("groups");
-			foreach (var groupClaim in groupClaims)
+			foreach (var claim in res.ClaimsPrincipal.Claims)
 			{
-				string groupId = groupClaim.Value;
-				Console.WriteLine($"User is a member of group: {groupId}");
+				Console.WriteLine($"{claim}");
 			}
 
-			var claim = res.ClaimsPrincipal.Claims.Where(c => c.Type == "name").First();
+			bool isAdmin = res.ClaimsPrincipal.Claims.Any(c =>
+				c.Type == "roles" && c.Value == "trsAdmin"
+			);
+			bool isUser = res.ClaimsPrincipal.Claims.Any(c =>
+				c.Type == "roles" && c.Value == "trsAdmin"
+			);
 
-			// Hämta/Skapa användare
-			// - Lägg till fält AccountId
-			// Skapa session i db
-			// - Hacka in liuid från innan @ i mejl
-			// Skicka session till frontend
+			Role role;
 
-			// Guid userId = await db
-			// 	.User.Where(user => user.LiuId == liuid)
-			// 	.Select(user => user.Id)
-			// 	.FirstOrDefaultAsync();
+			if (isAdmin)
+				role = Role.Admin;
+			else if (isUser)
+				role = Role.User;
+			else
+				return Unauthorized();
 
-			// if (userId == Guid.Empty)
-			// {
-			// 	var newUser = new User { LiuId = liuid };
-			// 	await db.User.AddAsync(newUser);
-			// 	await db.SaveChangesAsync();
-			// 	userId = newUser.Id;
-			// }
+			// var name = res.ClaimsPrincipal.Claims.FirstOrDefault(c => c.Type == "name");
 
-			// var session = await db.Session.AddAsync(new Session { UserId = userId, Role = role });
-			// await db.SaveChangesAsync();
+			var accountId = res.Account.HomeAccountId.Identifier;
+			Console.WriteLine(res.Account.HomeAccountId);
+			Console.WriteLine(res.Account.HomeAccountId.Identifier);
 
-			return Ok();
-		}
-
-		[HttpGet("login")]
-		public async Task<ActionResult<AuthResponse>> Login(
-			[Required] [FromQuery] string liuid,
-			[FromQuery] Role role
-		)
-		{
 			Guid userId = await db
-				.User.Where(user => user.LiuId == liuid)
+				.User.Where(user => user.AccountId == accountId)
 				.Select(user => user.Id)
 				.FirstOrDefaultAsync();
 
 			if (userId == Guid.Empty)
 			{
-				var newUser = new User { LiuId = liuid };
+				var newUser = new User
+				{
+					LiuId = res.Account.Username.Split('@')[0],
+					AccountId = accountId,
+				};
 				await db.User.AddAsync(newUser);
 				await db.SaveChangesAsync();
 				userId = newUser.Id;
 			}
 
-			var session = await db.Session.AddAsync(new Session { UserId = userId, Role = role });
+			var session = new Session
+			{
+				UserId = userId,
+				Role = role,
+				ExpiresOn = res.ExpiresOn,
+			};
+			await db.Session.AddAsync(session);
 			await db.SaveChangesAsync();
 
-			return Ok(new AuthResponse { SessionId = session.Entity.Id });
+			return Ok(new AuthResponse { SessionId = session.Id });
 		}
+
+		// [HttpGet("login")]
+		// public async Task<ActionResult<AuthResponse>> Login(
+		// 	[Required] [FromQuery] string liuid,
+		// 	[FromQuery] Role role
+		// )
+		// {
+		// 	Guid userId = await db
+		// 		.User.Where(user => user.LiuId == liuid)
+		// 		.Select(user => user.Id)
+		// 		.FirstOrDefaultAsync();
+
+		// 	if (userId == Guid.Empty)
+		// 	{
+		// 		var newUser = new User { LiuId = liuid };
+		// 		await db.User.AddAsync(newUser);
+		// 		await db.SaveChangesAsync();
+		// 		userId = newUser.Id;
+		// 	}
+
+		// 	var session = await db.Session.AddAsync(new Session { UserId = userId, Role = role });
+		// 	await db.SaveChangesAsync();
+
+		// 	return Ok(new AuthResponse { SessionId = session.Entity.Id });
+		// }
 
 		[HttpGet("session")]
 		public ActionResult<SessionData> GetSession()

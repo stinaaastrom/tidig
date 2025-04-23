@@ -38,7 +38,7 @@ namespace backend.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("Expiry")
+                    b.Property<DateTimeOffset>("ExpiresOn")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Role")
@@ -133,6 +133,10 @@ namespace backend.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AccountId")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("LiuId")

@@ -72,6 +72,8 @@ namespace backend.src.Models
 		[Key]
 		public Guid Id { get; set; }
 
+		public required string AccountId { get; set; }
+
 		public required string LiuId { get; set; }
 
 		public ICollection<Task> Task { get; set; } = [];
@@ -122,10 +124,6 @@ namespace backend.src.Models
 
 		public required Role Role { get; set; }
 
-		public DateTime Expiry { get; set; } = DateTime.Now.AddDays(7);
-
-		// public string AccessToken { get; set; } = "";
-
-		// public string RefreshToken { get; set; } = "";
+		public required DateTimeOffset ExpiresOn { get; set; }
 	}
 }
