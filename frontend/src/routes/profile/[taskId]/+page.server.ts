@@ -5,7 +5,7 @@ import { schemas, type TaskView } from '$lib/api/index.js';
 import { today } from '@internationalized/date';
 
 export const load = async ({ params, locals, url }) => {
-	const userId = url.searchParams.get('u') || '';
+	const userId = url.searchParams.get('user') || '';
 	// Create a new task
 	if (params.taskId == 'new') {
 		const form = await superValidate(zod(schemas.TaskCreation.omit({ liuIds: true })));
@@ -34,14 +34,14 @@ export const load = async ({ params, locals, url }) => {
 		};
 	} catch (error) {
 		console.error('Error fetching task:', error);
-		redirect(307, `/profile?u=${userId}`);
+		redirect(307, `/profile?user=${userId}`);
 	}
 };
 
 export const actions = {
 	update: async ({ request, params, locals, url }) => {
 		const form = await superValidate(request, zod(schemas.TaskEdit));
-		const userId = url.searchParams.get('u') || '';
+		const userId = url.searchParams.get('user') || '';
 
 		if (!form.valid) {
 			console.log('Form is not valid:', form);
@@ -65,11 +65,11 @@ export const actions = {
 		}
 
 		// Successfully updated the task
-		redirect(303, `/profile?u=${userId}`);
+		redirect(303, `/profile?user=${userId}`);
 	},
 	create: async ({ request, locals, url }) => {
 		const form = await superValidate(request, zod(schemas.TaskCreation.omit({ liuIds: true })));
-		const userId = url.searchParams.get('u') || '';
+		const userId = url.searchParams.get('user') || '';
 
 		if (!form.valid) {
 			return fail(400, { form });
@@ -91,6 +91,6 @@ export const actions = {
 		}
 
 		// Successfully created the task
-		redirect(303, `/profile/${task.id}/?u=${userId}`);
+		redirect(303, `/profile/${task.id}?user=${userId}`);
 	}
 };

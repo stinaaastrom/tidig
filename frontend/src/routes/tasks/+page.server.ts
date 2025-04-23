@@ -6,12 +6,21 @@ export const load = async ({ locals, url }) => {
 		const page = Number(url.searchParams.get('p')) || 1;
 		const pageSize = 10;
 		const search = url.searchParams.get('q') || '';
-		const userId = url.searchParams.get('u') || '';
+		const userId = url.searchParams.get('user') || '';
 		const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('s'));
 
 		let response;
 
-		if (locals.session.role === 'User') {
+		if (userId === '') {
+			response = await locals.client.Task_GetAdminTaskList({
+				queries: {
+					page,
+					pageSize,
+					search,
+					sortedBy
+				}
+			});
+		} else {
 			response = await locals.client.Task_GetTaskList({
 				queries: {
 					page,
@@ -19,15 +28,6 @@ export const load = async ({ locals, url }) => {
 					search,
 					sortedBy,
 					userId
-				}
-			});
-		} else if (locals.session.role === 'Admin') {
-			response = await locals.client.Task_GetAdminTaskList({
-				queries: {
-					page,
-					pageSize,
-					search,
-					sortedBy
 				}
 			});
 		}
