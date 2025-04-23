@@ -135,11 +135,11 @@ namespace backend.src.Models
 	{
 		[Key]
 		public required Guid UserId { get; set; }
-		public required User User { get; set; }
+		public User User { get; set; } = null!;
 
 		[Key]
 		public required Guid TaskId { get; set; }
-		public required Task Task { get; set; }
+		public Task Task { get; set; } = null!;
 	}
 
 	public class FavouriteCreation
