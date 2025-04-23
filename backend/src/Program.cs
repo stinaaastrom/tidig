@@ -4,6 +4,7 @@ using backend.src.Services;
 using Microsoft.EntityFrameworkCore;
 using NSwag;
 
+DotNetEnv.Env.Load();
 var builder = WebApplication.CreateBuilder(args);
 
 var loginBypass = false;
