@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Info } from 'phosphor-svelte';
+	import type { TaskView } from '$lib/api';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
 	import SortMenu from '$lib/components/tasks/SortMenu.svelte';
 	import SmallTaskList from '$lib/components/tasks/SmallTaskList.svelte';
@@ -10,7 +11,7 @@
 	type Props = {
 		data: {
 			liuId: string;
-			tasks: Array<any>;
+			tasks: TaskView[];
 			totalPages: number;
 		};
 	};
