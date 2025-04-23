@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Pagination from '$lib/components/tasks/Pagination.svelte';
 	import TaskListHeader from '$lib/components/tasks/TaskListHeader.svelte';
 	import SmallTaskList from '$lib/components/tasks/SmallTaskList.svelte';
 	import BigTaskList from '$lib/components/tasks/BigTaskList.svelte';
@@ -34,7 +33,7 @@
 				<SmallTaskList {...data} />
 
 				<!-- Big screen task list -->
-				<BigTaskList {...data} routePrefix="/tasks" />
+				<BigTaskList {...data} />
 			{:else}
 				<!-- No tasks found -->
 				<div class="text-base-content mt-8 text-center text-lg opacity-60">

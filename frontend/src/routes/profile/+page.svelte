@@ -7,13 +7,6 @@
 	import ProfileDetails from '$lib/components/users/profile/ProfileDetails.svelte';
 
 	let { data } = $props();
-
-	let user = $state('');
-
-	$effect(() => {
-		const url = new URL(window.location.href);
-		user = url.searchParams.get('user') || '';
-	});
 </script>
 
 <div class="flex h-full flex-col items-center justify-between gap-10 sm:gap-30">
@@ -41,7 +34,7 @@
 					<SmallTaskList {...data} />
 
 					<!-- Big screen task list -->
-					<BigTaskList {...data} routePrefix="/profile" />
+					<BigTaskList {...data} />
 				{:else}
 					<!-- No tasks found -->
 					<div class="text-base-content mt-8 text-center text-lg opacity-60">
