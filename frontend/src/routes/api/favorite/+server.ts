@@ -9,6 +9,7 @@ export const POST = async ({ locals, url }) => {
         await locals.client.User_AddFavourite( {
             taskId: taskId
         });
+		return json({ message: 'Added favorite for the task' + taskId});
 	} catch (error) {
 		console.error('Error adding favorite for a task:', error);
 		return json({ message: 'Error adding favorite for a task' }, { status: 500 });

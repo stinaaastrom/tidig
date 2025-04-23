@@ -7,25 +7,27 @@
 	}
 
 	let { task }: Props = $props();
-	let isFavorite = $state(false);
+	let isFavorite = $state(task.isFavourite);
+	
 
 	function favoriseTask() {
+		// Function called when star is clicked and determines if the star has been checked or unchecked 
 		isFavorite = !isFavorite;
 		if (isFavorite) {
-			favoriteTaskDatabase();
+			favoriteTask();
 		} else {
-			removeFavoriteTask();
+			unfavoriteTask();
 		}
 	}
 
-	async function favoriteTaskDatabase() {
+	async function favoriteTask() {
         const response = await fetch(`/api/favorite?taskId=${task.id}`, {
 			method: 'POST'
 		});
 		console.log("response:", response.status);
     }	
 
-	async function removeFavoriteTask() {
+	async function unfavoriteTask() {
 		const response = await fetch(`/api/favorite?taskId=${task.id}`, {
 			method: 'DELETE'
 		});
