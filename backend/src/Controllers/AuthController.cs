@@ -15,12 +15,18 @@ namespace backend.src.Controllers
 	public class AuthController(
 		TrsDbContext db,
 		SessionContext session,
-		ClientApplicationService clientApp
+		ClientApplicationService clientApp,
+		IConfiguration config
 	) : ControllerBase
 	{
 		[HttpGet("sso-uri")]
 		public async Task<ActionResult<AuthRequest>> GetSSOUri([FromQuery] string path = "/")
 		{
+			if (config["LoginBypass"] != null)
+			{
+				return Ok(new AuthRequest { LoginUri = $"/auth?code=bypass&state={path}" });
+			}
+
 			var res = await clientApp
 				.app.GetAuthorizationRequestUrl(clientApp.scopes)
 				.WithExtraQueryParameters($"state={path}")
@@ -34,36 +40,50 @@ namespace backend.src.Controllers
 			[Required] [FromQuery] string code
 		)
 		{
-			var res = await clientApp
-				.app.AcquireTokenByAuthorizationCode(clientApp.scopes, code)
-				.ExecuteAsync();
-
-			foreach (var claim in res.ClaimsPrincipal.Claims)
-			{
-				Console.WriteLine($"{claim}");
-			}
-
-			bool isAdmin = res.ClaimsPrincipal.Claims.Any(c =>
-				c.Type == "roles" && c.Value == "trsAdmin"
-			);
-			bool isUser = res.ClaimsPrincipal.Claims.Any(c =>
-				c.Type == "roles" && c.Value == "trsUser"
-			);
-
+			string accountId;
+			string liuId;
 			Role role;
+			DateTimeOffset expiresOn;
 
-			if (isAdmin)
-				role = Role.Admin;
-			else if (isUser)
-				role = Role.User;
+			if (config["LoginBypass"] != null)
+			{
+				liuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "fakeuser";
+				accountId = liuId;
+				if (!Enum.TryParse(DotNetEnv.Env.GetString("BypassRole"), out role))
+				{
+					role = Role.User;
+				}
+				expiresOn = DateTimeOffset.UtcNow.AddDays(7);
+			}
 			else
-				return Unauthorized();
+			{
+				var res = await clientApp
+					.app.AcquireTokenByAuthorizationCode(clientApp.scopes, code)
+					.ExecuteAsync();
 
-			// var name = res.ClaimsPrincipal.Claims.FirstOrDefault(c => c.Type == "name");
+				// foreach (var claim in res.ClaimsPrincipal.Claims)
+				// {
+				// 	Console.WriteLine($"{claim}");
+				// }
 
-			var accountId = res.Account.HomeAccountId.Identifier;
-			Console.WriteLine(res.Account.HomeAccountId);
-			Console.WriteLine(res.Account.HomeAccountId.Identifier);
+				bool isAdmin = res.ClaimsPrincipal.Claims.Any(c =>
+					c.Type == "roles" && c.Value == "trsAdmin"
+				);
+				bool isUser = res.ClaimsPrincipal.Claims.Any(c =>
+					c.Type == "roles" && c.Value == "trsUser"
+				);
+
+				if (isAdmin)
+					role = Role.Admin;
+				else if (isUser)
+					role = Role.User;
+				else
+					return Unauthorized();
+
+				accountId = res.Account.HomeAccountId.Identifier;
+				liuId = res.Account.Username.Split('@')[0];
+				expiresOn = res.ExpiresOn;
+			}
 
 			Guid userId = await db
 				.User.Where(user => user.AccountId == accountId)
@@ -72,11 +92,7 @@ namespace backend.src.Controllers
 
 			if (userId == Guid.Empty)
 			{
-				var newUser = new User
-				{
-					LiuId = res.Account.Username.Split('@')[0],
-					AccountId = accountId,
-				};
+				var newUser = new User { LiuId = liuId, AccountId = accountId };
 				await db.User.AddAsync(newUser);
 				await db.SaveChangesAsync();
 				userId = newUser.Id;
@@ -86,7 +102,7 @@ namespace backend.src.Controllers
 			{
 				UserId = userId,
 				Role = role,
-				ExpiresOn = res.ExpiresOn,
+				ExpiresOn = expiresOn,
 			};
 			await db.Session.AddAsync(session);
 			await db.SaveChangesAsync();

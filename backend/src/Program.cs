@@ -12,6 +12,10 @@ var loginBypass = false;
 if (builder.Environment.IsDevelopment())
 {
 	loginBypass = args.Contains("--login-bypass");
+	if (loginBypass)
+	{
+		builder.Configuration["LoginBypass"] = "bypass";
+	}
 	Console.WriteLine($"LoginBypass: {loginBypass}");
 
 	builder.Services.AddOpenApiDocument(options =>
@@ -69,26 +73,6 @@ app.Use(
 	async (context, next) =>
 	{
 		var sessionContext = context.RequestServices.GetRequiredService<SessionContext>();
-
-		if (loginBypass)
-		{
-			sessionContext.UserId = Guid.Parse(
-				DotNetEnv.Env.GetString("BypassUserId") ?? "00000000-0000-0000-0000-000000000001"
-			);
-			sessionContext.LiuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "fakeuser";
-
-			if (!Enum.TryParse<Role>(DotNetEnv.Env.GetString("BypassRole"), out var role))
-			{
-				role = Role.User;
-			}
-			sessionContext.Role = role;
-			Console.WriteLine(
-				$"[Login Bypass] {sessionContext.UserId} {sessionContext.LiuId} {role}"
-			);
-
-			await next(context);
-			return;
-		}
 
 		string[] publicPaths = ["/login", "/seed", "/sso-uri", "/auth"];
 		foreach (var path in publicPaths)

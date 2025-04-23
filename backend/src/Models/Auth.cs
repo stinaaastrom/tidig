@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace backend.src.Models
 {
@@ -21,5 +22,25 @@ namespace backend.src.Models
 
 		[Required]
 		public required string Role { get; set; }
+	}
+
+	public enum Role
+	{
+		User,
+		Admin,
+	}
+
+	public class Session
+	{
+		[Key]
+		public Guid Id { get; set; }
+
+		[ForeignKey("User")]
+		public required Guid UserId { get; set; }
+		public virtual User User { get; set; } = null!;
+
+		public required Role Role { get; set; }
+
+		public required DateTimeOffset ExpiresOn { get; set; }
 	}
 }
