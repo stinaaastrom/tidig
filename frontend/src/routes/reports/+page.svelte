@@ -5,7 +5,7 @@
 
 	let { data } = $props();
 
-	let activeTab: 'personer' | 'uppgift' = $state('uppgift');
+	let activeTab: 'personer' | 'uppgift' | 'rapport' = $state('uppgift');
 
 	let selectedTasks = $state<TaskView[]>([]);
 	let chosenTasks = $state<TaskView[]>([]);
@@ -16,6 +16,30 @@
 		selectedTasks = [];
 	}
 
+	let showReport = $state(false);
+	const months = [
+		'Jan',
+		'Feb',
+		'Mar',
+		'Apr',
+		'May',
+		'Jun',
+		'Jul',
+		'Aug',
+		'Sep',
+		'Oct',
+		'Nov',
+		'Dec'
+	];
+
+	let reportValid = $state(false);
+
+	const generateReport = () => {
+		showReport = true;
+		reportValid = true;
+		activeTab = 'rapport';
+	};
+
 	const options = [
 		{ id: '1', name: 'John Johnson' },
 		{ id: '2', name: 'Bob Andersson' },
@@ -23,6 +47,23 @@
 		{ id: '4', name: 'Grupp B' }
 	];
 	let selectedPeople = $state('');
+
+	let previousSignature = $state('');
+
+	$effect(() => {
+		const currentSignature = JSON.stringify({
+			selectedPeople,
+			selectedTasksLength: selectedTasks.length,
+			chosenTasksLength: chosenTasks.length
+		});
+
+		if (reportValid && currentSignature !== previousSignature) {
+			reportValid = false;
+			showReport = false;
+		}
+
+		previousSignature = currentSignature;
+	});
 
 	// let users: User[] = $state([]);
 
@@ -53,8 +94,8 @@
 		name="report_tabs"
 		class="tab"
 		aria-label="Uppgifter"
-		value="info"
-		checked={true}
+		value="uppgift"
+		bind:group={activeTab}
 	/>
 
 	<div class="tab-content border-base-300 p-4">
@@ -145,7 +186,8 @@
 		name="report_tabs"
 		class="tab"
 		aria-label="Medlemmar"
-		value="info2"
+		value="personer"
+		bind:group={activeTab}
 		disabled={chosenTasks.length === 0}
 	/>
 
@@ -172,9 +214,57 @@
 			</div>
 		</div>
 	</div>
+	<!-- Report Tab -->
+	<input
+		type="radio"
+		name="report_tabs"
+		class="tab"
+		aria-label="Rapport"
+		value="rapport"
+		bind:group={activeTab}
+		disabled={!reportValid}
+	/>
+
+	<div class="tab-content border-base-300 p-4">
+		{#if activeTab === 'rapport' && showReport}
+			<h2 class="mb-4 text-xl font-bold">Rapport</h2>
+			<div class="overflow-x-auto">
+				<table class="table-xs table-zebra table w-full">
+					<thead>
+						<tr>
+							<th>#</th>
+							<th>Användare</th>
+							{#each months as month}
+								<th>{month}</th>
+							{/each}
+						</tr>
+					</thead>
+					<tbody>
+						{#each data.tableRows as row, i}
+							<tr>
+								<th>{i + 1}</th>
+								<td>{row.name}</td>
+								{#each row.values as value}
+									<td>{value.minutes ?? 0}</td>
+								{/each}
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{:else}
+			<p class="text-sm text-gray-500">Ingen rapport tillgänglig.</p>
+		{/if}
+	</div>
 </div>
 
 <!-- Buttons below -->
-<div class="flex justify-between gap-2 pt-8">
-	<button class="btn btn-primary" disabled={selectedPeople.length === 0}>Skapa rapport</button>
-</div>
+<button
+	class="btn btn-primary mt-8"
+	disabled={selectedPeople.length === 0}
+	onclick={() => {
+		generateReport();
+	}}
+>
+	Skapa rapport
+</button>

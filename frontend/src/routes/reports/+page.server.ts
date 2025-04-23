@@ -1,13 +1,9 @@
 export const load = async ({ locals }) => {
-	try {
-		const response = await locals.client.Task_GetTaskList();
-		return {
-			tasks: response.items
-		};
-	} catch (error) {
-		console.error('Error fetching tasks:', error);
-		return {
-			tasks: []
-		};
-	}
+	const response = await locals.client.Task_GetTaskList();
+	const response2 = await locals.client.Report_GetUsersReport();
+	return {
+		tasks: response.items,
+
+		tableRows: response2
+	};
 };
