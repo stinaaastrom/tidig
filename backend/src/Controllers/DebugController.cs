@@ -247,7 +247,7 @@ namespace backend.src.Controllers
 			{
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-1),
+					Date = DateTime.Today.AddDays(-1),
 					Minutes = 120,
 					TaskId = taskIds[0], // Set foreign key
 					UserId = userIds[0], // Set foreign key
@@ -256,7 +256,7 @@ namespace backend.src.Controllers
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-2),
+					Date = DateTime.Today.AddDays(-2),
 					Minutes = 90,
 					TaskId = taskIds[2], // Set foreign key
 					UserId = userIds[1], // Set foreign key
@@ -265,7 +265,7 @@ namespace backend.src.Controllers
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-3),
+					Date = DateTime.Today.AddDays(-3),
 					Minutes = 150,
 					TaskId = taskIds[5], // Set foreign key
 					UserId = userIds[2], // Set foreign key
@@ -274,7 +274,7 @@ namespace backend.src.Controllers
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-4),
+					Date = DateTime.Today.AddDays(-4),
 					Minutes = 200,
 					TaskId = taskIds[1], // Set foreign key
 					UserId = userIds[1], // Set foreign key
