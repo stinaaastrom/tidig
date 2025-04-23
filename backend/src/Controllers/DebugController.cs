@@ -169,6 +169,21 @@ namespace backend.src.Controllers
 							User = users[1],
 						},
 					},
+					Favourites = new List<Favourite>
+					{
+						new Favourite
+						{
+							UserId = userIds[2],
+							TaskId = taskIds[3],
+							User = users[2],
+						},
+						new Favourite
+						{
+							UserId = userIds[1],
+							TaskId = taskIds[3],
+							User = users[1],
+						},
+					},
 				},
 				new Task
 				{
@@ -192,6 +207,15 @@ namespace backend.src.Controllers
 							User = users[2],
 						},
 					},
+					Favourites = new List<Favourite>
+					{
+						new Favourite
+						{
+							UserId = userIds[0],
+							TaskId = taskIds[4],
+							User = users[0],
+						},
+					},
 				},
 				new Task
 				{
@@ -212,6 +236,21 @@ namespace backend.src.Controllers
 							UserId = userIds[5],
 							TaskId = taskIds[5],
 							User = users[5],
+						},
+						new TaskMember
+						{
+							UserId = userIds[0],
+							TaskId = taskIds[5],
+							User = users[0],
+						},
+					},
+					Favourites = new List<Favourite>
+					{
+						new Favourite
+						{
+							UserId = userIds[3],
+							TaskId = taskIds[5],
+							User = users[3],
 						},
 					},
 				},
