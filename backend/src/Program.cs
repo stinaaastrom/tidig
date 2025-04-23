@@ -74,9 +74,19 @@ app.Use(
 
 		if (loginBypass)
 		{
-			sessionContext.UserId = Guid.NewGuid();
-			sessionContext.LiuId = "fakeuser";
-			sessionContext.Role = Role.User;
+			sessionContext.UserId = Guid.Parse(
+				DotNetEnv.Env.GetString("BypassUserId") ?? "00000000-0000-0000-0000-000000000001"
+			);
+			sessionContext.LiuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "fakeuser";
+
+			if (!Enum.TryParse<Role>(DotNetEnv.Env.GetString("BypassRole"), out var role))
+			{
+				role = Role.User;
+			}
+			sessionContext.Role = role;
+			Console.WriteLine(
+				$"[Login Bypass] {sessionContext.UserId} {sessionContext.LiuId} {role}"
+			);
 
 			await next(context);
 			return;
