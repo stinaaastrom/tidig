@@ -8,12 +8,10 @@
 	}
 
 	let { task }: Props = $props();
-
 </script>
 
 <tr class="hover:bg-base-200 h-16">
-	<td><FavoriteStar task={task}></FavoriteStar>
-	</td>
+	<td><FavoriteStar {task}></FavoriteStar> </td>
 	<td
 		class="max-w-[200px] overflow-hidden text-start font-bold text-ellipsis whitespace-nowrap"
 		title={task.name}>{task.name}</td

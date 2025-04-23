@@ -2,18 +2,17 @@
 	import type { TaskView } from '$lib/api';
 	import MemberGroup from '../users/MemberGroup.svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
-	
+
 	interface Props {
 		task: TaskView;
 	}
 
 	let { task }: Props = $props();
-
 </script>
 
 <div class="bg-base-200 card card-border flex w-full max-w-2xl flex-col gap-2 p-4">
 	<div class="mb-4 flex items-center justify-between">
-		<FavoriteStar task={task}></FavoriteStar>
+		<FavoriteStar {task}></FavoriteStar>
 		<h2
 			class="max-w-1/2 overflow-hidden text-lg font-bold text-ellipsis whitespace-nowrap"
 			title={task.name}
