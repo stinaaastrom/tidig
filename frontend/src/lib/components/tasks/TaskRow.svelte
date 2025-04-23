@@ -1,54 +1,19 @@
 <script lang="ts">
 	import type { TaskView } from '$lib/api';
 	import MemberGroup from '../users/MemberGroup.svelte';
+	import FavoriteStar from './FavoriteStar.svelte';
 
 	interface Props {
 		task: TaskView;
 	}
 
 	let { task }: Props = $props();
-	let isFavorite = $state(task.isFavourite);
-	
-
-	function favoriseTask() {
-		// Function called when star is clicked and determines if the star has been checked or unchecked 
-		isFavorite = !isFavorite;
-		if (isFavorite) {
-			favoriteTask();
-		} else {
-			unfavoriteTask();
-		}
-	}
-
-	async function favoriteTask() {
-        const response = await fetch(`/api/favorite?taskId=${task.id}`, {
-			method: 'POST'
-		});
-		console.log("response:", response.status);
-    }	
-
-	async function unfavoriteTask() {
-		const response = await fetch(`/api/favorite?taskId=${task.id}`, {
-			method: 'DELETE'
-		});
-		console.log("response:", response.status);
-	}
 
 </script>
 
 <tr class="hover:bg-base-200 h-16">
-	<td
-		><div class="rating items-center">
-			<input
-				type="checkbox"
-				name={'rating-' + task}
-				class="mask mask-star-2 checked:bg-primary"
-				checked={isFavorite}
-				aria-label="1 star"
-				onclick={favoriseTask}
-			/>
-		</div></td
-	>
+	<td><FavoriteStar task={task}></FavoriteStar>
+	</td>
 	<td
 		class="max-w-[200px] overflow-hidden text-start font-bold text-ellipsis whitespace-nowrap"
 		title={task.name}>{task.name}</td

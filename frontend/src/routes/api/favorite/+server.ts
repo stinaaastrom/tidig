@@ -1,8 +1,6 @@
 import { json } from '@sveltejs/kit';
 
 export const POST = async ({ locals, url }) => {
-	//const data = await request.json();
-
     const taskId = url.searchParams.get('taskId') || '';
 
 	try {
@@ -17,11 +15,7 @@ export const POST = async ({ locals, url }) => {
 };
 
 export const DELETE = async ({ locals, url }) => {
-	//const data = await request.json();
-
     const taskId = url.searchParams.get('taskId') || '';
-    //const setFavorite = url.searchParams.get('favorite') || '';
-
 	try {
         await locals.client.User_RemoveFavourite( {
             taskId: taskId
