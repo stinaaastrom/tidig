@@ -14,7 +14,7 @@
 		if (idx < 1 || idx > totalPages) return '';
 
 		const url = new URL(page.url);
-		url.searchParams.set('currentPage', idx.toString());
+		url.searchParams.set('p', idx.toString());
 
 		return `${url.pathname}?${url.searchParams.toString()}`;
 	}
@@ -43,7 +43,7 @@
 
 	$effect(() => {
 		const url = page.url;
-		currentPage = Number(url.searchParams.get('currentPage') || 1);
+		currentPage = Number(url.searchParams.get('p') || 1);
 	});
 </script>
 

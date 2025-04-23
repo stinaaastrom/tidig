@@ -8,6 +8,16 @@ namespace backend.src.Controllers
 	[ApiController]
 	public class DebugController(TrsDbContext db) : ControllerBase
 	{
+		[HttpGet("reset")]
+		public ActionResult Reset()
+		{
+			db.Database.EnsureDeleted();
+			db.Database.EnsureCreated();
+			db.Database.Migrate();
+
+			return Ok("Database reset successfully");
+		}
+
 		[HttpGet("seed")]
 		public ActionResult Seed()
 		{
@@ -77,7 +87,7 @@ namespace backend.src.Controllers
 					Name = "Babysitting",
 					Activity = "8632",
 					StartDate = DateTime.Now,
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -99,7 +109,7 @@ namespace backend.src.Controllers
 					Name = "Lisam",
 					Activity = "9215",
 					StartDate = DateTime.Now,
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -121,7 +131,7 @@ namespace backend.src.Controllers
 					Name = "Coding",
 					Activity = "1242",
 					StartDate = DateTime.Now,
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -144,7 +154,7 @@ namespace backend.src.Controllers
 					Activity = "1242",
 					StartDate = DateTime.Now,
 					EndDate = DateTime.Parse("2025-04-20"),
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -167,7 +177,7 @@ namespace backend.src.Controllers
 					Activity = "1242",
 					StartDate = DateTime.Now,
 					EndDate = DateTime.Parse("2025-05-10"),
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -189,7 +199,7 @@ namespace backend.src.Controllers
 					Name = "Project Kickoff",
 					Activity = "14091023",
 					StartDate = DateTime.Now.AddDays(-10),
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -211,7 +221,7 @@ namespace backend.src.Controllers
 					Name = "Design Review",
 					Activity = "68901312",
 					StartDate = DateTime.Now.AddDays(-5),
-					Users = new List<TaskMember>
+					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
 						{
@@ -237,7 +247,7 @@ namespace backend.src.Controllers
 			{
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-1),
+					Date = DateTime.Today.AddDays(-1),
 					Minutes = 120,
 					TaskId = taskIds[0], // Set foreign key
 					UserId = userIds[0], // Set foreign key
@@ -246,7 +256,7 @@ namespace backend.src.Controllers
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-2),
+					Date = DateTime.Today.AddDays(-2),
 					Minutes = 90,
 					TaskId = taskIds[2], // Set foreign key
 					UserId = userIds[1], // Set foreign key
@@ -255,7 +265,7 @@ namespace backend.src.Controllers
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-3),
+					Date = DateTime.Today.AddDays(-3),
 					Minutes = 150,
 					TaskId = taskIds[5], // Set foreign key
 					UserId = userIds[2], // Set foreign key
@@ -264,7 +274,7 @@ namespace backend.src.Controllers
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-4),
+					Date = DateTime.Today.AddDays(-4),
 					Minutes = 200,
 					TaskId = taskIds[1], // Set foreign key
 					UserId = userIds[1], // Set foreign key

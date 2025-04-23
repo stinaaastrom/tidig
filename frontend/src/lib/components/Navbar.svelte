@@ -123,7 +123,7 @@
 					bind:group={theme.selectedTheme}
 				/>
 			</div>
-			<a href={`/profile?user=${liuId}`} class="btn btn-ghost justify-start font-light">Profil</a>
+			<a href={`/profile?u=${liuId}`} class="btn btn-ghost justify-start font-light">Profil</a>
 
 			<a href="/settings" class="btn btn-ghost justify-start font-light"> Inställningar </a>
 			<button class="btn btn-ghost justify-start font-light">Logga ut</button>

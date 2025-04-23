@@ -1,13 +1,26 @@
 <script lang="ts">
 	import { Info } from 'phosphor-svelte';
+	import type { TaskView } from '$lib/api';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
 	import SortMenu from '$lib/components/tasks/SortMenu.svelte';
 	import SmallTaskList from '$lib/components/tasks/SmallTaskList.svelte';
 	import BigTaskList from '$lib/components/tasks/BigTaskList.svelte';
 	import ProfileDetails from '$lib/components/users/profile/ProfileDetails.svelte';
 
-	let { data } = $props();
+	type Props = {
+		data: {
+			liuId: string;
+			tasks: TaskView[];
+			totalPages: number;
+		};
+	};
+
+	let { data }: Props = $props();
 </script>
+
+<svelte:head>
+	<title>Profil</title>
+</svelte:head>
 
 <div class="flex h-full flex-col items-center justify-between gap-10 sm:gap-30">
 	<div class="flex h-full flex-col gap-4">
@@ -31,10 +44,10 @@
 				<!-- Checking if there are tasks to display -->
 				{#if data.tasks.length > 0}
 					<!-- Small screen task list -->
-					<SmallTaskList {...data} />
+					<SmallTaskList {...data} routePrefix="profile" />
 
 					<!-- Big screen task list -->
-					<BigTaskList {...data} />
+					<BigTaskList {...data} routePrefix="profile" />
 				{:else}
 					<!-- No tasks found -->
 					<div class="text-base-content mt-8 text-center text-lg opacity-60">

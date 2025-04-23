@@ -4,9 +4,10 @@
 
 	interface Props {
 		task: TaskView;
+		routePrefix: string;
 	}
 
-	let { task }: Props = $props();
+	let { task, routePrefix }: Props = $props();
 	let isFavorite = $state(false); //TODO: get information from database
 
 	function favoriseTask() {
@@ -15,7 +16,10 @@
 	}
 </script>
 
-<div class="bg-base-200 card card-border flex w-full max-w-2xl flex-col gap-2 p-4">
+<a
+	class="bg-base-200 card card-border flex w-full max-w-2xl flex-col gap-2 p-4"
+	href="/{routePrefix}/{task.id}?tab=members"
+>
 	<div class="mb-4 flex items-center justify-between">
 		<div class="rating">
 			<input
@@ -33,7 +37,6 @@
 		>
 			{task.name}
 		</h2>
-		<a href="/tasks/{task.id}" class="btn btn-primary">Redigera</a>
 	</div>
 	<div class="flex items-center justify-between">
 		<p class="text-md">Aktivitet</p>
@@ -53,4 +56,4 @@
 			<p class="font-bold">{task.status}</p>
 		</div>
 	</div>
-</div>
+</a>

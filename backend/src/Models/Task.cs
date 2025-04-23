@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace backend.src.Models
 {
@@ -41,7 +40,7 @@ namespace backend.src.Models
 
 	public enum TaskStatus
 	{
-		Active, // TODO: Maybe active = "active"
+		Active,
 		Archived,
 	}
 
@@ -114,7 +113,6 @@ namespace backend.src.Models
 		public required TaskStatus Status { get; set; }
 	}
 
-	// I want for this to be like taskView but with times instead of users
 	public class TaskMonthView
 	{
 		[Required]
@@ -142,11 +140,10 @@ namespace backend.src.Models
 		public Guid Id { get; set; }
 		public required string Activity { get; set; }
 		public required string Name { get; set; }
-		public required DateTime StartDate { get; set; } // What data type for date?
+		public required DateTime StartDate { get; set; }
 		public DateTime? EndDate { get; set; }
 
-		// Navigation property to represent the many-to-many relationship
-		public ICollection<TaskMember> Users { get; set; } = new List<TaskMember>();
+		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
 		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
 
 		public ICollection<Time> Times { get; set; } = [];
@@ -164,18 +161,17 @@ namespace backend.src.Models
 			{
 				status = TaskStatus.Active;
 			}
+			List<UserView> userViews = new List<UserView>();
 
-			List<UserView> userViews = [];
-
-			Users
-				.ToList()
+			TaskMembers
+				?.ToList()
 				.ForEach(user =>
 				{
 					var userView = new UserView
 					{
 						Id = user.UserId.ToString(),
 						LiuId = user.User.LiuId,
-					}; //TODO: Fix placeholder for liuid.
+					};
 					userViews.Add(userView);
 				});
 
@@ -188,7 +184,7 @@ namespace backend.src.Models
 				// TODO: Fix placeholder here
 				IsFavourite = true,
 				StartDate = StartDate.ToString("yyyy-MM-dd"),
-				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
+				Status = status,
 			};
 
 			return taskView;
@@ -196,11 +192,18 @@ namespace backend.src.Models
 
 		public TaskView ToTaskView(bool isFavourite)
 		{
-			TaskStatus status = EndDate != null ? TaskStatus.Archived : TaskStatus.Active;
-
+			TaskStatus status;
+			if (EndDate != null)
+			{
+				status = TaskStatus.Archived;
+			}
+			else
+			{
+				status = TaskStatus.Active;
+			}
 			List<UserView> userViews = new List<UserView>();
 
-			Users
+			TaskMembers
 				?.ToList()
 				.ForEach(user =>
 				{
@@ -240,14 +243,13 @@ namespace backend.src.Models
 			{
 				status = TaskStatus.Active;
 			}
-
-			List<TimeView> timeViews = [];
+			List<TimeView> timeViews = new List<TimeView>();
 
 			Times
-				.ToList()
+				?.ToList()
 				.ForEach(time =>
 				{
-					timeViews.Add(time.toView());
+					timeViews.Add(time.ToView());
 				});
 
 			var taskMonthView = new TaskMonthView
@@ -257,7 +259,7 @@ namespace backend.src.Models
 				Name = Name,
 				Times = timeViews,
 				StartDate = StartDate.ToString("yyyy-MM-dd"),
-				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
+				Status = status,
 			};
 
 			return taskMonthView;

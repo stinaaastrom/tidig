@@ -10,9 +10,9 @@
 		event.preventDefault(); // Prevent the default form submission
 
 		const url = new URL(window.location.href);
-		url.searchParams.set('searchQuery', searchQuery);
+		url.searchParams.set('q', searchQuery);
 
-		url.searchParams.set('currentPage', '1');
+		url.searchParams.set('p', '1');
 
 		// Keep the focus on the search bar
 		goto(url.toString(), {

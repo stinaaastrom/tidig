@@ -8,21 +8,22 @@
 	interface Props {
 		tasks: TaskView[];
 		totalPages: number;
+		routePrefix: string;
 	}
 
-	let { tasks, totalPages }: Props = $props();
+	let { tasks, totalPages, routePrefix }: Props = $props();
 	let sortParam = $state('');
 
 	function sortLink(sort: string) {
 		const url = new URL(page.url);
 		sort = `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`;
-		url.searchParams.set('sort', sort);
+		url.searchParams.set('s', sort);
 		return `${url.pathname}?${url.searchParams.toString()}`;
 	}
 
 	$effect(() => {
 		const url = page.url;
-		sortParam = url.searchParams.get('sort') || 'startdate';
+		sortParam = url.searchParams.get('s') || 'StartDate';
 	});
 </script>
 
@@ -70,7 +71,7 @@
 		</thead>
 		<tbody>
 			{#each tasks as task (task.id)}
-				<TaskRow {task} />
+				<TaskRow {task} {routePrefix} />
 			{/each}
 		</tbody>
 	</table>

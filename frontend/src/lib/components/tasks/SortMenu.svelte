@@ -6,13 +6,13 @@
 	function sortLink(sort: string) {
 		const url = new URL(page.url);
 		sort = `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`;
-		url.searchParams.set('sort', sort);
+		url.searchParams.set('s', sort);
 		return `${url.pathname}?${url.searchParams.toString()}`;
 	}
 
 	$effect(() => {
 		const url = page.url;
-		sortParam = url.searchParams.get('sort') || 'startdate';
+		sortParam = url.searchParams.get('s') || 'startdate';
 	});
 </script>
 

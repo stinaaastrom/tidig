@@ -2,11 +2,11 @@ import { schemas } from '$lib/api';
 
 export const load = async ({ locals, url }) => {
 	try {
-		const page = Number(url.searchParams.get('currentPage')) || 1;
+		const page = Number(url.searchParams.get('p')) || 1;
 		const pageSize = 10;
-		const search = url.searchParams.get('searchQuery') || '';
-		const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('sort'));
-		const liuId = url.searchParams.get('user');
+		const search = url.searchParams.get('q') || '';
+		const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('s'));
+		const liuId = url.searchParams.get('u');
 
 		const response = await locals.client.Task_GetTaskList({
 			queries: {
