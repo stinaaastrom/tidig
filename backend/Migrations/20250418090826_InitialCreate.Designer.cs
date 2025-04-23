@@ -2,6 +2,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using backend.src.Models;
 
@@ -10,26 +11,28 @@ using backend.src.Models;
 namespace backend.Migrations
 {
     [DbContext(typeof(TrsDbContext))]
-    partial class LogsDbContextModelSnapshot : ModelSnapshot
+    [Migration("20250418090826_InitialCreate")]
+    partial class InitialCreate
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.2");
 
-            modelBuilder.Entity("TaskUser", b =>
+            modelBuilder.Entity("backend.src.Models.Favourite", b =>
                 {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid>("TaskId")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("UsersId")
-                        .HasColumnType("TEXT");
+                    b.HasKey("UserId", "TaskId");
 
-                    b.HasKey("TaskId", "UsersId");
+                    b.HasIndex("TaskId");
 
-                    b.HasIndex("UsersId");
-
-                    b.ToTable("TaskUser");
+                    b.ToTable("Favourite");
                 });
 
             modelBuilder.Entity("backend.src.Models.Session", b =>
@@ -79,12 +82,27 @@ namespace backend.Migrations
                     b.ToTable("Task");
                 });
 
-            modelBuilder.Entity("backend.src.Models.TaskMonthMapping", b =>
+            modelBuilder.Entity("backend.src.Models.TaskMember", b =>
                 {
-                    b.Property<string>("TaskId")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("UserId")
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "TaskId");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("TaskMember");
+                });
+
+            modelBuilder.Entity("backend.src.Models.TaskMonthMapping", b =>
+                {
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Month")
@@ -93,17 +111,9 @@ namespace backend.Migrations
                     b.Property<int>("Year")
                         .HasColumnType("INTEGER");
 
-                    b.Property<Guid>("TaskId1")
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid>("UserId1")
-                        .HasColumnType("TEXT");
-
                     b.HasKey("TaskId", "UserId", "Month", "Year");
 
-                    b.HasIndex("TaskId1");
-
-                    b.HasIndex("UserId1");
+                    b.HasIndex("UserId");
 
                     b.ToTable("TaskMonthMappings");
                 });
@@ -147,19 +157,23 @@ namespace backend.Migrations
                     b.ToTable("User");
                 });
 
-            modelBuilder.Entity("TaskUser", b =>
+            modelBuilder.Entity("backend.src.Models.Favourite", b =>
                 {
-                    b.HasOne("backend.src.Models.Task", null)
-                        .WithMany()
+                    b.HasOne("backend.src.Models.Task", "Task")
+                        .WithMany("Favourites")
                         .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.src.Models.User", null)
-                        .WithMany()
-                        .HasForeignKey("UsersId")
+                    b.HasOne("backend.src.Models.User", "User")
+                        .WithMany("Favourites")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Task");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("backend.src.Models.Session", b =>
@@ -173,23 +187,38 @@ namespace backend.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("backend.src.Models.TaskMonthMapping", b =>
+            modelBuilder.Entity("backend.src.Models.TaskMember", b =>
                 {
                     b.HasOne("backend.src.Models.Task", "Task")
-                        .WithMany()
-                        .HasForeignKey("TaskId1")
+                        .WithMany("Users")
+                        .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("backend.src.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId1")
+                        .WithMany("Users")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Task");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("backend.src.Models.TaskMonthMapping", b =>
+                {
+                    b.HasOne("backend.src.Models.Task", null)
+                        .WithMany("TaskMonthMappings")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.src.Models.User", null)
+                        .WithMany("TaskMonthMappings")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("backend.src.Models.Time", b =>
@@ -213,12 +242,24 @@ namespace backend.Migrations
 
             modelBuilder.Entity("backend.src.Models.Task", b =>
                 {
+                    b.Navigation("Favourites");
+
+                    b.Navigation("TaskMonthMappings");
+
                     b.Navigation("Times");
+
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("backend.src.Models.User", b =>
                 {
+                    b.Navigation("Favourites");
+
+                    b.Navigation("TaskMonthMappings");
+
                     b.Navigation("Times");
+
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

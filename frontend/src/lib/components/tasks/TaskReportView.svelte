@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { TaskWithUsers } from '$lib/db/schema';
+	import type { TaskView } from '$lib/api';
 
 	interface Props {
-		task: TaskWithUsers;
+		task: TaskView;
 		selected?: boolean;
 	}
 

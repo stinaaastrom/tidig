@@ -1,4 +1,7 @@
+using System;
 using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using backend.src.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +34,21 @@ if (builder.Environment.IsDevelopment())
 }
 
 builder.Services.AddControllers(); // TODO: DONT ADD DEBUGCONTROLLER INN PROD
+
+builder
+	.Services.AddControllers()
+	.AddJsonOptions(options =>
+	{
+		options.JsonSerializerOptions.Converters.Add(new DateTimeOffsetConverter());
+		options.JsonSerializerOptions.Converters.Add(new DateTimeConverter());
+	});
+
+builder
+	.Services.AddControllers()
+	.AddJsonOptions(options =>
+	{
+		options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+	});
 
 builder.Services.AddScoped<SessionContext>(); // Our session context
 
@@ -68,7 +86,7 @@ app.Use(
 
 		if (loginBypass)
 		{
-			sessionContext.UserId = Guid.NewGuid();
+			sessionContext.UserId = Guid.Parse("00000000-0000-0000-0000-000000000001");
 			sessionContext.LiuId = "fakeuser";
 			sessionContext.Role = Role.User;
 
@@ -105,6 +123,16 @@ app.Use(
 			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 			context.Response.ContentType = "text/plain";
 			await context.Response.WriteAsync("Unauthorized session null");
+			return;
+		}
+
+		if (session.Expiry < DateTime.Now)
+		{
+			db.Session.Remove(session);
+			await db.SaveChangesAsync();
+			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+			context.Response.ContentType = "text/plain";
+			await context.Response.WriteAsync("Session expired");
 			return;
 		}
 

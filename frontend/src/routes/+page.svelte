@@ -4,10 +4,10 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { type CalendarDate } from '@internationalized/date';
 	import SearchBox from './SearchBox.svelte';
-	import type { Task } from '$lib/db/schema';
+	// import type { Task } from '$lib/db/schema';
 	import { invalidateAll } from '$app/navigation';
 	import { getRandomQuote } from '$lib/data/quotes';
-	import type { TimeView } from '$lib/api';
+	import type { TimeView, TaskView } from '$lib/api';
 
 	const USE_QUOTES = true;
 
@@ -112,7 +112,7 @@
 		}
 	};
 
-	const addTaskToMonth = async (task: Task) => {
+	const addTaskToMonth = async (task: TaskView) => {
 		// POST to /api/task/{taskId}/addMonth
 		await fetch(`/api/task/${task.id}/addMonth`, {
 			method: 'POST',
@@ -130,12 +130,16 @@
 </script>
 
 <svelte:head>
-	<title>Tidsrapportering</title>
+	<title>Tidsredovisning</title>
 </svelte:head>
 
 <!-- Header -->
 <div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold">{getMonth(currentDate)} {currentDate.year}</h1>
+	<div class="flex items-center gap-4">
+		<h1 class="text-2xl font-bold">Tidsredovisning</h1>
+		<h1 class="text-2xl font-light">-</h1>
+		<h1 class="text-2xl font-light">{getMonth(currentDate)} {currentDate.year}</h1>
+	</div>
 	<div class="join">
 		<div class="tooltip" data-tip="Föregående månad">
 			<a href="/?date={currentDate.subtract({ months: 1 })}" class="btn join-item"><ArrowLeft /></a>
@@ -241,7 +245,7 @@
 		<button type="submit" class="btn btn-primary mt-4">Spara ändringar</button>
 	{:else}
 		<!-- Make a form action that -->
-		<button formaction="?/copyMonths" type="submit" class="btn btn-success mt-4"
+		<button formaction="?/copyMonths" type="submit" class="btn btn-primary mt-4"
 			>Kopiera uppgifter från tidigare månad</button
 		>
 	{/if}

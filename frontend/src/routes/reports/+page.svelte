@@ -1,15 +1,14 @@
 <script lang="ts">
-	import Uppgift from '$lib/components/tasks/TaskReportView.svelte';
+	import TaskReportView from '$lib/components/tasks/TaskReportView.svelte';
 	import { MagnifyingGlass, X } from 'phosphor-svelte';
-	import type { User } from '$lib/types';
+	import type { TaskView } from '$lib/api';
 
 	let { data } = $props();
-	type Task = (typeof data.tasks)[number];
 
 	let activeTab: 'personer' | 'uppgift' = $state('uppgift');
 
-	let selectedTasks = $state<Task[]>([]);
-	let chosenTasks = $state<Task[]>([]);
+	let selectedTasks = $state<TaskView[]>([]);
+	let chosenTasks = $state<TaskView[]>([]);
 
 	function confirmSelectedTasks() {
 		const newTasks = selectedTasks.filter((t) => !chosenTasks.some((c) => c.id === t.id));
@@ -25,22 +24,22 @@
 	];
 	let selectedPeople = $state('');
 
-	let users: User[] = $state([]);
+	// let users: User[] = $state([]);
 
-	async function searchUsers(taskIds: string[]) {
-		// POST to  /api/users
-		const response = await fetch(`/api/users`, {
-			method: 'POST',
-			body: JSON.stringify({ taskIds }),
-			headers: {
-				'Content-Type': 'application/json'
-			}
-		});
-		if (response.ok) {
-			const data: User[] = await response.json();
-			users = [...users, ...data];
-		}
-	}
+	// async function searchUsers(taskIds: string[]) {
+	// 	// POST to  /api/users
+	// 	const response = await fetch(`/api/users`, {
+	// 		method: 'POST',
+	// 		body: JSON.stringify({ taskIds }),
+	// 		headers: {
+	// 			'Content-Type': 'application/json'
+	// 		}
+	// 	});
+	// 	if (response.ok) {
+	// 		const data: User[] = await response.json();
+	// 		users = [...users, ...data];
+	// 	}
+	// }
 </script>
 
 <!-- Header -->
@@ -75,8 +74,8 @@
 		<div class="flex flex-col items-center gap-4 pt-2">
 			<div class="border-base-300 max-h-[600px] w-full overflow-y-auto rounded-lg border p-4">
 				<div class="flex flex-col gap-4">
-					{#if data.tasks.filter((task: Task) => !chosenTasks.some((c) => c.id === task.id)).length > 0}
-						{#each data.tasks.filter((task: Task) => !chosenTasks.some((c) => c.id === task.id)) as task (task.id)}
+					{#if data.tasks.filter((task: TaskView) => !chosenTasks.some((c) => c.id === task.id)).length > 0}
+						{#each data.tasks.filter((task: TaskView) => !chosenTasks.some((c) => c.id === task.id)) as task (task.id)}
 							<!-- svelte-ignore a11y_click_events_have_key_events -->
 							<!-- svelte-ignore a11y_no_static_element_interactions -->
 							<div
@@ -89,7 +88,7 @@
 									}
 								}}
 							>
-								<Uppgift {task} selected={selectedTasks.some((t) => t.id === task.id)} />
+								<TaskReportView {task} selected={selectedTasks.some((t) => t.id === task.id)} />
 							</div>
 						{/each}
 					{:else}
@@ -116,9 +115,9 @@
 			<div class="border-base-300 max-h-[400px] w-full overflow-y-auto rounded-lg border p-4">
 				{#if chosenTasks.length > 0}
 					<div class="flex flex-col gap-4">
-						{#each chosenTasks as task}
+						{#each chosenTasks as task (task.id)}
 							<div class="flex items-center justify-between gap-2">
-								<Uppgift {task} />
+								<TaskReportView {task} />
 								<div class="tooltip tooltip-bottom z-20" data-tip="Ta bort">
 									<button
 										class="btn btn-square btn-sm btn-error"
@@ -158,7 +157,7 @@
 		<div class="pt-2">
 			<select class="select select-lg w-full max-w-sm" bind:value={selectedPeople}>
 				<option disabled selected value="">Sök efter person / grupp</option>
-				{#each options as option}
+				{#each options as option (option)}
 					<option value={option.id}>{option.name}</option>
 				{/each}
 			</select>
