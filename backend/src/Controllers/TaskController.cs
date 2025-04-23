@@ -395,6 +395,7 @@ namespace backend.src.Controllers
 
 			var task = db
 				.Task.Include(task => task.TaskMembers)
+				.ThenInclude(taskMember => taskMember.User)
 				.Where(task => task.Id == id)
 				.FirstOrDefault();
 
