@@ -26,6 +26,11 @@ export type MonthValue = {
     minutes: number;
 };;
 export type Month = "January" | "February" | "March" | "April" | "May" | "June" | "July" | "August" | "September" | "October" | "November" | "December";;
+export type ReportRowOfTaskView = {
+    item: TaskView;
+    name: string;
+    values: Array<MonthValue>;
+};;
 export type TaskView = {
     id: string;
     activity: string;
@@ -62,10 +67,11 @@ const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z
 const Month = z.enum(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
 const MonthValue: z.ZodType<MonthValue> = z.object({ month: Month, minutes: z.number().int() });
 const ReportRowOfUserView: z.ZodType<ReportRowOfUserView> = z.object({ item: UserView, name: z.string().min(1), values: z.array(MonthValue) });
-const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
-const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const TaskStatus = z.enum(["Active", "Archived"]);
 const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
+const ReportRowOfTaskView: z.ZodType<ReportRowOfTaskView> = z.object({ item: TaskView, name: z.string().min(1), values: z.array(MonthValue) });
+const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
+const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
 const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
 const sortedBy = TaskSortedBy.optional().default("FavouriteAsc");
@@ -86,10 +92,11 @@ export const schemas = {
 	Month,
 	MonthValue,
 	ReportRowOfUserView,
-	TaskEdit,
-	TaskCreation,
 	TaskStatus,
 	TaskView,
+	ReportRowOfTaskView,
+	TaskEdit,
+	TaskCreation,
 	TaskMemberCreation,
 	TaskSortedBy,
 	sortedBy,
@@ -196,8 +203,22 @@ const endpoints = makeApi([
 	},
 	{
 		method: "get",
+		path: "/report/task",
+		alias: "Report_GetTimesReport",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "year",
+				type: "Query",
+				schema: z.number().int().optional().default(-1)
+			},
+		],
+		response: z.array(ReportRowOfTaskView),
+	},
+	{
+		method: "get",
 		path: "/report/user",
-		alias: "Report_GetUserReport",
+		alias: "Report_GetUsersReport",
 		requestFormat: "json",
 		parameters: [
 			{

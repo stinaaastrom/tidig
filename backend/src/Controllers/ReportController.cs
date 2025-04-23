@@ -10,7 +10,7 @@ namespace backend.src.Controllers
 	public class ReportController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpGet("report/user")]
-		public async Task<ActionResult<List<ReportRow<UserView>>>> GetUserReport(
+		public async Task<ActionResult<List<ReportRow<UserView>>>> GetUsersReport(
 			[FromQuery] int year = -1
 		)
 		{
@@ -45,5 +45,44 @@ namespace backend.src.Controllers
 
 			return Ok(reportRows);
 		}
+
+		[HttpGet("report/task")]
+		public async Task<ActionResult<List<ReportRow<TaskView>>>> GetTimesReport(
+			[FromQuery] int year = -1
+		)
+		{
+			// Default to the current year if year is -1
+			year = year == -1 ? DateTime.Now.Year : year;
+
+			// Get all tasks with their time entries for the specified year in a single query
+			var tasks = await db
+				.Task.Include(t => t.Times.Where(t => t.Date.Year == year))
+				.ToListAsync();
+
+			// Process the data in memory to create the report rows
+			var reportRows = tasks
+				.Select(task => new ReportRow<TaskView>
+				{
+					Item = task.ToTaskView(),
+					Name = task.Name, // Using Task name as the display name
+					Values = Enum.GetValues<Month>()
+						.Select(month => new MonthValue
+						{
+							Month = month,
+							Minutes = task
+								.Times.Where(t =>
+									t.Date.Month == (int)month + 1 && t.Date.Year == year
+								)
+								.Sum(t => t.Minutes),
+						})
+						.ToList(),
+				})
+				.ToList();
+
+			return Ok(reportRows);
+		}
+
+		// make routes that get the report for a specific user and task, it can be a path param
+		// [HttpGet("report/user/{userId}")]
 	}
 }

@@ -116,7 +116,7 @@
         "tags": [
           "Report"
         ],
-        "operationId": "Report_GetUserReport",
+        "operationId": "Report_GetUsersReport",
         "parameters": [
           {
             "name": "year",
@@ -138,6 +138,41 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/ReportRowOfUserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/task": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetTimesReport",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": -1
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportRowOfTaskView"
                   }
                 }
               }
@@ -887,45 +922,27 @@
           "December"
         ]
       },
-      "TaskEdit": {
+      "ReportRowOfTaskView": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "taskId"
+          "item",
+          "name",
+          "values"
         ],
         "properties": {
-          "taskId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "activity": {
-            "type": "string",
-            "nullable": true
+          "item": {
+            "$ref": "#/components/schemas/TaskView"
           },
           "name": {
             "type": "string",
-            "nullable": true
+            "minLength": 1
           },
-          "startDate": {
-            "type": "string",
-            "nullable": true
-          },
-          "endDate": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "TaskMemberCreation": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "taskId": {
-            "type": "string",
-            "format": "guid"
-          },
-          "liuId": {
-            "type": "string"
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthValue"
+            }
           }
         }
       },
@@ -983,6 +1000,48 @@
           "Active",
           "Archived"
         ]
+      },
+      "TaskEdit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId"
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "activity": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "TaskMemberCreation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "liuId": {
+            "type": "string"
+          }
+        }
       },
       "TaskCreation": {
         "type": "object",
