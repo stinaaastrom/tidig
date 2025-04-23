@@ -34,20 +34,15 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("profile")]
-		public ActionResult<List<UserView>> GetProfile(
-			[FromQuery] string userId = "00000000-0000-0000-0000-000000000000"
-		)
+		public ActionResult<List<UserView>> GetProfile([FromQuery] Guid userId)
 		{
 			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
-			if (
-				Guid.Parse(userId) == Guid.Empty
-				|| userId == "00000000-0000-0000-0000-000000000000"
-			)
+			if (userId == Guid.Empty)
 			{
-				userId = session.UserId.ToString();
+				userId = session.UserId;
 			}
 
-			var user = db.User.Where(user => user.Id == Guid.Parse(userId)).SingleOrDefault();
+			var user = db.User.Where(user => user.Id == userId).SingleOrDefault();
 
 			if (user == null)
 			{
