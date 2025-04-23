@@ -234,17 +234,17 @@
 						<tr>
 							<th>#</th>
 							<th>Användare</th>
-							{#each months as month}
+							{#each months as month (month)}
 								<th>{month}</th>
 							{/each}
 						</tr>
 					</thead>
 					<tbody>
-						{#each data.tableRows as row, i}
+						{#each data.tableRows as row, i (row.item.id)}
 							<tr>
 								<th>{i + 1}</th>
 								<td>{row.name}</td>
-								{#each row.values as value}
+								{#each row.values as value (value.month)}
 									<td>{value.minutes ?? 0}</td>
 								{/each}
 							</tr>
