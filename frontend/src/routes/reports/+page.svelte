@@ -10,11 +10,34 @@
 	let selectedTasks = $state<TaskView[]>([]);
 	let chosenTasks = $state<TaskView[]>([]);
 
+	let selectedPeople = $state('');
+	let reportValid = $state(false);
+	let previousSignature = $state('');
+
+	let viewIndex = $state(0);
+	const totalViews = 4;
+	const left = () => (viewIndex = (viewIndex + totalViews - 1) % totalViews);
+	const right = () => (viewIndex = (viewIndex + 1) % totalViews);
+
 	function confirmSelectedTasks() {
 		const newTasks = selectedTasks.filter((t) => !chosenTasks.some((c) => c.id === t.id));
 		chosenTasks = [...chosenTasks, ...newTasks];
 		selectedTasks = [];
 	}
+
+	const generateReport = () => {
+		showReport = true;
+		reportValid = true;
+		activeTab = 'rapport';
+	};
+
+	//Fake data
+	const options = [
+		{ id: '1', name: 'John Johnson' },
+		{ id: '2', name: 'Bob Andersson' },
+		{ id: '3', name: 'Grupp A' },
+		{ id: '4', name: 'Grupp B' }
+	];
 
 	let showReport = $state(false);
 	const months = [
@@ -32,24 +55,6 @@
 		'Dec'
 	];
 
-	let reportValid = $state(false);
-
-	const generateReport = () => {
-		showReport = true;
-		reportValid = true;
-		activeTab = 'rapport';
-	};
-
-	const options = [
-		{ id: '1', name: 'John Johnson' },
-		{ id: '2', name: 'Bob Andersson' },
-		{ id: '3', name: 'Grupp A' },
-		{ id: '4', name: 'Grupp B' }
-	];
-	let selectedPeople = $state('');
-
-	let previousSignature = $state('');
-
 	$effect(() => {
 		const currentSignature = JSON.stringify({
 			selectedPeople,
@@ -64,23 +69,6 @@
 
 		previousSignature = currentSignature;
 	});
-
-	// let users: User[] = $state([]);
-
-	// async function searchUsers(taskIds: string[]) {
-	// 	// POST to  /api/users
-	// 	const response = await fetch(`/api/users`, {
-	// 		method: 'POST',
-	// 		body: JSON.stringify({ taskIds }),
-	// 		headers: {
-	// 			'Content-Type': 'application/json'
-	// 		}
-	// 	});
-	// 	if (response.ok) {
-	// 		const data: User[] = await response.json();
-	// 		users = [...users, ...data];
-	// 	}
-	// }
 </script>
 
 <!-- Header -->
@@ -228,30 +216,107 @@
 	<div class="tab-content border-base-300 p-4">
 		{#if activeTab === 'rapport' && showReport}
 			<h2 class="mb-4 text-xl font-bold">Rapport</h2>
-			<div class="overflow-x-auto">
-				<table class="table-xs table-zebra table w-full">
-					<thead>
-						<tr>
-							<th>#</th>
-							<th>Användare</th>
-							{#each months as month}
-								<th>{month}</th>
-							{/each}
-						</tr>
-					</thead>
-					<tbody>
-						{#each data.tableRows as row, i}
-							<tr>
-								<th>{i + 1}</th>
-								<td>{row.name}</td>
-								{#each row.values as value}
-									<td>{value.minutes ?? 0}</td>
-								{/each}
-							</tr>
-						{/each}
-					</tbody>
-				</table>
+
+			<!-- navigation -->
+			<div class="mb-4 flex justify-end gap-2">
+				<button class="btn btn-sm" onclick={left}>←</button>
+				<button class="btn btn-sm" onclick={right}>→</button>
 			</div>
+
+			<!-- view 0: per-user / per-month (JUST NU FUNKAR ALLA LIKADANT MÅSTE FÅ ROUTES TILL DETTA FRÅN DATABASEN) -->
+			{#if viewIndex === 0}
+				<div class="overflow-x-auto">
+					<table class="table-xs table-zebra table w-full">
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>Användare</th>
+								{#each months as m}<th>{m}</th>{/each}
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.tableRows as row, i}
+								<tr>
+									<th>{i + 1}</th>
+									<td>{row.name}</td>
+									{#each row.values as value}
+										<td>{value.minutes ?? 0}</td>
+									{/each}
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+
+				<!-- view 1: per-person contributions to projects (JUST NU FUNKAR ALLA LIKADANT MÅSTE FÅ ROUTES TILL DETTA FRÅN DATABASEN) -->
+			{:else if viewIndex === 1}
+				<div class="overflow-x-auto">
+					<table class="table-xs table-zebra table w-full">
+						<thead>
+							<tr>
+								<th>Uppgift</th>
+								{#each months as m}<th>{m}</th>{/each}
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.tableRows as row}
+								<tr>
+									<td>{row.name}</td>
+									{#each row.values as value}
+										<td>{value.minutes ?? 0}</td>
+									{/each}
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+
+				<!-- view 2: total time per project (JUST NU FUNKAR ALLA LIKADANT MÅSTE FÅ ROUTES TILL DETTA FRÅN DATABASEN) -->
+			{:else if viewIndex === 2}
+				<div class="overflow-x-auto">
+					<table class="table-xs table-zebra table w-full">
+						<thead>
+							<tr>
+								<th>Uppgift</th>
+								{#each months as m}<th>{m}</th>{/each}
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.tableRows as row}
+								<tr>
+									<td>{row.name}</td>
+									{#each row.values as value}
+										<td>{value.minutes ?? 0}</td>
+									{/each}
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+
+				<!-- view 3: per-project contributors (JUST NU FUNKAR ALLA LIKADANT MÅSTE FÅ ROUTES TILL DETTA FRÅN DATABASEN) -->
+			{:else}
+				<div class="overflow-x-auto">
+					<table class="table-xs table-zebra table w-full">
+						<thead>
+							<tr>
+								<th>Person</th>
+								{#each months as m}<th>{m}</th>{/each}
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.tableRows as row}
+								<tr>
+									<td>{row.name}</td>
+									{#each row.values as value}
+										<td>{value.minutes ?? 0}</td>
+									{/each}
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			{/if}
 		{:else}
 			<p class="text-sm text-gray-500">Ingen rapport tillgänglig.</p>
 		{/if}
