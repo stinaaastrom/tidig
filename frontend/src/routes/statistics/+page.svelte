@@ -515,7 +515,7 @@
 			<canvas bind:this={canvasVertical} bind:this={canvasVertical}></canvas>
 		</div>
 		<div
-			class="chart-container content-box relative z-11 flex hidden h-146 w-full items-center justify-center pb-10 sm:block"
+			class="chart-container content-box relative z-11 hidden h-146 w-full items-center justify-center pb-10 sm:flex"
 		>
 			<!-- Mobile -->
 			<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>

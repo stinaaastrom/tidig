@@ -1,7 +1,11 @@
 <script lang="ts">
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 
-	export let liuId;
+	type Props = {
+		liuId: string;
+	};
+
+	let { liuId }: Props = $props();
 </script>
 
 <div class="flex w-full flex-col items-center gap-4 p-10 sm:flex-row sm:items-start sm:gap-10">

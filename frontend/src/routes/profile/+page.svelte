@@ -7,7 +7,15 @@
 	import Pagination from '$lib/components/tasks/Pagination.svelte';
 	import ProfileDetails from '$lib/components/users/profile/ProfileDetails.svelte';
 
-	let { data } = $props();
+	type Props = {
+		data: {
+			liuId: string;
+			tasks: Array<any>;
+			totalPages: number;
+		};
+	};
+
+	let { data }: Props = $props();
 </script>
 
 <div class="flex h-full flex-col items-center justify-between gap-10 sm:gap-30">
