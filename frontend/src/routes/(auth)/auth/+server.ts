@@ -2,6 +2,8 @@ import { redirect } from '@sveltejs/kit';
 
 export const GET = async ({ url, cookies, locals }) => {
 	const code = url.searchParams.get('code');
+	const path = url.searchParams.get('state') ?? '/';
+
 	if (!code) redirect(302, '/login');
 
 	try {
@@ -14,5 +16,5 @@ export const GET = async ({ url, cookies, locals }) => {
 	} catch (err) {
 		console.error(err);
 	}
-	redirect(302, '/');
+	redirect(302, path);
 };

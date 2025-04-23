@@ -19,10 +19,11 @@ namespace backend.src.Controllers
 	) : ControllerBase
 	{
 		[HttpGet("sso-uri")]
-		public async Task<ActionResult<AuthRequest>> GetSSOUri()
+		public async Task<ActionResult<AuthRequest>> GetSSOUri([FromQuery] string path = "/")
 		{
 			var res = await clientApp
 				.app.GetAuthorizationRequestUrl(clientApp.scopes)
+				.WithExtraQueryParameters($"state={path}")
 				.ExecuteAsync();
 
 			return Ok(new AuthRequest { LoginUri = res.AbsoluteUri });

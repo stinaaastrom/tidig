@@ -135,6 +135,13 @@ const endpoints = makeApi([
 		path: "/sso-uri",
 		alias: "Auth_GetSSOUri",
 		requestFormat: "json",
+		parameters: [
+			{
+				name: "path",
+				type: "Query",
+				schema: z.string().optional().default("/")
+			},
+		],
 		response: z.object({ loginUri: z.string().min(1) }),
 	},
 	{

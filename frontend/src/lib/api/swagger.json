@@ -17,6 +17,17 @@
           "Auth"
         ],
         "operationId": "Auth_GetSSOUri",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "/"
+            },
+            "x-position": 1
+          }
+        ],
         "responses": {
           "200": {
             "description": "",

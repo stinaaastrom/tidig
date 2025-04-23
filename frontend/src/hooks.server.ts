@@ -39,7 +39,7 @@ const security: Handle = async ({ event, resolve }) => {
 		console.log(session);
 	} catch {
 		console.error('Error fetching, redirecting to login');
-		redirect(302, '/login');
+		redirect(302, `/login?path=${event.url.pathname}`);
 	}
 
 	return resolve(event);
