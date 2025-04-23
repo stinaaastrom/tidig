@@ -47,7 +47,7 @@ namespace backend.src.Controllers
 				c.Type == "roles" && c.Value == "trsAdmin"
 			);
 			bool isUser = res.ClaimsPrincipal.Claims.Any(c =>
-				c.Type == "roles" && c.Value == "trsAdmin"
+				c.Type == "roles" && c.Value == "trsUser"
 			);
 
 			Role role;
