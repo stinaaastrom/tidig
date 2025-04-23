@@ -1,7 +1,11 @@
 <script lang="ts">
-	export let liuId;
-	export let iconSize;
-	export let textSize;
+	type Props = {
+		liuId: string;
+		iconSize: string;
+		textSize: string;
+	};
+
+	let { liuId, iconSize, textSize }: Props = $props();
 
 	console.log('UserIcon received user:', liuId);
 
@@ -17,7 +21,8 @@
 	];
 
 	// Extract initials from liuId
-	let initials = '';
+	let initials = $state('');
+
 	if (liuId?.length >= 4) {
 		initials = liuId[0].toUpperCase() + liuId[3].toUpperCase();
 	}

@@ -169,6 +169,21 @@ namespace backend.src.Controllers
 							User = users[1],
 						},
 					},
+					Favourites = new List<Favourite>
+					{
+						new Favourite
+						{
+							UserId = userIds[2],
+							TaskId = taskIds[3],
+							User = users[2],
+						},
+						new Favourite
+						{
+							UserId = userIds[1],
+							TaskId = taskIds[3],
+							User = users[1],
+						},
+					},
 				},
 				new Task
 				{
@@ -192,6 +207,15 @@ namespace backend.src.Controllers
 							User = users[2],
 						},
 					},
+					Favourites = new List<Favourite>
+					{
+						new Favourite
+						{
+							UserId = userIds[0],
+							TaskId = taskIds[4],
+							User = users[0],
+						},
+					},
 				},
 				new Task
 				{
@@ -212,6 +236,21 @@ namespace backend.src.Controllers
 							UserId = userIds[5],
 							TaskId = taskIds[5],
 							User = users[5],
+						},
+						new TaskMember
+						{
+							UserId = userIds[0],
+							TaskId = taskIds[5],
+							User = users[0],
+						},
+					},
+					Favourites = new List<Favourite>
+					{
+						new Favourite
+						{
+							UserId = userIds[3],
+							TaskId = taskIds[5],
+							User = users[3],
 						},
 					},
 				},
@@ -247,7 +286,7 @@ namespace backend.src.Controllers
 			{
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-1),
+					Date = DateTime.Today.AddDays(-1),
 					Minutes = 120,
 					TaskId = taskIds[0], // Set foreign key
 					UserId = userIds[0], // Set foreign key
@@ -256,7 +295,7 @@ namespace backend.src.Controllers
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-2),
+					Date = DateTime.Today.AddDays(-2),
 					Minutes = 90,
 					TaskId = taskIds[2], // Set foreign key
 					UserId = userIds[1], // Set foreign key
@@ -265,7 +304,7 @@ namespace backend.src.Controllers
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-3),
+					Date = DateTime.Today.AddDays(-3),
 					Minutes = 150,
 					TaskId = taskIds[5], // Set foreign key
 					UserId = userIds[2], // Set foreign key
@@ -274,7 +313,7 @@ namespace backend.src.Controllers
 				},
 				new Time
 				{
-					Date = DateTime.Now.AddDays(-4),
+					Date = DateTime.Today.AddDays(-4),
 					Minutes = 200,
 					TaskId = taskIds[1], // Set foreign key
 					UserId = userIds[1], // Set foreign key
