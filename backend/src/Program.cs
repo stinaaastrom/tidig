@@ -35,8 +35,6 @@ builder.Services.AddDbContext<TrsDbContext>(options =>
 builder.Services.AddScoped<SessionContext>(); // Our session context
 
 builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
-builder.Services.AddSingleton<ConfigService>(); // Makes environment variables accessible
-
 builder.Services.AddSingleton<ClientApplicationService>();
 
 var app = builder.Build();

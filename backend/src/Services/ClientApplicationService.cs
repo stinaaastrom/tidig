@@ -20,13 +20,15 @@ namespace backend.src.Services
 			// {
 			// 	Console.WriteLine($"{key.Key}: {key.Value}");
 			// }
-			var partialPath = config["CertificatePath"] ?? throw new Exception();
+			var partialPath =
+				config["CertificatePath"] ?? throw new Exception("CertificatePath not specified");
 			var certificatePath =
 				Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), partialPath)) ?? "";
 
-			var clientId = config["ClientId"] ?? throw new Exception();
-			var tenantId = config["TenantId"] ?? throw new Exception();
-			var redirectUri = config["RedirectUri"] ?? throw new Exception();
+			var clientId = config["ClientId"] ?? throw new Exception("ClientId not specified");
+			var tenantId = config["TenantId"] ?? throw new Exception("TenantId not specified");
+			var redirectUri =
+				config["RedirectUri"] ?? throw new Exception("RedirectUri not specified");
 
 			var cert = X509CertificateLoader.LoadPkcs12FromFile(certificatePath, "");
 
