@@ -7,12 +7,31 @@
 	}
 
 	let { task }: Props = $props();
-	let isFavorite = $state(false); //TODO: get information from database
+	let isFavorite = $state(false);
 
 	function favoriseTask() {
-		// TODO: send information to database?
 		isFavorite = !isFavorite;
+		if (isFavorite) {
+			favoriteTaskDatabase();
+		} else {
+			removeFavoriteTask();
+		}
 	}
+
+	async function favoriteTaskDatabase() {
+        const response = await fetch(`/api/favorite?taskId=${task.id}`, {
+			method: 'POST'
+		});
+		console.log("response:", response.status);
+    }	
+
+	async function removeFavoriteTask() {
+		const response = await fetch(`/api/favorite?taskId=${task.id}`, {
+			method: 'DELETE'
+		});
+		console.log("response:", response.status);
+	}
+
 </script>
 
 <tr class="hover:bg-base-200 h-16">

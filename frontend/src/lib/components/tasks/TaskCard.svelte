@@ -17,7 +17,7 @@
 
 <div class="bg-base-200 card card-border flex w-full max-w-2xl flex-col gap-2 p-4">
 	<div class="mb-4 flex items-center justify-between">
-		<div class="rating">
+		<div class="rating items-center">
 			<input
 				type="checkbox"
 				name={'rating-' + task}
