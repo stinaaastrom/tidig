@@ -38,6 +38,8 @@ builder.Services.AddDbContext<TrsDbContext>(options =>
 
 builder.Services.AddScoped<SessionContext>(); // Our session context
 
+builder.Services.AddHostedService<SessionCleanupService>();
+
 builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
 builder.Services.AddSingleton<ClientApplicationService>();
 
