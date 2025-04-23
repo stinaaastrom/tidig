@@ -25,7 +25,6 @@
 	
 	let times_list = data.times_list; 
 	
-	// What happens if data.tasks is empty? Crashes?
 	let selectedTask = $state() as TaskView //(typeof data.tasks)[number];	
 	//let selectedPerson = $state(); // chosen person
 	let tasks: typeof data.tasks = $state([]);
@@ -144,22 +143,12 @@
 		}
 		return true;
 	}
-	// all the colors used in the charts
-	let color_primary = getComputedStyle(document.documentElement)
-		.getPropertyValue('--color-primary')
-		.trim();
-	let color_base = getComputedStyle(document.documentElement)
-		.getPropertyValue('--color-base-400')
-		.trim();
-	let color_primary_content = getComputedStyle(document.documentElement)
-		.getPropertyValue('--color-primary-content')
-		.trim();
-	let color_success = getComputedStyle(document.documentElement)
-		.getPropertyValue('--color-success')
-		.trim();
-	let color_error = getComputedStyle(document.documentElement)
-		.getPropertyValue('--color-error')
-		.trim();
+	// Declare all the colors used in the charts
+	let color_primary = ""; 
+	let color_base = ""; 
+	let color_primary_content = "";
+	let color_success = "";
+	let color_error = "";
 
 	function updateColors() {
 		color_primary = getComputedStyle(document.documentElement)
@@ -184,7 +173,7 @@
 			// canvas can only hold one chart at a time
 			verticalChart.destroy();
 		}
-		if (theme) {
+		if (theme) { // Update colors when theme changes
 			updateColors();
 		}
 
@@ -228,7 +217,7 @@
 							display: false // remove horizontal background lines
 						},
 						ticks: {
-							display: false, // Hide labels on y-axis
+							display: true, // Hide labels on y-axis
 							color: color_primary_content
 						},
 						beginAtZero: true
@@ -246,29 +235,14 @@
 						},
 
 						labels: {
-							title: {
-								color: color_primary_content,
-								font: {
-									weight: 'bold',
-									family: 'korolev'
-								},
-								anchor: 'start',
-								align: 'right',
-								clamp: true,
-								formatter: (value, context) => {
-									// Return month name
-									if (context.chart.data.labels === undefined) {
-										return '';
-									} else {
-										return context.chart.data.labels[context.dataIndex];
-									}
-								}
-							},
 							name: {
 								anchor: 'end',
 								align: 'left',
 								offset: 5,
 								formatter: function (value) {
+									if (value === 0){
+										return '';
+									}
 									return value + ' h';
 								}
 							},
@@ -400,6 +374,9 @@
 								offset: 5,
 								color: color_primary_content,
 								formatter: function (value) {
+									if (value === 0){
+										return '';
+									}
 									return value + ' h';
 								}
 							},
@@ -463,6 +440,7 @@
 		// TODO: retrieve data for previous year
 		// update bar chart with previous year's data
 	}
+	
 </script>
 
 <svelte:head>
