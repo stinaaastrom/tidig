@@ -197,7 +197,8 @@ namespace backend.src.Controllers
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
-			[FromQuery] string search = ""
+			[FromQuery] string search = "",
+			[FromQuery] string userId = ""
 		)
 		{
 			List<TaskView> taskViews = [];
@@ -207,11 +208,25 @@ namespace backend.src.Controllers
 			int skip = (page - 1) * pageSize;
 			int take = pageSize;
 
+			Guid userGuid;
+
+			if (userId == null || userId == "")
+			{
+				userGuid = session.UserId;
+			}
+			else
+			{
+				userGuid = Guid.Parse(userId);
+			}
+
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
 				.Include(task => task.Favourites)
 				.Where(task =>
-					EF.Functions.Like(task.Name, search) || EF.Functions.Like(task.Activity, search)
+					(
+						EF.Functions.Like(task.Name, search)
+						|| EF.Functions.Like(task.Activity, search)
+					) && task.TaskMembers.Any(user => user.UserId == userGuid)
 				);
 
 			if (tasksQuery == null)
@@ -302,8 +317,10 @@ namespace backend.src.Controllers
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
 				.Where(task =>
-					EF.Functions.Like(task.Name, search)
-					&& task.TaskMembers.Any(user => user.UserId == session.UserId)
+					(
+						EF.Functions.Like(task.Name, search)
+						|| EF.Functions.Like(task.Activity, search)
+					)
 				);
 
 			switch (sortedBy)
