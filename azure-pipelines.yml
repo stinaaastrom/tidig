@@ -3,13 +3,14 @@
 # Add steps that analyze code, save build artifacts, deploy, and more:
 # https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
 
-trigger:
-  branches:
-    include:
-    - '*'  # This will trigger on all branches
-  paths:
-    include:
-    - 'frontend/**'
+# Dont run on every commit
+# trigger:
+#   branches:
+#     include:
+#     - '*'  # This will trigger on all branches
+#   paths:
+#     include:
+#     - 'frontend/**'
 
 pr:  # Add PR trigger to run pipeline on pull requests
   branches:

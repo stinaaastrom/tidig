@@ -73,5 +73,10 @@ id kan bytas ut mot exempelvis 1
 curl http://localhost:5142/tasks/{id}
 ```
 
+### Hitta alla users som är med i någon av /{taskid1},{taskid2}...
+```sh
+curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"	
+```
+
 # TODO: 
 - [] Lägg till hur man använder våra nya fina ändpunkter. 

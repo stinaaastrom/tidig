@@ -11,8 +11,8 @@ using backend.src.Models;
 namespace backend.Migrations
 {
     [DbContext(typeof(TrsDbContext))]
-    [Migration("20250417082536_hotfix")]
-    partial class hotfix
+    [Migration("20250418090826_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -99,10 +99,10 @@ namespace backend.Migrations
 
             modelBuilder.Entity("backend.src.Models.TaskMonthMapping", b =>
                 {
-                    b.Property<string>("TaskId")
+                    b.Property<Guid>("TaskId")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("UserId")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Month")
@@ -111,17 +111,9 @@ namespace backend.Migrations
                     b.Property<int>("Year")
                         .HasColumnType("INTEGER");
 
-                    b.Property<Guid>("TaskId1")
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid>("UserId1")
-                        .HasColumnType("TEXT");
-
                     b.HasKey("TaskId", "UserId", "Month", "Year");
 
-                    b.HasIndex("TaskId1");
-
-                    b.HasIndex("UserId1");
+                    b.HasIndex("UserId");
 
                     b.ToTable("TaskMonthMappings");
                 });
@@ -198,13 +190,13 @@ namespace backend.Migrations
             modelBuilder.Entity("backend.src.Models.TaskMember", b =>
                 {
                     b.HasOne("backend.src.Models.Task", "Task")
-                        .WithMany("TaskMembers")
+                        .WithMany("Users")
                         .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("backend.src.Models.User", "User")
-                        .WithMany("TaskMembers")
+                        .WithMany("Users")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -216,21 +208,17 @@ namespace backend.Migrations
 
             modelBuilder.Entity("backend.src.Models.TaskMonthMapping", b =>
                 {
-                    b.HasOne("backend.src.Models.Task", "Task")
-                        .WithMany()
-                        .HasForeignKey("TaskId1")
+                    b.HasOne("backend.src.Models.Task", null)
+                        .WithMany("TaskMonthMappings")
+                        .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.src.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId1")
+                    b.HasOne("backend.src.Models.User", null)
+                        .WithMany("TaskMonthMappings")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Task");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("backend.src.Models.Time", b =>
@@ -256,18 +244,22 @@ namespace backend.Migrations
                 {
                     b.Navigation("Favourites");
 
-                    b.Navigation("TaskMembers");
+                    b.Navigation("TaskMonthMappings");
 
                     b.Navigation("Times");
+
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("backend.src.Models.User", b =>
                 {
                     b.Navigation("Favourites");
 
-                    b.Navigation("TaskMembers");
+                    b.Navigation("TaskMonthMappings");
 
                     b.Navigation("Times");
+
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

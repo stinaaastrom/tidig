@@ -19,7 +19,7 @@ namespace backend.src.Controllers
 		public required string LiuId { get; set; }
 
 		[Required]
-		public required string Role { get; set; }
+		public required Role Role { get; set; }
 	}
 
 	[ApiController]
@@ -53,9 +53,7 @@ namespace backend.src.Controllers
 		[HttpGet("session")]
 		public ActionResult<SessionData> GetSession()
 		{
-			return Ok(
-				new SessionData { LiuId = session.LiuId, Role = session.Role.GetDisplayName() }
-			);
+			return Ok(new SessionData { LiuId = session.LiuId, Role = session.Role });
 		}
 	}
 }

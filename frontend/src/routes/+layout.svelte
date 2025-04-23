@@ -5,7 +5,7 @@
 </script>
 
 <div class="flex h-screen min-h-screen flex-col overflow-y-scroll">
-	<Navbar theme={data.theme} />
+	<Navbar {...data} />
 	<div class="mx-auto flex w-full flex-grow flex-col gap-4 px-3 py-6 sm:max-w-4xl">
 		{@render children()}
 	</div>
