@@ -69,6 +69,27 @@
         }
       }
     },
+    "/reset": {
+      "get": {
+        "tags": [
+          "Debug"
+        ],
+        "operationId": "Debug_Reset",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/seed": {
       "get": {
         "tags": [
@@ -83,6 +104,41 @@
                 "schema": {
                   "type": "string",
                   "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/user": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetUserReport",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": -1
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportRowOfUserView"
+                  }
                 }
               }
             }
@@ -440,6 +496,38 @@
         }
       }
     },
+    "/members-of-tasks/{taskIds}": {
+      "get": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_GetMembersOfTasks",
+        "parameters": [
+          {
+            "name": "taskIds",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/task/copyMonths": {
       "post": {
         "tags": [
@@ -708,6 +796,97 @@
           }
         }
       },
+      "ReportRowOfUserView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item",
+          "name",
+          "values"
+        ],
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/UserView"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthValue"
+            }
+          }
+        }
+      },
+      "UserView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "liuId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "liuId": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "MonthValue": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "month",
+          "minutes"
+        ],
+        "properties": {
+          "month": {
+            "$ref": "#/components/schemas/Month"
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Month": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December"
+        ],
+        "enum": [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December"
+        ]
+      },
       "TaskEdit": {
         "type": "object",
         "additionalProperties": false,
@@ -790,24 +969,6 @@
           },
           "isFavourite": {
             "type": "boolean"
-          }
-        }
-      },
-      "UserView": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "liuId"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "liuId": {
-            "type": "string",
-            "minLength": 1
           }
         }
       },

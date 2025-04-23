@@ -10,9 +10,12 @@ namespace backend.src.Controllers
 	public class ReportController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpGet("report/user")]
-		public async Task<ActionResult<List<ReportRow<UserView>>>> GetUserReport()
+		public async Task<ActionResult<List<ReportRow<UserView>>>> GetUserReport(
+			[FromQuery] int year = -1
+		)
 		{
-			var year = 2025;
+			// Default to the current year if year is -1
+			year = year == -1 ? DateTime.Now.Year : year;
 
 			// Get all users with their time entries for the specified year in a single query
 			var users = await db
