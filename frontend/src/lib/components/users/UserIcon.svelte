@@ -7,8 +7,6 @@
 
 	let { liuId, iconSize, textSize }: Props = $props();
 
-	console.log('UserIcon received user:', liuId);
-
 	const colors = [
 		'bg-neutral text-neutral-content',
 		'bg-primary text-primary-content',

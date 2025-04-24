@@ -32,10 +32,6 @@ export const load = async ({ params, locals }) => {
 			members: task.users
 		};
 	} catch (error) {
-		console.log(
-			'Task failed successfully================================================================================================================='
-		);
-
 		console.error('Error fetching task:', error);
 		redirect(307, '/tasks');
 	}
@@ -59,21 +55,12 @@ export const actions = {
 				endDate: form.data.endDate
 			});
 		} catch (error) {
-			console.log(
-				'Task failed successfully================================================================================================================='
-			);
-
 			console.error('Error updating task:', error);
 			return fail(500, {
 				message: 'Something went wrong',
 				form
 			});
 		}
-
-		// Successfully updated the task
-		console.log(
-			'Task failed successfully================================================================================================================='
-		);
 		redirect(303, `/tasks`);
 	},
 	create: async ({ request, locals }) => {
@@ -92,10 +79,6 @@ export const actions = {
 			});
 		} catch (error) {
 			console.error('Error creating task:', error);
-			console.log(
-				'Task failed successfully================================================================================================================='
-			);
-
 			return fail(500, {
 				message: 'Something went wrong',
 				form

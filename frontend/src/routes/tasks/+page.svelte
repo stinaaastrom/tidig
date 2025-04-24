@@ -3,17 +3,8 @@
 	import SmallTaskList from '$lib/components/tasks/SmallTaskList.svelte';
 	import BigTaskList from '$lib/components/tasks/BigTaskList.svelte';
 	import { Info } from 'phosphor-svelte';
-	import type { TaskView } from '$lib/api';
 
-	type Props = {
-		data: {
-			liuId: string;
-			tasks: TaskView[];
-			totalPages: number;
-		};
-	};
-
-	let { data }: Props = $props();
+	let { data } = $props();
 </script>
 
 <svelte:head>
