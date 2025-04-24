@@ -24,6 +24,13 @@
 	let employmentRate = $state(1); // values from 0.0 to 1.0
 	
 	let times_list = data.times_list; 
+	// Add hours per month
+	//let hoursPerMonth = [30, 32, 67, 103, 200, 150, 160, 148, 125, 167, 155, 90];
+	let hoursPerMonth: number[] = [];
+	times_list.forEach((timeObj) =>
+	{
+		hoursPerMonth.push(timeObj.totalTimeHours);
+	});
 	
 	let selectedTask = $state() as TaskView //(typeof data.tasks)[number];	
 	//let selectedPerson = $state(); // chosen person
@@ -60,20 +67,7 @@
 		'December'
 	];
 	
-	// Add hours per month
-	//let hoursPerMonth = [30, 32, 67, 103, 200, 150, 160, 148, 125, 167, 155, 90];
-	let hoursPerMonth: number[] = [];
-	times_list.forEach((timeObj) =>
-	{
-		hoursPerMonth.push(timeObj.totalTimeHours);
-	});
 	
-	
-	let totalHoursWorked = $state(0);
-	for (const hours of hoursPerMonth) {
-		totalHoursWorked += hours;
-	}
-
 	let hd = new Holidays('SE');
 	let redDays: Holiday[] = $state([]); // get red days for a specific year
 
@@ -166,6 +160,16 @@
 		color_error = getComputedStyle(document.documentElement)
 			.getPropertyValue('--color-error')
 			.trim();
+	}
+
+	function replaceData(chart: Chart | null, newData: number[]) {
+    	// Works good to replace data in chart
+		if (chart != null) {
+			chart.data.datasets.forEach((dataset) => {
+				dataset.data = newData;
+			});
+			chart.update();
+		}
 	}
 
 	$effect(() => {
@@ -433,6 +437,8 @@
 		year = year + 1;
 		// TODO: retrieve data for next year
 		// update bar chart with next year's data
+		let url = `/api/statistics?year=${year}`;
+		fetchTimes(url);
 	}
 
 	function previousYear() {
@@ -440,7 +446,40 @@
 		// TODO: retrieve data for previous year
 		// update bar chart with previous year's data
 	}
+
+	async function fetchTimes(url: string) {
+		const response = await fetch(url, {
+			method: 'GET'
+		});
+		times_list = await response.json();		
+		hoursPerMonth = []; // Remove old items
+		// Add new times
+		times_list.forEach((timeObj) =>
+		{
+			hoursPerMonth.push(timeObj.totalTimeHours);
+		});
+		replaceData(verticalChart, hoursPerMonth);
+		replaceData(horizontalChart, hoursPerMonth);
+	}
+
 	
+	function taskHasChanged() {
+		// When selectedTask is changed, do an API call
+		//console.log("hoursPerMonth before API-call:", hoursPerMonth);
+		let url = '';
+		if (selectedTask != null) {
+			// retrieve items for a specific task
+			url =`/api/statistics?year=${year}&taskId=${selectedTask.id}`;
+			console.log("Retrieving time for ONE task.");
+		} else {
+			// retrieve items for all tasks
+			url = `/api/statistics?year=${year}`;
+			console.log("Retrieving time for ALL tasks.");
+		}
+		fetchTimes(url);
+		console.log("after API-call:");
+	}
+
 </script>
 
 <svelte:head>
@@ -465,7 +504,7 @@
 		<!-- Uppgifter -->
 		<div class="flex flex-col gap-1">
 			<p class="font font-light">Uppgifter</p>
-			<select class="select select-primary w-full justify-center" bind:value={selectedTask}>
+			<select class="select select-primary w-full justify-center" bind:value={selectedTask} onclick={taskHasChanged}>
 				<option value={null} selected>Alla uppgifter</option>
 				{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
 					<option value={task}>{task.name}</option>
@@ -526,7 +565,7 @@
 		<div class="w-full p-1">
 			<div class="p. flex w-full items-center justify-between">
 				<h2 class="font font-bold">Antal arbetade timmar:</h2>
-				<p>{totalHoursWorked}</p>
+				<p>{hoursPerMonth.reduce((sum, current) => sum + current, 0)}</p> <!-- summera timmarna i listan -->
 			</div>
 			<div class="flex justify-between">
 				<h2 class="font font-bold">Difftid:</h2>
