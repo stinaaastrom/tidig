@@ -8,10 +8,13 @@ namespace backend.src.Services
 	{
 		public readonly string[] scopes = ["https://graph.microsoft.com/.default"];
 
-		public IConfidentialClientApplication app;
+		public IConfidentialClientApplication? app;
 
 		public ClientApplicationService(IConfiguration config)
 		{
+			if (config["LoginBypass"] != null)
+				return; // We will never use this app in bypass mode
+
 			// FIXME: Add custom configuration exception
 
 			// strinfigy config
@@ -20,6 +23,8 @@ namespace backend.src.Services
 			// {
 			// 	Console.WriteLine($"{key.Key}: {key.Value}");
 			// }
+
+
 			var partialPath =
 				config["CertificatePath"] ?? throw new Exception("CertificatePath not specified");
 			var certificatePath =
