@@ -1,0 +1,30 @@
+pool:
+  name: PUM2
+
+trigger:
+  branches:
+    include:
+    - '*'  # This will trigger on all branches
+  paths:
+    include:
+    - 'backend/**'
+
+pr:
+  branches:
+    include:
+    - main
+  paths:
+    include:
+    - 'backend/**'
+
+
+steps:
+
+- script: ./test.sh
+  workingDirectory: backend/Tests
+  displayName: 'Run dotnet tests'
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: /backend/Tests/coverage/html
+    ArtifactName: HtmlReport
