@@ -221,6 +221,7 @@ namespace backend.src.Controllers
 
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
+				.ThenInclude(taskMember => taskMember.User)
 				.Include(task => task.Favourites)
 				.Where(task =>
 					(
@@ -316,6 +317,7 @@ namespace backend.src.Controllers
 
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
+				.ThenInclude(taskMember => taskMember.User)
 				.Where(task =>
 					(
 						EF.Functions.Like(task.Name, search)
@@ -416,14 +418,16 @@ namespace backend.src.Controllers
 
 			List<UserView> userViews = [];
 
-			task.TaskMembers.ToList()
-				.ForEach(user =>
+			var members = db
+				.User.Include(user => user.TaskMembers)
+				.Where(user => user.TaskMembers.Any(tm => tm.TaskId == task.Id))
+				.ToList();
+
+			members
+				.ToList()
+				.ForEach(member =>
 				{
-					var userView = new UserView
-					{
-						Id = user.UserId.ToString(),
-						LiuId = user.User.LiuId,
-					};
+					var userView = new UserView { Id = member.Id.ToString(), LiuId = member.LiuId };
 					userViews.Add(userView);
 				});
 

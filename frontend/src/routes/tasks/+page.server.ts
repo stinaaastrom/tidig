@@ -3,11 +3,11 @@ import { fail } from '@sveltejs/kit';
 
 export const load = async ({ locals, url }) => {
 	try {
-		const page = Number(url.searchParams.get('p')) || 1;
+		const page = Number(url.searchParams.get('page')) || 1;
 		const pageSize = 10;
-		const search = url.searchParams.get('q') || '';
+		const search = url.searchParams.get('search') || '';
 		const userId = url.searchParams.get('user') || '';
-		const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('s'));
+		const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('sort'));
 
 		let response;
 

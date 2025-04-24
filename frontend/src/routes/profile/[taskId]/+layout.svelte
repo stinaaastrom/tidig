@@ -3,11 +3,17 @@
 	import { ArrowLeft } from 'phosphor-svelte';
 
 	let { data, children } = $props();
+	let liuId = $state('');
+
+	$effect(() => {
+		const url = page.url;
+		liuId = url.searchParams.get('user') || '';
+	});
 </script>
 
-<a href="/profile" class="flex items-center gap-1 hover:underline">
+<a href="/profile{liuId ? `?user=${liuId}` : ''}" class="flex items-center gap-1 hover:underline">
 	<ArrowLeft size="12" />
-	Uppgifter
+	Profil
 </a>
 
 <h1 class="text-2xl font-bold">
