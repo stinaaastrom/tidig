@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+
 namespace backend.src.Services;
 
 public class SessionCleanupService(IServiceProvider serviceProvider) : BackgroundService
@@ -9,17 +11,11 @@ public class SessionCleanupService(IServiceProvider serviceProvider) : Backgroun
 		while (!stoppingToken.IsCancellationRequested)
 		{
 			var now = DateTime.Now;
-			var nextSunday = now.AddDays(((int)DayOfWeek.Wednesday - (int)now.DayOfWeek + 7) % 7);
-			var nextRunTime = new DateTime(
-				nextSunday.Year,
-				nextSunday.Month,
-				nextSunday.Day,
-				17,
-				1,
-				0
-			);
+			var tomorrow = now.AddDays(1);
+			var nextRunTime = new DateTime(tomorrow.Year, tomorrow.Month, tomorrow.Day, 3, 0, 0);
+			Console.WriteLine(nextRunTime);
 
-			await Task.Delay(nextRunTime - now, stoppingToken);
+			await Task.Delay(tomorrow - now, stoppingToken);
 			Console.WriteLine($"Session cleanup started at {DateTime.UtcNow}");
 
 			try
@@ -27,10 +23,9 @@ public class SessionCleanupService(IServiceProvider serviceProvider) : Backgroun
 				using var scope = _serviceProvider.CreateScope();
 				var db = scope.ServiceProvider.GetRequiredService<Models.TrsDbContext>();
 
-				var expiredSessions = db
-					.Session.Where(s => s.ExpiresOn <= DateTimeOffset.Now)
-					.AsEnumerable();
-
+				// TODO: Hack because dates are stored as strings in sqlite, should only select expired sessions.
+				var allSessions = await db.Session.ToListAsync(cancellationToken: stoppingToken);
+				var expiredSessions = allSessions.Where(s => s.ExpiresOn <= DateTimeOffset.Now);
 				db.Session.RemoveRange(expiredSessions);
 
 				await db.SaveChangesAsync(stoppingToken);
