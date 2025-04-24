@@ -1,6 +1,6 @@
 <script lang="ts">
 	import TaskReportView from '$lib/components/tasks/TaskReportView.svelte';
-	import { MagnifyingGlass, X } from 'phosphor-svelte';
+	import { X } from 'phosphor-svelte';
 	import type { TaskView } from '$lib/api';
 
 	let { data } = $props();
@@ -38,11 +38,6 @@
 		showReport = true;
 		reportValid = true;
 		activeTab = 'rapport';
-	};
-
-	const matchesSearch = (id: string) => {
-		const name = data.tasks.find((i) => i.id === id)?.name || '';
-		return name.toLowerCase().includes(searchTerm.toLowerCase());
 	};
 
 	//Fake data
@@ -269,15 +264,15 @@
 							<tr>
 								<th>#</th>
 								<th>Användare</th>
-								{#each months as m}<th>{m}</th>{/each}
+								{#each months as m, index (index)}<th>{m}</th>{/each}
 							</tr>
 						</thead>
 						<tbody>
-							{#each data.tableRows as row, i}
+							{#each data.tableRows as row, i (i)}
 								<tr>
 									<th>{i + 1}</th>
 									<td>{row.name}</td>
-									{#each row.values as value}
+									{#each row.values as value, index (index)}
 										<td>{value.minutes ?? 0}</td>
 									{/each}
 								</tr>
@@ -293,14 +288,14 @@
 						<thead>
 							<tr>
 								<th>Uppgift</th>
-								{#each months as m}<th>{m}</th>{/each}
+								{#each months as m, index (index)}<th>{m}</th>{/each}
 							</tr>
 						</thead>
 						<tbody>
-							{#each data.tableRows as row}
+							{#each data.tableRows as row, index (index)}
 								<tr>
 									<td>{row.name}</td>
-									{#each row.values as value}
+									{#each row.values as value, index (index)}
 										<td>{value.minutes ?? 0}</td>
 									{/each}
 								</tr>
@@ -316,14 +311,14 @@
 						<thead>
 							<tr>
 								<th>Uppgift</th>
-								{#each months as m}<th>{m}</th>{/each}
+								{#each months as m, index (index)}<th>{m}</th>{/each}
 							</tr>
 						</thead>
 						<tbody>
-							{#each data.tableRows as row}
+							{#each data.tableRows as row, index (index)}
 								<tr>
 									<td>{row.name}</td>
-									{#each row.values as value}
+									{#each row.values as value, index (index)}
 										<td>{value.minutes ?? 0}</td>
 									{/each}
 								</tr>
@@ -339,14 +334,14 @@
 						<thead>
 							<tr>
 								<th>Person</th>
-								{#each months as m}<th>{m}</th>{/each}
+								{#each months as m, index (index)}<th>{m}</th>{/each}
 							</tr>
 						</thead>
 						<tbody>
-							{#each data.tableRows as row}
+							{#each data.tableRows as row, index (index)}
 								<tr>
 									<td>{row.name}</td>
-									{#each row.values as value}
+									{#each row.values as value, index (index)}
 										<td>{value.minutes ?? 0}</td>
 									{/each}
 								</tr>
