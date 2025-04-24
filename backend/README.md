@@ -78,5 +78,10 @@ curl http://localhost:5142/tasks/{id}
 curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"	
 ```
 
+### Rapportvy: Utifrån en lista av userIds som indata, få en ReportView lista av rapporterad tid per månad, per uppgift utifrån angivet år. Byt ut till riktiga Idns och önskade år. 
+```sh
+curl http://localhost:5142/report/users-task?userIds=1111-…&userIds=2222-…&year=2025
+```
+
 # TODO: 
 - [] Lägg till hur man använder våra nya fina ändpunkter. 

@@ -68,6 +68,15 @@ namespace backend.src.Models
 		public required string LiuId { get; set; }
 	}
 
+	public class UserTaskReport
+	{
+		[Required]
+		public required UserView User { get; set; }
+
+		[Required]
+		public required List<ReportRow<TaskView>> TaskReports { get; set; }
+	}
+
 	public class TaskView
 	{
 		[Required]
