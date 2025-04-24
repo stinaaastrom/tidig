@@ -1,8 +1,6 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics;
-using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.src.Models
@@ -24,9 +22,37 @@ namespace backend.src.Models
 
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
-			// Many-to-many: User <-> Task
-			modelBuilder.Entity<User>().HasMany(u => u.Task).WithMany(t => t.Users);
+			// Configure UserTask relationship
+			modelBuilder.Entity<TaskMember>().HasKey(ut => new { ut.UserId, ut.TaskId });
 
+			modelBuilder
+				.Entity<TaskMember>()
+				.HasOne(tm => tm.User)
+				.WithMany(u => u.TaskMembers)
+				.HasForeignKey(ut => ut.UserId);
+
+			modelBuilder
+				.Entity<TaskMember>()
+				.HasOne(tm => tm.Task)
+				.WithMany(t => t.TaskMembers)
+				.HasForeignKey(ut => ut.TaskId);
+
+			// Configure Favourite relationship
+			modelBuilder.Entity<Favourite>().HasKey(f => new { f.UserId, f.TaskId });
+
+			modelBuilder
+				.Entity<Favourite>()
+				.HasOne(f => f.User)
+				.WithMany(u => u.Favourites)
+				.HasForeignKey(f => f.UserId);
+
+			modelBuilder
+				.Entity<Favourite>()
+				.HasOne(f => f.Task)
+				.WithMany(t => t.Favourites)
+				.HasForeignKey(f => f.TaskId);
+
+			// Time report relation
 			// Composite key for Time
 			modelBuilder
 				.Entity<Time>()
@@ -63,6 +89,16 @@ namespace backend.src.Models
 					t.Month,
 					t.Year,
 				});
+
+			// Composite key for TimeReport
+			modelBuilder
+				.Entity<TimeReport>()
+				.HasKey(tr => new
+				{
+					tr.UserId,
+					tr.TaskId,
+					tr.Date,
+				});
 		}
 	}
 
@@ -77,17 +113,19 @@ namespace backend.src.Models
 
 		public required string LiuId { get; set; }
 
-		public ICollection<Task> Task { get; set; } = [];
-
+		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
+		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
 		public ICollection<Time> Times { get; set; } = [];
+
+		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
 	}
 
 	public class TimeReport
 	{
-		[Key, ForeignKey("User")]
+		[Key]
 		public required string UserId { get; set; }
 
-		[Key, ForeignKey("Task")]
+		[Key]
 		public required string TaskId { get; set; }
 
 		[Key]
@@ -96,12 +134,43 @@ namespace backend.src.Models
 		public required int Minutes { get; set; }
 	}
 
-	public class Favourites
+	public class Favourite
 	{
-		[Key, ForeignKey("User")]
-		public required string UserId { get; set; }
+		[Key]
+		public required Guid UserId { get; set; }
+		public User User { get; set; } = null!;
 
-		[Key, ForeignKey("Task")]
-		public required string TaskId { get; set; }
+		[Key]
+		public required Guid TaskId { get; set; }
+		public Task Task { get; set; } = null!;
+	}
+
+	public class FavouriteCreation
+	{
+		[Key]
+		public required Guid TaskId { get; set; }
+	}
+
+	public enum Role
+	{
+		[Description("user")]
+		User,
+
+		[Description("admin")]
+		Admin,
+	}
+
+	public class Session
+	{
+		[Key]
+		public Guid Id { get; set; }
+
+		[ForeignKey("User")]
+		public required Guid UserId { get; set; }
+		public virtual User User { get; set; } = null!;
+
+		public required Role Role { get; set; }
+
+		public DateTime Expiry { get; set; } = DateTime.Now.AddDays(7);
 	}
 }

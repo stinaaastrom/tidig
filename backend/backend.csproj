@@ -5,8 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 
-    <!-- FIXME: might be a bad idea to suppress this... -->
-    <NoWarn>$(NoWarn);CS8981</NoWarn> 
+    <!-- FIXME: might be a bad idea to suppress these... -->
+    <NoWarn>$(NoWarn);CS8981;CS7022</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,9 +26,16 @@
     <PackageReference Include="Microsoft.Graph" Version="5.77.0" />
     <PackageReference Include="Microsoft.Identity.Client" Version="4.70.2" />
     <PackageReference Include="NSwag.AspNetCore" Version="14.2.0" />
+    <!-- <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.0.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference> -->
 
     <Watch Remove="data/**/*" />
 
+    <Compile Remove="Tests/**" />
+    <None Remove="Tests/**" />
   </ItemGroup>
-
 </Project>

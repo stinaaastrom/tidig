@@ -11,6 +11,21 @@ namespace backend.src.Controllers
 	using Microsoft.OpenApi.Extensions;
 	using Models;
 
+	public class LoginData
+	{
+		[Required]
+		public required Guid SessionId { get; set; }
+	}
+
+	public class SessionData
+	{
+		[Required]
+		public required string LiuId { get; set; }
+
+		[Required]
+		public required Role Role { get; set; }
+	}
+
 	[ApiController]
 	public class AuthController(
 		TrsDbContext db,
@@ -138,9 +153,7 @@ namespace backend.src.Controllers
 		[HttpGet("session")]
 		public ActionResult<SessionData> GetSession()
 		{
-			return Ok(
-				new SessionData { LiuId = session.LiuId, Role = session.Role.GetDisplayName() }
-			);
+			return Ok(new SessionData { LiuId = session.LiuId, Role = session.Role });
 		}
 	}
 }

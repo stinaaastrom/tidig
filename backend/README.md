@@ -50,12 +50,18 @@ dotnet ef database update
 Om du följt instruktionerna ovan borde det bara vara att skriva 
 ```sh
 dotnet run
+# Alternativt:
+dotnet run --login-bypass
 ```
 för att starta upp backenden. Den kommer starta på porten **5142**.
 
 ### Skapa en ny uppgift:
 ```sh
 curl -X POST http://localhost:5142/task -H "Content-Type: application/json" -d '{"Activity":"42069","Name":"Superkoolt uppdrag", "StartDate":"2025-03-15"}'
+```
+### Lägg till favorit:
+```sh
+curl -X POST http://localhost:5142/favourite -H "Content-Type: application/json" -d '{"TaskId":"0DCAD8C3-6840-49DF-BA78-DBC8CDBBF081"}'
 ```
 ### Lista alla uppgifter:
 ```sh
@@ -65,6 +71,11 @@ curl http://localhost:5142/tasks
 id kan bytas ut mot exempelvis 1
 ```sh
 curl http://localhost:5142/tasks/{id}
+```
+
+### Hitta alla users som är med i någon av /{taskid1},{taskid2}...
+```sh
+curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"	
 ```
 
 # TODO: 

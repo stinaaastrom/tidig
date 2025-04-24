@@ -1,4 +1,7 @@
+using System;
 using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using backend.src.Models;
 using backend.src.Services;
 using Microsoft.EntityFrameworkCore;
@@ -25,16 +28,30 @@ if (builder.Environment.IsDevelopment())
 			document.Info = new OpenApiInfo { Version = "v1", Title = "TRS API" };
 		};
 	});
+
 	builder.Services.AddEndpointsApiExplorer();
+
+	builder.Services.AddDbContext<TrsDbContext>(options =>
+		options.UseSqlite("Data Source=data/logs.db")
+	);
 }
 
-// builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.None);
+builder.Services.AddControllers(); // TODO: DONT ADD DEBUGCONTROLLER INN PROD
 
-builder.Services.AddControllers();
+builder
+	.Services.AddControllers()
+	.AddJsonOptions(options =>
+	{
+		options.JsonSerializerOptions.Converters.Add(new DateTimeOffsetConverter());
+		options.JsonSerializerOptions.Converters.Add(new DateTimeConverter());
+	});
 
-builder.Services.AddDbContext<TrsDbContext>(options =>
-	options.UseSqlite("Data Source=data/logs.db")
-);
+builder
+	.Services.AddControllers()
+	.AddJsonOptions(options =>
+	{
+		options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+	});
 
 builder.Services.AddScoped<SessionContext>(); // Our session context
 
@@ -106,6 +123,16 @@ app.Use(
 			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 			context.Response.ContentType = "text/plain";
 			await context.Response.WriteAsync("Unauthorized session null");
+			return;
+		}
+
+		if (session.Expiry < DateTime.Now)
+		{
+			db.Session.Remove(session);
+			await db.SaveChangesAsync();
+			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+			context.Response.ContentType = "text/plain";
+			await context.Response.WriteAsync("Session expired");
 			return;
 		}
 

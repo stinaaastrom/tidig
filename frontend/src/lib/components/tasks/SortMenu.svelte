@@ -1,18 +1,13 @@
 <script lang="ts">
 	import { page } from '$app/state';
 
-	type Props = {
-		currentPage: number;
-		searchQuery: string;
-	};
-
-	let { currentPage, searchQuery }: Props = $props();
 	let sortParam = $state('');
 
 	function sortLink(sort: string) {
+		const url = new URL(page.url);
 		sort = `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`;
-		const href = `/tasks?sort=${sort}&currentPage=${currentPage}&searchQuery=${searchQuery}`;
-		return `${href}`;
+		url.searchParams.set('sort', sort);
+		return `${url.pathname}?${url.searchParams.toString()}`;
 	}
 
 	$effect(() => {
@@ -26,22 +21,22 @@
 	<div tabindex="0" role="button" class="btn w-auto whitespace-nowrap">Sortera efter</div>
 	<ul class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
 		<li>
-			<a href={sortLink('favorite')}> Favorit </a>
+			<a href={sortLink('Favorite')}> Favorit </a>
 		</li>
 		<li>
-			<a href={sortLink('name')}> Namn </a>
+			<a href={sortLink('Name')}> Namn </a>
 		</li>
 		<li>
-			<a href={sortLink('activity')}> Aktivitet </a>
+			<a href={sortLink('Activity')}> Aktivitet </a>
 		</li>
 		<li>
-			<a href={sortLink('status')}> Status </a>
+			<a href={sortLink('Status')}> Status </a>
 		</li>
 		<li>
-			<a href={sortLink('startDate')}> Startdatum </a>
+			<a href={sortLink('StartDate')}> Startdatum </a>
 		</li>
 		<li>
-			<a href={sortLink('members')}> Medlemmar </a>
+			<a href={sortLink('Members')}> Medlemmar </a>
 		</li>
 	</ul>
 </div>

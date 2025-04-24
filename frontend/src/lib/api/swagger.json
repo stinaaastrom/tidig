@@ -187,7 +187,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TaskMember"
+                "$ref": "#/components/schemas/TaskMemberCreation"
               }
             }
           },
@@ -218,7 +218,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TaskMember"
+                "$ref": "#/components/schemas/TaskMemberCreation"
               }
             }
           },
@@ -271,7 +271,7 @@
             "name": "sortedBy",
             "in": "query",
             "schema": {
-              "default": 4,
+              "default": "FavouriteAsc",
               "oneOf": [
                 {
                   "$ref": "#/components/schemas/TaskSortedBy"
@@ -296,10 +296,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TaskView"
-                  }
+                  "$ref": "#/components/schemas/PaginatedOfTaskView"
                 }
               }
             }
@@ -307,7 +304,71 @@
         }
       }
     },
-    "/task/{id}": {
+    "/admin/tasks": {
+      "get": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_GetAdminTaskList",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            },
+            "x-position": 1
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 2
+          },
+          {
+            "name": "sortedBy",
+            "in": "query",
+            "schema": {
+              "default": "StartDateDesc",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskSortedBy"
+                }
+              ]
+            },
+            "x-position": 3
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            },
+            "x-position": 4
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedOfTaskView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/task/{id_string}": {
       "get": {
         "tags": [
           "Task"
@@ -315,7 +376,7 @@
         "operationId": "Task_GetTask",
         "parameters": [
           {
-            "name": "id",
+            "name": "id_string",
             "in": "path",
             "required": true,
             "schema": {
@@ -339,34 +400,23 @@
         }
       }
     },
-    "/task/{id}/month": {
+    "/task/month": {
       "post": {
         "tags": [
           "Task"
         ],
-        "operationId": "Task_GetTaskMonth",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          }
-        ],
+        "operationId": "Task_AddTaskMonth",
         "requestBody": {
-          "x-name": "taskMonthMapping",
+          "x-name": "taskMonthRequest",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TaskMonthMapping"
+                "$ref": "#/components/schemas/TaskMonthRequest"
               }
             }
           },
           "required": true,
-          "x-position": 2
+          "x-position": 1
         },
         "responses": {
           "200": {
@@ -387,17 +437,6 @@
           "Task"
         ],
         "operationId": "Task_DeleteTaskMonth",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "x-position": 1
-          }
-        ],
         "requestBody": {
           "x-name": "taskMonthMapping",
           "content": {
@@ -408,7 +447,40 @@
             }
           },
           "required": true,
-          "x-position": 2
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/task/copyMonths": {
+      "post": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_CopyTaskMonths",
+        "requestBody": {
+          "x-name": "CopyMonthRequest",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyMonthRequest"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
         },
         "responses": {
           "200": {
@@ -549,6 +621,70 @@
           }
         }
       }
+    },
+    "/favourite": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_AddFavourite",
+        "requestBody": {
+          "x-name": "favourite",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FavouriteCreation"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_RemoveFavourite",
+        "requestBody": {
+          "x-name": "favourite",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FavouriteCreation"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -593,8 +729,7 @@
             "minLength": 1
           },
           "role": {
-            "type": "string",
-            "minLength": 1
+            "$ref": "#/components/schemas/Role"
           }
         }
       },
@@ -627,21 +762,16 @@
           }
         }
       },
-      "TaskMember": {
+      "TaskMemberCreation": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "taskId",
-          "liuId"
-        ],
         "properties": {
           "taskId": {
             "type": "string",
-            "minLength": 1
+            "format": "guid"
           },
           "liuId": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           }
         }
       },
@@ -654,7 +784,8 @@
           "name",
           "users",
           "startDate",
-          "status"
+          "status",
+          "isFavourite"
         ],
         "properties": {
           "id": {
@@ -681,6 +812,9 @@
           },
           "status": {
             "$ref": "#/components/schemas/TaskStatus"
+          },
+          "isFavourite": {
+            "type": "boolean"
           }
         }
       },
@@ -703,15 +837,15 @@
         }
       },
       "TaskStatus": {
-        "type": "integer",
+        "type": "string",
         "description": "",
         "x-enumNames": [
           "Active",
           "Archived"
         ],
         "enum": [
-          0,
-          1
+          "Active",
+          "Archived"
         ]
       },
       "TaskCreation": {
@@ -743,8 +877,28 @@
           }
         }
       },
+      "PaginatedOfTaskView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "totalPages"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskView"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "TaskSortedBy": {
-        "type": "integer",
+        "type": "string",
         "description": "",
         "x-enumNames": [
           "NameAsc",
@@ -753,19 +907,48 @@
           "ActivityDesc",
           "StartDateAsc",
           "StartDateDesc",
-          "EndDateAsc",
-          "EndDateDesc"
+          "StatusAsc",
+          "StatusDesc",
+          "FavouriteAsc",
+          "UsersAsc",
+          "UsersDesc"
         ],
         "enum": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
+          "NameAsc",
+          "NameDesc",
+          "ActivityAsc",
+          "ActivityDesc",
+          "StartDateAsc",
+          "StartDateDesc",
+          "StatusAsc",
+          "StatusDesc",
+          "FavouriteAsc",
+          "UsersAsc",
+          "UsersDesc"
         ]
+      },
+      "TaskMonthRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId",
+          "year",
+          "month"
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "TaskMonthMapping": {
         "type": "object",
@@ -779,10 +962,12 @@
         "properties": {
           "taskId": {
             "type": "string",
+            "format": "guid",
             "minLength": 1
           },
           "userId": {
             "type": "string",
+            "format": "guid",
             "minLength": 1
           },
           "month": {
@@ -792,12 +977,6 @@
           "year": {
             "type": "integer",
             "format": "int32"
-          },
-          "task": {
-            "$ref": "#/components/schemas/Task"
-          },
-          "user": {
-            "$ref": "#/components/schemas/User"
           }
         }
       },
@@ -870,36 +1049,17 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "userId",
-          "taskId",
-          "date",
-          "minutes"
+          "year",
+          "month"
         ],
         "properties": {
-          "userId": {
-            "type": "string",
-            "format": "guid",
-            "minLength": 1
-          },
-          "taskId": {
-            "type": "string",
-            "format": "guid",
-            "minLength": 1
-          },
-          "date": {
-            "type": "string",
-            "format": "date-time",
-            "minLength": 1
-          },
-          "minutes": {
+          "year": {
             "type": "integer",
             "format": "int32"
           },
-          "user": {
-            "$ref": "#/components/schemas/User"
-          },
-          "task": {
-            "$ref": "#/components/schemas/Task"
+          "month": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -968,6 +1128,16 @@
           "minutes": {
             "type": "string",
             "minLength": 1
+          }
+        }
+      },
+      "FavouriteCreation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "format": "guid"
           }
         }
       }
