@@ -14,6 +14,8 @@
 	let reportValid = $state(false);
 	let previousSignature = $state('');
 
+	let searchTerm = $state('');
+
 	let viewIndex = $state(0);
 	const totalViews = 4;
 	const left = () => (viewIndex = (viewIndex + totalViews - 1) % totalViews);
@@ -25,10 +27,22 @@
 		selectedTasks = [];
 	}
 
+	const toggleTask = (task: TaskView) => {
+		if (selectedTasks.some((t) => t.id === task.id)) {
+			selectedTasks = selectedTasks.filter((t) => t.id !== task.id);
+		} else {
+			selectedTasks = [...selectedTasks, task];
+		}
+	};
 	const generateReport = () => {
 		showReport = true;
 		reportValid = true;
 		activeTab = 'rapport';
+	};
+
+	const matchesSearch = (id: string) => {
+		const name = data.tasks.find((i) => i.id === id)?.name || '';
+		return name.toLowerCase().includes(searchTerm.toLowerCase());
 	};
 
 	//Fake data
@@ -87,15 +101,28 @@
 	/>
 
 	<div class="tab-content border-base-300 p-4">
-		{#if activeTab === 'uppgift'}
-			<div class="tooltip tooltip-bottom" data-tip="Sök uppgift">
-				<button class="btn btn-square">
-					<MagnifyingGlass size="16" />
-				</button>
-			</div>
-		{/if}
+		<div class="flex justify-between">
+			{#if activeTab === 'uppgift'}
+				<label class="input">
+					<svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+						<g
+							stroke-linejoin="round"
+							stroke-linecap="round"
+							stroke-width="2.5"
+							fill="none"
+							stroke="currentColor"
+						>
+							<circle cx="11" cy="11" r="8"></circle>
+							<path d="m21 21-4.3-4.3"></path>
+						</g>
+					</svg>
+					<input type="search" bind:value={searchTerm} required placeholder="Search" />
+				</label>
+			{/if}
+		</div>
 
 		<!-- Task viewer -->
+
 		<!-- Scrollable task box -->
 		<div class="flex justify-between">
 			<h2 class="pt-4 text-lg font-bold">Uppgifter</h2>
@@ -103,18 +130,19 @@
 		<div class="flex flex-col items-center gap-4 pt-2">
 			<div class="border-base-300 max-h-[600px] w-full overflow-y-auto rounded-lg border p-4">
 				<div class="flex flex-col gap-4">
-					{#if data.tasks.filter((task: TaskView) => !chosenTasks.some((c) => c.id === task.id)).length > 0}
-						{#each data.tasks.filter((task: TaskView) => !chosenTasks.some((c) => c.id === task.id)) as task (task.id)}
-							<!-- svelte-ignore a11y_click_events_have_key_events -->
-							<!-- svelte-ignore a11y_no_static_element_interactions -->
+					{#if data.tasks.filter((task: TaskView) => !chosenTasks.some((c) => c.id === task.id) && task.name
+								.toLowerCase()
+								.includes(searchTerm.toLowerCase())).length > 0}
+						{#each data.tasks.filter((task: TaskView) => !chosenTasks.some((c) => c.id === task.id) && task.name
+									.toLowerCase()
+									.includes(searchTerm.toLowerCase())) as task (task.id)}
 							<div
+								role="button"
+								tabindex="0"
 								class="cursor-pointer"
-								onclick={() => {
-									if (selectedTasks.some((t) => t.id === task.id)) {
-										selectedTasks = selectedTasks.filter((t) => t.id !== task.id);
-									} else {
-										selectedTasks = [...selectedTasks, task];
-									}
+								onclick={() => toggleTask(task)}
+								onkeydown={(e) => {
+									if (e.key === 'Enter' || e.key === ' ') toggleTask(task);
 								}}
 							>
 								<TaskReportView {task} selected={selectedTasks.some((t) => t.id === task.id)} />
@@ -126,14 +154,24 @@
 				</div>
 			</div>
 		</div>
+
 		<div class="flex justify-between gap-2 pt-4">
+			<div class="tooltip tooltip-bottom" data-tip="Välj antalet valda uppgifter.">
+				<button
+					class="btn btn-primary"
+					onclick={confirmSelectedTasks}
+					disabled={selectedTasks.length === 0}
+				>
+					{selectedTasks.length === 1 ? 'Välj uppgift' : `Välj ${selectedTasks.length} uppgifter`}
+				</button>
+			</div>
 			<button
-				class="btn btn-primary"
-				onclick={confirmSelectedTasks}
-				disabled={selectedTasks.length === 0}
+				onclick={() => {
+					chosenTasks = data.tasks;
+				}}
+				class="btn btn-primary tooltip tooltip-bottom"
+				data-tip="Välj alla uppgifter.">Alla</button
 			>
-				{selectedTasks.length === 1 ? 'Välj uppgift' : `Välj ${selectedTasks.length} uppgifter`}
-			</button>
 		</div>
 
 		<div class="flex justify-between pt-16">
