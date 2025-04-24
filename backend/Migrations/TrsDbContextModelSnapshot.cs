@@ -206,13 +206,13 @@ namespace backend.Migrations
             modelBuilder.Entity("backend.src.Models.TaskMember", b =>
                 {
                     b.HasOne("backend.src.Models.Task", "Task")
-                        .WithMany("Users")
+                        .WithMany("TaskMembers")
                         .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("backend.src.Models.User", "User")
-                        .WithMany("Users")
+                        .WithMany("TaskMembers")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -260,22 +260,22 @@ namespace backend.Migrations
                 {
                     b.Navigation("Favourites");
 
+                    b.Navigation("TaskMembers");
+
                     b.Navigation("TaskMonthMappings");
 
                     b.Navigation("Times");
-
-                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("backend.src.Models.User", b =>
                 {
                     b.Navigation("Favourites");
 
+                    b.Navigation("TaskMembers");
+
                     b.Navigation("TaskMonthMappings");
 
                     b.Navigation("Times");
-
-                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

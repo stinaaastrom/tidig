@@ -5,10 +5,13 @@
 	let { data, children } = $props();
 </script>
 
-<a href="/tasks" class="flex items-center gap-1 hover:underline">
+<button
+	onclick={() => history.back()}
+	class="flex cursor-pointer items-center gap-1 hover:underline"
+>
 	<ArrowLeft size="12" />
-	Uppgifter
-</a>
+	Tillbaka
+</button>
 
 <h1 class="text-2xl font-bold">
 	{#if data.existingTask}
@@ -23,6 +26,7 @@
 		href="/tasks/{data.taskId}"
 		role="tab"
 		class="tab"
+		data-sveltekit-replacestate
 		class:tab-active={page.url.pathname === `/tasks/${data.taskId}`}>Information</a
 	>
 	<div class="tab-content bg-base-100 border-base-300 p-4 pb-0">
@@ -33,6 +37,7 @@
 		href="/tasks/{data.taskId}/users"
 		class:tab-active={page.url.pathname === `/tasks/${data.taskId}/users`}
 		class="tab tab-active"
+		data-sveltekit-replacestate
 		>Medlemmar
 	</a>
 	<div class="tab-content bg-base-100 border-base-300 p-4 pb-0">

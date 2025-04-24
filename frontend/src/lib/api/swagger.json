@@ -69,6 +69,27 @@
         }
       }
     },
+    "/reset": {
+      "get": {
+        "tags": [
+          "Debug"
+        ],
+        "operationId": "Debug_Reset",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/seed": {
       "get": {
         "tags": [
@@ -265,6 +286,15 @@
               "default": ""
             },
             "x-position": 4
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            },
+            "x-position": 5
           }
         ],
         "responses": {
@@ -425,6 +455,38 @@
           "required": true,
           "x-position": 1
         },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/members-of-tasks/{taskIds}": {
+      "get": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_GetMembersOfTasks",
+        "parameters": [
+          {
+            "name": "taskIds",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
