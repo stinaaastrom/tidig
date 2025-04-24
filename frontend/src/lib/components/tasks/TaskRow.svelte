@@ -1,33 +1,17 @@
 <script lang="ts">
 	import type { TaskView } from '$lib/api';
 	import MemberGroup from '../users/MemberGroup.svelte';
+	import FavoriteStar from './FavoriteStar.svelte';
 
 	interface Props {
 		task: TaskView;
 	}
 
 	let { task }: Props = $props();
-	let isFavorite = $state(false); //TODO: get information from database
-
-	function favoriseTask() {
-		// TODO: send information to database?
-		isFavorite = !isFavorite;
-	}
 </script>
 
 <tr class="hover:bg-base-200 h-16">
-	<td
-		><div class="rating items-center">
-			<input
-				type="checkbox"
-				name={'rating-' + task}
-				class="mask mask-star-2 checked:bg-primary"
-				checked={isFavorite}
-				aria-label="1 star"
-				onclick={favoriseTask}
-			/>
-		</div></td
-	>
+	<td><FavoriteStar {task}></FavoriteStar> </td>
 	<td
 		class="max-w-[200px] overflow-hidden text-start font-bold text-ellipsis whitespace-nowrap"
 		title={task.name}>{task.name}</td
