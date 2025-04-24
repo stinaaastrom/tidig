@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { TaskView } from '$lib/api';
 	import MemberGroup from '../users/MemberGroup.svelte';
+	import FavoriteStar from './FavoriteStar.svelte';
 
 	interface Props {
 		task: TaskView;
@@ -21,18 +22,9 @@
 	href="/{routePrefix}/{task.id}?tab=members"
 >
 	<div class="mb-4 flex items-center justify-between">
-		<div class="rating">
-			<input
-				type="checkbox"
-				name={'rating-' + task}
-				class="mask mask-star-2 checked:bg-primary"
-				checked={isFavorite}
-				aria-label="1 star"
-				onclick={favoriseTask}
-			/>
-		</div>
+		<FavoriteStar {task}></FavoriteStar>
 		<h2
-			class="max-w-1/2 overflow-hidden text-lg font-bold text-ellipsis whitespace-nowrap"
+			class="max-w-1/2 overflow-hidden text-ellipsis whitespace-nowrap text-lg font-bold"
 			title={task.name}
 		>
 			{task.name}

@@ -41,9 +41,10 @@
 		</div>
 	</td>
 	<td
-		class="max-w-[200px] overflow-hidden text-start font-bold text-ellipsis whitespace-nowrap"
+		class="max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap text-start font-bold"
 		title={task.name}>{task.name}</td
 	>
+
 	<td class="max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap" title={task.activity}
 		>{task.activity}</td
 	>

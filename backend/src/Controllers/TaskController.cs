@@ -387,6 +387,15 @@ namespace backend.src.Controllers
 		public ActionResult<TaskView> GetTask(string id_string)
 		{
 			Console.WriteLine("GetTask");
+
+			if (string.IsNullOrEmpty(id_string))
+			{
+				return BadRequest();
+			}
+			if (id_string.Length != 36)
+			{
+				return BadRequest();
+			}
 			Guid id = Guid.Parse(id_string);
 			if (id == Guid.Empty)
 			{
@@ -397,6 +406,7 @@ namespace backend.src.Controllers
 
 			var task = db
 				.Task.Include(task => task.TaskMembers)
+				.ThenInclude(taskMember => taskMember.User)
 				.Where(task => task.Id == id)
 				.FirstOrDefault();
 
@@ -418,16 +428,14 @@ namespace backend.src.Controllers
 
 			List<UserView> userViews = [];
 
-			var members = db
-				.User.Include(user => user.TaskMembers)
-				.Where(user => user.TaskMembers.Any(tm => tm.TaskId == task.Id))
-				.ToList();
-
-			members
-				.ToList()
+			task.TaskMembers.ToList()
 				.ForEach(member =>
 				{
-					var userView = new UserView { Id = member.Id.ToString(), LiuId = member.LiuId };
+					var userView = new UserView
+					{
+						Id = member.User.Id.ToString(),
+						LiuId = member.User.LiuId,
+					};
 					userViews.Add(userView);
 				});
 
