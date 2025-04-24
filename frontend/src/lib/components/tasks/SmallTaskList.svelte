@@ -6,15 +6,14 @@
 	interface Props {
 		tasks: TaskView[];
 		totalPages: number;
-		routePrefix: string;
 	}
 
-	let { tasks, totalPages, routePrefix }: Props = $props();
+	let { tasks, totalPages }: Props = $props();
 </script>
 
 <div class="flex w-full flex-col gap-4 sm:hidden">
 	{#each tasks as task (task.id)}
-		<TaskCard {task} {routePrefix} />
+		<TaskCard {task} />
 	{/each}
 	<Pagination {totalPages} />
 </div>

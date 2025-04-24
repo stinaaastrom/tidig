@@ -5,11 +5,10 @@
 
 	interface Props {
 		task: TaskView;
-		routePrefix: string;
 	}
 
 	let liuId = $state('');
-	let { task, routePrefix }: Props = $props();
+	let { task }: Props = $props();
 	let isFavorite = $state(false); //TODO: get information from database
 
 	function favoriseTask() {
@@ -25,8 +24,7 @@
 
 <tr
 	class="hover:bg-base-200 h-16 cursor-pointer"
-	onclick={() =>
-		goto(`${routePrefix}/${task.id ? task.id : 'helt fel'}${liuId ? `?user=${liuId}` : ''}`)}
+	onclick={() => goto(`/tasks/${task.id ? task.id : 'helt fel'}${liuId ? `?user=${liuId}` : ''}`)}
 >
 	<td onclick={(event) => event.stopPropagation()}>
 		<div class="rating items-center">
@@ -41,7 +39,7 @@
 		</div>
 	</td>
 	<td
-		class="max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap text-start font-bold"
+		class="max-w-[200px] overflow-hidden text-start font-bold text-ellipsis whitespace-nowrap"
 		title={task.name}>{task.name}</td
 	>
 
@@ -50,7 +48,7 @@
 	>
 	<td>{task.status}</td>
 	<td>
-		<a href="{routePrefix}/{task.id}?tab=members" class="justify-left flex w-full">
+		<a href="tasks/{task.id}?tab=members" class="justify-left flex w-full">
 			<MemberGroup users={task.users} />
 		</a>
 	</td>

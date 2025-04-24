@@ -8,10 +8,9 @@
 	interface Props {
 		tasks: TaskView[];
 		totalPages: number;
-		routePrefix: string;
 	}
 
-	let { tasks, totalPages, routePrefix }: Props = $props();
+	let { tasks, totalPages }: Props = $props();
 	let sortParam = $state('');
 
 	function sortLink(sort: string) {
@@ -71,7 +70,7 @@
 		</thead>
 		<tbody>
 			{#each tasks as task (task.id)}
-				<TaskRow {task} {routePrefix} />
+				<TaskRow {task} />
 			{/each}
 		</tbody>
 	</table>

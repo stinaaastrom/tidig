@@ -44,10 +44,10 @@
 				<!-- Checking if there are tasks to display -->
 				{#if data.tasks.length > 0}
 					<!-- Small screen task list -->
-					<SmallTaskList {...data} routePrefix="profile" />
+					<SmallTaskList {...data} />
 
 					<!-- Big screen task list -->
-					<BigTaskList {...data} routePrefix="profile" />
+					<BigTaskList {...data} />
 				{:else}
 					<!-- No tasks found -->
 					<div class="text-base-content mt-8 text-center text-lg opacity-60">
