@@ -1,7 +1,7 @@
 <script lang="ts">
 	import TaskReportView from '$lib/components/tasks/TaskReportView.svelte';
 	import UserCard from '$lib/components/tasks/UserCard.svelte';
-	import { MagnifyingGlass, X } from 'phosphor-svelte';
+	import { X } from 'phosphor-svelte';
 	import type { TaskView, UserView } from '$lib/api';
 
 	let { data } = $props();
@@ -121,8 +121,8 @@
 		name="report_tabs"
 		class="tab"
 		aria-label="Uppgifter"
-		value="info"
-		checked={true}
+		value="uppgift"
+		bind:group={activeTab}
 	/>
 
 	<div class="tab-content border-base-300 p-4">
