@@ -6,13 +6,24 @@
 
 	let { data } = $props();
 
-	let activeTab: 'personer' | 'uppgift' = $state('uppgift');
+	let activeTab: 'personer' | 'uppgift' | 'rapport' = $state('uppgift');
 
 	let selectedTasks = $state<TaskView[]>([]);
 	let chosenTasks = $state<TaskView[]>([]);
 
 	let selectedUser = $state<UserView[]>([]);
 	let chosenUser = $state<UserView[]>([]);
+
+	let reportValid = $state(false);
+	let previousSignature = $state('');
+
+	let searchTermTask = $state('');
+	let searchTermUser = $state('');
+
+	let viewIndex = $state(0);
+	const totalViews = 4;
+	const left = () => (viewIndex = (viewIndex + totalViews - 1) % totalViews);
+	const right = () => (viewIndex = (viewIndex + 1) % totalViews);
 
 	function confirmSelectedTasks() {
 		const newTasks = selectedTasks.filter((t) => !chosenTasks.some((c) => c.id === t.id));
@@ -25,6 +36,28 @@
 		chosenUser = [...chosenUser, ...newUsers];
 		selectedUser = [];
 	}
+
+	const toggleTask = (task: TaskView) => {
+		if (selectedTasks.some((t) => t.id === task.id)) {
+			selectedTasks = selectedTasks.filter((t) => t.id !== task.id);
+		} else {
+			selectedTasks = [...selectedTasks, task];
+		}
+	};
+
+	const toggleUser = (user: UserView) => {
+		if (selectedUser.some((t) => t.id === user.id)) {
+			selectedUser = selectedUser.filter((t) => t.id !== user.id);
+		} else {
+			selectedUser = [...selectedUser, user];
+		}
+	};
+
+	const generateReport = () => {
+		showReport = true;
+		reportValid = true;
+		activeTab = 'rapport';
+	};
 
 	// get all users for all selected tasks
 	let users: UserView[] = $state([]);
@@ -45,22 +78,36 @@
 		{ id: '4', liuId: 'Grupp B' }
 	];
 
-	// let users: User[] = $state([]);
+	let showReport = $state(false);
+	const months = [
+		'Jan',
+		'Feb',
+		'Mar',
+		'Apr',
+		'May',
+		'Jun',
+		'Jul',
+		'Aug',
+		'Sep',
+		'Oct',
+		'Nov',
+		'Dec'
+	];
 
-	// async function searchUsers(taskIds: string[]) {
-	// 	// POST to  /api/users
-	// 	const response = await fetch(`/api/users`, {
-	// 		method: 'POST',
-	// 		body: JSON.stringify({ taskIds }),
-	// 		headers: {
-	// 			'Content-Type': 'application/json'
-	// 		}
-	// 	});
-	// 	if (response.ok) {
-	// 		const data: User[] = await response.json();
-	// 		users = [...users, ...data];
-	// 	}
-	// }
+	$effect(() => {
+		const currentSignature = JSON.stringify({
+			selectedUser,
+			selectedTasksLength: selectedTasks.length,
+			chosenTasksLength: chosenTasks.length
+		});
+
+		if (reportValid && currentSignature !== previousSignature) {
+			reportValid = false;
+			showReport = false;
+		}
+
+		previousSignature = currentSignature;
+	});
 </script>
 
 <!-- Header -->
@@ -79,15 +126,28 @@
 	/>
 
 	<div class="tab-content border-base-300 p-4">
-		{#if activeTab === 'uppgift'}
-			<div class="tooltip tooltip-bottom" data-tip="Sök uppgift">
-				<button class="btn btn-square">
-					<MagnifyingGlass size="16" />
-				</button>
-			</div>
-		{/if}
+		<div class="flex justify-between">
+			{#if activeTab === 'uppgift'}
+				<label class="input">
+					<svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+						<g
+							stroke-linejoin="round"
+							stroke-linecap="round"
+							stroke-width="2.5"
+							fill="none"
+							stroke="currentColor"
+						>
+							<circle cx="11" cy="11" r="8"></circle>
+							<path d="m21 21-4.3-4.3"></path>
+						</g>
+					</svg>
+					<input type="search" bind:value={searchTermTask} required placeholder="Search" />
+				</label>
+			{/if}
+		</div>
 
 		<!-- Task viewer -->
+
 		<!-- Scrollable task box -->
 		<div class="flex justify-between">
 			<h2 class="pt-4 text-lg font-bold">Uppgifter</h2>
@@ -95,18 +155,19 @@
 		<div class="flex flex-col items-center gap-4 pt-2">
 			<div class="border-base-300 max-h-[600px] w-full overflow-y-auto rounded-lg border p-4">
 				<div class="flex flex-col gap-4">
-					{#if data.tasks.filter((task: TaskView) => !chosenTasks.some((c) => c.id === task.id)).length > 0}
-						{#each data.tasks.filter((task: TaskView) => !chosenTasks.some((c) => c.id === task.id)) as task (task.id)}
-							<!-- svelte-ignore a11y_click_events_have_key_events -->
-							<!-- svelte-ignore a11y_no_static_element_interactions -->
+					{#if data.tasks.filter((task: TaskView) => !chosenTasks.some((c) => c.id === task.id) && task.name
+								.toLowerCase()
+								.includes(searchTermTask.toLowerCase())).length > 0}
+						{#each data.tasks.filter((task: TaskView) => !chosenTasks.some((c) => c.id === task.id) && task.name
+									.toLowerCase()
+									.includes(searchTermTask.toLowerCase())) as task (task.id)}
 							<div
+								role="button"
+								tabindex="0"
 								class="cursor-pointer"
-								onclick={() => {
-									if (selectedTasks.some((t) => t.id === task.id)) {
-										selectedTasks = selectedTasks.filter((t) => t.id !== task.id);
-									} else {
-										selectedTasks = [...selectedTasks, task];
-									}
+								onclick={() => toggleTask(task)}
+								onkeydown={(e) => {
+									if (e.key === 'Enter' || e.key === ' ') toggleTask(task);
 								}}
 							>
 								<TaskReportView {task} selected={selectedTasks.some((t) => t.id === task.id)} />
@@ -118,14 +179,24 @@
 				</div>
 			</div>
 		</div>
+
 		<div class="flex justify-between gap-2 pt-4">
+			<div class="tooltip tooltip-bottom" data-tip="Välj antalet valda uppgifter.">
+				<button
+					class="btn btn-primary"
+					onclick={confirmSelectedTasks}
+					disabled={selectedTasks.length === 0}
+				>
+					{selectedTasks.length === 1 ? 'Välj uppgift' : `Välj ${selectedTasks.length} uppgifter`}
+				</button>
+			</div>
 			<button
-				class="btn btn-primary"
-				onclick={confirmSelectedTasks}
-				disabled={selectedTasks.length === 0}
+				onclick={() => {
+					chosenTasks = data.tasks;
+				}}
+				class="btn btn-primary tooltip tooltip-bottom"
+				data-tip="Välj alla uppgifter.">Alla</button
 			>
-				{selectedTasks.length === 1 ? 'Välj uppgift' : `Välj ${selectedTasks.length} uppgifter`}
-			</button>
 		</div>
 
 		<div class="flex justify-between pt-16">
@@ -166,15 +237,30 @@
 		name="report_tabs"
 		class="tab"
 		aria-label="Medlemmar"
-		value="info2"
+		value="personer"
+		bind:group={activeTab}
 		disabled={chosenTasks.length === 0}
 	/>
 
 	<div class="tab-content border-base-300 p-4">
-		<div class="tooltip tooltip-bottom" data-tip="Sök person">
-			<button class="btn btn-square">
-				<MagnifyingGlass size="16" />
-			</button>
+		<div class="flex justify-between">
+			{#if activeTab === 'personer'}
+				<label class="input">
+					<svg class="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+						<g
+							stroke-linejoin="round"
+							stroke-linecap="round"
+							stroke-width="2.5"
+							fill="none"
+							stroke="currentColor"
+						>
+							<circle cx="11" cy="11" r="8"></circle>
+							<path d="m21 21-4.3-4.3"></path>
+						</g>
+					</svg>
+					<input type="search" bind:value={searchTermUser} required placeholder="Search" />
+				</label>
+			{/if}
 		</div>
 
 		<!-- User viewer -->
@@ -185,18 +271,19 @@
 		<div class="flex flex-col items-center gap-4 pt-2">
 			<div class="border-base-300 max-h-[600px] w-full overflow-y-auto rounded-lg border p-4">
 				<div class="flex flex-col gap-4">
-					{#if users.filter((user: UserView) => !chosenUser.some((c) => c.id === user.id)).length > 0}
-						{#each users.filter((user: UserView) => !chosenUser.some((c) => c.id === user.id)) as user (user.id)}
-							<!-- svelte-ignore a11y_click_events_have_key_events -->
-							<!-- svelte-ignore a11y_no_static_element_interactions -->
+					{#if users.filter((user: UserView) => !chosenUser.some((c) => c.id === user.id) && user.liuId
+								.toLowerCase()
+								.includes(searchTermUser.toLowerCase())).length > 0}
+						{#each users.filter((user: UserView) => !chosenUser.some((c) => c.id === user.id) && user.liuId
+									.toLowerCase()
+									.includes(searchTermUser.toLowerCase())) as user (user.id)}
 							<div
+								role="button"
+								tabindex="0"
 								class="cursor-pointer"
-								onclick={() => {
-									if (selectedUser.some((t) => t.id === user.id)) {
-										selectedUser = selectedUser.filter((t) => t.id !== user.id);
-									} else {
-										selectedUser = [...selectedUser, user];
-									}
+								onclick={() => toggleUser(user)}
+								onkeydown={(e) => {
+									if (e.key === 'Enter' || e.key === ' ') toggleUser(user);
 								}}
 							>
 								<UserCard {user} selected={selectedUser.some((t) => t.id === user.id)} />
@@ -216,6 +303,13 @@
 			>
 				{selectedUser.length === 1 ? 'Välj person' : `Välj ${selectedUser.length} personer`}
 			</button>
+			<button
+				onclick={() => {
+					chosenUser = users;
+				}}
+				class="btn btn-primary tooltip tooltip-bottom"
+				data-tip="Välj alla uppgifter.">Alla</button
+			>
 		</div>
 
 		<div class="flex justify-between pt-16">
@@ -249,10 +343,135 @@
 			</div>
 		</div>
 	</div>
+
+	<!-- Report Tab -->
+	<input
+		type="radio"
+		name="report_tabs"
+		class="tab"
+		aria-label="Rapport"
+		value="rapport"
+		bind:group={activeTab}
+		disabled={!reportValid}
+	/>
+
+	<div class="tab-content border-base-300 p-4">
+		{#if activeTab === 'rapport' && showReport}
+			<h2 class="mb-4 text-xl font-bold">Rapport</h2>
+
+			<!-- navigation -->
+			<div class="mb-4 flex justify-end gap-2">
+				<button class="btn btn-sm" onclick={left}>←</button>
+				<button class="btn btn-sm" onclick={right}>→</button>
+			</div>
+
+			<!-- view 0: per-user / per-month (JUST NU FUNKAR ALLA LIKADANT MÅSTE FÅ ROUTES TILL DETTA FRÅN DATABASEN) -->
+			{#if viewIndex === 0}
+				<div class="overflow-x-auto">
+					<table class="table-xs table-zebra table w-full">
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>Användare</th>
+								{#each months as m, index (index)}<th>{m}</th>{/each}
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.tableRows as row, i (i)}
+								<tr>
+									<th>{i + 1}</th>
+									<td>{row.name}</td>
+									{#each row.values as value, index (index)}
+										<td>{value.minutes ?? 0}</td>
+									{/each}
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+
+				<!-- view 1: per-person contributions to projects (JUST NU FUNKAR ALLA LIKADANT MÅSTE FÅ ROUTES TILL DETTA FRÅN DATABASEN) -->
+			{:else if viewIndex === 1}
+				<div class="overflow-x-auto">
+					<table class="table-xs table-zebra table w-full">
+						<thead>
+							<tr>
+								<th>Uppgift</th>
+								{#each months as m, index (index)}<th>{m}</th>{/each}
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.tableRows as row, index (index)}
+								<tr>
+									<td>{row.name}</td>
+									{#each row.values as value, index (index)}
+										<td>{value.minutes ?? 0}</td>
+									{/each}
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+
+				<!-- view 2: total time per project (JUST NU FUNKAR ALLA LIKADANT MÅSTE FÅ ROUTES TILL DETTA FRÅN DATABASEN) -->
+			{:else if viewIndex === 2}
+				<div class="overflow-x-auto">
+					<table class="table-xs table-zebra table w-full">
+						<thead>
+							<tr>
+								<th>Uppgift</th>
+								{#each months as m, index (index)}<th>{m}</th>{/each}
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.tableRows as row, index (index)}
+								<tr>
+									<td>{row.name}</td>
+									{#each row.values as value, index (index)}
+										<td>{value.minutes ?? 0}</td>
+									{/each}
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+
+				<!-- view 3: per-project contributors (JUST NU FUNKAR ALLA LIKADANT MÅSTE FÅ ROUTES TILL DETTA FRÅN DATABASEN) -->
+			{:else}
+				<div class="overflow-x-auto">
+					<table class="table-xs table-zebra table w-full">
+						<thead>
+							<tr>
+								<th>Person</th>
+								{#each months as m, index (index)}<th>{m}</th>{/each}
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.tableRows as row, index (index)}
+								<tr>
+									<td>{row.name}</td>
+									{#each row.values as value, index (index)}
+										<td>{value.minutes ?? 0}</td>
+									{/each}
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			{/if}
+		{:else}
+			<p class="text-sm text-gray-500">Ingen rapport tillgänglig.</p>
+		{/if}
+	</div>
 </div>
 
 <!-- Buttons below -->
-<div class="flex justify-between gap-2 pt-8">
-	<button class="btn btn-primary" disabled={chosenUser.length === 0}>Skapa rapport</button>
-</div>
-
+<button
+	class="btn btn-primary mt-8"
+	disabled={chosenUser.length === 0}
+	onclick={() => {
+		generateReport();
+	}}
+>
+	Skapa rapport
+</button>
