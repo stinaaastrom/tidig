@@ -6,17 +6,13 @@
 	}
 	let { task }: Props = $props();
 
-	let isFavorite = $state(task.isFavourite);
-
-	function favoriseTask() {
+	function toggleTaskFavorite() {
 		// Function is called when star is clicked and
 		// determines if the star has been checked or unchecked
-		isFavorite = !isFavorite;
-		if (isFavorite) {
-			// checked
+		task.isFavourite = !task.isFavourite;
+		if (task.isFavourite) {
 			favoriteTask();
 		} else {
-			// unchecked
 			unfavoriteTask();
 		}
 	}
@@ -41,8 +37,8 @@
 		type="checkbox"
 		name={'rating-' + task}
 		class="mask mask-star-2 checked:bg-primary"
-		checked={isFavorite}
+		checked={task.isFavourite}
 		aria-label="1 star"
-		onclick={favoriseTask}
+		onchange={toggleTaskFavorite}
 	/>
 </div>
