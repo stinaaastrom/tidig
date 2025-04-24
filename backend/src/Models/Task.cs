@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Data.Common;
 
 namespace backend.src.Models
 {
@@ -203,12 +204,15 @@ namespace backend.src.Models
 			}
 			List<UserView> userViews = new List<UserView>();
 
+			//var members = db.Users.Where(u => u.TaskMembers.Any(tm => tm.TaskId == Id)).ToList();
+
 			TaskMembers
 				?.ToList()
 				.ForEach(user =>
 				{
 					if (user?.User != null)
 					{
+						Console.WriteLine($"User: {user.UserId}");
 						var userView = new UserView
 						{
 							Id = user.UserId.ToString(),
