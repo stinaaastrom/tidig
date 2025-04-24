@@ -38,7 +38,7 @@ namespace backend.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("Expiry")
+                    b.Property<DateTimeOffset>("ExpiresOn")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Role")
@@ -161,11 +161,18 @@ namespace backend.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("AccountId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("LiuId")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AccountId")
+                        .IsUnique();
 
                     b.HasIndex("LiuId")
                         .IsUnique();
@@ -206,13 +213,13 @@ namespace backend.Migrations
             modelBuilder.Entity("backend.src.Models.TaskMember", b =>
                 {
                     b.HasOne("backend.src.Models.Task", "Task")
-                        .WithMany("Users")
+                        .WithMany("TaskMembers")
                         .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("backend.src.Models.User", "User")
-                        .WithMany("Users")
+                        .WithMany("TaskMembers")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -260,22 +267,22 @@ namespace backend.Migrations
                 {
                     b.Navigation("Favourites");
 
+                    b.Navigation("TaskMembers");
+
                     b.Navigation("TaskMonthMappings");
 
                     b.Navigation("Times");
-
-                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("backend.src.Models.User", b =>
                 {
                     b.Navigation("Favourites");
 
+                    b.Navigation("TaskMembers");
+
                     b.Navigation("TaskMonthMappings");
 
                     b.Navigation("Times");
-
-                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

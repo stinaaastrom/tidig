@@ -150,27 +150,4 @@ namespace backend.src.Models
 		[Key]
 		public required Guid TaskId { get; set; }
 	}
-
-	public enum Role
-	{
-		[Description("user")]
-		User,
-
-		[Description("admin")]
-		Admin,
-	}
-
-	public class Session
-	{
-		[Key]
-		public Guid Id { get; set; }
-
-		[ForeignKey("User")]
-		public required Guid UserId { get; set; }
-		public virtual User User { get; set; } = null!;
-
-		public required Role Role { get; set; }
-
-		public DateTime Expiry { get; set; } = DateTime.Now.AddDays(7);
-	}
 }

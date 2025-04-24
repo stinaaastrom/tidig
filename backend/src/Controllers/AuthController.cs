@@ -4,11 +4,8 @@ using Microsoft.Graph;
 namespace backend.src.Controllers
 {
 	using System.ComponentModel.DataAnnotations;
-	using System.Security.Cryptography.X509Certificates;
 	using backend.src.Services;
 	using Microsoft.EntityFrameworkCore;
-	using Microsoft.Identity.Client;
-	using Microsoft.OpenApi.Extensions;
 	using Models;
 
 	public class LoginData
@@ -42,6 +39,11 @@ namespace backend.src.Controllers
 				return Ok(new AuthRequest { LoginUri = $"/auth?code=bypass&state={path}" });
 			}
 
+			if (clientApp.app == null)
+			{
+				throw new Exception("clientApp is null");
+			}
+
 			var res = await clientApp
 				.app.GetAuthorizationRequestUrl(clientApp.scopes)
 				.WithExtraQueryParameters($"state={path}")
@@ -72,6 +74,11 @@ namespace backend.src.Controllers
 			}
 			else
 			{
+				if (clientApp.app == null)
+				{
+					throw new Exception("clientApp is null");
+				}
+
 				var res = await clientApp
 					.app.AcquireTokenByAuthorizationCode(clientApp.scopes, code)
 					.ExecuteAsync();

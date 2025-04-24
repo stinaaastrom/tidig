@@ -126,7 +126,7 @@ app.Use(
 			return;
 		}
 
-		if (session.Expiry < DateTime.Now)
+		if (session.ExpiresOn < DateTime.Now)
 		{
 			db.Session.Remove(session);
 			await db.SaveChangesAsync();
