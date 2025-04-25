@@ -2,24 +2,14 @@
 	import type { TaskView } from '$lib/api';
 	import MemberGroup from '../users/MemberGroup.svelte';
 	import { goto } from '$app/navigation';
+	import FavoriteStar from './FavoriteStar.svelte';
 
 	interface Props {
 		task: TaskView;
+		liuId: string;
 	}
 
-	let liuId = $state('');
-	let { task }: Props = $props();
-	let isFavorite = $state(false); //TODO: get information from database
-
-	function favoriseTask() {
-		// TODO: send information to database?
-		isFavorite = !isFavorite;
-	}
-
-	$effect(() => {
-		const url = new URL(location.href);
-		liuId = url.searchParams.get('user') || '';
-	});
+	let { task, liuId }: Props = $props();
 </script>
 
 <tr
@@ -27,16 +17,7 @@
 	onclick={() => goto(`/tasks/${task.id ? task.id : 'helt fel'}${liuId ? `?user=${liuId}` : ''}`)}
 >
 	<td onclick={(event) => event.stopPropagation()}>
-		<div class="rating items-center">
-			<input
-				type="checkbox"
-				name={'rating-' + task.id}
-				class="mask mask-star-2 checked:bg-primary"
-				checked={isFavorite}
-				aria-label="1 star"
-				onclick={favoriseTask}
-			/>
-		</div>
+		<FavoriteStar {task} />
 	</td>
 	<td
 		class="max-w-[200px] overflow-hidden text-start font-bold text-ellipsis whitespace-nowrap"

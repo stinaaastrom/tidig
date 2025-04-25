@@ -11,8 +11,8 @@ using backend.src.Models;
 namespace backend.Migrations
 {
     [DbContext(typeof(TrsDbContext))]
-    [Migration("20250423083615_profile-view")]
-    partial class profileview
+    [Migration("20250425163435_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

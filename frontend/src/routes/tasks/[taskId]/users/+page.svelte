@@ -40,7 +40,7 @@
 </div>
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
 	{#each data.users as user (user.id)}
-		<a href="">
+		<a href={`/profile?user=${user.liuId}`}>
 			<li class="list-row items-center">
 				<UserIcon liuId={user.liuId} iconSize="w-8 h-8" textSize="text-sm" />
 				<div class="list-col-grow">

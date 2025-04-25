@@ -1,4 +1,5 @@
 import { schemas } from '$lib/api';
+import { redirect } from '@sveltejs/kit';
 
 export const load = async ({ locals, url }) => {
 	const page = Number(url.searchParams.get('page')) || 1;
@@ -12,6 +13,7 @@ export const load = async ({ locals, url }) => {
 		if (liuId !== locals.session.liuId) {
 			const redirectUrl = new URL(url);
 			redirectUrl.searchParams.set('user', locals.session.liuId);
+			return redirect(303, redirectUrl.toString());
 		}
 	}
 
@@ -19,6 +21,8 @@ export const load = async ({ locals, url }) => {
 		locals.session.role === 'Admin'
 			? locals.client.Task_GetAdminTaskList
 			: locals.client.Task_GetTaskList;
+
+	console.log('liuId in tasks serverside' + liuId);
 
 	const res = await apiRoute({
 		queries: {
