@@ -200,7 +200,6 @@ namespace backend.src.Controllers
 			[FromQuery] string search = "",
 			[FromQuery] string liuId = ""
 		)
-		
 		{
 			List<TaskView> taskViews = [];
 
@@ -217,8 +216,8 @@ namespace backend.src.Controllers
 			}
 			else
 			{
-				userGuid = db.User
-					.Where(user => user.LiuId == liuId)
+				userGuid = db
+					.User.Where(user => user.LiuId == liuId)
 					.Select(user => user.Id)
 					.SingleOrDefault();
 			}
