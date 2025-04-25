@@ -46,7 +46,9 @@ namespace backend.src.Controllers
 			Role role;
 			DateTimeOffset expiresOn;
 
-			if (config["LoginBypass"] != null)
+			bool loginBypass = config["LoginBypass"] != null;
+
+			if (loginBypass)
 			{
 				liuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "fakeuser";
 				accountId = liuId;
@@ -110,8 +112,12 @@ namespace backend.src.Controllers
 				Role = role,
 				ExpiresOn = expiresOn,
 			};
+
 			await db.Session.AddAsync(session);
 			await db.SaveChangesAsync();
+
+			if (loginBypass)
+				Response.Cookies.Append("session_id", session.Id.ToString());
 
 			return Ok(new AuthResponse { SessionId = session.Id });
 		}
