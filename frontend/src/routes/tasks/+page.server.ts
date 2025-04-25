@@ -35,6 +35,5 @@ export const load = async ({ locals, url }) => {
 	return {
 		tasks: res.items,
 		totalPages: res.totalPages,
-		session: locals.session
 	};
 };

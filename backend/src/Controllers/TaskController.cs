@@ -202,7 +202,6 @@ namespace backend.src.Controllers
 		)
 		
 		{
-			Console.WriteLine("LiuId: " + liuId);
 			List<TaskView> taskViews = [];
 
 			search = $"%{search}%";
