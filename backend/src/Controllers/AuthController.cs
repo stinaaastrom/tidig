@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Graph;
 
 namespace backend.src.Controllers
 {
@@ -7,21 +6,6 @@ namespace backend.src.Controllers
 	using backend.src.Services;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
-
-	public class LoginData
-	{
-		[Required]
-		public required Guid SessionId { get; set; }
-	}
-
-	public class SessionData
-	{
-		[Required]
-		public required string LiuId { get; set; }
-
-		[Required]
-		public required Role Role { get; set; }
-	}
 
 	[ApiController]
 	public class AuthController(
