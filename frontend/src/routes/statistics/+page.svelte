@@ -5,6 +5,9 @@
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import type { TaskView, TaskMonthView } from '$lib/api/index.js';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+
 	let { data } = $props();
 
 
@@ -23,14 +26,9 @@
 	let year = $state(today.getFullYear());
 	let employmentRate = $state(1); // values from 0.0 to 1.0
 	
-	let times_list = data.times_list; 
+	let times_list = $state(data.times_list); 
 	// Add hours per month
-	//let hoursPerMonth = [30, 32, 67, 103, 200, 150, 160, 148, 125, 167, 155, 90];
-	let hoursPerMonth: number[] = [];
-	times_list.forEach((timeObj) =>
-	{
-		hoursPerMonth.push(timeObj.totalTimeHours);
-	});
+	let hoursPerMonth: number[] = $derived(times_list.map(timeObj => timeObj.totalTimeHours));
 	
 	let selectedTask = $state() as TaskView //(typeof data.tasks)[number];	
 	//let selectedPerson = $state(); // chosen person
@@ -160,16 +158,6 @@
 		color_error = getComputedStyle(document.documentElement)
 			.getPropertyValue('--color-error')
 			.trim();
-	}
-
-	function replaceData(chart: Chart | null, newData: number[]) {
-    	// Works good to replace data in chart
-		if (chart != null) {
-			chart.data.datasets.forEach((dataset) => {
-				dataset.data = newData;
-			});
-			chart.update();
-		}
 	}
 
 	$effect(() => {
@@ -435,49 +423,36 @@
 	// Watch for changes and update the chart
 	function nextYear() {
 		year = year + 1;
-		// TODO: retrieve data for next year
-		// update bar chart with next year's data
-		let url = `/api/statistics?year=${year}`;
-		fetchTimes(url);
+		// retrieve data for next year
+		taskHasChanged();
 	}
 
 	function previousYear() {
 		year = year - 1;
-		// TODO: retrieve data for previous year
-		// update bar chart with previous year's data
-	}
+		// retrieve data for previous year
+		taskHasChanged();
+		}
 
 	async function fetchTimes(url: string) {
 		const response = await fetch(url, {
 			method: 'GET'
 		});
-		times_list = await response.json();		
-		hoursPerMonth = []; // Remove old items
-		// Add new times
-		times_list.forEach((timeObj) =>
-		{
-			hoursPerMonth.push(timeObj.totalTimeHours);
-		});
-		replaceData(verticalChart, hoursPerMonth);
-		replaceData(horizontalChart, hoursPerMonth);
+		// when times_list is updated, hoursPerMonth is also updated through $derived(...)
+		times_list = await response.json();	
 	}
 
 	
 	function taskHasChanged() {
 		// When selectedTask is changed, do an API call
-		//console.log("hoursPerMonth before API-call:", hoursPerMonth);
 		let url = '';
 		if (selectedTask != null) {
 			// retrieve items for a specific task
 			url =`/api/statistics?year=${year}&taskId=${selectedTask.id}`;
-			console.log("Retrieving time for ONE task.");
 		} else {
 			// retrieve items for all tasks
 			url = `/api/statistics?year=${year}`;
-			console.log("Retrieving time for ALL tasks.");
 		}
 		fetchTimes(url);
-		console.log("after API-call:");
 	}
 
 </script>
@@ -507,8 +482,8 @@
 			<select class="select select-primary w-full justify-center" bind:value={selectedTask} onclick={taskHasChanged}>
 				<option value={null} selected>Alla uppgifter</option>
 				{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
-					<option value={task}>{task.name}</option>
-				{/each}
+					<option value={task} >{task.name}</option>
+					{/each}
 			</select>
 		</div>
 		<!-- Sysselsättningsgrad -->

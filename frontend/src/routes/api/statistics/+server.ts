@@ -5,12 +5,13 @@ import { json } from '@sveltejs/kit';
 export const GET = async ({ locals, url }) => {
 	try {
         const taskId = url.searchParams.get('taskId') || '';
+        const year = url.searchParams.get('year') || '';
         let times_list;
         if (!taskId) {
             // Get total time for all tasks
             times_list = await locals.client.Time_GetTimeDataYear({
                 params: {
-                  year: "2025"
+                  year: year
                 }
               }
             );
@@ -18,7 +19,7 @@ export const GET = async ({ locals, url }) => {
             // Get time for one task
             times_list = await locals.client.Time_GetTimeDataYearTask({
                 params: {
-                  year: "2025",
+                  year: year,
                   taskId: taskId
                 }
               }

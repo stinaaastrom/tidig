@@ -1,11 +1,14 @@
-export const load = async ({ locals }) => {
+
+export const load = async ({ locals, url }) => {
 	try {
-		//const tasks = await locals.client.Task_GetTaskList();
 		const response = await locals.client.Task_GetTaskList();
 
+		const today = new Date();
+		const this_year = today.getFullYear().toString();
+		// On page load, show statistics for all tasks
 		const times_list = await locals.client.Time_GetTimeDataYear({
 			params: {
-			  year: "2025"
+			  year: this_year
 			}
 		  }
 		);
