@@ -3,7 +3,7 @@
 	import { ArrowLeft, ArrowRight } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import { type CalendarDate } from '@internationalized/date';
-	import SearchBox from './SearchBox.svelte';
+	import SearchBox from '$lib/components/timeReport/AddTaskSearchBar.svelte';
 	// import type { Task } from '$lib/db/schema';
 	import { invalidateAll } from '$app/navigation';
 	import { getRandomQuote } from '$lib/data/quotes';

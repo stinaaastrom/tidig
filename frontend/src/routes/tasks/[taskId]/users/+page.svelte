@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { X } from 'phosphor-svelte';
-	import SearchBox from '../SearchBox.svelte';
+	import SearchBox from '$lib/components/tasks/TaskUsersSearchBar.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
 	import { getEmail } from '$lib/components/tasks/placeholderUser';

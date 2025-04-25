@@ -1,29 +1,28 @@
 import { schemas } from '$lib/api';
 
 export const load = async ({ locals, url }) => {
-	try {
-		const page = Number(url.searchParams.get('currentPage')) || 1;
-		const pageSize = 10;
-		const search = url.searchParams.get('searchQuery') || '';
-		const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('sort'));
+	const page = Number(url.searchParams.get('page')) || 1;
+	const pageSize = 10;
+	const search = url.searchParams.get('search') || '';
+	const userId = url.searchParams.get('user') || '';
+	const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('sort'));
 
-		const response = await locals.client.Task_GetTaskList({
-			queries: {
-				page,
-				pageSize,
-				search,
-				sortedBy
-			}
-		});
-		return {
-			tasks: response.items || [],
-			totalPages: response.totalPages || 1
-		};
-	} catch (error) {
-		console.error('Error fetching tasks:', error);
-		return {
-			tasks: [],
-			totalPages: 1
-		};
-	}
+	const apiRoute =
+		locals.session.role === 'Admin'
+			? locals.client.Task_GetAdminTaskList
+			: locals.client.Task_GetTaskList;
+
+	const res = await apiRoute({
+		queries: {
+			page,
+			pageSize,
+			search,
+			sortedBy,
+			userId
+		}
+	});
+	return {
+		tasks: res.items,
+		totalPages: res.totalPages
+	};
 };

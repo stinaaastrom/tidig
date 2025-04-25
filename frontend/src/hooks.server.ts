@@ -30,6 +30,13 @@ const setClient: Handle = async ({ event, resolve }) => {
 
 const security: Handle = async ({ event, resolve }) => {
 	const route = event.route.id ?? '';
+	console.log(route);
+
+	// hack
+	event.locals.session = {
+		liuId: '',
+		role: 'User'
+	};
 
 	if (route.startsWith('/(auth)')) return resolve(event);
 

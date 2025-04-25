@@ -1,11 +1,19 @@
-<script>
+<script lang="ts">
 	import TaskCard from './TaskCard.svelte';
+	import type { TaskView } from '$lib/api';
+	import Pagination from './Pagination.svelte';
 
-	let { tasks } = $props();
+	interface Props {
+		tasks: TaskView[];
+		totalPages: number;
+	}
+
+	let { tasks, totalPages }: Props = $props();
 </script>
 
 <div class="flex w-full flex-col gap-4 sm:hidden">
 	{#each tasks as task (task.id)}
 		<TaskCard {task} />
 	{/each}
+	<Pagination {totalPages} />
 </div>
