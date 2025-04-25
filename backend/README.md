@@ -113,7 +113,6 @@ ClientId=0fccf093-0da9-4500-8489-a8dbf7b9cd4b
 CertificatePath="keys/example.pfx" # fråga SamuelÅ...
 RedirectUri="http://localhost:5173/auth"
 
-BypassUserId=00000000-0000-0000-0000-000000000001 # någon GUID
 BypassLiuId=fakeuser
 BypassRole=Admin # eller User
 ```
