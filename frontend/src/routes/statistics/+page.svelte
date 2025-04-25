@@ -102,7 +102,6 @@
 		diffTimeMonths = overTimeTemp;
 	});
 
-	// eslint-disable-next-line no-use-before-define
 	function getLinePosition(context: EventContext) {
 		// updates the variables that keep track of the position of the expected work line
 		const { x2, y2 } = context.element;

@@ -8,7 +8,6 @@
 	let { liuId, iconSize, textSize }: Props = $props();
 
 	const colors = [
-		'bg-neutral text-neutral-content',
 		'bg-primary text-primary-content',
 		'bg-secondary text-secondary-content',
 		'bg-accent text-accent-content',
