@@ -122,31 +122,6 @@ namespace backend.src.Controllers
 			return Ok(new AuthResponse { SessionId = session.Id });
 		}
 
-		// [HttpGet("login")]
-		// public async Task<ActionResult<AuthResponse>> Login(
-		// 	[Required] [FromQuery] string liuid,
-		// 	[FromQuery] Role role
-		// )
-		// {
-		// 	Guid userId = await db
-		// 		.User.Where(user => user.LiuId == liuid)
-		// 		.Select(user => user.Id)
-		// 		.FirstOrDefaultAsync();
-
-		// 	if (userId == Guid.Empty)
-		// 	{
-		// 		var newUser = new User { LiuId = liuid };
-		// 		await db.User.AddAsync(newUser);
-		// 		await db.SaveChangesAsync();
-		// 		userId = newUser.Id;
-		// 	}
-
-		// 	var session = await db.Session.AddAsync(new Session { UserId = userId, Role = role });
-		// 	await db.SaveChangesAsync();
-
-		// 	return Ok(new AuthResponse { SessionId = session.Entity.Id });
-		// }
-
 		[HttpGet("session")]
 		public ActionResult<SessionData> GetSession()
 		{
