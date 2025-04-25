@@ -69,6 +69,27 @@
         }
       }
     },
+    "/reset": {
+      "get": {
+        "tags": [
+          "Debug"
+        ],
+        "operationId": "Debug_Reset",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/seed": {
       "get": {
         "tags": [
@@ -265,6 +286,15 @@
               "default": ""
             },
             "x-position": 4
+          },
+          {
+            "name": "liuId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            },
+            "x-position": 5
           }
         ],
         "responses": {
@@ -440,6 +470,38 @@
         }
       }
     },
+    "/members-of-tasks/{taskIds}": {
+      "get": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_GetMembersOfTasks",
+        "parameters": [
+          {
+            "name": "taskIds",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/task/copyMonths": {
       "post": {
         "tags": [
@@ -579,6 +641,40 @@
               "default": ""
             },
             "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_GetProfile",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
           }
         ],
         "responses": {

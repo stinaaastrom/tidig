@@ -61,8 +61,6 @@ export const actions = {
 				form
 			});
 		}
-
-		// Successfully updated the task
 		redirect(303, `/tasks`);
 	},
 	create: async ({ request, locals }) => {

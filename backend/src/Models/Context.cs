@@ -115,6 +115,23 @@ namespace backend.src.Models
 		public ICollection<Time> Times { get; set; } = [];
 
 		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
+
+		public ProfileView ToProfileView()
+		{
+			return new ProfileView
+			{
+				Id = Id,
+				LiuId = LiuId,
+				EmploymentRate = "mockdata%", // TODO: Set to something.
+			};
+		}
+	}
+
+	public class ProfileView
+	{
+		public required Guid Id { get; set; }
+		public required string LiuId { get; set; }
+		public required string EmploymentRate { get; set; } // TODO: Set to something.
 	}
 
 	public class TimeReport
@@ -135,11 +152,11 @@ namespace backend.src.Models
 	{
 		[Key]
 		public required Guid UserId { get; set; }
-		public required User User { get; set; }
+		public User User { get; set; } = null!;
 
 		[Key]
 		public required Guid TaskId { get; set; }
-		public required Task Task { get; set; }
+		public Task Task { get; set; } = null!;
 	}
 
 	public class FavouriteCreation

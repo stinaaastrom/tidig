@@ -197,8 +197,10 @@ namespace backend.src.Controllers
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
-			[FromQuery] string search = ""
+			[FromQuery] string search = "",
+			[FromQuery] string liuId = ""
 		)
+		
 		{
 			List<TaskView> taskViews = [];
 
@@ -207,11 +209,29 @@ namespace backend.src.Controllers
 			int skip = (page - 1) * pageSize;
 			int take = pageSize;
 
+			Guid userGuid;
+
+			if (liuId == null || liuId == "")
+			{
+				userGuid = session.UserId;
+			}
+			else
+			{
+				userGuid = db.User
+					.Where(user => user.LiuId == liuId)
+					.Select(user => user.Id)
+					.SingleOrDefault();
+			}
+
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
+				.ThenInclude(taskMember => taskMember.User)
 				.Include(task => task.Favourites)
 				.Where(task =>
-					EF.Functions.Like(task.Name, search) || EF.Functions.Like(task.Activity, search)
+					(
+						EF.Functions.Like(task.Name, search)
+						|| EF.Functions.Like(task.Activity, search)
+					) && task.TaskMembers.Any(user => user.UserId == userGuid)
 				);
 
 			if (tasksQuery == null)
@@ -301,9 +321,12 @@ namespace backend.src.Controllers
 
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
+				.ThenInclude(taskMember => taskMember.User)
 				.Where(task =>
-					EF.Functions.Like(task.Name, search)
-					&& task.TaskMembers.Any(user => user.UserId == session.UserId)
+					(
+						EF.Functions.Like(task.Name, search)
+						|| EF.Functions.Like(task.Activity, search)
+					)
 				);
 
 			switch (sortedBy)
@@ -368,6 +391,15 @@ namespace backend.src.Controllers
 		public ActionResult<TaskView> GetTask(string id_string)
 		{
 			Console.WriteLine("GetTask");
+
+			if (string.IsNullOrEmpty(id_string))
+			{
+				return BadRequest();
+			}
+			if (id_string.Length != 36)
+			{
+				return BadRequest();
+			}
 			Guid id = Guid.Parse(id_string);
 			if (id == Guid.Empty)
 			{
@@ -378,6 +410,7 @@ namespace backend.src.Controllers
 
 			var task = db
 				.Task.Include(task => task.TaskMembers)
+				.ThenInclude(taskMember => taskMember.User)
 				.Where(task => task.Id == id)
 				.FirstOrDefault();
 
@@ -400,12 +433,12 @@ namespace backend.src.Controllers
 			List<UserView> userViews = [];
 
 			task.TaskMembers.ToList()
-				.ForEach(user =>
+				.ForEach(member =>
 				{
 					var userView = new UserView
 					{
-						Id = user.UserId.ToString(),
-						LiuId = user.User.LiuId,
+						Id = member.User.Id.ToString(),
+						LiuId = member.User.LiuId,
 					};
 					userViews.Add(userView);
 				});

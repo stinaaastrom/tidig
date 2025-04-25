@@ -2,6 +2,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using backend.src.Models;
 
@@ -10,9 +11,11 @@ using backend.src.Models;
 namespace backend.Migrations
 {
     [DbContext(typeof(TrsDbContext))]
-    partial class TrsDbContextModelSnapshot : ModelSnapshot
+    [Migration("20250423083615_profile-view")]
+    partial class profileview
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.2");
@@ -206,13 +209,13 @@ namespace backend.Migrations
             modelBuilder.Entity("backend.src.Models.TaskMember", b =>
                 {
                     b.HasOne("backend.src.Models.Task", "Task")
-                        .WithMany("Users")
+                        .WithMany("TaskMembers")
                         .HasForeignKey("TaskId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("backend.src.Models.User", "User")
-                        .WithMany("Users")
+                        .WithMany("TaskMembers")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -260,22 +263,22 @@ namespace backend.Migrations
                 {
                     b.Navigation("Favourites");
 
+                    b.Navigation("TaskMembers");
+
                     b.Navigation("TaskMonthMappings");
 
                     b.Navigation("Times");
-
-                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("backend.src.Models.User", b =>
                 {
                     b.Navigation("Favourites");
 
+                    b.Navigation("TaskMembers");
+
                     b.Navigation("TaskMonthMappings");
 
                     b.Navigation("Times");
-
-                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }
