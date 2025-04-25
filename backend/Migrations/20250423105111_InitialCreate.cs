@@ -27,6 +27,20 @@ namespace backend.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "TimeReport",
+                columns: table => new
+                {
+                    UserId = table.Column<string>(type: "TEXT", nullable: false),
+                    TaskId = table.Column<string>(type: "TEXT", nullable: false),
+                    Date = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    Minutes = table.Column<int>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TimeReport", x => new { x.UserId, x.TaskId, x.Date });
+                });
+
+            migrationBuilder.CreateTable(
                 name: "User",
                 columns: table => new
                 {
@@ -207,6 +221,9 @@ namespace backend.Migrations
 
             migrationBuilder.DropTable(
                 name: "Time");
+
+            migrationBuilder.DropTable(
+                name: "TimeReport");
 
             migrationBuilder.DropTable(
                 name: "Task");
