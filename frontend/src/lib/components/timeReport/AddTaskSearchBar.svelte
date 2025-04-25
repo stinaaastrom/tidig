@@ -23,7 +23,8 @@
 		const response = await fetch(`/api/tasks?search=${searchValue}`, {
 			method: 'GET'
 		});
-		tasks = await response.json();
+
+		tasks = (await response.json()).items;
 		fetchCount++;
 		return tasks;
 	}

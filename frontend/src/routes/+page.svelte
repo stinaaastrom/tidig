@@ -1,23 +1,17 @@
 <script lang="ts">
-	import { parseDate } from '@internationalized/date';
-	import { ArrowLeft, ArrowRight, UploadSimple } from 'phosphor-svelte';
+	import { parseDate, CalendarDate, today } from '@internationalized/date';
+	import { ArrowLeft, ArrowRight } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
-	import { type CalendarDate } from '@internationalized/date';
 	import SearchBox from '$lib/components/timeReport/AddTaskSearchBar.svelte';
-	// import type { Task } from '$lib/db/schema';
 	import { invalidateAll } from '$app/navigation';
 	import { getRandomQuote } from '$lib/data/quotes';
 	import type { TimeView, TaskView } from '$lib/api';
-	import * as csv from '$lib/csv.svelte';
+	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
+	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 
 	const USE_QUOTES = true;
 
 	let { data } = $props();
-
-	let importButton = $state() as HTMLDialogElement;
-	let dropzone = $state() as HTMLDivElement;
-	let overDropzone = $state(false);
-	let fileInput = $state() as HTMLInputElement;
 
 	const { form, enhance, errors } = superForm(data.form, {
 		dataType: 'json'
@@ -28,40 +22,6 @@
 	$effect(() => {
 		currentDate = parseDate(data.dateStart);
 	});
-
-	const handleFile = async (file: File) => {
-		console.log('File uploaded');
-		const reader = new FileReader();
-		reader.onload = async (e) => {
-			const csvData = e.target?.result;
-			const rows = csv.parse(csvData as string);
-
-			console.log($form.tasks);
-			rows.forEach((row) => {
-				const taskName = row.task;
-				const taskIndex = $form.tasks.findIndex((task) => task.name === taskName);
-				console.log('Task index:', taskIndex);
-				row.times.forEach((time) => {
-					if (time.minutes === '00:00') return;
-					const timeIndex = $form.tasks[taskIndex].times.findIndex(
-						(t) => t.date.split('T')[0] === time.date
-					);
-					console.log('Time date:', time.date);
-					console.log('Time index:', timeIndex);
-					if (timeIndex !== -1) {
-						$form.tasks[taskIndex].times[timeIndex].minutes = time.minutes;
-					}
-				});
-			});
-		};
-		reader.readAsText(file);
-	};
-
-	const handleFileSelect = async (event: Event) => {
-		const file = (event.target as HTMLInputElement).files?.[0];
-		if (!file) return;
-		await handleFile(file);
-	};
 
 	// Swedish short form of weekdays, Mån, Tis, Ons, Tor, Fre, Lör, Sön
 	const getDayText = (date: string) => {
@@ -184,26 +144,22 @@
 		<div class="tooltip" data-tip="Föregående månad">
 			<a href="/?date={currentDate.subtract({ months: 1 })}" class="btn join-item"><ArrowLeft /></a>
 		</div>
+		<div class="tooltip" data-tip="Nuvarande månad">
+			<a href="/?date={today('Europe/Stockholm')}" class="btn join-item"> Idag </a>
+		</div>
 		<div class="tooltip" data-tip="Nästa månad">
 			<a href="/?date={currentDate.add({ months: 1 })}" class="btn join-item"><ArrowRight /></a>
 		</div>
 	</div>
 </div>
 
-<!-- Form -->
 <form method="POST" use:enhance action="?/registerTimes">
 	<div class="rounded-box border-base-content/5 bg-base-100 max-h-[75vh] overflow-x-auto border">
 		<table class="table-pin-rows table-pin-cols table">
-			<!-- Form header -->
 			<thead>
 				<tr>
 					<th class="z-10 py-2">
-						<!-- <div class="sm:w-40"></div> -->
 						<div class="flex w-40">
-							<!-- <button class="btn btn-primary">
-								<Plus />
-								Uppgift</button
-							> -->
 							<SearchBox onselect={addTaskToMonth} />
 						</div>
 					</th>
@@ -221,7 +177,6 @@
 				</tr>
 			</thead>
 
-			<!-- Form body -->
 			<tbody>
 				{#each $form.tasks as task, taskIndex (task.id)}
 					<tr class="hover:bg-base-200">
@@ -260,16 +215,17 @@
 							</td>
 						{/each}
 					</tr>
+
+					<!-- If not tasks are added, show some quotes -->
 				{:else}
 					<tr>
 						<td class="text-center">
 							<div class="h-32 flex items-center justify-center flex-col gap-2">
 								{#if USE_QUOTES}
+									{@const quote = getRandomQuote(currentDate.toString())}
 									<blockquote class="flex flex-col items-end gap-2">
-										{#key currentDate}
-											<p>"{getRandomQuote()}"</p>
-										{/key}
-										<footer class="text-sm italic">- Sun Tzu, The Art of War</footer>
+										<p>"{quote.text}"</p>
+										<footer class="text-sm italic">- {quote.author}</footer>
 									</blockquote>
 								{:else}
 									<p class="text-lg">Inga uppgifter tillagda</p>
@@ -286,16 +242,26 @@
 		{#if $form.tasks.length > 0}
 			<button type="submit" class="btn btn-primary mt-4">Spara ändringar</button>
 			<div class="mt-4 flex gap-2">
-				<button
-					onclick={() => console.log(csv.download($form.tasks, currentDate))}
-					type="button"
-					class="btn btn-primary btn-outline">Exportera CSV</button
-				>
-				<button
-					type="button"
-					class="btn btn-primary btn-outline"
-					onclick={() => importButton.showModal()}>Importera CSV</button
-				>
+				<TimesExport tasks={$form.tasks} {currentDate} />
+				<CsvTimesImport
+					tasks={$form.tasks}
+					onsubmit={(rows) => {
+						rows.forEach((row) => {
+							const taskIndex = $form.tasks.findIndex((task) => task.id === row.taskId);
+							if (taskIndex === -1) return;
+							row.times.forEach((time) => {
+								if (time.minutes === '00:00') return;
+
+								const timeIndex = $form.tasks[taskIndex].times.findIndex((t) =>
+									t.date.startsWith(time.date)
+								);
+								if (timeIndex === -1) return;
+
+								$form.tasks[taskIndex].times[timeIndex].minutes = time.minutes;
+							});
+						});
+					}}
+				/>
 			</div>
 		{:else}
 			<button formaction="?/copyMonths" type="submit" class="btn btn-success mt-4"
@@ -304,70 +270,6 @@
 		{/if}
 	</div>
 </form>
-
-<dialog bind:this={importButton} class="modal">
-	<div class="modal-box">
-		<h3 class="text-lg font-bold">Importera data från CSV</h3>
-		<!-- <p class="py-4">Press ESC key or click the button below to close</p> -->
-		<div
-			tabindex="0"
-			role="button"
-			ondrop={(e) => {
-				e.preventDefault();
-				overDropzone = false;
-				const file = e.dataTransfer?.files[0];
-				if (file) {
-					handleFile(file);
-				}
-			}}
-			ondragover={(e) => {
-				e.preventDefault();
-				overDropzone = true;
-			}}
-			onclick={() => fileInput.click()}
-			onkeydown={(e) => {
-				if (e.key === 'Enter' || e.key === ' ') {
-					e.preventDefault();
-					fileInput.click();
-				}
-			}}
-			ondragleave={(e) => {
-				e.preventDefault();
-				// Check if we're still within the dropzone bounds
-				const rect = e.currentTarget.getBoundingClientRect();
-				const { clientX, clientY } = e;
-
-				if (
-					clientX < rect.left ||
-					clientX >= rect.right ||
-					clientY < rect.top ||
-					clientY >= rect.bottom
-				) {
-					overDropzone = false;
-				}
-			}}
-			aria-label="Drop your CSV file here"
-			bind:this={dropzone}
-			class="rounded-box border-base-content/20 hover:bg-base-200 mt-2 flex h-40 w-full cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed transition duration-100 ease-in-out"
-			class:bg-base-200={overDropzone}
-		>
-			{#if overDropzone}
-				<p class="text-primary">Släpp filen här</p>
-			{:else}
-				<UploadSimple size="32" />
-				<p class="text-center">
-					<span class="font-bold">Klicka här</span> eller dra och släpp fil
-				</p>
-			{/if}
-		</div>
-		<div class="modal-action">
-			<button class="btn btn-error" type="button" onclick={() => importButton.close()}>Stäng</button
-			>
-		</div>
-	</div>
-</dialog>
-
-<input type="file" bind:this={fileInput} style="display: none;" onchange={handleFileSelect} />
 
 <style>
 	th:not(:last-child),
