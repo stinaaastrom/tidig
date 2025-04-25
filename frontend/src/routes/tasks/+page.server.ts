@@ -1,11 +1,21 @@
 import { schemas } from '$lib/api';
+import { redirect } from '@sveltejs/kit';
 
 export const load = async ({ locals, url }) => {
 	const page = Number(url.searchParams.get('page')) || 1;
 	const pageSize = 10;
 	const search = url.searchParams.get('search') || '';
-	const userId = url.searchParams.get('user') || '';
 	const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('sort'));
+	const liuId = url.searchParams.get('user') || '';
+
+	// Checks so that you only can see your own tasklist with favourites
+	if (locals.session.role === 'User') {
+		if (liuId !== locals.session.liuId) {
+			const redirectUrl = new URL(url);
+			redirectUrl.searchParams.set('user', locals.session.liuId);
+			throw redirect(303, redirectUrl.toString());
+		}
+	}
 
 	const apiRoute =
 		locals.session.role === 'Admin'
@@ -18,11 +28,13 @@ export const load = async ({ locals, url }) => {
 			pageSize,
 			search,
 			sortedBy,
-			userId
+			liuId
 		}
 	});
+
 	return {
 		tasks: res.items,
-		totalPages: res.totalPages
+		totalPages: res.totalPages,
+		session: locals.session
 	};
 };

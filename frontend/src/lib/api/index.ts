@@ -180,6 +180,20 @@ const endpoints = makeApi([
 	},
 	{
 		method: "get",
+		path: "/profile",
+		alias: "User_GetProfile",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "userId",
+				type: "Query",
+				schema: z.string().optional()
+			},
+		],
+		response: z.array(UserView),
+	},
+	{
+		method: "get",
 		path: "/reset",
 		alias: "Debug_Reset",
 		requestFormat: "json",
@@ -338,7 +352,7 @@ const endpoints = makeApi([
 				schema: z.string().optional().default("")
 			},
 			{
-				name: "userId",
+				name: "liuId",
 				type: "Query",
 				schema: z.string().optional().default("")
 			},

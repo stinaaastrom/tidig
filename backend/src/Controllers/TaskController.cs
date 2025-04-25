@@ -198,9 +198,11 @@ namespace backend.src.Controllers
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
 			[FromQuery] string search = "",
-			[FromQuery] string userId = ""
+			[FromQuery] string liuId = ""
 		)
+		
 		{
+			Console.WriteLine("LiuId: " + liuId);
 			List<TaskView> taskViews = [];
 
 			search = $"%{search}%";
@@ -210,13 +212,16 @@ namespace backend.src.Controllers
 
 			Guid userGuid;
 
-			if (userId == null || userId == "")
+			if (liuId == null || liuId == "")
 			{
 				userGuid = session.UserId;
 			}
 			else
 			{
-				userGuid = Guid.Parse(userId);
+				userGuid = db.User
+					.Where(user => user.LiuId == liuId)
+					.Select(user => user.Id)
+					.SingleOrDefault();
 			}
 
 			var tasksQuery = db
