@@ -1,5 +1,4 @@
 import { schemas } from '$lib/api';
-import { redirect } from '@sveltejs/kit';
 
 export const load = async ({ locals, url }) => {
 	const page = Number(url.searchParams.get('page')) || 1;

@@ -55,7 +55,7 @@
 					<X size="16" />
 				</button>
 			</li>
-		</a>	
+		</a>
 	{:else}
 		<!-- If the list contains 0 elements -->
 		<li class="list-row">Inga tillagda användare</li>
