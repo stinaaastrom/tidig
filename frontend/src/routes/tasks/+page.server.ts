@@ -13,7 +13,6 @@ export const load = async ({ locals, url }) => {
 		if (liuId !== locals.session.liuId) {
 			const redirectUrl = new URL(url);
 			redirectUrl.searchParams.set('user', locals.session.liuId);
-			throw redirect(303, redirectUrl.toString());
 		}
 	}
 
