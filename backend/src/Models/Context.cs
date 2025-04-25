@@ -129,8 +129,7 @@ namespace backend.src.Models
 
 	public class ProfileView
 	{
-		[Key]
-		public Guid Id { get; set; }
+		public required Guid Id { get; set; }
 		public required string LiuId { get; set; }
 		public required string EmploymentRate { get; set; } // TODO: Set to something.
 	}
