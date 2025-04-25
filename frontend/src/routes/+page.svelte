@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { parseDate } from '@internationalized/date';
+	import { parseDate, CalendarDate, today } from '@internationalized/date';
 	import { ArrowLeft, ArrowRight } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
-	import { type CalendarDate } from '@internationalized/date';
 	import SearchBox from '$lib/components/timeReport/AddTaskSearchBar.svelte';
-	// import type { Task } from '$lib/db/schema';
 	import { invalidateAll } from '$app/navigation';
 	import { getRandomQuote } from '$lib/data/quotes';
 	import type { TimeView, TaskView } from '$lib/api';
+	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
+	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 
 	const USE_QUOTES = true;
 
@@ -144,26 +144,22 @@
 		<div class="tooltip" data-tip="Föregående månad">
 			<a href="/?date={currentDate.subtract({ months: 1 })}" class="btn join-item"><ArrowLeft /></a>
 		</div>
+		<div class="tooltip" data-tip="Nuvarande månad">
+			<a href="/?date={today('Europe/Stockholm')}" class="btn join-item"> Idag </a>
+		</div>
 		<div class="tooltip" data-tip="Nästa månad">
 			<a href="/?date={currentDate.add({ months: 1 })}" class="btn join-item"><ArrowRight /></a>
 		</div>
 	</div>
 </div>
 
-<!-- Form -->
 <form method="POST" use:enhance action="?/registerTimes">
 	<div class="rounded-box border-base-content/5 bg-base-100 max-h-[75vh] overflow-x-auto border">
 		<table class="table-pin-rows table-pin-cols table">
-			<!-- Form header -->
 			<thead>
 				<tr>
 					<th class="z-10 py-2">
-						<!-- <div class="sm:w-40"></div> -->
 						<div class="flex w-40">
-							<!-- <button class="btn btn-primary">
-								<Plus />
-								Uppgift</button
-							> -->
 							<SearchBox onselect={addTaskToMonth} />
 						</div>
 					</th>
@@ -181,7 +177,6 @@
 				</tr>
 			</thead>
 
-			<!-- Form body -->
 			<tbody>
 				{#each $form.tasks as task, taskIndex (task.id)}
 					<tr class="hover:bg-base-200">
@@ -220,16 +215,17 @@
 							</td>
 						{/each}
 					</tr>
+
+					<!-- If not tasks are added, show some quotes -->
 				{:else}
 					<tr>
 						<td class="text-center">
 							<div class="h-32 flex items-center justify-center flex-col gap-2">
 								{#if USE_QUOTES}
+									{@const quote = getRandomQuote(currentDate.toString())}
 									<blockquote class="flex flex-col items-end gap-2">
-										{#key currentDate}
-											<p>"{getRandomQuote()}"</p>
-										{/key}
-										<footer class="text-sm italic">- Sun Tzu, The Art of War</footer>
+										<p>"{quote.text}"</p>
+										<footer class="text-sm italic">- {quote.author}</footer>
 									</blockquote>
 								{:else}
 									<p class="text-lg">Inga uppgifter tillagda</p>
@@ -241,14 +237,38 @@
 			</tbody>
 		</table>
 	</div>
-	{#if $form.tasks.length > 0}
-		<button type="submit" class="btn btn-primary mt-4">Spara ändringar</button>
-	{:else}
-		<!-- Make a form action that -->
-		<button formaction="?/copyMonths" type="submit" class="btn btn-primary mt-4"
-			>Kopiera uppgifter från tidigare månad</button
-		>
-	{/if}
+
+	<div class="flex justify-between">
+		{#if $form.tasks.length > 0}
+			<button type="submit" class="btn btn-primary mt-4">Spara ändringar</button>
+			<div class="mt-4 flex gap-2">
+				<TimesExport tasks={$form.tasks} {currentDate} />
+				<CsvTimesImport
+					tasks={$form.tasks}
+					onsubmit={(rows) => {
+						rows.forEach((row) => {
+							const taskIndex = $form.tasks.findIndex((task) => task.id === row.taskId);
+							if (taskIndex === -1) return;
+							row.times.forEach((time) => {
+								if (time.minutes === '00:00') return;
+
+								const timeIndex = $form.tasks[taskIndex].times.findIndex((t) =>
+									t.date.startsWith(time.date)
+								);
+								if (timeIndex === -1) return;
+
+								$form.tasks[taskIndex].times[timeIndex].minutes = time.minutes;
+							});
+						});
+					}}
+				/>
+			</div>
+		{:else}
+			<button formaction="?/copyMonths" type="submit" class="btn btn-success mt-4"
+				>Kopiera uppgifter från tidigare månad</button
+			>
+		{/if}
+	</div>
 </form>
 
 <style>

@@ -41,6 +41,8 @@
 			type="text"
 			class="input w-full"
 			placeholder="Uppgift"
+			title="Kommatecken är inte tillåtet"
+			pattern="[^,]*"
 		/>
 		{#if $errors.name}
 			<p class="fieldset-label text-error">{$errors.name}</p>
