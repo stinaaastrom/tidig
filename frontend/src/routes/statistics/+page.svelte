@@ -8,6 +8,7 @@
 
 	let { data } = $props();
 
+	import { DAYS } from '$lib';
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	type Holiday = {
@@ -45,9 +46,9 @@
 	let linePosY = $state(0); //expected work line y-coordinate
 	//let isAdmin = $state(false); // if admin show users as well
 
-	let showLine = $derived(selectedTask == null);
+	let showLine = $derived(selectedTask === null);
 
-	let months = [
+	const months = [
 		'Januari',
 		'Februari',
 		'Mars',
@@ -62,11 +63,11 @@
 		'December'
 	];
 
-	let hd = new Holidays('SE');
+	const hd = new Holidays('SE');
 	let redDays: Holiday[] = $state([]); // get red days for a specific year
 
 	$effect(() => {
-		let holidays = hd.getHolidays(year);
+		const holidays = hd.getHolidays(year);
 		redDays = holidays.filter((day) => day.type === 'public'); // get red days for a specific year
 	});
 
@@ -78,20 +79,24 @@
 
 	function isNotRedDay(date: Date) {
 		// check is a specific day is a red day
-		let formattedDate = date.toISOString().split('T')[0];
+		const formattedDate = date.toISOString().split('T')[0];
 		return !redDays.some((redDay) => redDay.date.split(' ')[0] === formattedDate);
 	}
 
 	$effect(() => {
 		// calculates the difference between expected working time and registered hours for a month
-		let overTimeTemp = []; // Flex time for each month
+		const overTimeTemp = []; // Flex time for each month
 		let expectedTimeTemp = 0; // total expected work time for a year
 		for (let i = 0; i < MONTHS_IN_YEAR; i++) {
-			let currentDate = new Date(year, i, 1); // 1 day of month
-			let endDate = new Date(year, i + 1, 0); // last day of month
+			const currentDate = new Date(year, i, 1); // 1 day of month
+			const endDate = new Date(year, i + 1, 0); // last day of month
 			let expectedTime = 0; //expected working time for a month
 			while (currentDate <= endDate) {
-				if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6 && isNotRedDay(currentDate)) {
+				if (
+					currentDate.getDay() !== DAYS.SUNDAY &&
+					currentDate.getDay() !== DAYS.SATURDAY &&
+					isNotRedDay(currentDate)
+				) {
 					// if it is not saturday or sunday
 					expectedTime += 8;
 				}
@@ -238,19 +243,18 @@
 								anchor: 'end',
 								align: 'end',
 								formatter: function (value, context) {
-									let index = context.dataIndex;
-									let difference = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const difference = diffTimeMonths[index];
 									if (difference > 0) {
-										return '+ ' + difference;
-									} else {
-										return difference;
+										return `+ ${difference}`;
 									}
+									return difference;
 								},
 								color: function (context) {
-									let index = context.dataIndex;
-									let time = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const time = diffTimeMonths[index];
 									if (time >= 0) return color_success;
-									else return color_error;
+									return color_error;
 								},
 
 								font: {
@@ -372,19 +376,18 @@
 								anchor: 'end',
 								align: 'end',
 								formatter: function (value, context) {
-									let index = context.dataIndex;
-									let difference = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const difference = diffTimeMonths[index];
 									if (difference > 0) {
-										return '+ ' + difference;
-									} else {
-										return difference;
+										return `+ ${difference}`;
 									}
+									return difference;
 								},
 								color: function (context) {
-									let index = context.dataIndex;
-									let time = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const time = diffTimeMonths[index];
 									if (time >= 0) return color_success;
-									else return color_error;
+									return color_error;
 								},
 
 								font: {
@@ -520,7 +523,7 @@
 			<canvas bind:this={canvasVertical} bind:this={canvasVertical}></canvas>
 		</div>
 		<div
-			class="chart-container content-box relative z-11 flex hidden h-146 w-full items-center justify-center pb-10 sm:block"
+			class="chart-container content-box relative z-11 hidden h-146 w-full items-center justify-center pb-10 sm:flex"
 		>
 			<!-- Mobile -->
 			<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>
