@@ -4,27 +4,33 @@ pool:
 trigger:
   branches:
     include:
-    - '*'  # This will trigger on all branches
+      - '*'
   paths:
     include:
-    - 'backend/**'
-
-pr:
-  branches:
-    include:
-    - main
-  paths:
-    include:
-    - 'backend/**'
-
+      - 'backend/**'
 
 steps:
+  - task: Checkout@2
+    displayName: 'Checkout source code'
 
-- script: ./test.sh
-  workingDirectory: backend/Tests
-  displayName: 'Run dotnet tests'
+  - script: ./test.sh
+    workingDirectory: backend/Tests
+    displayName: 'Run dotnet tests'
 
-- task: PublishBuildArtifacts@1
-  inputs:
-    PathtoPublish: /backend/Tests/coverage/html
-    ArtifactName: HtmlReport
+  - script: |
+      branch=$(git rev-parse --abbrev-ref HEAD)
+      commit=$(git rev-parse --short HEAD)
+
+      if [ -z "$branch" ] || [ -z "$commit" ]; then
+          echo "Error: Unable to retrieve branch or commit hash."
+          exit 1
+      fi
+
+      target_dir="/home/sermuns/.public/pum2-testing/$branch/$commit"
+      mkdir -p "$target_dir"
+
+      rsync -av --delete "coverage/html/" "$target_dir/"
+
+      echo "Successfully synced to $target_dir"
+    displayName: 'Sync coverage to remote server'
+    workingDirectory: backend/Tests
