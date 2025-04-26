@@ -2,6 +2,8 @@
 	import { CaretLeft, CaretRight, DotsThree } from 'phosphor-svelte';
 	import { page } from '$app/state';
 
+	const PAGE_SIZE = 10;
+
 	type Props = {
 		totalPages: number;
 	};
@@ -83,6 +85,6 @@
 		</a>
 	</div>
 	<p class="text-muted-foreground text-center text-[13px]">
-		Visar {currentPage * 10 - 9} till {currentPage * 10}
+		Visar {currentPage * PAGE_SIZE - PAGE_SIZE - 1} till {currentPage * PAGE_SIZE}
 	</p>
 </div>

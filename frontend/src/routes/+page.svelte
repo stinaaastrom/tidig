@@ -8,8 +8,10 @@
 	import type { TimeView, TaskView } from '$lib/api';
 	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
+	import { MINUTES } from '$lib';
 
 	const USE_QUOTES = true;
+	const MAX_NAME_LENGTH = 25;
 
 	let { data } = $props();
 
@@ -24,17 +26,16 @@
 	});
 
 	// Swedish short form of weekdays, Mån, Tis, Ons, Tor, Fre, Lör, Sön
+	const MONTH_LENGTH = 3;
 	const getDayText = (date: string) => {
 		const d = new Date(date);
 		const formatter = new Intl.DateTimeFormat('sv-SE', { weekday: 'short' });
 		const parts = formatter.formatToParts(d);
 		const day = parts.find((part) => part.type === 'weekday')?.value;
-		return day?.slice(0, 3).toUpperCase();
+		return day?.slice(0, MONTH_LENGTH).toUpperCase();
 	};
 
-	const getDayNumber = (date: string) => {
-		return date.split('T')[0].split('-')[2];
-	};
+	const getDayNumber = (date: string) => date.split('T')[0].split('-')[2];
 
 	// A function to format the time in HH:MM format
 	// It takes a string of one of the following formats:
@@ -46,21 +47,23 @@
 	// 6. 0.5 -> 00:30
 	// 7. 0 -> 00:00
 	// If the string is not in one of these formats, it returns an empty string
+
+	const TIME_PADDING = 2;
 	const formatTime = (time: string): string => {
 		if (/^\d{1,2}:\d{2}$/.test(time)) {
 			// Matches HH:MM or H:MM
 			const [hours, minutes] = time.split(':');
-			return `${hours.padStart(2, '0')}:${minutes}`;
+			return `${hours.padStart(TIME_PADDING, '0')}:${minutes}`;
 		} else if (/^\d{1,2}$/.test(time)) {
 			// Matches H or HH
-			return `${time.padStart(2, '0')}:00`;
+			return `${time.padStart(TIME_PADDING, '0')}:00`;
 		} else if (/^\d{1,2}\.\d$/.test(time)) {
 			// Matches H.M (decimal format)
 			const [hours, fraction] = time.split('.');
-			const minutes = Math.round(parseFloat(`0.${fraction}`) * 60)
+			const minutes = Math.round(parseFloat(`0.${fraction}`) * MINUTES)
 				.toString()
-				.padStart(2, '0');
-			return `${hours.padStart(2, '0')}:${minutes}`;
+				.padStart(TIME_PADDING, '0');
+			return `${hours.padStart(TIME_PADDING, '0')}:${minutes}`;
 		} else if (time === '0') {
 			return '00:00';
 		}
@@ -124,9 +127,7 @@
 		await invalidateAll();
 	};
 
-	const getTimeId = (time: TimeView) => {
-		return `${time.taskId}-${time.userId}-${time.date}`;
-	};
+	const getTimeId = (time: TimeView) => `${time.taskId}-${time.userId}-${time.date}`;
 </script>
 
 <svelte:head>
@@ -181,7 +182,7 @@
 				{#each $form.tasks as task, taskIndex (task.id)}
 					<tr class="hover:bg-base-200">
 						<th class="z-10 py-2" title={task.name}>
-							{task.name.slice(0, 25)}{task.name.length > 25 ? '...' : ''}
+							{task.name.slice(0, MAX_NAME_LENGTH)}{task.name.length > MAX_NAME_LENGTH ? '...' : ''}
 						</th>
 						{#each task.times as time, timeIndex (getTimeId(time))}
 							<td class="p-0">

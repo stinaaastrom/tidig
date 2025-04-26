@@ -12,7 +12,7 @@ class ThemeController {
 	// Bind the selected theme to this for reactive updates
 	selectedTheme = $state() as Theme;
 	current = $derived.by(() => {
-		if (this.selectedTheme == 'default') {
+		if (this.selectedTheme === 'default') {
 			return this.#systemTheme;
 		}
 		return this.selectedTheme;

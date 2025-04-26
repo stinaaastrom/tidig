@@ -18,7 +18,7 @@
 	};
 
 	const generate = (tasks: TaskMonthView[]) => {
-		const header = ['Uppgift', ...getDates(tasks), 'Id'].join(',') + '\n';
+		const header = `${['Uppgift', ...getDates(tasks), 'Id'].join(',')}\n`;
 		const body = tasks
 			.map((task) => {
 				const row = task.times.map((time) => formatTimeEncode(time.minutes));

@@ -20,14 +20,16 @@
 	// Extract initials from liuId
 	let initials = $state('');
 
-	if (liuId?.length >= 4) {
-		initials = liuId[0].toUpperCase() + liuId[3].toUpperCase();
+	const MAX_INITIALS_LENGTH = 4;
+	if (liuId?.length >= MAX_INITIALS_LENGTH) {
+		initials = liuId[0].toUpperCase() + liuId[MAX_INITIALS_LENGTH - 1].toUpperCase();
 	}
 
+	const HASH_SEED = 31;
 	function hashStringToNumber(str: string) {
 		let hash = 0;
 		for (let i = 0; i < str.length; i++) {
-			hash = (hash * 31 + str.charCodeAt(i)) >>> 0; // Ensure positive number
+			hash = (hash * HASH_SEED + str.charCodeAt(i)) >>> 0; // Ensure positive number
 		}
 		return hash;
 	}

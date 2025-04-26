@@ -140,17 +140,16 @@ const quotes = [
 	{ text: 'No one can make you feel inferior without your consent.', author: 'Eleanor Roosevelt' }
 ];
 
+const LEFT_SHIFT = 5;
 const hashString = (str: string) => {
 	let hash = 0;
 	for (let i = 0; i < str.length; i++) {
-		hash = (hash << 5) - hash + str.charCodeAt(i);
+		hash = (hash << LEFT_SHIFT) - hash + str.charCodeAt(i);
 		hash |= 0;
 	}
 	return Math.abs(hash);
 };
 
-const getRandomQuote = (seed: string) => {
-	return quotes[hashString(seed) % quotes.length];
-};
+const getRandomQuote = (seed: string) => quotes[hashString(seed) % quotes.length];
 
 export { getRandomQuote };
