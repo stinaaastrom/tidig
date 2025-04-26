@@ -16,15 +16,9 @@ steps:
     displayName: 'Run dotnet tests'
 
   - script: |
-      branch=$(git rev-parse --abbrev-ref HEAD)
-      commit=$(git rev-parse --short HEAD)
 
-      if [ -z "$branch" ] || [ -z "$commit" ]; then
-          echo "Error: Unable to retrieve branch or commit hash."
-          exit 1
-      fi
+      target_dir="/home/sermuns/.public/pum2-testing/$BRANCH/$(git rev-parse HEAD)"
 
-      target_dir="/home/sermuns/.public/pum2-testing/$branch/$commit"
       mkdir -p "$target_dir"
 
       rsync -av --delete "coverage/html/" "$target_dir/"
@@ -32,3 +26,6 @@ steps:
       echo "Successfully synced to $target_dir"
     displayName: 'Sync coverage to remote server'
     workingDirectory: backend/Tests
+    env:
+      BRANCH: $(Build.SourceBranchName)
+
