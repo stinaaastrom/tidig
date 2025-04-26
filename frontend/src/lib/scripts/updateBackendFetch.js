@@ -34,7 +34,8 @@ const cleanup = () => {
  * Starts the backend server
  * @returns {Promise<void>}
  */
-const startBackend = () => new Promise((resolve, reject) => {
+const startBackend = () =>
+	new Promise((resolve, reject) => {
 		console.log('Starting backend server...');
 
 		backendProcess = spawn('dotnet', ['run', '--urls=http://localhost:35123'], {
@@ -68,7 +69,8 @@ const startBackend = () => new Promise((resolve, reject) => {
  * Downloads the swagger specification
  * @returns {Promise<void>}
  */
-const downloadSwaggerSpec = () => new Promise((resolve, reject) => {
+const downloadSwaggerSpec = () =>
+	new Promise((resolve, reject) => {
 		console.log(`Downloading swagger spec from ${swaggerSource}`);
 
 		// Ensure the destination directory exists
@@ -104,7 +106,8 @@ const downloadSwaggerSpec = () => new Promise((resolve, reject) => {
  * Generates the API client from swagger specification
  * @returns {Promise<void>}
  */
-const generateApiClient = () => new Promise((resolve, reject) => {
+const generateApiClient = () =>
+	new Promise((resolve, reject) => {
 		console.log('Generating API client from swagger spec...');
 
 		const command = 'npm run types:generate';

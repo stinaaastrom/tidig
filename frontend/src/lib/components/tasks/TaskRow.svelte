@@ -30,7 +30,7 @@
 		<div class="rating items-center">
 			<input
 				type="checkbox"
-				name={`rating-${  task.id}`}
+				name={`rating-${task.id}`}
 				class="mask mask-star-2 checked:bg-primary"
 				checked={isFavorite}
 				aria-label="1 star"
