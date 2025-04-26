@@ -22,12 +22,12 @@ export default ts.config(
 			'no-console': ['error', { allow: ['warn', 'error'] }], // Warns about console statements
 			'no-undef-init': 'warn', // Disallow initializing with undefined
 			'no-var': 'error', // Disallow var
-			'no-param-reassign': 'error',
-			'default-case': 'error',
-			'no-nested-ternary': 'warn',
-			'prefer-template': 'warn',
-			'arrow-body-style': ['warn', 'as-needed'],
-			'no-unneeded-ternary': 'error',
+			'no-param-reassign': 'error', // Disallow reassigning function parameters
+			'default-case': 'error', // Enforce default case in switch statements
+			'no-nested-ternary': 'warn', // Disallow nested ternary expressions
+			'prefer-template': 'warn', // Prefer template literals over string concatenation
+			'arrow-body-style': ['warn', 'as-needed'], // Enforce consistent use of arrow functions with braces
+			'no-unneeded-ternary': 'error', // Disallow unnecessary ternary expressions
 			'svelte/prefer-const': 'error', // Prefer const over let
 
 			// TypeScript specific rules (make sure these are applied to TS files)

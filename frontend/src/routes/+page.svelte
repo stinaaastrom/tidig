@@ -11,6 +11,7 @@
 	import { MINUTES } from '$lib';
 
 	const USE_QUOTES = true;
+	const MAX_NAME_LENGTH = 25;
 
 	let { data } = $props();
 
@@ -181,7 +182,7 @@
 				{#each $form.tasks as task, taskIndex (task.id)}
 					<tr class="hover:bg-base-200">
 						<th class="z-10 py-2" title={task.name}>
-							{task.name.slice(0, 25)}{task.name.length > 25 ? '...' : ''}
+							{task.name.slice(0, MAX_NAME_LENGTH)}{task.name.length > MAX_NAME_LENGTH ? '...' : ''}
 						</th>
 						{#each task.times as time, timeIndex (getTimeId(time))}
 							<td class="p-0">
