@@ -1,6 +1,5 @@
 using backend.src.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace backend.Tests.src.Controllers
 {
@@ -11,8 +10,9 @@ namespace backend.Tests.src.Controllers
 		[Fact]
 		public async System.Threading.Tasks.Task VerySimple()
 		{
-			using var trsDb = new TrsDb();
-			var db = trsDb.Context;
+			using var db = new TrsDb().Context;
+
+			User user = new() { LiuId = "tester" };
 
 			TrsTask[] newTasks =
 			[
@@ -21,31 +21,42 @@ namespace backend.Tests.src.Controllers
 					Activity = "12345",
 					Name = "Cool Task",
 					StartDate = DateTime.Now,
+					TaskMembers = [],
 				},
 			];
 
 			await db.Task.AddRangeAsync(newTasks);
+			await db.User.AddAsync(user);
+			await db.SaveChangesAsync();
+
+			newTasks[0]
+				.TaskMembers.Add(new TaskMember() { UserId = user.Id, TaskId = newTasks[0].Id });
+
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()
 			{
-				LiuId = "tester",
-				UserId = Guid.NewGuid(),
+				LiuId = user.LiuId,
+				UserId = user.Id,
 				Role = Role.Admin,
 			};
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			// Act
-			var result = taskController.GetTaskList(page: 1, pageSize: 2);
+			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList(
+				liuId: user.LiuId
+			);
+
+			Assert.NotNull(result);
 
 			var okResult = result.Result as OkObjectResult;
-
+			Assert.NotNull(okResult);
 			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
 
-			// Verify the data
-			Assert.Equal(2, paginatedResult.Items.Count); // Check page size
-			Assert.Equal(1, paginatedResult.TotalPages); // Check total count
+			Assert.Single(paginatedResult.Items);
+
+			Assert.Equal(1, paginatedResult.TotalPages);
 		}
 	}
 }
