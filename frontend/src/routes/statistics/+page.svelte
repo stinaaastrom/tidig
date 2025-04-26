@@ -5,6 +5,7 @@
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import type { TaskView, TaskMonthView } from '$lib/api/index.js';
+	import { goto } from '$app/navigation';
 
 	let { data } = $props();
 
@@ -19,16 +20,14 @@
 		type: string;
 	};
 
-	const today = new Date();
 	const MONTHS_IN_YEAR: number = 12;
-	let year = $state(today.getFullYear());
 	let employmentRate = $state(1); // values from 0.0 to 1.0
 
-	let times_list = $state(data.times_list);
 	// Add hours per month
-	let hoursPerMonth: number[] = $derived(times_list.map((timeObj) => timeObj.totalTimeHours));
+	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
 
 	let selectedTask = $state() as TaskView;
+	//let selectedTask = $derived(data.task) as TaskView | null;
 	//let selectedPerson = $state(); // chosen person
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id as string));
@@ -46,7 +45,7 @@
 	let linePosY = $state(0); //expected work line y-coordinate
 	//let isAdmin = $state(false); // if admin show users as well
 
-	let showLine = $derived(selectedTask === null);
+	let showLine = $derived(selectedTask == null);
 
 	const months = [
 		'Januari',
@@ -67,7 +66,7 @@
 	let redDays: Holiday[] = $state([]); // get red days for a specific year
 
 	$effect(() => {
-		const holidays = hd.getHolidays(year);
+		const holidays = hd.getHolidays(data.year);
 		redDays = holidays.filter((day) => day.type === 'public'); // get red days for a specific year
 	});
 
@@ -88,8 +87,8 @@
 		const overTimeTemp = []; // Flex time for each month
 		let expectedTimeTemp = 0; // total expected work time for a year
 		for (let i = 0; i < MONTHS_IN_YEAR; i++) {
-			const currentDate = new Date(year, i, 1); // 1 day of month
-			const endDate = new Date(year, i + 1, 0); // last day of month
+			const currentDate = new Date(data.year, i, 1); // 1 day of month
+			const endDate = new Date(data.year, i + 1, 0); // last day of month
 			let expectedTime = 0; //expected working time for a month
 			while (currentDate <= endDate) {
 				if (
@@ -421,15 +420,30 @@
 
 	// Watch for changes and update the chart
 	function nextYear() {
-		year = year + 1;
-		// retrieve data for next year
-		taskHasChanged();
-	}
+		let year = data.year + 1;
+		console.log("selectedTask:", selectedTask);
+		return createURL(year);
+		}
 
 	function previousYear() {
-		year = year - 1;
-		// retrieve data for previous year
-		taskHasChanged();
+		// Create URL based on the available information
+		let year = data.year - 1;
+		return createURL(year);
+	}
+	
+	function changeTask() {
+		// When changing task, the same year is used, but a different selectedTask
+		return createURL(data.year);
+	}
+	
+	function createURL(year: number) {
+		let url = '';
+		if (selectedTask) {
+			url = '?year=' + year + '&taskId=' + selectedTask.id;
+		} else {
+			url = '?year=' + year;
+		}
+		return url;
 	}
 
 	async function fetchTimes(url: string) {
@@ -437,20 +451,21 @@
 			method: 'GET'
 		});
 		// when times_list is updated, hoursPerMonth is also updated through $derived(...)
-		times_list = await response.json();
+		//times_list = await response.json();
 	}
 
 	function taskHasChanged() {
 		// When selectedTask is changed, do an API call
+		console.log("taskHasChanged() was called, but did nothing.");
 		let url = '';
 		if (selectedTask != null) {
 			// retrieve items for a specific task
-			url = `/api/statistics?year=${year}&taskId=${selectedTask.id}`;
+			url = `/api/statistics?year=${data.year}&taskId=${selectedTask.id}`;
 		} else {
 			// retrieve items for all tasks
-			url = `/api/statistics?year=${year}`;
+			url = `/api/statistics?year=${data.year}`;
 		}
-		fetchTimes(url);
+		//fetchTimes(url);
 	}
 </script>
 
@@ -479,7 +494,7 @@
 			<select
 				class="select select-primary w-full justify-center"
 				bind:value={selectedTask}
-				onclick={taskHasChanged}
+				onchange={()=>{goto(changeTask())}}
 			>
 				<option value={null} selected>Alla uppgifter</option>
 				{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
@@ -501,14 +516,14 @@
 		</div>
 	</div>
 	<div class="relative z-21 flex items-center gap-2">
-		<h1 class="text-2xl">{year}</h1>
+		<h1 class="text-2xl">{data.year}</h1>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående år">
-			<button class="btn btn-square" onclick={previousYear}>
+			<button class="btn btn-square" onclick={()=> {goto(previousYear())}}>
 				<ArrowLeft size="16" />
 			</button>
 		</div>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Nästa år">
-			<button class="btn btn-square" onclick={nextYear}>
+			<button class="btn btn-square" onclick={()=> {goto(nextYear())}}>
 				<ArrowRight size="16" />
 			</button>
 		</div>
