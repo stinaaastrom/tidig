@@ -29,10 +29,10 @@
 	// Add hours per month
 	let hoursPerMonth: number[] = $derived(times_list.map((timeObj) => timeObj.totalTimeHours));
 
-	let selectedTask = $state() as TaskView; //(typeof data.tasks)[number];
+	let selectedTask = $state() as TaskView; 
 	//let selectedPerson = $state(); // chosen person
 	let tasks: typeof data.tasks = $state([]);
-	let taskIds = $derived(tasks.map((task) => task.id as string)); // task ids
+	let taskIds = $derived(tasks.map((task) => task.id as string));
 	let theme = $derived(data.theme.current);
 
 	//let members = $derived(selectedTask.users);
@@ -106,7 +106,6 @@
 		diffTimeMonths = overTimeTemp;
 	});
 
-	// eslint-disable-next-line no-use-before-define
 	function getLinePosition(context: EventContext) {
 		// updates the variables that keep track of the position of the expected work line
 		const { x2, y2 } = context.element;
