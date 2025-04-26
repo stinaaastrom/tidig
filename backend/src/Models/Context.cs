@@ -115,6 +115,12 @@ namespace backend.src.Models
 		public ICollection<Time> Times { get; set; } = [];
 
 		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
+
+		public UserView ToUserView()
+		{
+			var userView = new UserView { Id = Id.ToString(), LiuId = LiuId };
+			return userView;
+		}
 	}
 
 	public class TimeReport

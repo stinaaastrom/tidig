@@ -77,6 +77,15 @@ namespace backend.src.Models
 		public required List<ReportRow<TaskView>> TaskReports { get; set; }
 	}
 
+	public class TaskUserReport
+	{
+		[Required]
+		public required TaskView Task { get; set; }
+
+		[Required]
+		public required List<ReportRow<UserView>> UserReports { get; set; }
+	}
+
 	public class TaskView
 	{
 		[Required]

@@ -82,6 +82,9 @@ curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F54
 ```sh
 curl http://localhost:5142/report/users-task?userIds=1111-…&userIds=2222-…&year=2025
 ```
+```sh
+curl "http://localhost:5142/report/users-task?userIds=1111-…&userIds=2222-…"
+```
 
 # TODO: 
 - [] Lägg till hur man använder våra nya fina ändpunkter. 

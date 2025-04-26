@@ -49,8 +49,9 @@ namespace backend.src.Controllers
 			return Ok(reportRows);
 		}
 
-		//-----------------Total for task/month view-----------------// 
-		//Problem: Skickar taskas som har startdatum 2025 och som också har data 2025. trots att man skickar in 2024
+		//-----------------Total for task/month view-----------------//
+		//TODO: Skapa sortering, ex att sortera efter namn, sortera efter mest-till-minst tid
+		// och sortera så att tasks med tid/ingen tid kommer först
 		[HttpGet("report/task")]
 		public async Task<ActionResult<List<ReportRow<TaskView>>>> GetTasksReport(
 			[FromQuery] int year = -1
@@ -90,7 +91,7 @@ namespace backend.src.Controllers
 
 		//-----------------Users/task [multiple] view-----------------//
 		[HttpGet("report/users-task")]
-		public async Task<ActionResult<List<UserTaskReport>>> GetUserTasksReport(
+		public async Task<ActionResult<List<UserTaskReport>>> GetUsersTaskReport(
 			[FromQuery] List<Guid> userIds,
 			[FromQuery] int year = -1
 		)
@@ -147,7 +148,69 @@ namespace backend.src.Controllers
 			return Ok(userReports);
 		}
 
-		//-----------------Task/User view-----------------//
+		//-----------------Task/User [multiple] view-----------------//
+		[HttpGet("report/tasks-user")]
+		public async Task<ActionResult<List<TaskUserReport>>> GetTasksUserReport(
+			[FromQuery] List<Guid> taskIds,
+			[FromQuery] int year = -1
+		)
+		{
+			if (taskIds == null || taskIds.Count == 0)
+			{
+				return BadRequest("Please supply at least one taskId via ?taskIds=…");
+			}
+			Console.WriteLine($"Bound taskIds: {string.Join(", ", taskIds)}"); //debug
+			Console.WriteLine(taskIds.Count());
+			year = year == -1 ? DateTime.Now.Year : year;
+
+			var tasks = await db
+				.Task.Where(t => t.StartDate.Year <= year && taskIds.Contains(t.Id))
+				.ToListAsync();
+
+			//var tasks = await db.Task.Where(task => taskIds.Contains(task.Id)).ToListAsync();
+			if (tasks.Count() == 0)
+			{
+				Console.WriteLine("HEEEEEEEEJ");
+			}
+			var allMonths = Enum.GetValues<Month>().Cast<Month>().ToList();
+			var taskReports = new List<TaskUserReport>();
+
+			foreach (var task in tasks)
+			{
+				var users = await db
+					.User.Where(u => u.TaskMembers.Any(tm => tm.TaskId == task.Id))
+					.Include(u =>
+						u.Times.Where(time => time.TaskId == task.Id && time.Date.Year == year)
+					)
+					.ToListAsync();
+
+				var userReports = users
+					.Select(user => new ReportRow<UserView>
+					{
+						Item = user.ToUserView(),
+						Name = user.LiuId,
+						Values = allMonths
+							.Select(month =>
+							{
+								int monthNumber = (int)month + 1;
+								int totalMinutes = user
+									.Times.Where(time =>
+										time.Date.Year == year && time.Date.Month == monthNumber
+									)
+									.Sum(time => time.Minutes);
+								return new MonthValue { Month = month, Minutes = totalMinutes };
+							})
+							.ToList(),
+					})
+					.ToList();
+				taskReports.Add(
+					new TaskUserReport { Task = task.ToTaskView(), UserReports = userReports }
+				);
+			}
+			return Ok(taskReports);
+		}
+
+		//-----------------Task/User view OLD VERSION-----------------//
 		[HttpGet("report/task/{taskId}")]
 		public async Task<ActionResult<List<ReportRow<UserView>>>> GetUserReport(
 			[FromRoute] Guid taskId,

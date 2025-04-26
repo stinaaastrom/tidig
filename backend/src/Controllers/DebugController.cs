@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend.src.Controllers
 {
 	using Microsoft.EntityFrameworkCore;
-	using Models;
+    using Microsoft.EntityFrameworkCore.Migrations.Operations;
+    using Models;
 
 	[ApiController]
 	public class DebugController(TrsDbContext db) : ControllerBase
@@ -259,7 +260,7 @@ namespace backend.src.Controllers
 					Id = taskIds[6],
 					Name = "Design Review",
 					Activity = "68901312",
-					StartDate = DateTime.Now.AddDays(-5),
+					StartDate = DateTime.Now.AddDays(-5).AddMonths(4).AddYears(-2),
 					TaskMembers = new List<TaskMember>
 					{
 						new TaskMember
