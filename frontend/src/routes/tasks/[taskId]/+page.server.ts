@@ -3,10 +3,11 @@ import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { schemas, type TaskView } from '$lib/api/index.js';
 import { today } from '@internationalized/date';
+import { HTTP } from '$lib';
 
 export const load = async ({ params, locals }) => {
 	// Create a new task
-	if (params.taskId == 'new') {
+	if (params.taskId === 'new') {
 		const form = await superValidate(zod(schemas.TaskCreation.omit({ liuIds: true })));
 		form.data.startDate = today('Europe/Stockholm').toString();
 
@@ -33,7 +34,7 @@ export const load = async ({ params, locals }) => {
 		};
 	} catch (error) {
 		console.error('Error fetching task:', error);
-		redirect(307, '/tasks');
+		redirect(HTTP.TEMPORARY_REDIRECT, '/tasks');
 	}
 };
 
@@ -42,8 +43,8 @@ export const actions = {
 		const form = await superValidate(request, zod(schemas.TaskEdit));
 
 		if (!form.valid) {
-			console.log('Form is not valid:', form);
-			return fail(400, { form });
+			console.error('Form is not valid:', form);
+			return fail(HTTP.BAD_REQUEST, { form });
 		}
 
 		try {
@@ -56,18 +57,18 @@ export const actions = {
 			});
 		} catch (error) {
 			console.error('Error updating task:', error);
-			return fail(500, {
+			return fail(HTTP.INTERNAL_SERVER_ERROR, {
 				message: 'Something went wrong',
 				form
 			});
 		}
-		redirect(303, `/tasks`);
+		redirect(HTTP.FOUND, `/tasks`);
 	},
 	create: async ({ request, locals }) => {
 		const form = await superValidate(request, zod(schemas.TaskCreation.omit({ liuIds: true })));
 
 		if (!form.valid) {
-			return fail(400, { form });
+			return fail(HTTP.BAD_REQUEST, { form });
 		}
 
 		let task: TaskView;
@@ -79,13 +80,13 @@ export const actions = {
 			});
 		} catch (error) {
 			console.error('Error creating task:', error);
-			return fail(500, {
+			return fail(HTTP.INTERNAL_SERVER_ERROR, {
 				message: 'Something went wrong',
 				form
 			});
 		}
 
 		// Successfully created the task
-		redirect(303, `/tasks/${task.id}/users`);
+		redirect(HTTP.FOUND, `/tasks/${task.id}/users`);
 	}
 };

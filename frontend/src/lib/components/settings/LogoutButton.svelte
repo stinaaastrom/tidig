@@ -1,7 +1,5 @@
 <script lang="ts">
-	function logout(): void {
-		console.log('Logging out...');
-	}
+	const logout = () => {};
 </script>
 
 <div class="flex justify-center">

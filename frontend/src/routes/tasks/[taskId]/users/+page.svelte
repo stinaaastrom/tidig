@@ -3,10 +3,13 @@
 	import SearchBox from '$lib/components/tasks/TaskUsersSearchBar.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
-	import { getEmail } from '$lib/components/tasks/placeholderUser';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 
 	let { data } = $props();
+
+	function getEmail(user: UserView) {
+		return `${user.liuId.split(' ').join('.').toLowerCase()}@liu.se`;
+	}
 
 	async function addUser(user: UserView) {
 		// POST to  /api/task/{taskId}/addUser

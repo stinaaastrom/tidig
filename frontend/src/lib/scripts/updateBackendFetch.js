@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 import { spawn, exec } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -32,8 +34,7 @@ const cleanup = () => {
  * Starts the backend server
  * @returns {Promise<void>}
  */
-const startBackend = () => {
-	return new Promise((resolve, reject) => {
+const startBackend = () => new Promise((resolve, reject) => {
 		console.log('Starting backend server...');
 
 		backendProcess = spawn('dotnet', ['run', '--urls=http://localhost:35123'], {
@@ -62,14 +63,12 @@ const startBackend = () => {
 			resolve();
 		}, 10000);
 	});
-};
 
 /**
  * Downloads the swagger specification
  * @returns {Promise<void>}
  */
-const downloadSwaggerSpec = () => {
-	return new Promise((resolve, reject) => {
+const downloadSwaggerSpec = () => new Promise((resolve, reject) => {
 		console.log(`Downloading swagger spec from ${swaggerSource}`);
 
 		// Ensure the destination directory exists
@@ -100,14 +99,12 @@ const downloadSwaggerSpec = () => {
 				reject(err);
 			});
 	});
-};
 
 /**
  * Generates the API client from swagger specification
  * @returns {Promise<void>}
  */
-const generateApiClient = () => {
-	return new Promise((resolve, reject) => {
+const generateApiClient = () => new Promise((resolve, reject) => {
 		console.log('Generating API client from swagger spec...');
 
 		const command = 'npm run types:generate';
@@ -133,7 +130,6 @@ const generateApiClient = () => {
 			}
 		);
 	});
-};
 
 /**
  * Main function

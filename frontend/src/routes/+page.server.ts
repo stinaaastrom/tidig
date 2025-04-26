@@ -4,6 +4,7 @@ import { zod } from 'sveltekit-superforms/adapters';
 import { z } from 'zod';
 import { CalendarDate, today as getToday, parseDate } from '@internationalized/date';
 import { schemas } from '$lib/api/index.js';
+import { HTTP } from '$lib';
 
 const taskWithTimes = z.object({
 	tasks: schemas.TaskMonthView.array(),
@@ -45,14 +46,14 @@ export const actions = {
 	registerTimes: async ({ request, locals }) => {
 		const form = await superValidate(request, zod(taskWithTimes));
 		if (!form.valid) {
-			return fail(400, { form });
+			return fail(HTTP.BAD_REQUEST, { form });
 		}
 
 		try {
 			await locals.client.Time_SaveMonthTimes(form.data.tasks);
 		} catch (error) {
 			console.error('Error saving times:', error);
-			return fail(500, {
+			return fail(HTTP.INTERNAL_SERVER_ERROR, {
 				message: 'Something went wrong',
 				form
 			});
@@ -68,7 +69,7 @@ export const actions = {
 			});
 		} catch (error) {
 			console.error('Error copying months:', error);
-			return fail(500, {
+			return fail(HTTP.INTERNAL_SERVER_ERROR, {
 				message: 'Something went wrong',
 				form
 			});
