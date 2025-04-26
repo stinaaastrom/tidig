@@ -40,7 +40,7 @@ export const load = async ({ locals, url }) => {
 			};
 		} 
 	} catch (error) {
-		console.error('Error fetching tasks:');//, error);
+		console.error('Error fetching tasks:', error);
 		return {
 			tasks: [],
 			times_list: [],

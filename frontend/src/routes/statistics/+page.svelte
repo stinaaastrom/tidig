@@ -4,7 +4,6 @@
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
-	import type { TaskView, TaskMonthView } from '$lib/api/index.js';
 	import { goto } from '$app/navigation';
 
 	let { data } = $props();
@@ -47,6 +46,13 @@
 	//let isAdmin = $state(false); // if admin show users as well
 
 	let showLine = $derived(selectedTaskId == null);
+	
+	let expectedWork: number = $state(0); // total expected work for a year
+	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
+
+	// "övertid/mertid" extra work registered by employees
+	let extraTimeMonths: number[] = $derived(diffTimeMonths.map((num) => (num < 0 ? 0 : num))); // only store the extra hours worked
+
 
 	const months = [
 		'Januari',
@@ -63,22 +69,18 @@
 		'December'
 	];
 
-	const hd = new Holidays('SE');
+	const hd = new Holidays('SE'); // Swedish holidays
 	let redDays: Holiday[] = $state([]); // get red days for a specific year
 
 	$effect(() => {
 		const holidays = hd.getHolidays(data.year);
-		redDays = holidays.filter((day) => day.type === 'public'); // get red days for a specific year
+		// get red days (public holidays) for a specific year
+		redDays = holidays.filter((day) => day.type === 'public'); 
 	});
 
-	let expectedWork: number = $state(0); // total expected work for a year
-	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
 
-	// "övertid/mertid" extra work registered by employees
-	let extraTimeMonths: number[] = $derived(diffTimeMonths.map((num) => (num < 0 ? 0 : num))); // only store the extra hours worked
-
+	/** Check if a specific day is a "red day" (public holiday) */
 	function isNotRedDay(date: Date) {
-		// check is a specific day is a red day
 		const formattedDate = date.toISOString().split('T')[0];
 		return !redDays.some((redDay) => redDay.date.split(' ')[0] === formattedDate);
 	}
@@ -108,14 +110,15 @@
 		expectedWork = expectedTimeTemp;
 		diffTimeMonths = overTimeTemp;
 	});
-
+	
+	/** Get line position of the "Expected work" line in the Chart */
 	function getLinePosition(context: EventContext) {
 		// updates the variables that keep track of the position of the expected work line
 		const { x2, y2 } = context.element;
 		linePosX = x2;
 		linePosY = y2;
 	}
-
+	/** Draw the extension to the "Expected work" line that exceeds the diagram */
 	function drawExtraLine(context: EventContext) {
 		// Extends the line that shows expected work outside the diagram
 		if (showLine) {
@@ -419,23 +422,24 @@
 		});
 	});
 
-	// Watch for changes and update the chart
+	/** Returns URL for the next year for the currently selected task */
 	function nextYear() {
 		let year = data.year + 1;
 		return createURL(year);
 	}
-
+	
+	/** Returns URL for the previous year for the currently selected task */
 	function previousYear() {
-		// Create URL based on the available information
 		let year = data.year - 1;
 		return createURL(year);
 	}
 	
+	/** Returns an URL for the selected task, with the selected year */
 	function changeTask() {
-		// When changing task, the same year is used, but a different selectedTask
 		return createURL(data.year);
 	}
 	
+	/** Create URL based on the available information*/
 	function createURL(year: number) {
 		let url = '';
 		if (selectedTaskId) {
@@ -582,27 +586,22 @@
 							>{diffTimeMonths.reduce((sum, current) => sum + current, 0)}</td
 						>
 					</tr>
-					{#if employmentRate === 1}
 						<tr class="h-12">
+							{#if employmentRate === 1}
 							<th class="bg-primary/50 z-10 rounded-bl-lg font-normal">Övertid</th>
-							{#each extraTimeMonths as time, i (i)}
-								<td class="text-center">{time}</td>
-							{/each}
+								{#each extraTimeMonths as time, i (i)}
+									<td class="text-center">{time}</td>
+								{/each}
+							{:else}
+								<th class="bg-primary/50 z-10 font-normal">Mertid</th>
+								{#each diffTimeMonths as time, i (i)}
+									<td class="text-center">{time}</td>
+								{/each}
+							{/if}
 							<td class="bg-primary/10 text-center"
 								>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
 							>
 						</tr>
-					{:else}
-						<tr class="h-12">
-							<th class="bg-primary/50 z-10 font-normal">Mertid</th>
-							{#each diffTimeMonths as time, i (i)}
-								<td class="text-center">{time}</td>
-							{/each}
-							<td class="bg-primary/10 rounded-bl-lg text-center"
-								>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
-							>
-						</tr>
-					{/if}
 				</tbody>
 			</table>
 		</div>
@@ -616,15 +615,13 @@
 					<tr class="z-20">
 						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tl-lg border-b"></th>
 						<th class="bg-primary/50 text-base-content overflow-hidden border-b">Difftid</th>
-						{#if employmentRate === 1}
-							<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b"
-								>Övertid</th
-							>
-						{:else}
-							<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b"
-								>Mertid</th
-							>
-						{/if}
+						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b">
+							{#if employmentRate === 1}
+								Övertid 
+							{:else} 
+								Mertid
+							{/if}
+						</th>
 					</tr>
 				</thead>
 				<tbody>
