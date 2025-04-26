@@ -23,14 +23,15 @@
 	const MONTHS_IN_YEAR: number = 12;
 	let employmentRate = $state(1); // values from 0.0 to 1.0
 
-	// Add hours per month
 	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
 
-	let selectedTask = $state() as TaskView;
-	//let selectedTask = $derived(data.task) as TaskView | null;
+	let selectedTaskId = $derived(data.selectedTaskId);
+	let selectedTask = $derived(data.tasks.find(task => task.id == selectedTaskId));
+	
+	// Sort list based on the task names
+	let sortedTasks = $derived(data.tasks.slice().sort((a,b)=> a.name.localeCompare(b.name))) 
+	
 	//let selectedPerson = $state(); // chosen person
-	let tasks: typeof data.tasks = $state([]);
-	let taskIds = $derived(tasks.map((task) => task.id as string));
 	let theme = $derived(data.theme.current);
 
 	//let members = $derived(selectedTask.users);
@@ -45,7 +46,7 @@
 	let linePosY = $state(0); //expected work line y-coordinate
 	//let isAdmin = $state(false); // if admin show users as well
 
-	let showLine = $derived(selectedTask == null);
+	let showLine = $derived(selectedTaskId == null);
 
 	const months = [
 		'Januari',
@@ -421,9 +422,8 @@
 	// Watch for changes and update the chart
 	function nextYear() {
 		let year = data.year + 1;
-		console.log("selectedTask:", selectedTask);
 		return createURL(year);
-		}
+	}
 
 	function previousYear() {
 		// Create URL based on the available information
@@ -438,34 +438,12 @@
 	
 	function createURL(year: number) {
 		let url = '';
-		if (selectedTask) {
-			url = '?year=' + year + '&taskId=' + selectedTask.id;
+		if (selectedTaskId) {
+			url = '?year=' + year + '&taskId=' + selectedTaskId;
 		} else {
 			url = '?year=' + year;
 		}
 		return url;
-	}
-
-	async function fetchTimes(url: string) {
-		const response = await fetch(url, {
-			method: 'GET'
-		});
-		// when times_list is updated, hoursPerMonth is also updated through $derived(...)
-		//times_list = await response.json();
-	}
-
-	function taskHasChanged() {
-		// When selectedTask is changed, do an API call
-		console.log("taskHasChanged() was called, but did nothing.");
-		let url = '';
-		if (selectedTask != null) {
-			// retrieve items for a specific task
-			url = `/api/statistics?year=${data.year}&taskId=${selectedTask.id}`;
-		} else {
-			// retrieve items for all tasks
-			url = `/api/statistics?year=${data.year}`;
-		}
-		//fetchTimes(url);
 	}
 </script>
 
@@ -474,6 +452,7 @@
 </svelte:head>
 <div class="grid gap-5 pt-10">
 	<h1 class="text-4xl font-bold">Min statistik</h1>
+	<p>Object name: {selectedTask?.name}</p>
 	<div class="relative z-31 flex items-center gap-4">
 		<!-- Personer -->
 		<!-- Not implemented with backend yet
@@ -493,12 +472,20 @@
 			<p class="font font-light">Uppgifter</p>
 			<select
 				class="select select-primary w-full justify-center"
-				bind:value={selectedTask}
+				bind:value={selectedTaskId}
 				onchange={()=>{goto(changeTask())}}
 			>
-				<option value={null} selected>Alla uppgifter</option>
-				{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
-					<option value={task}>{task.name}</option>
+				{#if selectedTask}
+					<option value={selectedTaskId} selected>{selectedTask.name}</option>
+					<option value={null}>Alla uppgifter</option>
+				{:else}
+					<option value={null} selected>Alla uppgifter</option>
+				{/if}
+				{#each sortedTasks as task (task.id)}
+					<!-- Do not show duplicates when a task has been selected -->
+					{#if task.id != selectedTaskId} 
+						<option value={task.id}>{task.name}</option>
+					{/if}
 				{/each}
 			</select>
 		</div>
@@ -565,7 +552,7 @@
 			</div>
 		</div>
 	</div>
-	{#if selectedTask === null}
+	{#if selectedTaskId == null}
 		<!-- if all tasks are selected -->
 		<div class="border-t pt-10 align-middle text-xl font-bold">
 			<h2>Accumulerad diff-, över- och mertid</h2>
