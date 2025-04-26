@@ -273,13 +273,13 @@
 										/>
 
 										<div
-											class="bg-base-100 border-base-content/20 rounded-box absolute left-1/2 top-6 z-20 hidden w-16 -translate-x-1/2 border p-2 text-center peer-focus:block"
+											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-16 -translate-x-1/2 border p-2 text-center peer-focus:block"
 										>
 											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) || 'Okänt'}
 										</div>
 
 										{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
-											<div class="text-error absolute left-1/2 top-4 -translate-x-1/2">Error</div>
+											<div class="text-error absolute top-4 left-1/2 -translate-x-1/2">Error</div>
 										{/if}
 									</div>
 								</td>
