@@ -4,11 +4,12 @@
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
-	import type { TaskView, TaskMonthView } from '$lib/api/index.js';
+	import type { TaskView } from '$lib/api/index.js';
 
 	let { data } = $props();
 
 	import { DAYS } from '$lib';
+	import { goto } from '$app/navigation';
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	type Holiday = {
@@ -19,14 +20,11 @@
 		type: string;
 	};
 
-	const today = new Date();
 	const MONTHS_IN_YEAR: number = 12;
-	let year = $state(today.getFullYear());
 	let employmentRate = $state(1); // values from 0.0 to 1.0
 
-	let times_list = $state(data.times_list);
 	// Add hours per month
-	let hoursPerMonth: number[] = $derived(times_list.map((timeObj) => timeObj.totalTimeHours));
+	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
 
 	let selectedTask = $state() as TaskView;
 	//let selectedPerson = $state(); // chosen person
@@ -67,7 +65,7 @@
 	let redDays: Holiday[] = $state([]); // get red days for a specific year
 
 	$effect(() => {
-		const holidays = hd.getHolidays(year);
+		const holidays = hd.getHolidays(data.year);
 		redDays = holidays.filter((day) => day.type === 'public'); // get red days for a specific year
 	});
 
@@ -88,8 +86,8 @@
 		const overTimeTemp = []; // Flex time for each month
 		let expectedTimeTemp = 0; // total expected work time for a year
 		for (let i = 0; i < MONTHS_IN_YEAR; i++) {
-			const currentDate = new Date(year, i, 1); // 1 day of month
-			const endDate = new Date(year, i + 1, 0); // last day of month
+			const currentDate = new Date(Number(data.year), i, 1); // 1 day of month
+			const endDate = new Date(Number(data.year), i + 1, 0); // last day of month
 			let expectedTime = 0; //expected working time for a month
 			while (currentDate <= endDate) {
 				if (
@@ -418,40 +416,6 @@
 			plugins: [ChartDataLabels, ChartAnnotation]
 		});
 	});
-
-	// Watch for changes and update the chart
-	function nextYear() {
-		year = year + 1;
-		// retrieve data for next year
-		taskHasChanged();
-	}
-
-	function previousYear() {
-		year = year - 1;
-		// retrieve data for previous year
-		taskHasChanged();
-	}
-
-	async function fetchTimes(url: string) {
-		const response = await fetch(url, {
-			method: 'GET'
-		});
-		// when times_list is updated, hoursPerMonth is also updated through $derived(...)
-		times_list = await response.json();
-	}
-
-	function taskHasChanged() {
-		// When selectedTask is changed, do an API call
-		let url = '';
-		if (selectedTask != null) {
-			// retrieve items for a specific task
-			url = `/api/statistics?year=${year}&taskId=${selectedTask.id}`;
-		} else {
-			// retrieve items for all tasks
-			url = `/api/statistics?year=${year}`;
-		}
-		fetchTimes(url);
-	}
 </script>
 
 <svelte:head>
@@ -459,7 +423,7 @@
 </svelte:head>
 <div class="grid gap-5 pt-10">
 	<h1 class="text-4xl font-bold">Min statistik</h1>
-	<div class="relative z-31 flex items-center gap-4">
+	<div class="z-31 relative flex items-center gap-4">
 		<!-- Personer -->
 		<!-- Not implemented with backend yet
 		{#if isAdmin}
@@ -479,7 +443,9 @@
 			<select
 				class="select select-primary w-full justify-center"
 				bind:value={selectedTask}
-				onclick={taskHasChanged}
+				onchange={() => {
+					goto('/statistics?taskId=' + selectedTask.id);
+				}}
 			>
 				<option value={null} selected>Alla uppgifter</option>
 				{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
@@ -500,30 +466,40 @@
 			</select>
 		</div>
 	</div>
-	<div class="relative z-21 flex items-center gap-2">
-		<h1 class="text-2xl">{year}</h1>
+	<div class="z-21 relative flex items-center gap-2">
+		<h1 class="text-2xl">{data.year}</h1>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående år">
-			<button class="btn btn-square" onclick={previousYear}>
+			<a
+				class="btn btn-square"
+				href="/statistics?year={Number(data.year) - 1}{selectedTask
+					? '&taskId=' + selectedTask.id
+					: ''}"
+			>
 				<ArrowLeft size="16" />
-			</button>
+			</a>
 		</div>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Nästa år">
-			<button class="btn btn-square" onclick={nextYear}>
+			<a
+				class="btn btn-square"
+				href="/statistics?year={Number(data.year) + 1}{selectedTask
+					? '&taskId=' + selectedTask.id
+					: ''}"
+			>
 				<ArrowRight size="16" />
-			</button>
+			</a>
 		</div>
 	</div>
 
 	<!-- Vertical barchart for desktop, horizontal for mobile -->
 	<div class="flex w-full flex-col items-center justify-between overflow-visible">
 		<div
-			class="chart-container relative z-11 flex h-176 w-full items-center justify-center sm:hidden"
+			class="chart-container z-11 h-176 relative flex w-full items-center justify-center sm:hidden"
 		>
 			<!-- Desktop -->
 			<canvas bind:this={canvasVertical} bind:this={canvasVertical}></canvas>
 		</div>
 		<div
-			class="chart-container content-box relative z-11 hidden h-146 w-full items-center justify-center pb-10 sm:flex"
+			class="chart-container content-box z-11 h-146 relative hidden w-full items-center justify-center pb-10 sm:flex"
 		>
 			<!-- Mobile -->
 			<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>

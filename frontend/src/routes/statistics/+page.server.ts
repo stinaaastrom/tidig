@@ -1,25 +1,22 @@
 export const load = async ({ locals, url }) => {
-	try {
-		const response = await locals.client.Task_GetTaskList();
+	const response = await locals.client.Task_GetTaskList();
+	const year = url.searchParams.get('year') || (new Date()).getFullYear().toString();
 
-		const today = new Date();
-		const this_year = today.getFullYear().toString();
-		// On page load, show statistics for all tasks
-		const times_list = await locals.client.Time_GetTimeDataYear({
-			params: {
-				year: this_year
-			}
-		});
+	console.log('year', year);
 
-		return {
-			tasks: response.items,
-			times_list
-		};
-	} catch (error) {
-		console.error('Error fetching tasks:', error);
-		return {
-			tasks: [],
-			times_list: []
-		};
-	}
+	const times_list = await locals.client.Time_GetTimeDataYear({
+		params: {
+			year
+		}
+	});
+
+	
+
+	return {
+		tasks: response.items,
+		times_list,
+		year,
+		taskId: ''
+	};
+
 };
