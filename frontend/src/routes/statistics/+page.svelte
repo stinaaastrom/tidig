@@ -10,7 +10,6 @@
 
 	let { data } = $props();
 
-
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	type Holiday = {
@@ -25,12 +24,12 @@
 	const MONTHS_IN_YEAR: number = 12;
 	let year = $state(today.getFullYear());
 	let employmentRate = $state(1); // values from 0.0 to 1.0
-	
-	let times_list = $state(data.times_list); 
+
+	let times_list = $state(data.times_list);
 	// Add hours per month
-	let hoursPerMonth: number[] = $derived(times_list.map(timeObj => timeObj.totalTimeHours));
-	
-	let selectedTask = $state() as TaskView //(typeof data.tasks)[number];	
+	let hoursPerMonth: number[] = $derived(times_list.map((timeObj) => timeObj.totalTimeHours));
+
+	let selectedTask = $state() as TaskView; //(typeof data.tasks)[number];
 	//let selectedPerson = $state(); // chosen person
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id as string)); // task ids
@@ -64,8 +63,7 @@
 		'November',
 		'December'
 	];
-	
-	
+
 	let hd = new Holidays('SE');
 	let redDays: Holiday[] = $state([]); // get red days for a specific year
 
@@ -136,11 +134,11 @@
 		return true;
 	}
 	// Declare all the colors used in the charts
-	let color_primary = ""; 
-	let color_base = ""; 
-	let color_primary_content = "";
-	let color_success = "";
-	let color_error = "";
+	let color_primary = '';
+	let color_base = '';
+	let color_primary_content = '';
+	let color_success = '';
+	let color_error = '';
 
 	function updateColors() {
 		color_primary = getComputedStyle(document.documentElement)
@@ -165,7 +163,8 @@
 			// canvas can only hold one chart at a time
 			verticalChart.destroy();
 		}
-		if (theme) { // Update colors when theme changes
+		if (theme) {
+			// Update colors when theme changes
 			updateColors();
 		}
 
@@ -232,7 +231,7 @@
 								align: 'left',
 								offset: 5,
 								formatter: function (value) {
-									if (value === 0){
+									if (value === 0) {
 										return '';
 									}
 									return value + ' h';
@@ -366,7 +365,7 @@
 								offset: 5,
 								color: color_primary_content,
 								formatter: function (value) {
-									if (value === 0){
+									if (value === 0) {
 										return '';
 									}
 									return value + ' h';
@@ -431,30 +430,28 @@
 		year = year - 1;
 		// retrieve data for previous year
 		taskHasChanged();
-		}
+	}
 
 	async function fetchTimes(url: string) {
 		const response = await fetch(url, {
 			method: 'GET'
 		});
 		// when times_list is updated, hoursPerMonth is also updated through $derived(...)
-		times_list = await response.json();	
+		times_list = await response.json();
 	}
 
-	
 	function taskHasChanged() {
 		// When selectedTask is changed, do an API call
 		let url = '';
 		if (selectedTask != null) {
 			// retrieve items for a specific task
-			url =`/api/statistics?year=${year}&taskId=${selectedTask.id}`;
+			url = `/api/statistics?year=${year}&taskId=${selectedTask.id}`;
 		} else {
 			// retrieve items for all tasks
 			url = `/api/statistics?year=${year}`;
 		}
 		fetchTimes(url);
 	}
-
 </script>
 
 <svelte:head>
@@ -479,11 +476,15 @@
 		<!-- Uppgifter -->
 		<div class="flex flex-col gap-1">
 			<p class="font font-light">Uppgifter</p>
-			<select class="select select-primary w-full justify-center" bind:value={selectedTask} onclick={taskHasChanged}>
+			<select
+				class="select select-primary w-full justify-center"
+				bind:value={selectedTask}
+				onclick={taskHasChanged}
+			>
 				<option value={null} selected>Alla uppgifter</option>
 				{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
-					<option value={task} >{task.name}</option>
-					{/each}
+					<option value={task}>{task.name}</option>
+				{/each}
 			</select>
 		</div>
 		<!-- Sysselsättningsgrad -->
@@ -540,7 +541,8 @@
 		<div class="w-full p-1">
 			<div class="p. flex w-full items-center justify-between">
 				<h2 class="font font-bold">Antal arbetade timmar:</h2>
-				<p>{hoursPerMonth.reduce((sum, current) => sum + current, 0)}</p> <!-- summera timmarna i listan -->
+				<p>{hoursPerMonth.reduce((sum, current) => sum + current, 0)}</p>
+				<!-- summera timmarna i listan -->
 			</div>
 			<div class="flex justify-between">
 				<h2 class="font font-bold">Difftid:</h2>

@@ -1,4 +1,3 @@
-
 export const load = async ({ locals, url }) => {
 	try {
 		const response = await locals.client.Task_GetTaskList();
@@ -8,10 +7,9 @@ export const load = async ({ locals, url }) => {
 		// On page load, show statistics for all tasks
 		const times_list = await locals.client.Time_GetTimeDataYear({
 			params: {
-			  year: this_year
+				year: this_year
 			}
-		  }
-		);
+		});
 
 		return {
 			tasks: response.items,
