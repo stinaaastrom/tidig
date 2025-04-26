@@ -10,8 +10,6 @@ trigger:
       - 'backend/**'
 
 steps:
-  - task: Checkout@2
-    displayName: 'Checkout source code'
 
   - script: ./test.sh
     workingDirectory: backend/Tests
