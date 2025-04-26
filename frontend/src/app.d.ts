@@ -10,7 +10,13 @@ declare global {
 			session: SessionData;
 		}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			csvDialogOpen?: boolean;
+			removeTaskDialog?: {
+				taskId: string;
+				name: string;
+			}
+		}
 		// interface Platform {}
 	}
 }

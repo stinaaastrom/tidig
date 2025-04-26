@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { pushState } from '$app/navigation';
+	import { page } from '$app/state';
 	import type { TaskMonthView } from '$lib/api';
 	import { UploadSimple } from 'phosphor-svelte';
 	import { z } from 'zod';
@@ -156,34 +158,39 @@
 		if (!file) return;
 		await handleFile(file);
 	};
+
+	const openDialog = () => {
+		if (!page.state.csvDialogOpen) {
+			errors = [];
+			pushState('', { csvDialogOpen: true });
+		}
+	};
 </script>
 
 <svelte:window
-	ondragover={() => {
-		if (!dialog.open) {
-			errors = [];
-			dialog.showModal();
+	ondragover={openDialog}
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && page.state.csvDialogOpen) {
+			dialog.close();
 		}
 	}}
 />
 
-<button
-	type="button"
-	class="btn btn-primary btn-outline"
-	onclick={() => {
-		errors = [];
-		dialog.showModal();
-	}}>Importera CSV</button
+<button type="button" class="btn btn-primary btn-outline" onclick={openDialog}>Importera CSV</button
 >
 
 <dialog
 	bind:this={dialog}
 	onclick={(e) => {
-		if (e.target === dialog) {
+		if (e.target === dialog && page.state.csvDialogOpen) {
 			dialog.close();
 		}
 	}}
+	onclose={() => {
+		history.back();
+	}}
 	class="modal"
+	open={page.state.csvDialogOpen}
 >
 	<div class="modal-box">
 		<h3 class="text-lg font-bold">Importera data från CSV</h3>

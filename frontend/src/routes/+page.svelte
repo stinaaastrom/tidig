@@ -1,27 +1,49 @@
 <script lang="ts">
 	import { parseDate, CalendarDate, today } from '@internationalized/date';
-	import { ArrowLeft, ArrowRight } from 'phosphor-svelte';
+	import { ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import SearchBox from '$lib/components/timeReport/AddTaskSearchBar.svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { invalidateAll, pushState } from '$app/navigation';
 	import { getRandomQuote } from '$lib/data/quotes';
-	import type { TimeView, TaskView } from '$lib/api';
+	import type { TimeView, TaskView, TaskMonthView } from '$lib/api';
 	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
+	import { page } from '$app/state';
 
 	const USE_QUOTES = true;
+
+	let removeTaskDialog = $state() as HTMLDialogElement;
+	let submitButton = $state() as HTMLButtonElement;
+	let formSubmitting = $state(false);
+	let submitTime = $state(0);
+	let lastSave = $state('');
 
 	let { data } = $props();
 
 	const { form, enhance, errors } = superForm(data.form, {
-		dataType: 'json'
+		dataType: 'json',
+		onSubmit: () => {
+			formSubmitting = true;
+			submitTime = Date.now();
+		},
+		onResult: async () => {
+			const timeDiff = Date.now() - submitTime;
+			if (timeDiff < 1000) {
+				await new Promise((resolve) => setTimeout(resolve, 1000 - timeDiff));
+			}
+			formSubmitting = false;
+
+			// set it to the time, like 15:37
+			lastSave = new Date().toLocaleTimeString('sv-SE', {
+				hour: '2-digit',
+				minute: '2-digit',
+				second: '2-digit',
+				hour12: false
+			});
+		}
 	});
 
-	let currentDate = $state(parseDate(data.dateStart));
-
-	$effect(() => {
-		currentDate = parseDate(data.dateStart);
-	});
+	let currentDate = $derived.by(() => parseDate(data.dateStart));
 
 	// Swedish short form of weekdays, Mån, Tis, Ons, Tor, Fre, Lör, Sön
 	const getDayText = (date: string) => {
@@ -67,11 +89,41 @@
 		return '';
 	};
 
+	const timeToMinutes = (time: string): number => {
+		if (time === '00:00') return 0;
+
+		try {
+			const [hours, minutes] = time.split(':');
+			return parseInt(hours) * 60 + parseInt(minutes);
+		} catch {
+			return 0;
+		}
+	};
+
+	const getTotalForDate = (date: string, tasks: TaskMonthView[]) => {
+		const total = tasks.reduce((acc, task) => {
+			const time = task.times.find((t) => t.date.startsWith(date));
+			if (time && time.minutes !== '00:00' && time.minutes !== '') {
+				return acc + timeToMinutes(time.minutes);
+			}
+			return acc;
+		}, 0);
+
+		// if total is 0 or not a number, return empty string
+		if (total === 0 || isNaN(total)) return '';
+
+		return `${Math.floor(total / 60)
+			.toString()
+			.padStart(2, '0')}:${(total % 60).toString().padStart(2, '0')}`;
+	};
+
 	const formatFormTime = (taskIndex: number, timeIndex: number) => {
 		const time = $form.tasks[taskIndex].times[timeIndex].minutes;
 		const formattedTime = formatTime(time);
 		if (formattedTime) {
 			$form.tasks[taskIndex].times[timeIndex].minutes = formattedTime;
+
+			submitButton.click();
 		}
 	};
 
@@ -82,39 +134,38 @@
 	};
 
 	const getMonth = (date: CalendarDate): string => {
-		switch (date.month) {
-			case 1:
-				return 'Januari';
-			case 2:
-				return 'Februari';
-			case 3:
-				return 'Mars';
-			case 4:
-				return 'April';
-			case 5:
-				return 'Maj';
-			case 6:
-				return 'Juni';
-			case 7:
-				return 'Juli';
-			case 8:
-				return 'Augusti';
-			case 9:
-				return 'September';
-			case 10:
-				return 'Oktober';
-			case 11:
-				return 'November';
-			case 12:
-				return 'December';
-			default:
-				throw new Error('Invalid month');
-		}
+		const months = [
+			'Januari',
+			'Februari',
+			'Mars',
+			'April',
+			'Maj',
+			'Juni',
+			'Juli',
+			'Augusti',
+			'September',
+			'Oktober',
+			'November',
+			'December'
+		];
+		return months[date.month - 1];
 	};
 
-	const addTaskToMonth = async (task: TaskView) => {
+	const addTask = async (task: TaskView) => {
 		// POST to /api/task/{taskId}/addMonth
 		await fetch(`/api/task/${task.id}/addMonth`, {
+			method: 'POST',
+			body: JSON.stringify({ year: currentDate.year, month: currentDate.month }),
+			headers: {
+				'Content-Type': 'application/json'
+			}
+		});
+		await invalidateAll();
+	};
+
+	const removeTask = async (taskId: string) => {
+		// POST to /api/task/{taskId}/removeMonth
+		await fetch(`/api/task/${taskId}/removeMonth`, {
 			method: 'POST',
 			body: JSON.stringify({ year: currentDate.year, month: currentDate.month }),
 			headers: {
@@ -132,6 +183,14 @@
 <svelte:head>
 	<title>Tidsredovisning</title>
 </svelte:head>
+
+<svelte:window
+	onkeydown={(e) => {
+		if (e.key === 'Escape' && removeTaskDialog.open) {
+			removeTaskDialog.close();
+		}
+	}}
+/>
 
 <!-- Header -->
 <div class="flex items-center justify-between">
@@ -154,13 +213,15 @@
 </div>
 
 <form method="POST" use:enhance action="?/registerTimes">
-	<div class="rounded-box border-base-content/5 bg-base-100 max-h-[75vh] overflow-x-auto border">
+	<div
+		class="rounded-box border-base-content/5 bg-base-100 max-h-[75vh] overflow-x-auto overflow-y-auto border"
+	>
 		<table class="table-pin-rows table-pin-cols table">
 			<thead>
 				<tr>
-					<th class="z-10 py-2">
+					<th class="z-10 h-16 py-2">
 						<div class="flex w-40">
-							<SearchBox onselect={addTaskToMonth} />
+							<SearchBox onselect={addTask} />
 						</div>
 					</th>
 					{#each $form.tasks[0]?.times as time (getTimeId(time))}
@@ -174,53 +235,96 @@
 							</div>
 						</td>
 					{/each}
+					<th class="w-16"> </th>
 				</tr>
 			</thead>
 
 			<tbody>
-				{#each $form.tasks as task, taskIndex (task.id)}
-					<tr class="hover:bg-base-200">
-						<th class="z-10 py-2" title={task.name}>
-							{task.name.slice(0, 25)}{task.name.length > 25 ? '...' : ''}
-						</th>
-						{#each task.times as time, timeIndex (getTimeId(time))}
-							<td class="p-0">
-								<div class="relative">
-									<input
-										type="text"
-										name="time"
-										class="peer w-full rounded-none text-center"
-										autocomplete="off"
-										autocapitalize="none"
-										autocorrect="off"
-										bind:value={$form.tasks[taskIndex].times[timeIndex].minutes}
-										onblur={() => formatFormTime(taskIndex, timeIndex)}
-										onkeydown={(e) => {
-											if (e.key === 'Enter') {
-												formatFormTime(taskIndex, timeIndex);
-											}
-										}}
-									/>
+				{#if $form.tasks.length > 0}
+					{#each $form.tasks as task, taskIndex (task.id)}
+						{@const dataExists = $form.tasks[taskIndex].times.some(
+							(time) => time.minutes !== '00:00' && time.minutes !== ''
+						)}
+						<tr class="group">
+							<th class="group-hover:bg-base-200 z-10 py-0" title={task.name}>
+								{task.name.slice(0, 25)}{task.name.length > 25 ? '...' : ''}
+							</th>
+							{#each task.times as time, timeIndex (getTimeId(time))}
+								<td class="group-hover:bg-base-200 p-1">
+									<div class="relative">
+										<input
+											type="text"
+											name="time"
+											class="peer w-full rounded-none text-center"
+											autocomplete="off"
+											autocapitalize="none"
+											autocorrect="off"
+											bind:value={$form.tasks[taskIndex].times[timeIndex].minutes}
+											onblur={() => formatFormTime(taskIndex, timeIndex)}
+											onkeydown={(e) => {
+												if (e.key === 'Enter') {
+													formatFormTime(taskIndex, timeIndex);
+												}
+											}}
+										/>
 
-									<div
-										class="bg-base-100 rounded-box absolute top-6 left-1/2 z-10 hidden w-16 -translate-x-1/2 p-2 text-center shadow-md peer-focus:block"
-									>
-										{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) || 'Okänt'}
+										<div
+											class="bg-base-100 border-base-content/20 rounded-box absolute left-1/2 top-6 z-20 hidden w-16 -translate-x-1/2 border p-2 text-center peer-focus:block"
+										>
+											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) || 'Okänt'}
+										</div>
+
+										{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
+											<div class="text-error absolute left-1/2 top-4 -translate-x-1/2">Error</div>
+										{/if}
 									</div>
+								</td>
+							{/each}
+							<th class="group-hover:bg-base-200 z-20 py-1">
+								<div>
+									<button
+										onclick={async () => {
+											// If data exists, show confirmation dialog
+											if (dataExists) {
+												pushState('', {
+													removeTaskDialog: {
+														taskId: task.id,
+														name: task.name
+													}
+												});
+												return;
+											}
 
-									{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
-										<div class="text-error absolute top-4 left-1/2 -translate-x-1/2">Error</div>
-									{/if}
+											await removeTask(task.id);
+										}}
+										type="button"
+										class="btn btn-ghost btn-sm btn-square"
+									>
+										<X />
+									</button>
+								</div>
+							</th>
+						</tr>
+					{/each}
+
+					<!-- add a table row for totals -->
+					<tr>
+						<th class="z-10 py-4 font-normal">Summa</th>
+						{#each $form.tasks[0]?.times as time (getTimeId(time))}
+							<td class="p-1">
+								<div class="flex w-full flex-col items-center text-center font-normal">
+									<p class="text-base-content">
+										{getTotalForDate(time.date, $form.tasks)}
+									</p>
 								</div>
 							</td>
 						{/each}
+						<th> </th>
 					</tr>
-
-					<!-- If not tasks are added, show some quotes -->
 				{:else}
 					<tr>
 						<td class="text-center">
-							<div class="h-32 flex items-center justify-center flex-col gap-2">
+							<div class="flex h-32 flex-col items-center justify-center gap-2">
 								{#if USE_QUOTES}
 									{@const quote = getRandomQuote(currentDate.toString())}
 									<blockquote class="flex flex-col items-end gap-2">
@@ -233,14 +337,31 @@
 							</div>
 						</td>
 					</tr>
-				{/each}
+				{/if}
 			</tbody>
 		</table>
 	</div>
 
 	<div class="flex justify-between">
 		{#if $form.tasks.length > 0}
-			<button type="submit" class="btn btn-primary mt-4">Spara ändringar</button>
+			<div class="flex items-baseline gap-2">
+				<button
+					bind:this={submitButton}
+					disabled={formSubmitting}
+					type="submit"
+					class="btn btn-primary mt-4 w-36"
+				>
+					{#if formSubmitting}
+						Sparar
+						<span class="loading loading-spinner loading-md"></span>
+					{:else}
+						Spara ändringar
+					{/if}
+				</button>
+				<p class="text-base-content/50 text-sm">
+					Senast sparad: {lastSave}
+				</p>
+			</div>
 			<div class="mt-4 flex gap-2">
 				<TimesExport tasks={$form.tasks} {currentDate} />
 				<CsvTimesImport
@@ -270,6 +391,45 @@
 		{/if}
 	</div>
 </form>
+
+<dialog
+	bind:this={removeTaskDialog}
+	open={page.state.removeTaskDialog !== undefined}
+	onclose={() => {
+		history.back();
+	}}
+	onclick={(e) => {
+		if (e.target === removeTaskDialog) {
+			removeTaskDialog.close();
+		}
+	}}
+	class="modal"
+>
+	<div class="modal-box flex flex-col gap-2">
+		<h3 class="text-lg font-bold">Ta bort uppgift - {page.state.removeTaskDialog?.name}</h3>
+		<p>
+			Den här uppgiften har rapporterad tid denna månad. Om du tar bort uppgiften försvinner all
+			rapporterad tid.
+		</p>
+		<p class="underline">Är du säker på att du vill ta bort uppgiften?</p>
+
+		<div class="modal-action mt-2 flex justify-between">
+			<button
+				onclick={async () => {
+					if (!page.state.removeTaskDialog?.taskId) return;
+					await removeTask(page.state.removeTaskDialog?.taskId);
+					removeTaskDialog.close();
+				}}
+				class="btn btn-error"
+			>
+				Ta bort uppgift</button
+			>
+			<form method="dialog">
+				<button class="btn">Stäng</button>
+			</form>
+		</div>
+	</div>
+</dialog>
 
 <style>
 	th:not(:last-child),

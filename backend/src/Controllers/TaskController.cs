@@ -200,7 +200,6 @@ namespace backend.src.Controllers
 			[FromQuery] string search = "",
 			[FromQuery] string liuId = ""
 		)
-		
 		{
 			List<TaskView> taskViews = [];
 
@@ -217,8 +216,8 @@ namespace backend.src.Controllers
 			}
 			else
 			{
-				userGuid = db.User
-					.Where(user => user.LiuId == liuId)
+				userGuid = db
+					.User.Where(user => user.LiuId == liuId)
 					.Select(user => user.Id)
 					.SingleOrDefault();
 			}
@@ -489,15 +488,15 @@ namespace backend.src.Controllers
 		}
 
 		[HttpDelete("task/month")]
-		public IActionResult DeleteTaskMonth([FromBody] TaskMonthMapping taskMonthMapping)
+		public IActionResult DeleteTaskMonth([FromBody] TaskMonthRequest taskMonthRequest)
 		{
 			var userId = session.UserId;
 
 			var taskMonthMappingToDelete = db
 				.TaskMonthMappings.Where(t =>
-					t.TaskId == taskMonthMapping.TaskId
-					&& t.Year == taskMonthMapping.Year
-					&& t.Month == taskMonthMapping.Month
+					t.TaskId == Guid.Parse(taskMonthRequest.TaskId)
+					&& t.Year == taskMonthRequest.Year
+					&& t.Month == taskMonthRequest.Month
 					&& t.UserId == userId
 				)
 				.FirstOrDefault();
