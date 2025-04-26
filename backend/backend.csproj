@@ -7,6 +7,10 @@
 
     <!-- FIXME: might be a bad idea to suppress these... -->
     <NoWarn>$(NoWarn);CS8981;CS7022</NoWarn>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo> 
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    
+    
   </PropertyGroup>
 
   <ItemGroup>

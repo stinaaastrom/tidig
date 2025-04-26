@@ -49,7 +49,8 @@ namespace backend.src.Controllers
 			return Ok(reportRows);
 		}
 
-		//-----------------Total for task/month view-----------------//
+		//-----------------Total for task/month view-----------------// 
+		//Problem: Skickar taskas som har startdatum 2025 och som också har data 2025. trots att man skickar in 2024
 		[HttpGet("report/task")]
 		public async Task<ActionResult<List<ReportRow<TaskView>>>> GetTasksReport(
 			[FromQuery] int year = -1
@@ -60,7 +61,8 @@ namespace backend.src.Controllers
 
 			// Get all tasks with their time entries for the specified year in a single query
 			var tasks = await db
-				.Task.Include(t => t.Times.Where(t => t.Date.Year == year))
+				.Task.Where(t => t.StartDate.Year <= year)
+				.Include(t => t.Times.Where(t => t.Date.Year == year))
 				.ToListAsync();
 
 			// Process the data in memory to create the report rows
