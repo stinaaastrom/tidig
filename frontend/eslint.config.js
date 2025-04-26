@@ -15,6 +15,29 @@ export default ts.config(
 	...svelte.configs.recommended,
 	prettier,
 	...svelte.configs['flat/prettier'],
+	{ // Add a configuration object for additional rules
+        rules: {
+            'eqeqeq': 'error', // Use ===
+            'no-console': ["error", { allow: ["warn", "error"] }], // Warns about console statements
+            'no-undef-init': 'warn', // Disallow initializing with undefined
+			'no-var': 'error', // Disallow var
+			'no-param-reassign': 'error',
+			'default-case': 'error',
+			'no-nested-ternary': 'warn',
+			'prefer-template': 'warn',
+			'arrow-body-style': ['warn', 'as-needed'],
+			'no-unneeded-ternary': 'error',
+			'svelte/prefer-const': 'error', // Prefer const over let
+			
+            // TypeScript specific rules (make sure these are applied to TS files)
+            // These often require the type-aware linting setup you have
+            '@typescript-eslint/no-explicit-any': 'warn', // Consider making this 'error'
+            '@typescript-eslint/no-empty-interface': 'error',
+			'@typescript-eslint/no-unused-vars': 'error',
+			'no-else-return': 'error', // Disallow else after return,
+			'no-magic-numbers': ['warn', { 'ignore': [0, 1, -1] }],
+        },
+    },
 	{
 		languageOptions: {
 			globals: {
