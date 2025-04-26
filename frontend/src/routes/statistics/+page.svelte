@@ -5,8 +5,6 @@
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import type { TaskView, TaskMonthView } from '$lib/api/index.js';
-	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
 
 	let { data } = $props();
 
@@ -29,7 +27,7 @@
 	// Add hours per month
 	let hoursPerMonth: number[] = $derived(times_list.map((timeObj) => timeObj.totalTimeHours));
 
-	let selectedTask = $state() as TaskView; 
+	let selectedTask = $state() as TaskView;
 	//let selectedPerson = $state(); // chosen person
 	let tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id as string));
