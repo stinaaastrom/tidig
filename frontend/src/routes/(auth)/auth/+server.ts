@@ -1,3 +1,4 @@
+import { HTTP } from '$lib';
 import { schemas } from '$lib/api/index.js';
 import { redirect } from '@sveltejs/kit';
 
@@ -5,7 +6,7 @@ export const GET = async ({ url, cookies, locals }) => {
 	const liuid = url.searchParams.get('liuid') ?? '';
 	const role = schemas.Role.catch('User').parse(url.searchParams.get('role'));
 
-	if (liuid == null) redirect(302, '/login');
+	if (liuid === null) redirect(HTTP.TEMPORARY_REDIRECT, '/login');
 
 	try {
 		const session = await locals.client.Auth_Login({
@@ -19,5 +20,5 @@ export const GET = async ({ url, cookies, locals }) => {
 	} catch (err) {
 		console.error(err);
 	}
-	redirect(302, '/');
+	redirect(HTTP.TEMPORARY_REDIRECT, '/');
 };

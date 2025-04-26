@@ -5,8 +5,7 @@
 
 	function sortLink(sort: string) {
 		const url = new URL(page.url);
-		sort = `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`;
-		url.searchParams.set('sort', sort);
+		url.searchParams.set('sort', `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`);
 		return `${url.pathname}?${url.searchParams.toString()}`;
 	}
 

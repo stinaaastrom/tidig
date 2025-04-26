@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { pushState } from '$app/navigation';
 	import { page } from '$app/state';
+	import { MINUTES } from '$lib';
 	import type { TaskMonthView } from '$lib/api';
 	import { UploadSimple } from 'phosphor-svelte';
 	import { z } from 'zod';
@@ -38,24 +39,25 @@
 	// Matches: H.M
 	const timeDecimalSchema = z.string().regex(/^\d{1,2}\.\d$/);
 
+	const PAD_TIME = 2;
 	export const formatTime = (time: string): string => {
 		if (time === '0' || time === '') return '00:00';
 
 		if (timeColonSchema.safeParse(time).success) {
 			const [hours, minutes] = time.split(':');
-			return `${hours.padStart(2, '0')}:${minutes}`;
+			return `${hours.padStart(PAD_TIME, '0')}:${minutes}`;
 		}
 
 		if (timeHourOnlySchema.safeParse(time).success) {
-			return `${time.padStart(2, '0')}:00`;
+			return `${time.padStart(PAD_TIME, '0')}:00`;
 		}
 
 		if (timeDecimalSchema.safeParse(time).success) {
 			const [hours, fraction] = time.split('.');
-			const minutes = Math.round(parseFloat(`0.${fraction}`) * 60)
+			const minutes = Math.round(parseFloat(`0.${fraction}`) * MINUTES)
 				.toString()
-				.padStart(2, '0');
-			return `${hours.padStart(2, '0')}:${minutes}`;
+				.padStart(PAD_TIME, '0');
+			return `${hours.padStart(PAD_TIME, '0')}:${minutes}`;
 		}
 
 		throw new Error(`Ogiltig tidsformat: ${time}`);
@@ -71,9 +73,10 @@
 
 		errors = [];
 
+		const MIN_HEADERS = 3;
 		// Check the header format, it should be:
 		// Uppgift,2023-01-01,2023-01-02,...,Id
-		if (header.length < 3) {
+		if (header.length < MIN_HEADERS) {
 			// errors.push('Ogiltig CSV-fil. Förväntar mig minst 3 kolumner. "Uppgift", datum och "Id".');
 			errors.push({
 				row: 0,

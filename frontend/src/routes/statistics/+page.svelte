@@ -4,6 +4,7 @@
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
+	import { DAYS } from '$lib';
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	type Holiday = {
@@ -20,7 +21,7 @@
 	let employmentRate = $state(1); // values from 0.0 to 1.0
 	let selectedTask = $state() as (typeof data.tasks)[number];
 	//let selectedPerson = $state(); // chosen person
-	let tasks: typeof data.tasks = $state([]);
+	const tasks: typeof data.tasks = $state([]);
 	let taskIds = $derived(tasks.map((task) => task.id as string)); // task ids
 	let { data } = $props();
 	let theme = $derived(data.theme.current);
@@ -37,9 +38,9 @@
 	let linePosY = $state(0); //expected work line y-coordinate
 	//let isAdmin = $state(false); // if admin show users as well
 
-	let showLine = $derived(selectedTask == null);
+	let showLine = $derived(selectedTask === null);
 
-	let months = [
+	const months = [
 		'Januari',
 		'Februari',
 		'Mars',
@@ -53,18 +54,18 @@
 		'November',
 		'December'
 	];
-	let hoursPerMonth = [60, 52, 67, 143, 250, 180, 170, 168, 145, 187, 165, 110];
+	const hoursPerMonth = [60, 52, 67, 143, 250, 180, 170, 168, 145, 187, 165, 110];
 
 	let totalHoursWorked = $state(0);
 	for (const hours of hoursPerMonth) {
 		totalHoursWorked += hours;
 	}
 
-	let hd = new Holidays('SE');
+	const hd = new Holidays('SE');
 	let redDays: Holiday[] = $state([]); // get red days for a specific year
 
 	$effect(() => {
-		let holidays = hd.getHolidays(year);
+		const holidays = hd.getHolidays(year);
 		redDays = holidays.filter((day) => day.type === 'public'); // get red days for a specific year
 	});
 
@@ -76,20 +77,24 @@
 
 	function isNotRedDay(date: Date) {
 		// check is a specific day is a red day
-		let formattedDate = date.toISOString().split('T')[0];
+		const formattedDate = date.toISOString().split('T')[0];
 		return !redDays.some((redDay) => redDay.date.split(' ')[0] === formattedDate);
 	}
 
 	$effect(() => {
 		// calculates the difference between expected working time and registered hours for a month
-		let overTimeTemp = []; // Flex time for each month
+		const overTimeTemp = []; // Flex time for each month
 		let expectedTimeTemp = 0; // total expected work time for a year
 		for (let i = 0; i < MONTHS_IN_YEAR; i++) {
-			let currentDate = new Date(year, i, 1); // 1 day of month
-			let endDate = new Date(year, i + 1, 0); // last day of month
+			const currentDate = new Date(year, i, 1); // 1 day of month
+			const endDate = new Date(year, i + 1, 0); // last day of month
 			let expectedTime = 0; //expected working time for a month
 			while (currentDate <= endDate) {
-				if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6 && isNotRedDay(currentDate)) {
+				if (
+					currentDate.getDay() !== DAYS.SUNDAY &&
+					currentDate.getDay() !== DAYS.SATURDAY &&
+					isNotRedDay(currentDate)
+				) {
 					// if it is not saturday or sunday
 					expectedTime += 8;
 				}
@@ -243,9 +248,8 @@
 									// Return month name
 									if (context.chart.data.labels === undefined) {
 										return '';
-									} else {
-										return context.chart.data.labels[context.dataIndex];
 									}
+									return context.chart.data.labels[context.dataIndex];
 								}
 							},
 							name: {
@@ -253,26 +257,25 @@
 								align: 'left',
 								offset: 5,
 								formatter: function (value) {
-									return value + ' h';
+									return `${value} h`;
 								}
 							},
 							value: {
 								anchor: 'end',
 								align: 'end',
 								formatter: function (value, context) {
-									let index = context.dataIndex;
-									let difference = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const difference = diffTimeMonths[index];
 									if (difference > 0) {
-										return '+ ' + difference;
-									} else {
-										return difference;
+										return `+ ${difference}`;
 									}
+									return difference;
 								},
 								color: function (context) {
-									let index = context.dataIndex;
-									let time = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const time = diffTimeMonths[index];
 									if (time >= 0) return color_success;
-									else return color_error;
+									return color_error;
 								},
 
 								font: {
@@ -384,26 +387,25 @@
 								offset: 5,
 								color: color_primary_content,
 								formatter: function (value) {
-									return value + ' h';
+									return `${value} h`;
 								}
 							},
 							value: {
 								anchor: 'end',
 								align: 'end',
 								formatter: function (value, context) {
-									let index = context.dataIndex;
-									let difference = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const difference = diffTimeMonths[index];
 									if (difference > 0) {
-										return '+ ' + difference;
-									} else {
-										return difference;
+										return `+ ${difference}`;
 									}
+									return difference;
 								},
 								color: function (context) {
-									let index = context.dataIndex;
-									let time = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const time = diffTimeMonths[index];
 									if (time >= 0) return color_success;
-									else return color_error;
+									return color_error;
 								},
 
 								font: {

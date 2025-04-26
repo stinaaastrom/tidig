@@ -3,6 +3,8 @@
 	import { Combobox } from 'bits-ui';
 	import { MagnifyingGlass } from 'phosphor-svelte';
 
+	const MIN_WAIT = 500;
+
 	type Props = {
 		open?: boolean;
 		onselect?: (member: UserView) => void;
@@ -46,7 +48,7 @@
 	allowDeselect={false}
 	onOpenChange={() => (searchValue = '')}
 	onValueChange={(userId) => {
-		const user = members.find((user) => userId == user.id);
+		const user = members.find((user) => userId === user.id);
 		if (!user) return;
 		onselect(user);
 	}}
@@ -62,7 +64,7 @@
 		<Combobox.Trigger class="absolute top-2 left-2">
 			<MagnifyingGlass size="16" />
 		</Combobox.Trigger>
-		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, 500))])}
+		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, MIN_WAIT))])}
 			{#if fetchCount > 0}
 				<span class="loading loading-spinner loading-sm absolute top-1/2 right-2 -translate-y-1/2"
 				></span>

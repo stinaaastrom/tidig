@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { parseDate, CalendarDate, today } from '@internationalized/date';
+	import { parseDate, CalendarDate, today, parseDateTime } from '@internationalized/date';
 	import { ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import SearchBox from '$lib/components/timeReport/AddTaskSearchBar.svelte';
@@ -9,8 +9,11 @@
 	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 	import { page } from '$app/state';
+	import { MINUTES } from '$lib';
 
 	const USE_QUOTES = true;
+	const MAX_NAME_LENGTH = 25;
+	const MIN_UPDATE_MS = 1000;
 
 	let removeTaskDialog = $state() as HTMLDialogElement;
 	let submitButton = $state() as HTMLButtonElement;
@@ -28,8 +31,8 @@
 		},
 		onResult: async () => {
 			const timeDiff = Date.now() - submitTime;
-			if (timeDiff < 1000) {
-				await new Promise((resolve) => setTimeout(resolve, 1000 - timeDiff));
+			if (timeDiff < MIN_UPDATE_MS) {
+				await new Promise((resolve) => setTimeout(resolve, MIN_UPDATE_MS - timeDiff));
 			}
 			formSubmitting = false;
 
@@ -46,17 +49,16 @@
 	let currentDate = $derived.by(() => parseDate(data.dateStart));
 
 	// Swedish short form of weekdays, Mån, Tis, Ons, Tor, Fre, Lör, Sön
+	const MONTH_LENGTH = 3;
 	const getDayText = (date: string) => {
 		const d = new Date(date);
 		const formatter = new Intl.DateTimeFormat('sv-SE', { weekday: 'short' });
 		const parts = formatter.formatToParts(d);
 		const day = parts.find((part) => part.type === 'weekday')?.value;
-		return day?.slice(0, 3).toUpperCase();
+		return day?.slice(0, MONTH_LENGTH).toUpperCase();
 	};
 
-	const getDayNumber = (date: string) => {
-		return date.split('T')[0].split('-')[2];
-	};
+	const getDayNumber = (date: string) => parseDateTime(date.split('+')[0]).day;
 
 	// A function to format the time in HH:MM format
 	// It takes a string of one of the following formats:
@@ -68,21 +70,23 @@
 	// 6. 0.5 -> 00:30
 	// 7. 0 -> 00:00
 	// If the string is not in one of these formats, it returns an empty string
+
+	const TIME_PADDING = 2;
 	const formatTime = (time: string): string => {
 		if (/^\d{1,2}:\d{2}$/.test(time)) {
 			// Matches HH:MM or H:MM
 			const [hours, minutes] = time.split(':');
-			return `${hours.padStart(2, '0')}:${minutes}`;
+			return `${hours.padStart(TIME_PADDING, '0')}:${minutes}`;
 		} else if (/^\d{1,2}$/.test(time)) {
 			// Matches H or HH
-			return `${time.padStart(2, '0')}:00`;
+			return `${time.padStart(TIME_PADDING, '0')}:00`;
 		} else if (/^\d{1,2}\.\d$/.test(time)) {
 			// Matches H.M (decimal format)
 			const [hours, fraction] = time.split('.');
-			const minutes = Math.round(parseFloat(`0.${fraction}`) * 60)
+			const minutes = Math.round(parseFloat(`0.${fraction}`) * MINUTES)
 				.toString()
-				.padStart(2, '0');
-			return `${hours.padStart(2, '0')}:${minutes}`;
+				.padStart(TIME_PADDING, '0');
+			return `${hours.padStart(TIME_PADDING, '0')}:${minutes}`;
 		} else if (time === '0') {
 			return '00:00';
 		}
@@ -94,7 +98,7 @@
 
 		try {
 			const [hours, minutes] = time.split(':');
-			return parseInt(hours) * 60 + parseInt(minutes);
+			return parseInt(hours) * MINUTES + parseInt(minutes);
 		} catch {
 			return 0;
 		}
@@ -112,9 +116,9 @@
 		// if total is 0 or not a number, return empty string
 		if (total === 0 || isNaN(total)) return '';
 
-		return `${Math.floor(total / 60)
+		return `${Math.floor(total / MINUTES)
 			.toString()
-			.padStart(2, '0')}:${(total % 60).toString().padStart(2, '0')}`;
+			.padStart(TIME_PADDING, '0')}:${(total % MINUTES).toString().padStart(TIME_PADDING, '0')}`;
 	};
 
 	const formatFormTime = (taskIndex: number, timeIndex: number) => {
@@ -175,9 +179,7 @@
 		await invalidateAll();
 	};
 
-	const getTimeId = (time: TimeView) => {
-		return `${time.taskId}-${time.userId}-${time.date}`;
-	};
+	const getTimeId = (time: TimeView) => `${time.taskId}-${time.userId}-${time.date}`;
 </script>
 
 <svelte:head>
@@ -247,7 +249,9 @@
 						)}
 						<tr class="group">
 							<th class="group-hover:bg-base-200 z-10 py-0" title={task.name}>
-								{task.name.slice(0, 25)}{task.name.length > 25 ? '...' : ''}
+								{task.name.slice(0, MAX_NAME_LENGTH)}{task.name.length > MAX_NAME_LENGTH
+									? '...'
+									: ''}
 							</th>
 							{#each task.times as time, timeIndex (getTimeId(time))}
 								<td class="group-hover:bg-base-200 p-1">

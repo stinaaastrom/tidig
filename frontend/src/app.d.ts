@@ -15,7 +15,7 @@ declare global {
 			removeTaskDialog?: {
 				taskId: string;
 				name: string;
-			}
+			};
 		}
 		// interface Platform {}
 	}
