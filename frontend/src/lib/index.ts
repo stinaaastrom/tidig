@@ -27,4 +27,6 @@ const DAYS = {
 	SATURDAY: 6
 } as const;
 
-export { HTTP, MINUTES, DAYS };
+const JSON_INDENT = 4;
+
+export { HTTP, MINUTES, DAYS, JSON_INDENT };

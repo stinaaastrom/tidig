@@ -3,7 +3,8 @@ import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { schemas, type TaskView } from '$lib/api/index.js';
 import { today } from '@internationalized/date';
-import { HTTP } from '$lib';
+import { HTTP, JSON_INDENT } from '$lib';
+import { error } from '@sveltejs/kit';
 
 const schema = zod(schemas.TaskEdit.omit({ taskId: true }));
 export const load = async ({ params, locals }) => {
@@ -33,9 +34,12 @@ export const load = async ({ params, locals }) => {
 			existingTask: true,
 			members: task.users
 		};
-	} catch (error) {
-		console.error('Error fetching task:', error);
-		redirect(HTTP.TEMPORARY_REDIRECT, '/tasks');
+	} catch (e) {
+		console.error('Error fetching task:');
+		error(HTTP.NOT_FOUND, {
+			message: `Uppgiften med id ${params.taskId} kunde inte hittas`,
+			json: JSON.stringify(e, null, JSON_INDENT)
+		});
 	}
 };
 
