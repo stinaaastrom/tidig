@@ -111,7 +111,7 @@ namespace backend.src.Controllers
 				foreach (var timeView in taskMonthView.Times)
 				{
 					// Skip entries with 00:00 time
-					if (timeView.Minutes == "00:00")
+					if (timeView.Minutes == "00:00" || timeView.Minutes == "")
 					{
 						continue;
 					}

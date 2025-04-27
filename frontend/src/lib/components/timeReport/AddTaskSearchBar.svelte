@@ -52,9 +52,9 @@
 >
 	<div class="relative">
 		<Combobox.Input
-			class="input w-full pl-8"
-			placeholder="Lägg till uppgift"
-			aria-label="Lägg till uppgift"
+			class="input w-full pl-8 text-xs sm:text-base"
+			placeholder="Sök uppgift"
+			aria-label="Sök uppgift"
 			oninput={handleInput}
 			autocomplete="off"
 		/>
@@ -70,19 +70,21 @@
 	</div>
 	<Combobox.Portal>
 		<Combobox.Content
-			class="card bg-base-100 relative z-20 w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm select-none"
+			class="card bg-base-100 relative z-20 w-40 min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm shadow-2xl select-none sm:w-[var(--bits-combobox-anchor-width)]"
 		>
 			{#await fetching then tasks}
 				{#each tasks as task (task.id)}
 					<Combobox.Item
 						value={task.id}
 						label={task.name}
-						class="data-highlighted:bg-base-200 rounded-md p-2"
+						class="data-highlighted:bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm"
 					>
 						{task.name}
 					</Combobox.Item>
 				{:else}
-					<span class="rounded-md p-2 bg-base-200"> Inga uppgifter hittades </span>
+					<span class="rounded-md bg-base-200 p-1 text-xs sm:p-2 sm:text-sm">
+						Inga uppgifter hittades
+					</span>
 				{/each}
 			{:catch error}
 				<span>Fel: {error.message}</span>

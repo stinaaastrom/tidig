@@ -444,11 +444,11 @@
         ],
         "operationId": "Task_DeleteTaskMonth",
         "requestBody": {
-          "x-name": "taskMonthMapping",
+          "x-name": "taskMonthRequest",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TaskMonthMapping"
+                "$ref": "#/components/schemas/TaskMonthRequest"
               }
             }
           },
@@ -1016,36 +1016,6 @@
             "format": "int32"
           },
           "month": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "TaskMonthMapping": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "taskId",
-          "userId",
-          "month",
-          "year"
-        ],
-        "properties": {
-          "taskId": {
-            "type": "string",
-            "format": "guid",
-            "minLength": 1
-          },
-          "userId": {
-            "type": "string",
-            "format": "guid",
-            "minLength": 1
-          },
-          "month": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "year": {
             "type": "integer",
             "format": "int32"
           }
