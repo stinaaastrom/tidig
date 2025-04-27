@@ -237,7 +237,7 @@
 		<table class="table-pin-rows table-pin-cols table">
 			<thead>
 				<tr>
-					<th class="h-13 z-10 py-2 sm:h-16">
+					<th class="z-10 h-13 py-2 sm:h-16">
 						<div class="flex w-20 sm:w-40">
 							<SearchBox onselect={addTask} />
 						</div>
@@ -290,13 +290,13 @@
 										/>
 
 										<div
-											class="bg-base-100 border-base-content/20 rounded-box absolute left-1/2 top-6 z-20 hidden w-16 -translate-x-1/2 border p-2 text-center peer-focus:block"
+											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-16 -translate-x-1/2 border p-2 text-center peer-focus:block"
 										>
 											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) || 'Okänt'}
 										</div>
 
 										{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
-											<div class="text-error absolute left-1/2 top-4 -translate-x-1/2">Error</div>
+											<div class="text-error absolute top-4 left-1/2 -translate-x-1/2">Error</div>
 										{/if}
 									</div>
 								</td>
