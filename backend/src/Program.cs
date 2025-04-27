@@ -13,6 +13,21 @@ var builder = WebApplication.CreateBuilder(args);
 
 var loginBypass = false;
 
+builder.Services.AddCors(options =>
+{
+	options.AddPolicy(
+		"AllowFrontend",
+		policy =>
+		{
+			policy
+				.WithOrigins("https://food.jakobtor.casa")
+				.AllowAnyHeader()
+				.AllowAnyMethod()
+				.AllowCredentials();
+		}
+	);
+});
+
 if (builder.Environment.IsDevelopment())
 {
 	loginBypass = args.Contains("--login-bypass");
@@ -94,6 +109,10 @@ app.Use(
 			return;
 		}
 
+		context.Request.Query.TryGetValue("SessionId", out var sessionId);
+		Console.WriteLine($"SessionId: {sessionId}");
+		string authHeader = context.Request.Headers["Authorization"];
+		Console.WriteLine($"AuthHeader: {authHeader}");
 		var isGuid = Guid.TryParse(context.Request.Cookies["session_id"], out Guid sessionToken);
 		var isLogin = context.Request.Path.StartsWithSegments("/login");
 		var isSeed = context.Request.Path.StartsWithSegments("/seed");

@@ -16,7 +16,13 @@ export const GET = async ({ url, cookies, locals }) => {
 			}
 		});
 		const sessionId = session.sessionId;
-		cookies.set('session_id', sessionId, { path: '/' });
+		// cookies.set('session_id', sessionId, { path: '/' });
+		cookies.set('session_id', sessionId, { 
+			path: '/',
+			domain: '.jakobtor.casa', // Notice the dot before domain name to include all subdomains
+			sameSite: 'none',  // Required for cross-site cookies
+			secure: true       // Required when sameSite is 'None'
+		  });
 	} catch (err) {
 		console.error(err);
 	}
