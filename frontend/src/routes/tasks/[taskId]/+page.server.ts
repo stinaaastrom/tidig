@@ -5,10 +5,11 @@ import { schemas, type TaskView } from '$lib/api/index.js';
 import { today } from '@internationalized/date';
 import { HTTP } from '$lib';
 
+const schema = zod(schemas.TaskEdit.omit({ taskId: true }));
 export const load = async ({ params, locals }) => {
 	// Create a new task
 	if (params.taskId === 'new') {
-		const form = await superValidate(zod(schemas.TaskCreation.omit({ liuIds: true })));
+		const form = await superValidate(schema);
 		form.data.startDate = today('Europe/Stockholm').toString();
 
 		return {
@@ -26,7 +27,7 @@ export const load = async ({ params, locals }) => {
 			}
 		});
 
-		const form = await superValidate(task, zod(schemas.TaskView));
+		const form = await superValidate(task, schema);
 		return {
 			form,
 			existingTask: true,
@@ -40,7 +41,7 @@ export const load = async ({ params, locals }) => {
 
 export const actions = {
 	update: async ({ request, params, locals }) => {
-		const form = await superValidate(request, zod(schemas.TaskEdit));
+		const form = await superValidate(request, schema);
 
 		if (!form.valid) {
 			console.error('Form is not valid:', form);
@@ -65,7 +66,7 @@ export const actions = {
 		redirect(HTTP.FOUND, `/tasks`);
 	},
 	create: async ({ request, locals }) => {
-		const form = await superValidate(request, zod(schemas.TaskCreation.omit({ liuIds: true })));
+		const form = await superValidate(request, schema);
 
 		if (!form.valid) {
 			return fail(HTTP.BAD_REQUEST, { form });
@@ -74,8 +75,8 @@ export const actions = {
 		let task: TaskView;
 		try {
 			task = await locals.client.Task_CreateTask({
-				activity: form.data.activity,
-				name: form.data.name,
+				activity: form.data.activity ?? '',
+				name: form.data.name ?? '',
 				startDate: form.data.startDate
 			});
 		} catch (error) {

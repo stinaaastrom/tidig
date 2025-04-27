@@ -81,15 +81,15 @@
 			role="button"
 			tabindex="0"
 		>
-			<UserIcon liuId={session.liuId} iconSize="w-8 h-8" textSize="text-md" />
+			<UserIcon liuId={session.liuId} />
 			<span class="hidden flex-col sm:flex"> {session.liuId} </span>
 		</div>
 		<div
-			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content top-11 z-1 flex w-56 flex-col justify-start gap-4 p-4 font-light shadow-sm"
+			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content z-1 top-11 flex w-56 flex-col justify-start gap-4 p-4 font-light shadow-sm"
 			tabindex="-1"
 		>
 			<div class="flex items-center gap-4">
-				<UserIcon liuId={session.liuId} iconSize="w-8 h-8" textSize="text-md" />
+				<UserIcon liuId={session.liuId} />
 				<div>
 					<h2 class="font-bold">Jakob Tormalm</h2>
 					<h3>jakto054@liu.se</h3>
@@ -130,7 +130,7 @@
 		</div>
 	</div>
 	{#if open}
-		<div class="bg-neutral absolute top-12 left-0 z-50 flex w-full flex-col sm:hidden">
+		<div class="bg-neutral absolute left-0 top-12 z-50 flex w-full flex-col sm:hidden">
 			{#each buttons as item (item.name)}
 				{@const isActive =
 					page.url.pathname.startsWith(item.link) &&

@@ -1,13 +1,7 @@
 <script lang="ts">
-	type Props = {
-		liuId: string;
-		iconSize: string;
-		textSize: string;
-	};
-
-	let { liuId, iconSize, textSize }: Props = $props();
-
-	const colors = [
+	const MAX_INTIALS = 4;
+	const HASH_SEED = 31;
+	const COLORS = [
 		'bg-primary text-primary-content',
 		'bg-secondary text-secondary-content',
 		'bg-accent text-accent-content',
@@ -15,17 +9,23 @@
 		'bg-success text-success-content',
 		'bg-warning text-warning-content',
 		'bg-error text-error-content'
-	];
+	] as const;
 
-	// Extract initials from liuId
-	let initials = $state('');
+	type Props = {
+		liuId: string;
+		class?: string;
+		color?: string;
+	};
 
-	const MAX_INITIALS_LENGTH = 4;
-	if (liuId?.length >= MAX_INITIALS_LENGTH) {
-		initials = liuId[0].toUpperCase() + liuId[MAX_INITIALS_LENGTH - 1].toUpperCase();
-	}
+	let { liuId, class: className, color }: Props = $props();
 
-	const HASH_SEED = 31;
+	let initials = $derived.by(() => {
+		if (liuId?.length >= MAX_INTIALS) {
+			return liuId[0].toUpperCase() + liuId[MAX_INTIALS - 1].toUpperCase();
+		}
+		return liuId?.toUpperCase() || '';
+	});
+
 	function hashStringToNumber(str: string) {
 		let hash = 0;
 		for (let i = 0; i < str.length; i++) {
@@ -35,14 +35,16 @@
 	}
 
 	function getColor(liuId: string) {
-		const index = hashStringToNumber(liuId) % colors.length;
-		return colors[index];
+		if (color) {
+			return color;
+		}
+		const index = hashStringToNumber(liuId) % COLORS.length;
+		return COLORS[index];
 	}
-
-	// Choose a random color
-	const randomColor = getColor(liuId);
 </script>
 
-<div class={`rounded-full ${iconSize} flex items-center justify-center ${textSize} ${randomColor}`}>
-	{initials}
+<div class="avatar avatar-placeholder">
+	<div class="size-8 rounded-full {className} {getColor(liuId)}">
+		<span>{initials}</span>
+	</div>
 </div>

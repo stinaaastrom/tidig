@@ -10,43 +10,22 @@
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 	import { page } from '$app/state';
 	import { MINUTES } from '$lib';
-	import { MediaQuery } from 'svelte/reactivity';
+	import DateAnimate from '$lib/components/timeReport/DateAnimate.svelte';
 
 	const USE_QUOTES = true;
 	const MAX_NAME_LENGTH = 25;
-	const MIN_UPDATE_MS = 1000;
 	const MIN_COLS = 2;
 
 	let removeTaskDialog = $state() as HTMLDialogElement;
-	// let submitButton = $state() as HTMLButtonElement;
-	let formSubmitting = $state(false);
-	let submitTime = $state(0);
-	let lastSave = $state('');
-
-	const largeScreen = new MediaQuery('min-width: 640px');
+	let lastSave = $state(new Date());
 
 	let { data } = $props();
 
-	const { form, enhance, errors } = superForm(data.form, {
+	const { form, enhance, errors, delayed } = superForm(data.form, {
 		dataType: 'json',
-		onSubmit: () => {
-			formSubmitting = true;
-			submitTime = Date.now();
-		},
+		delayMs: 200,
 		onResult: async () => {
-			const timeDiff = Date.now() - submitTime;
-			if (timeDiff < MIN_UPDATE_MS) {
-				await new Promise((resolve) => setTimeout(resolve, MIN_UPDATE_MS - timeDiff));
-			}
-			formSubmitting = false;
-
-			// set it to the time, like 15:37
-			lastSave = new Date().toLocaleTimeString('sv-SE', {
-				hour: '2-digit',
-				minute: '2-digit',
-				second: '2-digit',
-				hour12: false
-			});
+			lastSave = new Date();
 		},
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
 	});
@@ -253,8 +232,7 @@
 							</div>
 						</td>
 					{/each}
-					<!-- Th makes the column sticky. This removes sticky "delete" button on mobile -->
-					<svelte:element this={largeScreen.current ? 'th' : 'td'} class="w-16" />
+					<td class="bg-base-100 sticky right-0 left-0 w-16"></td>
 				</tr>
 			</thead>
 
@@ -302,25 +280,17 @@
 								</td>
 							{/each}
 
-							<!-- Th makes the column sticky. This removes sticky "delete" button on mobile -->
-							<svelte:element
-								this={largeScreen.current ? 'th' : 'td'}
-								class="group-hover:bg-base-200 z-20 w-16 py-1"
+							<td
+								class="group-hover:bg-base-200 bg-base-100 right-0 left-0 z-20 w-16 py-1 sm:sticky"
 							>
 								<div>
 									<button
 										onclick={async () => {
 											// If data exists, show confirmation dialog
 											if (dataExists) {
-												pushState('', {
-													removeTaskDialog: {
-														taskId: task.id,
-														name: task.name
-													}
-												});
+												pushState('', { removeTaskDialog: task });
 												return;
 											}
-
 											await removeTask(task.id);
 										}}
 										type="button"
@@ -329,8 +299,8 @@
 										<X />
 									</button>
 								</div>
-							</svelte:element>
-						</tr>
+							</td></tr
+						>
 					{/each}
 
 					<!-- add a table row for totals -->
@@ -345,8 +315,7 @@
 								</div>
 							</td>
 						{/each}
-						<!-- Th makes the column sticky. This removes sticky "delete" button on mobile -->
-						<svelte:element this={largeScreen.current ? 'th' : 'td'} />
+						<td class="bg-base-100 right-0 left-0 sm:sticky"></td>
 					</tr>
 				{:else}
 					<tr>
@@ -373,20 +342,20 @@
 		{#if $form.tasks.length > 0}
 			<div class="flex flex-col items-baseline gap-2 sm:flex-row">
 				<button
-					disabled={formSubmitting}
+					disabled={$delayed}
 					type="submit"
 					class="btn btn-primary btn-sm sm:btn-md mt-4 w-fit sm:w-36"
 				>
-					{#if formSubmitting}
+					{#if $delayed}
 						Sparar
 						<span class="loading loading-spinner loading-xs sm:loading-md"></span>
 					{:else}
 						Spara
 					{/if}
 				</button>
-				<p class="text-base-content/50 hidden text-sm sm:inline">
-					Senast sparad: {lastSave}
-				</p>
+				<div class="text-base-content/50 hidden items-center gap-1 sm:flex">
+					Senast sparad: <DateAnimate date={lastSave} />
+				</div>
 			</div>
 			<div class="mt-4 flex gap-2">
 				<TimesExport tasks={$form.tasks} {currentDate} />
@@ -416,9 +385,9 @@
 			>
 		{/if}
 	</div>
-	<p class="text-base-content/50 inline text-sm sm:hidden">
-		Senast sparad: {lastSave}
-	</p>
+	<div class="text-base-content/50 flex items-center gap-1 text-sm sm:hidden">
+		Senast sparad: <DateAnimate date={lastSave} />
+	</div>
 </form>
 
 <dialog
@@ -445,8 +414,8 @@
 		<div class="modal-action mt-2 flex justify-between">
 			<button
 				onclick={async () => {
-					if (!page.state.removeTaskDialog?.taskId) return;
-					await removeTask(page.state.removeTaskDialog?.taskId);
+					if (!page.state.removeTaskDialog?.id) return;
+					await removeTask(page.state.removeTaskDialog?.id);
 					removeTaskDialog.close();
 				}}
 				class="btn btn-error"

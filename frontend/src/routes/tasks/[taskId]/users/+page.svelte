@@ -44,7 +44,7 @@
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
 	{#each data.users as user (user.id)}
 		<li class="list-row items-center">
-			<UserIcon liuId={user.liuId} iconSize="w-8 h-8" textSize="text-sm" />
+			<UserIcon liuId={user.liuId} />
 			<div class="list-col-grow">
 				<div>{user.liuId}</div>
 				<div class="text-xs font-semibold opacity-60">{getEmail(user)}</div>

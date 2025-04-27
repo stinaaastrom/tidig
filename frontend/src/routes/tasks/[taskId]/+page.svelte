@@ -6,19 +6,14 @@
 
 	let { data } = $props();
 
-	const formSchema = data.existingTask
-		? schemas.TaskView
-		: schemas.TaskCreation.omit({ liuIds: true });
-	const { form, errors, message, enhance } = superForm(data.form, {
+	const { form, errors, message } = superForm(data.form, {
 		customValidity: true,
-		validators: zod(formSchema),
-		dataType: 'json'
+		validators: zod(schemas.TaskEdit),
+		onError: 'apply'
 	});
-	// const proxyCreated = dateProxy(form, 'created', { format: 'date' });
 </script>
 
 <form
-	use:enhance
 	class="flex flex-col gap-4"
 	method="POST"
 	action="?/{data.existingTask ? 'update' : 'create'}"
@@ -58,6 +53,7 @@
 			type="text"
 			class="input w-full"
 			placeholder="123 456 789"
+			min={1}
 		/>
 		<p class="fieldset-label">Valfri</p>
 	</fieldset>
@@ -79,7 +75,7 @@
 		<input bind:value={$form.} name="created" type="date" class="input w-full" />
 	</fieldset> -->
 
-	<button type="submit" class="btn btn-primary w-full">
+	<button class="btn btn-primary w-full">
 		{data.existingTask ? 'Spara' : 'Skapa'}
 	</button>
 </form>

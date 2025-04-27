@@ -1,6 +1,6 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
-import { api, SessionData } from '$lib/api';
+import { api, SessionData, type TaskMonthView, type TaskView } from '$lib/api';
 
 declare global {
 	namespace App {
@@ -12,10 +12,7 @@ declare global {
 		// interface PageData {}
 		interface PageState {
 			csvDialogOpen?: boolean;
-			removeTaskDialog?: {
-				taskId: string;
-				name: string;
-			};
+			removeTaskDialog?: TaskView | TaskMonthView;
 		}
 		// interface Platform {}
 	}
