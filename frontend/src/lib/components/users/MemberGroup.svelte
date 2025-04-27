@@ -13,13 +13,12 @@
 
 <div class="avatar-group -space-x-4">
 	{#each users.slice(0, users.length <= MAX_USERS ? MAX_USERS : MAX_USERS - 1) as user (user.id)}
-		<UserIcon liuId={user.liuId} iconSize="w-8 h-8" textSize="text-sm" />
+		<UserIcon liuId={user.liuId} />
 	{/each}
 	{#if users.length > MAX_USERS}
-		<div class="avatar avatar-placeholder">
-			<div class="bg-neutral text-neutral-content w-8 text-sm">
-				<span>+{users.length - MAX_USERS - 1}</span>
-			</div>
-		</div>
+		<UserIcon
+			liuId={String(users.length - MAX_USERS - 1)}
+			color="bg-neutral text-neutral-content"
+		/>
 	{/if}
 </div>

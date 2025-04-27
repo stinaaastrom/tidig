@@ -81,7 +81,7 @@
 			role="button"
 			tabindex="0"
 		>
-			<UserIcon liuId={session.liuId} iconSize="w-8 h-8" textSize="text-md" />
+			<UserIcon liuId={session.liuId} />
 			<span class="hidden flex-col sm:flex"> {session.liuId} </span>
 		</div>
 		<div
@@ -89,7 +89,7 @@
 			tabindex="-1"
 		>
 			<div class="flex items-center gap-4">
-				<UserIcon liuId={session.liuId} iconSize="w-8 h-8" textSize="text-md" />
+				<UserIcon liuId={session.liuId} />
 				<div>
 					<h2 class="font-bold">Jakob Tormalm</h2>
 					<h3>jakto054@liu.se</h3>
