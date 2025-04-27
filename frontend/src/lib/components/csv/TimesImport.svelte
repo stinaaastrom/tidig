@@ -179,7 +179,8 @@
 	}}
 />
 
-<button type="button" class="btn btn-primary btn-outline" onclick={openDialog}>Importera CSV</button
+<button type="button" class="btn btn-primary btn-outline btn-sm sm:btn-md" onclick={openDialog}
+	>CSV Import</button
 >
 
 <dialog

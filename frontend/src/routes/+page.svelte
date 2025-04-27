@@ -10,16 +10,20 @@
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 	import { page } from '$app/state';
 	import { MINUTES } from '$lib';
+	import { MediaQuery } from 'svelte/reactivity';
 
 	const USE_QUOTES = true;
 	const MAX_NAME_LENGTH = 25;
 	const MIN_UPDATE_MS = 1000;
+	const MIN_COLS = 2;
 
 	let removeTaskDialog = $state() as HTMLDialogElement;
-	let submitButton = $state() as HTMLButtonElement;
+	// let submitButton = $state() as HTMLButtonElement;
 	let formSubmitting = $state(false);
 	let submitTime = $state(0);
 	let lastSave = $state('');
+
+	const largeScreen = new MediaQuery('min-width: 640px');
 
 	let { data } = $props();
 
@@ -43,7 +47,8 @@
 				second: '2-digit',
 				hour12: false
 			});
-		}
+		},
+		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
 	});
 
 	let currentDate = $derived.by(() => parseDate(data.dateStart));
@@ -127,7 +132,7 @@
 		if (formattedTime) {
 			$form.tasks[taskIndex].times[timeIndex].minutes = formattedTime;
 
-			submitButton.click();
+			// submitButton.click();
 		}
 	};
 
@@ -197,19 +202,30 @@
 <!-- Header -->
 <div class="flex items-center justify-between">
 	<div class="flex items-center gap-4">
-		<h1 class="text-2xl font-bold">Tidsredovisning</h1>
-		<h1 class="text-2xl font-light">-</h1>
-		<h1 class="text-2xl font-light">{getMonth(currentDate)} {currentDate.year}</h1>
+		<h1 class="text-2xl font-bold">
+			Tidsredovisning
+
+			<span class="hidden sm:inline">-</span>
+			<br class="sm:hidden" />
+			<span class="font-light">
+				{getMonth(currentDate)}
+				{currentDate.year}
+			</span>
+		</h1>
 	</div>
 	<div class="join">
 		<div class="tooltip" data-tip="Föregående månad">
-			<a href="/?date={currentDate.subtract({ months: 1 })}" class="btn join-item"><ArrowLeft /></a>
+			<a href="/?date={currentDate.subtract({ months: 1 })}" class="btn join-item btn-sm sm:btn-md"
+				><ArrowLeft /></a
+			>
 		</div>
 		<div class="tooltip" data-tip="Nuvarande månad">
-			<a href="/?date={today('Europe/Stockholm')}" class="btn join-item"> Idag </a>
+			<a href="/?date={today('Europe/Stockholm')}" class="btn join-item btn-sm sm:btn-md"> Idag </a>
 		</div>
 		<div class="tooltip" data-tip="Nästa månad">
-			<a href="/?date={currentDate.add({ months: 1 })}" class="btn join-item"><ArrowRight /></a>
+			<a href="/?date={currentDate.add({ months: 1 })}" class="btn join-item btn-sm sm:btn-md"
+				><ArrowRight /></a
+			>
 		</div>
 	</div>
 </div>
@@ -221,23 +237,24 @@
 		<table class="table-pin-rows table-pin-cols table">
 			<thead>
 				<tr>
-					<th class="z-10 h-16 py-2">
-						<div class="flex w-40">
+					<th class="h-13 z-10 py-2 sm:h-16">
+						<div class="flex w-20 sm:w-40">
 							<SearchBox onselect={addTask} />
 						</div>
 					</th>
 					{#each $form.tasks[0]?.times as time (getTimeId(time))}
 						<td class="px-0 py-2">
 							<div
-								class="flex w-12 flex-col items-center text-center font-normal"
+								class="flex w-12 flex-col items-center text-center text-xs font-normal sm:text-sm"
 								class:text-error={getWeekend(time.date)}
 							>
 								<div>{getDayText(time.date)}</div>
-								<div class="text-base-content">{getDayNumber(time.date)}</div>
+								<div class="text-base-content text-xs sm:text-sm">{getDayNumber(time.date)}</div>
 							</div>
 						</td>
 					{/each}
-					<th class="w-16"> </th>
+					<!-- Th makes the column sticky. This removes sticky "delete" button on mobile -->
+					<svelte:element this={largeScreen.current ? 'th' : 'td'} class="w-16" />
 				</tr>
 			</thead>
 
@@ -273,18 +290,23 @@
 										/>
 
 										<div
-											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-16 -translate-x-1/2 border p-2 text-center peer-focus:block"
+											class="bg-base-100 border-base-content/20 rounded-box absolute left-1/2 top-6 z-20 hidden w-16 -translate-x-1/2 border p-2 text-center peer-focus:block"
 										>
 											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) || 'Okänt'}
 										</div>
 
 										{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
-											<div class="text-error absolute top-4 left-1/2 -translate-x-1/2">Error</div>
+											<div class="text-error absolute left-1/2 top-4 -translate-x-1/2">Error</div>
 										{/if}
 									</div>
 								</td>
 							{/each}
-							<th class="group-hover:bg-base-200 z-20 py-1">
+
+							<!-- Th makes the column sticky. This removes sticky "delete" button on mobile -->
+							<svelte:element
+								this={largeScreen.current ? 'th' : 'td'}
+								class="group-hover:bg-base-200 z-20 w-16 py-1"
+							>
 								<div>
 									<button
 										onclick={async () => {
@@ -307,7 +329,7 @@
 										<X />
 									</button>
 								</div>
-							</th>
+							</svelte:element>
 						</tr>
 					{/each}
 
@@ -323,12 +345,13 @@
 								</div>
 							</td>
 						{/each}
-						<th> </th>
+						<!-- Th makes the column sticky. This removes sticky "delete" button on mobile -->
+						<svelte:element this={largeScreen.current ? 'th' : 'td'} />
 					</tr>
 				{:else}
 					<tr>
-						<td class="text-center">
-							<div class="flex h-32 flex-col items-center justify-center gap-2">
+						<td class="text-center" colspan={MIN_COLS}>
+							<div class="flex h-32 flex-col items-center justify-center gap-2 px-4">
 								{#if USE_QUOTES}
 									{@const quote = getRandomQuote(currentDate.toString())}
 									<blockquote class="flex flex-col items-end gap-2">
@@ -348,21 +371,20 @@
 
 	<div class="flex justify-between">
 		{#if $form.tasks.length > 0}
-			<div class="flex items-baseline gap-2">
+			<div class="flex flex-col items-baseline gap-2 sm:flex-row">
 				<button
-					bind:this={submitButton}
 					disabled={formSubmitting}
 					type="submit"
-					class="btn btn-primary mt-4 w-36"
+					class="btn btn-primary btn-sm sm:btn-md mt-4 w-fit sm:w-36"
 				>
 					{#if formSubmitting}
 						Sparar
-						<span class="loading loading-spinner loading-md"></span>
+						<span class="loading loading-spinner loading-xs sm:loading-md"></span>
 					{:else}
-						Spara ändringar
+						Spara
 					{/if}
 				</button>
-				<p class="text-base-content/50 text-sm">
+				<p class="text-base-content/50 hidden text-sm sm:inline">
 					Senast sparad: {lastSave}
 				</p>
 			</div>
@@ -394,6 +416,9 @@
 			>
 		{/if}
 	</div>
+	<p class="text-base-content/50 inline text-sm sm:hidden">
+		Senast sparad: {lastSave}
+	</p>
 </form>
 
 <dialog

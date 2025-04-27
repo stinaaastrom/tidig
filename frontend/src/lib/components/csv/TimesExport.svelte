@@ -43,5 +43,5 @@
 <button
 	onclick={() => download(tasks, currentDate)}
 	type="button"
-	class="btn btn-primary btn-outline">Exportera CSV</button
+	class="btn btn-primary btn-outline btn-sm sm:btn-md">CSV Export</button
 >
