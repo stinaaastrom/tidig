@@ -8,6 +8,6 @@ export const actions = {
 		const data = await request.formData();
 		const liuid = data.get('liuid');
 		const role = data.get('role');
-		redirect(HTTP.TEMPORARY_REDIRECT, `/auth?liuid=${liuid}&role=${role}`);
+		redirect(HTTP.FOUND, `/auth?liuid=${liuid}&role=${role}`);
 	}
 };
