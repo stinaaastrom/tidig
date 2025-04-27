@@ -1,4 +1,6 @@
+import { HTTP, JSON_INDENT } from '$lib';
 import { schemas } from '$lib/api';
+import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, url }) => {
 	try {
@@ -22,11 +24,10 @@ export const load = async ({ locals, url }) => {
 			totalPages: response.totalPages || 1,
 			liuId: liuId
 		};
-	} catch (error) {
-		console.error('Error fetching tasks:', error);
-		return {
-			tasks: [],
-			totalPages: 1
-		};
+	} catch (e) {
+		error(HTTP.INTERNAL_SERVER_ERROR, {
+			message: 'Fel vid hämtning av uppgifter',
+			json: JSON.stringify(e, null, JSON_INDENT)
+		});
 	}
 };

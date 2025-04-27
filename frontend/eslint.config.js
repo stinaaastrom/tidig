@@ -29,6 +29,7 @@ export default ts.config(
 			'arrow-body-style': ['warn', 'as-needed'], // Enforce consistent use of arrow functions with braces
 			'no-unneeded-ternary': 'error', // Disallow unnecessary ternary expressions
 			'svelte/prefer-const': 'error', // Prefer const over let
+			'svelte/no-at-html-tags': 'warn',
 
 			// TypeScript specific rules (make sure these are applied to TS files)
 			// These often require the type-aware linting setup you have
