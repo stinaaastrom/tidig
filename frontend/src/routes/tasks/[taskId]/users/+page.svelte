@@ -43,20 +43,22 @@
 </div>
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
 	{#each data.users as user (user.id)}
-		<li class="list-row items-center">
-			<UserIcon liuId={user.liuId} />
-			<div class="list-col-grow">
-				<div>{user.liuId}</div>
-				<div class="text-xs font-semibold opacity-60">{getEmail(user)}</div>
-			</div>
-			<button
-				type="button"
-				class="btn btn-error btn-square btn-sm"
-				onclick={() => removeUser(user)}
-			>
-				<X size="16" />
-			</button>
-		</li>
+		<a href={`/profile?user=${user.liuId}`}>
+			<li class="list-row items-center">
+				<UserIcon liuId={user.liuId} />
+				<div class="list-col-grow">
+					<div>{user.liuId}</div>
+					<div class="text-xs font-semibold opacity-60">{getEmail(user)}</div>
+				</div>
+				<button
+					type="button"
+					class="btn btn-error btn-square btn-sm"
+					onclick={() => removeUser(user)}
+				>
+					<X size="16" />
+				</button>
+			</li>
+		</a>
 	{:else}
 		<!-- If the list contains 0 elements -->
 		<li class="list-row">Inga tillagda användare</li>
