@@ -43,7 +43,7 @@
 
 	let linePosX = $state(0); //expected work line x-coordinate
 	let linePosY = $state(0); //expected work line y-coordinate
-	//let isAdmin = $state(false); // if admin show users as well
+	const isAdmin = data.session.role; // if admin show users as well
 
 	let showLine = $derived(selectedTaskId === null);
 
@@ -576,18 +576,18 @@
 			class=" rounded-box border-base-content bg-base-600 hidden overflow-hidden border sm:block"
 		>
 			<table class="table-pin-cols table-pin-rows table">
-				<thead class="bg-primary/50">
+				<thead class="bg-primary/50 text-center text-primary-content">
 					<tr class="z-20">
-						<th class="bg-primary/50 text-base-content z-10 rounded-tl-lg border-b"></th>
+						<th class="bg-primary/50 text-base-content z-10 rounded-tl-lg border-b text-center"></th>
 						{#each months as month (month)}
-							<th class="bg-primary/50 text-base-content border-b">{month.substring(0, 3)}</th>
+							<th class="bg-primary/50  border-b">{month.substring(0, 3)}</th>
 						{/each}
-						<th class="bg-primary/50 text-base-content rounded-tr-lg border-b">Totalt</th>
+						<th class="bg-primary/50 rounded-tr-lg border-b">Totalt</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr class="h-12">
-						<th class="bg-primary/50 z-10 border-b font-normal">Difftid</th>
+						<th class="bg-primary/50 z-10 border-b font-normal text-center">Difftid</th>
 						{#each diffTimeMonths as time, i (i)}
 							<td class="border-b text-center">{time}</td>
 						{/each}
@@ -597,16 +597,13 @@
 					</tr>
 					<tr class="h-12">
 						{#if employmentRate === 1}
-							<th class="bg-primary/50 z-10 rounded-bl-lg font-normal">Övertid</th>
-							{#each extraTimeMonths as time, i (i)}
-								<td class="text-center">{time}</td>
-							{/each}
+							<th class="bg-primary/50 z-10 rounded-bl-lg font-normal text-center">Övertid</th>	
 						{:else}
-							<th class="bg-primary/50 z-10 font-normal">Mertid</th>
-							{#each diffTimeMonths as time, i (i)}
+							<th class="bg-primary/50 z-10 font-normal text-center">Mertid</th>
+						{/if}
+						{#each extraTimeMonths as time, i (i)}
 								<td class="text-center">{time}</td>
 							{/each}
-						{/if}
 						<td class="bg-primary/10 text-center"
 							>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
 						>
