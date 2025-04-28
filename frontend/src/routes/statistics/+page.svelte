@@ -23,17 +23,14 @@
 	let employmentRate = $state(1); // values from 0.0 to 1.0
 
 	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
-
+	let maxHours = $derived(Math.max(...hoursPerMonth));
 	let selectedTaskId = $derived(data.selectedTaskId);
 	let selectedTask = $derived(data.tasks.find((task) => task.id === selectedTaskId));
 
 	// Sort list based on the task names
 	let sortedTasks = $derived(data.tasks.slice().sort((a, b) => a.name.localeCompare(b.name)));
 
-	//let selectedPerson = $state(); // chosen person
 	let theme = $derived(data.theme.current);
-
-	//let members = $derived(selectedTask.users);
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
 	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element
@@ -43,7 +40,6 @@
 
 	let linePosX = $state(0); //expected work line x-coordinate
 	let linePosY = $state(0); //expected work line y-coordinate
-	const isAdmin = data.session.role; // if admin show users as well
 
 	let showLine = $derived(selectedTaskId === null);
 
@@ -231,18 +227,36 @@
 						labels: {
 							name: {
 								anchor: 'end',
-								align: 'left',
+								align: function (context) {
+									// align labels different based on size of staple
+									const value = context.dataset.data[context.dataIndex];
+									if (typeof value === 'number') {
+										const quota = maxHours / value;
+										if (value == null || quota >= 16) {
+											return 'right'; // if small value, put label to the right of the staple
+										}
+									}
+									return 'left'; // otherwise, put label inside staple
+								},
 								offset: 5,
 								formatter: function (value) {
-									if (value === 0) {
-										return '';
-									}
 									return value + ' h';
 								}
 							},
 							value: {
 								anchor: 'end',
 								align: 'end',
+								offset: function (context) {
+									const value = context.dataset.data[context.dataIndex]; // value of bar
+									if (typeof value === 'number') {
+										const quota = maxHours / value;
+										if (value == null || quota >= 16) {
+											const extraOffset: number = value.toString().length; // make offset bigger based on how big the value is
+											return 20 + 5 * extraOffset; // if small value, move label to avoid overlapping
+										}
+									}
+									return 0; // otherwise, put label inside staple
+								},
 								formatter: function (value, context) {
 									const index = context.dataIndex;
 									const difference = diffTimeMonths[index];
@@ -363,19 +377,38 @@
 						labels: {
 							name: {
 								anchor: 'end',
-								align: 'start',
+								align: function (context) {
+									// align labels different based on size of staple
+									const value = context.dataset.data[context.dataIndex]; // value of staple
+
+									if (typeof value === 'number') {
+										const quota = maxHours / value;
+										if (value == null || quota >= 16) {
+											return 'end'; // if small value, put label on top of staple
+										}
+									}
+									return 'start'; // otherwise, put label inside staple
+								},
 								offset: 5,
 								color: color_primary_content,
 								formatter: function (value) {
-									if (value === 0) {
-										return '';
-									}
 									return value + ' h';
 								}
 							},
 							value: {
 								anchor: 'end',
 								align: 'end',
+								offset: function (context) {
+									const value = context.dataset.data[context.dataIndex];
+
+									if (typeof value === 'number') {
+										const quota = maxHours / value;
+										if (value == null || quota >= 16) {
+											return 25; // if small value, put label on top of staple
+										}
+									}
+									return 0; // otherwise, put label inside staple
+								},
 								formatter: function (value, context) {
 									const index = context.dataIndex;
 									const difference = diffTimeMonths[index];
@@ -455,19 +488,6 @@
 <div class="grid gap-5 pt-10">
 	<h1 class="text-4xl font-bold">Min statistik</h1>
 	<div class="relative z-31 flex items-center gap-4">
-		<!-- Personer -->
-		<!-- Not implemented with backend yet
-		{#if isAdmin}
-			<div class="flex flex-col gap-1">
-				<p class="font font-light">Personer</p>
-				<select class="select select-primary w-full justify-center" bind:value={selectedPerson}>
-					<option disabled selected>Person</option>
-					{#each members as person (person.id)}
-						<option value={person}>{person.id}</option>
-					{/each}
-				</select>
-			</div>
-		{/if}-->
 		<!-- Uppgifter -->
 		<div class="flex flex-col gap-1">
 			<p class="font font-light">Uppgifter</p>
@@ -508,24 +528,14 @@
 	<div class="relative z-21 flex items-center gap-2">
 		<h1 class="text-2xl">{data.year}</h1>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående år">
-			<button
-				class="btn btn-square"
-				onclick={() => {
-					goto(previousYear());
-				}}
-			>
+			<a class="btn btn-square" href={previousYear()}>
 				<ArrowLeft size="16" />
-			</button>
+			</a>
 		</div>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Nästa år">
-			<button
-				class="btn btn-square"
-				onclick={() => {
-					goto(nextYear());
-				}}
-			>
+			<a class="btn btn-square" href={nextYear()}>
 				<ArrowRight size="16" />
-			</button>
+			</a>
 		</div>
 	</div>
 
@@ -576,18 +586,19 @@
 			class=" rounded-box border-base-content bg-base-600 hidden overflow-hidden border sm:block"
 		>
 			<table class="table-pin-cols table-pin-rows table">
-				<thead class="bg-primary/50 text-center text-primary-content">
+				<thead class="bg-primary/50 text-primary-content text-center">
 					<tr class="z-20">
-						<th class="bg-primary/50 text-base-content z-10 rounded-tl-lg border-b text-center"></th>
+						<th class="bg-primary/50 text-base-content z-10 rounded-tl-lg border-b text-center"
+						></th>
 						{#each months as month (month)}
-							<th class="bg-primary/50  border-b">{month.substring(0, 3)}</th>
+							<th class="bg-primary/50 border-b">{month.substring(0, 3)}</th>
 						{/each}
 						<th class="bg-primary/50 rounded-tr-lg border-b">Totalt</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr class="h-12">
-						<th class="bg-primary/50 z-10 border-b font-normal text-center">Difftid</th>
+						<th class="bg-primary/50 z-10 border-b text-center font-normal">Difftid</th>
 						{#each diffTimeMonths as time, i (i)}
 							<td class="border-b text-center">{time}</td>
 						{/each}
@@ -597,13 +608,13 @@
 					</tr>
 					<tr class="h-12">
 						{#if employmentRate === 1}
-							<th class="bg-primary/50 z-10 rounded-bl-lg font-normal text-center">Övertid</th>	
+							<th class="bg-primary/50 z-10 rounded-bl-lg text-center font-normal">Övertid</th>
 						{:else}
-							<th class="bg-primary/50 z-10 font-normal text-center">Mertid</th>
+							<th class="bg-primary/50 z-10 text-center font-normal">Mertid</th>
 						{/if}
 						{#each extraTimeMonths as time, i (i)}
-								<td class="text-center">{time}</td>
-							{/each}
+							<td class="text-center">{time}</td>
+						{/each}
 						<td class="bg-primary/10 text-center"
 							>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
 						>
