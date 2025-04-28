@@ -24,6 +24,7 @@
 			class:tab-active={route.href === page.url.pathname}
 			class="tab"
 			data-sveltekit-replacestate
+			data-sveltekit-keepfocus
 			{...route.disabled ? { disabled: true } : {}}
 		>
 			{route.label}

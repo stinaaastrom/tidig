@@ -1,11 +1,19 @@
 import { HTTP, JSON_INDENT } from '$lib';
 import { error } from '@sveltejs/kit';
+import { today } from '@internationalized/date';
 
-export const load = async ({ locals }) => {
+export const load = async ({ locals, url }) => {
+	const year = Number(url.searchParams.get('year')) || today('Europe/Stockholm').year;
+
 	try {
-		const rows = await locals.client.Report_GetUsersReport();
+		const rows = await locals.client.Report_GetTasksReport({
+			queries: {
+				year
+			}
+		});
 		return {
-			rows
+			rows,
+			year
 		};
 	} catch (e) {
 		console.error('Error fetching tasks:', e);

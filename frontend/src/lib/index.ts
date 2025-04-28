@@ -17,6 +17,7 @@ const HTTP = {
 } as const;
 
 const MINUTES = 60;
+const SECONDS = 60;
 const DAYS = {
 	SUNDAY: 0,
 	MONDAY: 1,
@@ -29,4 +30,4 @@ const DAYS = {
 
 const JSON_INDENT = 4;
 
-export { HTTP, MINUTES, DAYS, JSON_INDENT };
+export { HTTP, MINUTES, DAYS, JSON_INDENT, SECONDS };
