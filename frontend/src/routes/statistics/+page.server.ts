@@ -27,7 +27,7 @@ export const load = async ({ locals, url }) => {
 				year: Number(year),
 				selectedTaskId: taskId
 			};
-		} 
+		}
 		// On page load, show statistics for all tasks
 		const times_list = await locals.client.Time_GetTimeDataYear({
 			params: {
@@ -40,12 +40,10 @@ export const load = async ({ locals, url }) => {
 			year: Number(year),
 			selectedTaskId: null
 		};
-	
 	} catch (e) {
 		console.error('Error fetching tasks:');
 		error(HTTP.INTERNAL_SERVER_ERROR, {
-			message: 'Fel vid hämtning av uppgifter' +
-			' json:' + JSON.stringify(e, null, JSON_INDENT)
+			message: 'Fel vid hämtning av uppgifter' + ' json:' + JSON.stringify(e, null, JSON_INDENT)
 		});
 	}
 };
