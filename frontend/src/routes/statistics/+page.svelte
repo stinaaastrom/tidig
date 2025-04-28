@@ -25,11 +25,11 @@
 	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
 
 	let selectedTaskId = $derived(data.selectedTaskId);
-	let selectedTask = $derived(data.tasks.find(task => task.id == selectedTaskId));
-	
+	let selectedTask = $derived(data.tasks.find((task) => task.id == selectedTaskId));
+
 	// Sort list based on the task names
-	let sortedTasks = $derived(data.tasks.slice().sort((a,b)=> a.name.localeCompare(b.name))) 
-	
+	let sortedTasks = $derived(data.tasks.slice().sort((a, b) => a.name.localeCompare(b.name)));
+
 	//let selectedPerson = $state(); // chosen person
 	let theme = $derived(data.theme.current);
 
@@ -46,13 +46,12 @@
 	//let isAdmin = $state(false); // if admin show users as well
 
 	let showLine = $derived(selectedTaskId == null);
-	
+
 	let expectedWork: number = $state(0); // total expected work for a year
 	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
 
 	// "övertid/mertid" extra work registered by employees
 	let extraTimeMonths: number[] = $derived(diffTimeMonths.map((num) => (num < 0 ? 0 : num))); // only store the extra hours worked
-
 
 	const months = [
 		'Januari',
@@ -75,9 +74,8 @@
 	$effect(() => {
 		const holidays = hd.getHolidays(data.year);
 		// get red days (public holidays) for a specific year
-		redDays = holidays.filter((day) => day.type === 'public'); 
+		redDays = holidays.filter((day) => day.type === 'public');
 	});
-
 
 	/** Check if a specific day is a "red day" (public holiday) */
 	function isNotRedDay(date: Date) {
@@ -110,7 +108,7 @@
 		expectedWork = expectedTimeTemp;
 		diffTimeMonths = overTimeTemp;
 	});
-	
+
 	/** Get line position of the "Expected work" line in the Chart */
 	function getLinePosition(context: EventContext) {
 		// updates the variables that keep track of the position of the expected work line
@@ -427,18 +425,18 @@
 		let year = data.year + 1;
 		return createURL(year);
 	}
-	
+
 	/** Returns URL for the previous year for the currently selected task */
 	function previousYear() {
 		let year = data.year - 1;
 		return createURL(year);
 	}
-	
+
 	/** Returns an URL for the selected task, with the selected year */
 	function changeTask() {
 		return createURL(data.year);
 	}
-	
+
 	/** Create URL based on the available information*/
 	function createURL(year: number) {
 		let url = '';
@@ -476,7 +474,9 @@
 			<select
 				class="select select-primary w-full justify-center"
 				bind:value={selectedTaskId}
-				onchange={()=>{goto(changeTask())}}
+				onchange={() => {
+					goto(changeTask());
+				}}
 			>
 				{#if selectedTask}
 					<option value={selectedTaskId} selected>{selectedTask.name}</option>
@@ -486,7 +486,7 @@
 				{/if}
 				{#each sortedTasks as task (task.id)}
 					<!-- Do not show duplicates when a task has been selected -->
-					{#if task.id !== selectedTaskId} 
+					{#if task.id !== selectedTaskId}
 						<option value={task.id}>{task.name}</option>
 					{/if}
 				{/each}
@@ -508,12 +508,22 @@
 	<div class="relative z-21 flex items-center gap-2">
 		<h1 class="text-2xl">{data.year}</h1>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående år">
-			<button class="btn btn-square" onclick={()=> {goto(previousYear())}}>
+			<button
+				class="btn btn-square"
+				onclick={() => {
+					goto(previousYear());
+				}}
+			>
 				<ArrowLeft size="16" />
 			</button>
 		</div>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Nästa år">
-			<button class="btn btn-square" onclick={()=> {goto(nextYear())}}>
+			<button
+				class="btn btn-square"
+				onclick={() => {
+					goto(nextYear());
+				}}
+			>
 				<ArrowRight size="16" />
 			</button>
 		</div>
@@ -585,22 +595,22 @@
 							>{diffTimeMonths.reduce((sum, current) => sum + current, 0)}</td
 						>
 					</tr>
-						<tr class="h-12">
-							{#if employmentRate === 1}
+					<tr class="h-12">
+						{#if employmentRate === 1}
 							<th class="bg-primary/50 z-10 rounded-bl-lg font-normal">Övertid</th>
-								{#each extraTimeMonths as time, i (i)}
-									<td class="text-center">{time}</td>
-								{/each}
-							{:else}
-								<th class="bg-primary/50 z-10 font-normal">Mertid</th>
-								{#each diffTimeMonths as time, i (i)}
-									<td class="text-center">{time}</td>
-								{/each}
-							{/if}
-							<td class="bg-primary/10 text-center"
-								>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
-							>
-						</tr>
+							{#each extraTimeMonths as time, i (i)}
+								<td class="text-center">{time}</td>
+							{/each}
+						{:else}
+							<th class="bg-primary/50 z-10 font-normal">Mertid</th>
+							{#each diffTimeMonths as time, i (i)}
+								<td class="text-center">{time}</td>
+							{/each}
+						{/if}
+						<td class="bg-primary/10 text-center"
+							>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
+						>
+					</tr>
 				</tbody>
 			</table>
 		</div>
@@ -616,8 +626,8 @@
 						<th class="bg-primary/50 text-base-content overflow-hidden border-b">Difftid</th>
 						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b">
 							{#if employmentRate === 1}
-								Övertid 
-							{:else} 
+								Övertid
+							{:else}
 								Mertid
 							{/if}
 						</th>

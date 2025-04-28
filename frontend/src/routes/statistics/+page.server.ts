@@ -4,17 +4,17 @@ import { error } from '@sveltejs/kit';
 export const load = async ({ locals, url }) => {
 	try {
 		const response = await locals.client.Task_GetTaskList();
-		
+
 		// Get parameters from URL
-		let year = url.searchParams.get('year') || (new Date()).getFullYear().toString();
+		let year = url.searchParams.get('year') || new Date().getFullYear().toString();
 		const taskId = url.searchParams.get('taskId') || '';
 		console.log(year);
 
 		if (isNaN(Number(year))) {
 			// Incorrect year format in URL
-			year = (new Date()).getFullYear().toString(); // Set to default value
+			year = new Date().getFullYear().toString(); // Set to default value
 		}
-		
+
 		if (taskId && year) {
 			const times_list = await locals.client.Time_GetTimeDataYearTask({
 				params: {
@@ -41,11 +41,11 @@ export const load = async ({ locals, url }) => {
 				year: Number(year),
 				selectedTaskId: null
 			};
-		} 
+		}
 	} catch (e) {
 		console.error('Error fetching tasks:');
 		error(HTTP.INTERNAL_SERVER_ERROR, {
-			message: 'Fel vid hämtning av uppgifter',
+			message: 'Fel vid hämtning av uppgifter'
 			//json: JSON.stringify(e, null, JSON_INDENT),
 		});
 	}
