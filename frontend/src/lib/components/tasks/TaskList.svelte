@@ -3,19 +3,24 @@
 	import Pagination from './Pagination.svelte';
 	import { page } from '$app/state';
 	import TaskRow from './TaskRow.svelte';
+	import TaskCard from './TaskCard.svelte';
 	import type { TaskView } from '$lib/api';
 
 	interface Props {
-		tasks: TaskView[];
-		totalPages: number;
+		data: {
+			liuId: string;
+			tasks: TaskView[];
+			totalPages: number;
+		};
 	}
 
-	let { tasks, totalPages }: Props = $props();
+	let { data }: Props = $props();
 	let sortParam = $state('');
 
 	function sortLink(sort: string) {
 		const url = new URL(page.url);
-		url.searchParams.set('sort', `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`);
+		const newSort = `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`;
+		url.searchParams.set('sort', newSort);
 		return `${url.pathname}?${url.searchParams.toString()}`;
 	}
 
@@ -25,14 +30,21 @@
 	});
 </script>
 
+<div class="flex w-full flex-col gap-4 sm:hidden">
+	{#each data.tasks as task (task.id)}
+		<TaskCard {task} />
+	{/each}
+	<Pagination totalPages={data.totalPages} />
+</div>
+
 <div class="hidden h-full justify-between overflow-x-auto text-center sm:flex sm:flex-col">
 	<table class="table table-fixed text-left">
 		<thead>
 			<tr>
 				<th class="w-1/10 p-0">
-					<a href={sortLink('Favorite')} class="justify-left flex w-full gap-2">
+					<a href={sortLink('Favourite')} class="justify-left flex w-full gap-2">
 						<p>Favorit</p>
-						<SortButton {sortParam} name="Favorite" />
+						<SortButton {sortParam} name="Favourite" />
 					</a>
 				</th>
 				<th class="w-1/4">
@@ -54,9 +66,9 @@
 					</a>
 				</th>
 				<th>
-					<a href={sortLink('Members')} class="justify-left flex w-full gap-2">
+					<a href={sortLink('Users')} class="justify-left flex w-full gap-2">
 						<p>Medlemmar</p>
-						<SortButton {sortParam} name="Members" />
+						<SortButton {sortParam} name="Users" />
 					</a>
 				</th>
 				<th>
@@ -68,10 +80,12 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each tasks as task (task.id)}
-				<TaskRow {task} />
+			{#each data.tasks as task (task.id)}
+				<TaskRow {task} liuId={data.liuId} />
 			{/each}
 		</tbody>
 	</table>
-	<Pagination {totalPages} />
+	{#if data.totalPages > 1}
+		<Pagination totalPages={data.totalPages} />
+	{/if}
 </div>
