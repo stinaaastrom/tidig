@@ -232,7 +232,7 @@
 									const value = context.dataset.data[context.dataIndex];
 									if (typeof value === 'number') {
 										const quota = maxHours / value;
-										if (value == null || quota >= 16) {
+										if (value === null || quota >= 16) {
 											return 'right'; // if small value, put label to the right of the staple
 										}
 									}
@@ -250,7 +250,7 @@
 									const value = context.dataset.data[context.dataIndex]; // value of bar
 									if (typeof value === 'number') {
 										const quota = maxHours / value;
-										if (value == null || quota >= 16) {
+										if (value === null || quota >= 16) {
 											const extraOffset: number = value.toString().length; // make offset bigger based on how big the value is
 											return 20 + 5 * extraOffset; // if small value, move label to avoid overlapping
 										}
@@ -383,7 +383,7 @@
 
 									if (typeof value === 'number') {
 										const quota = maxHours / value;
-										if (value == null || quota >= 16) {
+										if (value === null || quota >= 16) {
 											return 'end'; // if small value, put label on top of staple
 										}
 									}
@@ -403,7 +403,7 @@
 
 									if (typeof value === 'number') {
 										const quota = maxHours / value;
-										if (value == null || quota >= 16) {
+										if (value === null || quota >= 16) {
 											return 25; // if small value, put label on top of staple
 										}
 									}
