@@ -25,7 +25,7 @@
 	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
 
 	let selectedTaskId = $derived(data.selectedTaskId);
-	let selectedTask = $derived(data.tasks.find((task) => task.id == selectedTaskId));
+	let selectedTask = $derived(data.tasks.find((task) => task.id === selectedTaskId));
 
 	// Sort list based on the task names
 	let sortedTasks = $derived(data.tasks.slice().sort((a, b) => a.name.localeCompare(b.name)));
@@ -45,7 +45,7 @@
 	let linePosY = $state(0); //expected work line y-coordinate
 	//let isAdmin = $state(false); // if admin show users as well
 
-	let showLine = $derived(selectedTaskId == null);
+	let showLine = $derived(selectedTaskId === null);
 
 	let expectedWork: number = $state(0); // total expected work for a year
 	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
@@ -422,13 +422,13 @@
 
 	/** Returns URL for the next year for the currently selected task */
 	function nextYear() {
-		let year = data.year + 1;
+		const year = data.year + 1;
 		return createURL(year);
 	}
 
 	/** Returns URL for the previous year for the currently selected task */
 	function previousYear() {
-		let year = data.year - 1;
+		const year = data.year - 1;
 		return createURL(year);
 	}
 
@@ -565,7 +565,7 @@
 			</div>
 		</div>
 	</div>
-	{#if selectedTaskId == null}
+	{#if selectedTaskId === null}
 		<!-- if all tasks are selected -->
 		<div class="border-t pt-10 align-middle text-xl font-bold">
 			<h2>Accumulerad diff-, över- och mertid</h2>
