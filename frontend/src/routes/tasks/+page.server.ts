@@ -22,8 +22,6 @@ export const load = async ({ locals, url }) => {
 			? locals.client.Task_GetAdminTaskList
 			: locals.client.Task_GetTaskList;
 
-	console.log('liuId in tasks serverside' + liuId);
-
 	const res = await apiRoute({
 		queries: {
 			page,
