@@ -111,7 +111,7 @@
         }
       }
     },
-    "/report/user": {
+    "/report/users": {
       "get": {
         "tags": [
           "Report"
@@ -151,7 +151,7 @@
         "tags": [
           "Report"
         ],
-        "operationId": "Report_GetTimesReport",
+        "operationId": "Report_GetTasksReport",
         "parameters": [
           {
             "name": "year",
@@ -162,6 +162,194 @@
               "default": -1
             },
             "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportRowOfTaskView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/users-task": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetUsersTaskReport",
+        "parameters": [
+          {
+            "name": "userIds",
+            "in": "query",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "guid"
+              }
+            },
+            "x-position": 1
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": -1
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserTaskReport"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/tasks-user": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetTasksUserReport",
+        "parameters": [
+          {
+            "name": "taskIds",
+            "in": "query",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "guid"
+              }
+            },
+            "x-position": 1
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": -1
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskUserReport"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/task/{taskId}": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetUserReport",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": -1
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportRowOfUserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/user/{userId}": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetTaskReport",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": -1
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -1043,6 +1231,44 @@
           "Active",
           "Archived"
         ]
+      },
+      "UserTaskReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "user",
+          "taskReports"
+        ],
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserView"
+          },
+          "taskReports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportRowOfTaskView"
+            }
+          }
+        }
+      },
+      "TaskUserReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "userReports"
+        ],
+        "properties": {
+          "task": {
+            "$ref": "#/components/schemas/TaskView"
+          },
+          "userReports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportRowOfUserView"
+            }
+          }
+        }
       },
       "TaskEdit": {
         "type": "object",
