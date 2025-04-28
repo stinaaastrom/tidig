@@ -9,7 +9,7 @@ namespace backend.src.Controllers
 	public class UserController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpGet("users")]
-		public ActionResult<List<UserView>> GetUserList(
+		public async Task<ActionResult<List<UserView>>> GetUserList(
 			[FromQuery] int count = 10,
 			[FromQuery] string search = ""
 		)
@@ -18,11 +18,11 @@ namespace backend.src.Controllers
 
 			search = $"%{search}%";
 
-			var users = db
+			var users = await db
 				.User.Include(user => user.TaskMembers)
 				.Where(user => EF.Functions.Like(user.LiuId, search))
 				.Take(count)
-				.ToList();
+				.ToListAsync();
 
 			users.ForEach(user =>
 			{
@@ -34,7 +34,7 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("profile")]
-		public ActionResult<List<UserView>> GetProfile([FromQuery] Guid userId)
+		public async Task<ActionResult<ProfileView>> GetProfile([FromQuery] Guid userId)
 		{
 			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
 			if (userId == Guid.Empty)
@@ -42,7 +42,7 @@ namespace backend.src.Controllers
 				userId = session.UserId;
 			}
 
-			var user = db.User.Where(user => user.Id == userId).SingleOrDefault();
+			var user = await db.User.Where(user => user.Id == userId).SingleOrDefaultAsync();
 
 			if (user == null)
 			{
