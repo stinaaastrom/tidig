@@ -1,3 +1,6 @@
+import { HTTP, JSON_INDENT } from '$lib';
+import { error } from '@sveltejs/kit';
+
 export const load = async ({ locals, url }) => {
 	try {
 		const response = await locals.client.Task_GetTaskList();
@@ -39,12 +42,11 @@ export const load = async ({ locals, url }) => {
 				selectedTaskId: null
 			};
 		} 
-	} catch (error) {
-		console.error('Error fetching tasks:', error);
-		return {
-			tasks: [],
-			times_list: [],
-			year: (new Date()).getFullYear(),
-		};
+	} catch (e) {
+		console.error('Error fetching tasks:');
+		error(HTTP.INTERNAL_SERVER_ERROR, {
+			message: 'Fel vid hämtning av uppgifter',
+			//json: JSON.stringify(e, null, JSON_INDENT),
+		});
 	}
 };

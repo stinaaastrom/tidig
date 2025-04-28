@@ -456,7 +456,6 @@
 </svelte:head>
 <div class="grid gap-5 pt-10">
 	<h1 class="text-4xl font-bold">Min statistik</h1>
-	<p>Object name: {selectedTask?.name}</p>
 	<div class="relative z-31 flex items-center gap-4">
 		<!-- Personer -->
 		<!-- Not implemented with backend yet
@@ -487,7 +486,7 @@
 				{/if}
 				{#each sortedTasks as task (task.id)}
 					<!-- Do not show duplicates when a task has been selected -->
-					{#if task.id != selectedTaskId} 
+					{#if task.id !== selectedTaskId} 
 						<option value={task.id}>{task.name}</option>
 					{/if}
 				{/each}
