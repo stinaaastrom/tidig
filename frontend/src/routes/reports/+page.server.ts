@@ -3,12 +3,9 @@ import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals }) => {
 	try {
-		const response = await locals.client.Task_GetTaskList();
-		const response2 = await locals.client.Report_GetUsersReport();
+		const rows = await locals.client.Report_GetUsersReport();
 		return {
-			tasks: response.items,
-
-			tableRows: response2
+			rows
 		};
 	} catch (e) {
 		console.error('Error fetching tasks:', e);
