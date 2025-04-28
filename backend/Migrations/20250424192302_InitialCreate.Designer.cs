@@ -11,7 +11,11 @@ using backend.src.Models;
 namespace backend.Migrations
 {
     [DbContext(typeof(TrsDbContext))]
+<<<<<<<< HEAD:backend/Migrations/20250424192302_InitialCreate.Designer.cs
     [Migration("20250424192302_InitialCreate")]
+========
+    [Migration("20250422095309_InitialCreate")]
+>>>>>>>> main:backend/Migrations/20250422095309_InitialCreate.Designer.cs
     partial class InitialCreate
     {
         /// <inheritdoc />

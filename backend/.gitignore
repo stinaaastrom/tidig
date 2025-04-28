@@ -3,3 +3,5 @@ bin
 data
 !data/.gitkeep
 **/*.db
+keys/*
+.env

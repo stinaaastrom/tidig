@@ -6,7 +6,7 @@
 
 	let { data } = $props();
 
-	let activeTab: 'personer' | 'uppgift' | 'rapport' = $state('uppgift');
+	const activeTab: 'personer' | 'uppgift' | 'rapport' = $state('uppgift');
 
 	let selectedTasks = $state<TaskView[]>([]);
 	let chosenTasks = $state<TaskView[]>([]);
@@ -63,8 +63,8 @@
 	let users: UserView[] = $state([]);
 
 	$effect(() => {
-		for (let task of selectedTasks) {
-			for (let user of task.users) {
+		for (const task of selectedTasks) {
+			for (const user of task.users) {
 				users.push(user);
 			}
 		}

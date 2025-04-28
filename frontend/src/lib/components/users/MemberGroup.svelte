@@ -2,6 +2,8 @@
 	import type { UserView } from '$lib/api';
 	import UserIcon from './UserIcon.svelte';
 
+	const MAX_USERS = 4;
+
 	type Props = {
 		users: UserView[];
 	};
@@ -10,14 +12,13 @@
 </script>
 
 <div class="avatar-group -space-x-4">
-	{#each users.slice(0, users.length <= 4 ? 4 : 3) as user (user.id)}
-		<UserIcon liuId={user.liuId} iconSize="w-8 h-8" textSize="text-sm" />
+	{#each users.slice(0, users.length <= MAX_USERS ? MAX_USERS : MAX_USERS - 1) as user (user.id)}
+		<UserIcon liuId={user.liuId} />
 	{/each}
-	{#if users.length > 4}
-		<div class="avatar avatar-placeholder">
-			<div class="bg-neutral text-neutral-content w-8 text-sm">
-				<span>+{users.length - 3}</span>
-			</div>
-		</div>
+	{#if users.length > MAX_USERS}
+		<UserIcon
+			liuId={String(users.length - MAX_USERS - 1)}
+			color="bg-neutral text-neutral-content"
+		/>
 	{/if}
 </div>

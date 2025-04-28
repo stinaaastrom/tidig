@@ -4,12 +4,23 @@
   "tools": {
     "csharpier": {
       "version": "0.30.6",
-      "commands": ["dotnet-csharpier"],
+      "commands": [
+        "dotnet-csharpier"
+      ],
       "rollForward": false
     },
     "dotnet-ef": {
       "version": "9.0.2",
-      "commands": ["dotnet-ef"],
+      "commands": [
+        "dotnet-ef"
+      ],
+      "rollForward": false
+    },
+    "dotnet-reportgenerator-globaltool": {
+      "version": "5.4.5",
+      "commands": [
+        "reportgenerator"
+      ],
       "rollForward": false
     }
   }

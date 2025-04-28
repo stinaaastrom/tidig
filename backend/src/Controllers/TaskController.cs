@@ -198,7 +198,7 @@ namespace backend.src.Controllers
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
 			[FromQuery] string search = "",
-			[FromQuery] string userId = ""
+			[FromQuery] string liuId = ""
 		)
 		{
 			List<TaskView> taskViews = [];
@@ -210,17 +210,21 @@ namespace backend.src.Controllers
 
 			Guid userGuid;
 
-			if (userId == null || userId == "")
+			if (liuId == null || liuId == "")
 			{
 				userGuid = session.UserId;
 			}
 			else
 			{
-				userGuid = Guid.Parse(userId);
+				userGuid = db
+					.User.Where(user => user.LiuId == liuId)
+					.Select(user => user.Id)
+					.SingleOrDefault();
 			}
 
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
+				.ThenInclude(taskMember => taskMember.User)
 				.Include(task => task.Favourites)
 				.Where(task =>
 					(
@@ -316,6 +320,7 @@ namespace backend.src.Controllers
 
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
+				.ThenInclude(taskMember => taskMember.User)
 				.Where(task =>
 					(
 						EF.Functions.Like(task.Name, search)
@@ -385,6 +390,15 @@ namespace backend.src.Controllers
 		public ActionResult<TaskView> GetTask(string id_string)
 		{
 			Console.WriteLine("GetTask");
+
+			if (string.IsNullOrEmpty(id_string))
+			{
+				return BadRequest();
+			}
+			if (id_string.Length != 36)
+			{
+				return BadRequest();
+			}
 			Guid id = Guid.Parse(id_string);
 			if (id == Guid.Empty)
 			{
@@ -395,6 +409,7 @@ namespace backend.src.Controllers
 
 			var task = db
 				.Task.Include(task => task.TaskMembers)
+				.ThenInclude(taskMember => taskMember.User)
 				.Where(task => task.Id == id)
 				.FirstOrDefault();
 
@@ -417,12 +432,12 @@ namespace backend.src.Controllers
 			List<UserView> userViews = [];
 
 			task.TaskMembers.ToList()
-				.ForEach(user =>
+				.ForEach(member =>
 				{
 					var userView = new UserView
 					{
-						Id = user.UserId.ToString(),
-						LiuId = user.User.LiuId,
+						Id = member.User.Id.ToString(),
+						LiuId = member.User.LiuId,
 					};
 					userViews.Add(userView);
 				});
@@ -473,15 +488,15 @@ namespace backend.src.Controllers
 		}
 
 		[HttpDelete("task/month")]
-		public IActionResult DeleteTaskMonth([FromBody] TaskMonthMapping taskMonthMapping)
+		public IActionResult DeleteTaskMonth([FromBody] TaskMonthRequest taskMonthRequest)
 		{
 			var userId = session.UserId;
 
 			var taskMonthMappingToDelete = db
 				.TaskMonthMappings.Where(t =>
-					t.TaskId == taskMonthMapping.TaskId
-					&& t.Year == taskMonthMapping.Year
-					&& t.Month == taskMonthMapping.Month
+					t.TaskId == Guid.Parse(taskMonthRequest.TaskId)
+					&& t.Year == taskMonthRequest.Year
+					&& t.Month == taskMonthRequest.Month
 					&& t.UserId == userId
 				)
 				.FirstOrDefault();

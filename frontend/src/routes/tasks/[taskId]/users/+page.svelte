@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { X } from 'phosphor-svelte';
-	import SearchBox from '../SearchBox.svelte';
+	import SearchBox from '$lib/components/tasks/TaskUsersSearchBar.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
-	import { getEmail } from '$lib/components/tasks/placeholderUser';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 
 	let { data } = $props();
+
+	function getEmail(user: UserView) {
+		return `${user.liuId.split(' ').join('.').toLowerCase()}@liu.se`;
+	}
 
 	async function addUser(user: UserView) {
 		// POST to  /api/task/{taskId}/addUser
@@ -41,7 +44,7 @@
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
 	{#each data.users as user (user.id)}
 		<li class="list-row items-center">
-			<UserIcon liuId={user.liuId} iconSize="w-8 h-8" textSize="text-sm" />
+			<UserIcon liuId={user.liuId} />
 			<div class="list-col-grow">
 				<div>{user.liuId}</div>
 				<div class="text-xs font-semibold opacity-60">{getEmail(user)}</div>

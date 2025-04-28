@@ -2,6 +2,8 @@
 	import { CaretLeft, CaretRight, DotsThree } from 'phosphor-svelte';
 	import { page } from '$app/state';
 
+	const PAGE_SIZE = 10;
+
 	type Props = {
 		totalPages: number;
 	};
@@ -14,7 +16,7 @@
 		if (idx < 1 || idx > totalPages) return '';
 
 		const url = new URL(page.url);
-		url.searchParams.set('currentPage', idx.toString());
+		url.searchParams.set('page', idx.toString());
 
 		return `${url.pathname}?${url.searchParams.toString()}`;
 	}
@@ -43,11 +45,11 @@
 
 	$effect(() => {
 		const url = page.url;
-		currentPage = Number(url.searchParams.get('currentPage') || 1);
+		currentPage = Number(url.searchParams.get('page') || 1);
 	});
 </script>
 
-<div class="flex flex-col gap-4">
+<div class="flex flex-col gap-4 pb-20">
 	<div class="join mt-4 items-center justify-center gap-4">
 		<a
 			href={getPageUrl(currentPage - 1)}
@@ -83,6 +85,6 @@
 		</a>
 	</div>
 	<p class="text-muted-foreground text-center text-[13px]">
-		Visar {currentPage * 10 - 9} till {currentPage * 10}
+		Visar {currentPage * PAGE_SIZE - PAGE_SIZE - 1} till {currentPage * PAGE_SIZE}
 	</p>
 </div>

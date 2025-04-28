@@ -33,6 +33,25 @@ namespace backend.src.Controllers
 			return Ok(userViews);
 		}
 
+		[HttpGet("profile")]
+		public ActionResult<List<UserView>> GetProfile([FromQuery] Guid userId)
+		{
+			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
+			if (userId == Guid.Empty)
+			{
+				userId = session.UserId;
+			}
+
+			var user = db.User.Where(user => user.Id == userId).SingleOrDefault();
+
+			if (user == null)
+			{
+				return BadRequest();
+			}
+
+			return Ok(user.ToProfileView());
+		}
+
 		[HttpPost("favourite")] // TODO: Make sure user is a member of the task before adding a favourite.
 		public ActionResult AddFavourite(FavouriteCreation favourite)
 		{

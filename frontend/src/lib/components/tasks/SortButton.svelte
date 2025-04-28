@@ -10,11 +10,10 @@
 </script>
 
 <button
-	class="{sortParam === name + 'Asc'
-		? 'rotate-180'
-		: sortParam === name + 'Desc'
-			? 'rotate-0'
-			: 'hidden'} "
+	class={{
+		hidden: !sortParam.startsWith(name),
+		'rotate-180': sortParam.endsWith('Asc')
+	}}
 >
 	<Triangle size="12" weight="fill" />
 </button>
