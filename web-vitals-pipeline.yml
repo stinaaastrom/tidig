@@ -1,10 +1,6 @@
 name: Check web vitals with Lighthouse
 
-# Temporary removed on every commit
-# trigger:
-#   branches:
-#     include:
-#       - '*'
+trigger: none # ONLY MANUAL
 
 pool:
   name: PUM2
@@ -31,7 +27,6 @@ steps:
 - script: 'frontend/node_modules/.bin/lhci autorun --upload.token=$LIGHTHOUSE_BUILD_TOKEN'
   displayName: 'Check web vitals and upload to `milou`'
   env:
-    DATABASE_URL: $(DatabaseUrl)
     BACKEND_URL: "http://localhost:5142"
     LIGHTHOUSE_BUILD_TOKEN: $(LighthouseBuildToken)
     CHROME_PATH: /home/sermuns/Applications/ungoogled-chromium_133.0.6943.98-1_linux/chrome
