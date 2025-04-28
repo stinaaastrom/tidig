@@ -1,6 +1,5 @@
 <script lang="ts" generics="T">
 	import { type MonthValue } from '$lib/api';
-	import { FileCsv } from 'phosphor-svelte';
 	import {
 		format,
 		getHeaders,

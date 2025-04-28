@@ -2,14 +2,14 @@ import { HTTP, JSON_INDENT } from '$lib';
 import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, parent }) => {
-    const { year } = await parent();
+	const { year } = await parent();
 
 	try {
-        const rows = await locals.client.Report_GetUsersReport({
-            queries: {
-                year
-            }
-        })
+		const rows = await locals.client.Report_GetUsersReport({
+			queries: {
+				year
+			}
+		});
 		return {
 			rows,
 			year

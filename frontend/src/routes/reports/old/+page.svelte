@@ -4,9 +4,9 @@
 	import { X } from 'phosphor-svelte';
 	import type { TaskView, UserView } from '$lib/api';
 
-	// const USERS_VIEW = 0;
-	// const TASKS_VIEW = 1;
-	// const USER_VIEW = 2;
+	const USERS_VIEW = 0;
+	const TASKS_VIEW = 1;
+	const REPORT_VIEW = 2;
 
 	let { data } = $props();
 
@@ -370,7 +370,7 @@
 			</div>
 
 			<!-- view 0: per-user / per-month (JUST NU FUNKAR ALLA LIKADANT MÅSTE FÅ ROUTES TILL DETTA FRÅN DATABASEN) -->
-			{#if viewIndex === 0}
+			{#if viewIndex === USERS_VIEW}
 				<div class="overflow-x-auto">
 					<table class="table-xs table-zebra table w-full">
 						<thead>
@@ -395,7 +395,7 @@
 				</div>
 
 				<!-- view 1: per-person contributions to projects (JUST NU FUNKAR ALLA LIKADANT MÅSTE FÅ ROUTES TILL DETTA FRÅN DATABASEN) -->
-			{:else if viewIndex === 1}
+			{:else if viewIndex === TASKS_VIEW}
 				<div class="overflow-x-auto">
 					<table class="table-xs table-zebra table w-full">
 						<thead>
@@ -418,7 +418,7 @@
 				</div>
 
 				<!-- view 2: total time per project (JUST NU FUNKAR ALLA LIKADANT MÅSTE FÅ ROUTES TILL DETTA FRÅN DATABASEN) -->
-			{:else if viewIndex === 2}
+			{:else if viewIndex === REPORT_VIEW}
 				<div class="overflow-x-auto">
 					<table class="table-xs table-zebra table w-full">
 						<thead>

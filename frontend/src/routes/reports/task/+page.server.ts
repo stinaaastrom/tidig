@@ -25,7 +25,6 @@ export const load = async ({ locals, parent, url }) => {
 			rows,
 			year
 		};
-        
 	} catch (e) {
 		console.error('Error fetching tasks:', e);
 		error(HTTP.INTERNAL_SERVER_ERROR, {
