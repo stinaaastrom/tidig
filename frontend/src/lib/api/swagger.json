@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:35123"
+      "url": "http://localhost:35124"
     }
   ],
   "paths": {
@@ -841,14 +841,10 @@
       "LoginData": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "sessionId"
-        ],
         "properties": {
           "sessionId": {
             "type": "string",
-            "format": "guid",
-            "minLength": 1
+            "format": "guid"
           }
         }
       },
@@ -867,14 +863,9 @@
       "SessionData": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "liuId",
-          "role"
-        ],
         "properties": {
           "liuId": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "role": {
             "$ref": "#/components/schemas/Role"
@@ -884,13 +875,9 @@
       "TaskEdit": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "taskId"
-        ],
         "properties": {
           "taskId": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "activity": {
             "type": "string",
@@ -926,27 +913,15 @@
       "TaskView": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "activity",
-          "name",
-          "users",
-          "startDate",
-          "status",
-          "isFavourite"
-        ],
         "properties": {
           "id": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "activity": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "name": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "users": {
             "type": "array",
@@ -955,8 +930,7 @@
             }
           },
           "startDate": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "status": {
             "$ref": "#/components/schemas/TaskStatus"
@@ -969,18 +943,12 @@
       "UserView": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "liuId"
-        ],
         "properties": {
           "id": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "liuId": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           }
         }
       },
@@ -999,18 +967,12 @@
       "TaskCreation": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "activity",
-          "name"
-        ],
         "properties": {
           "activity": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "name": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "startDate": {
             "type": "string",
@@ -1028,10 +990,6 @@
       "PaginatedOfTaskView": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "items",
-          "totalPages"
-        ],
         "properties": {
           "items": {
             "type": "array",
@@ -1078,15 +1036,9 @@
       "TaskMonthRequest": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "taskId",
-          "year",
-          "month"
-        ],
         "properties": {
           "taskId": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "year": {
             "type": "integer",
@@ -1101,10 +1053,6 @@
       "CopyMonthRequest": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "year",
-          "month"
-        ],
         "properties": {
           "year": {
             "type": "integer",
@@ -1119,26 +1067,15 @@
       "TaskMonthView": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "activity",
-          "name",
-          "times",
-          "startDate",
-          "status"
-        ],
         "properties": {
           "id": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "activity": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "name": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "times": {
             "type": "array",
@@ -1147,8 +1084,7 @@
             }
           },
           "startDate": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "status": {
             "$ref": "#/components/schemas/TaskStatus"
@@ -1159,24 +1095,18 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "userId",
-          "taskId",
-          "date",
           "minutes"
         ],
         "properties": {
           "userId": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "taskId": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "date": {
             "type": "string",
-            "format": "date-time",
-            "minLength": 1
+            "format": "date-time"
           },
           "minutes": {
             "type": "string"
@@ -1186,17 +1116,9 @@
       "TimeDataMonth": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "userId",
-          "totalTimeHours",
-          "totalTimeMinutes",
-          "year",
-          "month"
-        ],
         "properties": {
           "userId": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "taskId": {
             "type": "string",
