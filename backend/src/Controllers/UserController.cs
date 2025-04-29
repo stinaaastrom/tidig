@@ -10,7 +10,7 @@ namespace backend.src.Controllers
 	public class UserController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpGet("users")]
-		public ActionResult<List<UserView>> GetUserList(
+		public async Task<ActionResult<List<UserView>>> GetUserList(
 			[FromQuery] int count = 10,
 			[FromQuery] string search = ""
 		)
@@ -19,11 +19,11 @@ namespace backend.src.Controllers
 
 			search = $"%{search}%";
 
-			var users = db
+			var users = await db
 				.User.Include(user => user.TaskMembers)
 				.Where(user => EF.Functions.Like(user.LiuId, search))
 				.Take(count)
-				.ToList();
+				.ToListAsync();
 
 			users.ForEach(user =>
 			{
@@ -35,7 +35,7 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("profile")]
-		public ActionResult<List<UserView>> GetProfile([FromQuery] Guid userId)
+		public async Task<ActionResult<ProfileView>> GetProfile([FromQuery] Guid userId)
 		{
 			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
 			if (userId == Guid.Empty)
@@ -43,7 +43,7 @@ namespace backend.src.Controllers
 				userId = session.UserId;
 			}
 
-			var user = db.User.Where(user => user.Id == userId).SingleOrDefault();
+			var user = await db.User.Where(user => user.Id == userId).SingleOrDefaultAsync();
 
 			if (user == null)
 			{
@@ -54,7 +54,7 @@ namespace backend.src.Controllers
 		}
 
 		[HttpPost("favourite")] // TODO: Make sure user is a member of the task before adding a favourite.
-		public ActionResult AddFavourite(FavouriteCreation favourite)
+		public async Task<ActionResult> AddFavourite(FavouriteCreation favourite)
 		{
 			if (favourite.TaskId == Guid.Empty)
 			{
@@ -62,20 +62,20 @@ namespace backend.src.Controllers
 				return BadRequest();
 			}
 
-			var task = db
+			var task = await db
 				.Task.Include(task => task.Favourites)
 				.Where(task => task.Id == favourite.TaskId)
-				.SingleOrDefault();
+				.SingleOrDefaultAsync();
 
 			if (task == null)
 			{
 				return BadRequest();
 			}
 
-			var user = db
+			var user = await db
 				.User.Where(user => user.Id == session.UserId)
 				.Select(user => user.Id)
-				.SingleOrDefault();
+				.SingleOrDefaultAsync();
 
 			if (user == Guid.Empty)
 			{
@@ -95,17 +95,9 @@ namespace backend.src.Controllers
 			}
 			Console.WriteLine("Adding favourite");
 
-			task.Favourites.Add(
-				new Favourite
-				{
-					TaskId = task.Id,
-					UserId = user,
-					User = db.User.Where(u => u.Id == user).SingleOrDefault(),
-					Task = db.Task.Where(t => t.Id == task.Id).SingleOrDefault(),
-				}
-			);
+			task.Favourites.Add(new Favourite { TaskId = task.Id, UserId = user });
 
-			db.SaveChanges();
+			await db.SaveChangesAsync();
 
 			return Ok();
 		}
@@ -143,15 +135,6 @@ namespace backend.src.Controllers
 				Console.WriteLine(fav.UserId);
 			}
 
-			// Make sure the favourization exists.
-			if (!task.Favourites.Any(fav => fav.UserId == user))
-			{
-				Console.WriteLine("Favourite not found.");
-				Console.WriteLine("UserId: " + user);
-				Console.WriteLine("TaskId: " + task.Id);
-				return BadRequest();
-			}
-
 			var favouriteToRemove = task.Favourites.SingleOrDefault(fav => fav.UserId == user);
 
 			if (favouriteToRemove != null)
@@ -161,6 +144,9 @@ namespace backend.src.Controllers
 			}
 			else
 			{
+				Console.WriteLine("Favourite not found.");
+				Console.WriteLine("UserId: " + user);
+				Console.WriteLine("TaskId: " + task.Id);
 				return BadRequest();
 			}
 

@@ -15,7 +15,7 @@
 	href="/tasks/{task.id}?tab=members"
 >
 	<div class="mb-4 flex items-center justify-between">
-		<FavoriteStar {task}></FavoriteStar>
+		<FavoriteStar {task} />
 		<h2
 			class="max-w-1/2 overflow-hidden text-lg font-bold text-ellipsis whitespace-nowrap"
 			title={task.name}
