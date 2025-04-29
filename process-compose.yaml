@@ -1,3 +1,10 @@
+log_location: ./process-compose.log
+log_configuration:
+  disable_json: true
+  no_metadata: true
+  no_color: true
+  add_timestamp: false
+
 processes:
 
   backend:
@@ -6,25 +13,23 @@ processes:
       dotnet tool restore
       dotnet ef database update
       dotnet run --login-bypass
-    ready_log_line: info
+    ready_log_line: "Application started. Press Ctrl+C to shut down."
 
   frontend:
     working_dir: frontend
     command: | 
       npm install
-      npm run build
-      npm run preview
+      npm run build 2>/dev/null
+      npm run preview -- --strictPort
     ready_log_line: ➜
-    depends_on:
-      backend:
-        condition: process_started
 
   fullstack:
-    command: |
-      echo "Fullstack started"
-      sleep inf
     depends_on:
-      backend:
-        condition: process_log_ready
       frontend:
         condition: process_log_ready
+      backend:
+        condition: process_log_ready
+
+    command: |
+      echo -e "\nFullstack started\n"
+      sleep inf

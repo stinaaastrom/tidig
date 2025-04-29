@@ -4,6 +4,7 @@ namespace backend.src.Controllers
 {
 	using Microsoft.EntityFrameworkCore;
 	using Models;
+	using Services;
 
 	[ApiController]
 	public class UserController(TrsDbContext db, SessionContext session) : ControllerBase

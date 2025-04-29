@@ -269,8 +269,6 @@ namespace backend.src.Models
 		}
 	}
 
-	// TODO: Divide into view and db.
-	// Jakob: Not needed, this is only for the database.
 	public class TaskMonthMapping
 	{
 		[Required]

@@ -42,7 +42,7 @@ const security: Handle = async ({ event, resolve }) => {
 		event.locals.session = session;
 	} catch {
 		console.error('Error fetching, redirecting to login');
-		redirect(HTTP.TEMPORARY_REDIRECT, '/login');
+		redirect(HTTP.TEMPORARY_REDIRECT, `/login?path=${event.url.pathname}`);
 	}
 
 	return resolve(event);

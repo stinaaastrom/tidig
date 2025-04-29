@@ -11,28 +11,21 @@
     }
   ],
   "paths": {
-    "/login": {
+    "/sso-uri": {
       "get": {
         "tags": [
           "Auth"
         ],
-        "operationId": "Auth_Login",
+        "operationId": "Auth_GetSSOUri",
         "parameters": [
           {
-            "name": "liuid",
+            "name": "path",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "default": "/"
             },
             "x-position": 1
-          },
-          {
-            "name": "role",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Role"
-            },
-            "x-position": 2
           }
         ],
         "responses": {
@@ -41,7 +34,37 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LoginData"
+                  "$ref": "#/components/schemas/AuthRequest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "Auth_CreateSession",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
                 }
               }
             }
@@ -838,7 +861,20 @@
   },
   "components": {
     "schemas": {
-      "LoginData": {
+      "AuthRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "loginUri"
+        ],
+        "properties": {
+          "loginUri": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "AuthResponse": {
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -851,18 +887,6 @@
             "minLength": 1
           }
         }
-      },
-      "Role": {
-        "type": "string",
-        "description": "",
-        "x-enumNames": [
-          "User",
-          "Admin"
-        ],
-        "enum": [
-          "User",
-          "Admin"
-        ]
       },
       "SessionData": {
         "type": "object",
@@ -880,6 +904,18 @@
             "$ref": "#/components/schemas/Role"
           }
         }
+      },
+      "Role": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "User",
+          "Admin"
+        ],
+        "enum": [
+          "User",
+          "Admin"
+        ]
       },
       "TaskEdit": {
         "type": "object",

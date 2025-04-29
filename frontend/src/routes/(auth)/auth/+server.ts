@@ -1,24 +1,24 @@
 import { HTTP } from '$lib';
-import { schemas } from '$lib/api/index.js';
-import { redirect } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 
 export const GET = async ({ url, cookies, locals }) => {
-	const liuid = url.searchParams.get('liuid') ?? '';
-	const role = schemas.Role.catch('User').parse(url.searchParams.get('role'));
+	const code = url.searchParams.get('code');
+	const path = url.searchParams.get('state') ?? '/';
 
-	if (liuid === null) redirect(HTTP.TEMPORARY_REDIRECT, '/login');
+	if (!code) redirect(HTTP.TEMPORARY_REDIRECT, '/login');
 
 	try {
-		const session = await locals.client.Auth_Login({
+		const { sessionId } = await locals.client.Auth_CreateSession({
 			queries: {
-				liuid,
-				role
+				code
 			}
 		});
-		const sessionId = session.sessionId;
+
 		cookies.set('session_id', sessionId, { path: '/' });
 	} catch (err) {
 		console.error(err);
+		error(HTTP.UNAUTHORIZED);
 	}
-	redirect(HTTP.TEMPORARY_REDIRECT, '/');
+
+	redirect(HTTP.TEMPORARY_REDIRECT, path);
 };

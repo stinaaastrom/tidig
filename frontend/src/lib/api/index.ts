@@ -47,7 +47,8 @@ export type TimeView = {
     minutes: string;
 };;
 
-const LoginData = z.object({ sessionId: z.string().min(1) });
+const AuthRequest = z.object({ loginUri: z.string().min(1) });
+const AuthResponse = z.object({ sessionId: z.string().min(1) });
 const Role = z.enum(["User", "Admin"]);
 const SessionData: z.ZodType<SessionData> = z.object({ liuId: z.string().min(1), role: Role });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
@@ -68,7 +69,8 @@ const TimeDataMonth = z.object({ userId: z.string().min(1), taskId: z.string().n
 const FavouriteCreation = z.object({ taskId: z.string() }).partial();
 
 export const schemas = {
-	LoginData,
+	AuthRequest,
+	AuthResponse,
 	Role,
 	SessionData,
 	TaskEdit,
@@ -120,6 +122,20 @@ const endpoints = makeApi([
 		response: PaginatedOfTaskView,
 	},
 	{
+		method: "get",
+		path: "/auth",
+		alias: "Auth_CreateSession",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "code",
+				type: "Query",
+				schema: z.string().optional()
+			},
+		],
+		response: z.object({ sessionId: z.string().min(1) }),
+	},
+	{
 		method: "post",
 		path: "/favourite",
 		alias: "User_AddFavourite",
@@ -146,25 +162,6 @@ const endpoints = makeApi([
 			},
 		],
 		response: z.void(),
-	},
-	{
-		method: "get",
-		path: "/login",
-		alias: "Auth_Login",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "liuid",
-				type: "Query",
-				schema: z.string().optional()
-			},
-			{
-				name: "role",
-				type: "Query",
-				schema: z.enum(["User", "Admin"]).optional()
-			},
-		],
-		response: z.object({ sessionId: z.string().min(1) }),
 	},
 	{
 		method: "get",
@@ -214,6 +211,20 @@ const endpoints = makeApi([
 		alias: "Auth_GetSession",
 		requestFormat: "json",
 		response: SessionData,
+	},
+	{
+		method: "get",
+		path: "/sso-uri",
+		alias: "Auth_GetSSOUri",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "path",
+				type: "Query",
+				schema: z.string().optional().default("/")
+			},
+		],
+		response: z.object({ loginUri: z.string().min(1) }),
 	},
 	{
 		method: "put",
