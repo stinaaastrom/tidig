@@ -140,7 +140,7 @@ namespace backend.src.Models
 		public Guid Id { get; set; }
 		public required string Activity { get; set; }
 		public required string Name { get; set; }
-		public required DateTime StartDate { get; set; }
+		public DateTime StartDate { get; set; } = DateTime.Now;
 		public DateTime? EndDate { get; set; }
 
 		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
