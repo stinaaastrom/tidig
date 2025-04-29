@@ -11,6 +11,7 @@
 			liuId: string;
 			tasks: TaskView[];
 			totalPages: number;
+			filteredBy: string;
 		};
 	};
 
@@ -21,7 +22,7 @@
 	<title>Uppgifter</title>
 </svelte:head>
 
-<div class="flex h-full flex-col items-center gap-10 sm:gap-10">
+<div class="flex h-full w-full flex-col items-center justify-between gap-10 sm:gap-4">
 	<!-- Header for the tasks page -->
 	<div class="flex w-full flex-row">
 		<div class="flex w-full flex-row gap-4">
@@ -45,15 +46,15 @@
 		<div class="flex flex-col justify-between gap-4 sm:hidden">
 			<div class="flex w-full flex-row justify-between">
 				<SearchBar />
-				<SortMenu />
+				<SortMenu {data} />
 			</div>
 		</div>
 
 		<!-- Big screen -->
-		<div class="hidden flex-row items-center justify-between sm:flex">
+		<div class="hidden w-full flex-row items-center justify-between sm:flex">
 			<div class="flex w-full flex-row justify-between">
 				<SearchBar />
-				<ActiveCheckBox />
+				<ActiveCheckBox {data} />
 			</div>
 		</div>
 

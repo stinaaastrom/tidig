@@ -12,6 +12,7 @@
 			liuId: string;
 			tasks: TaskView[];
 			totalPages: number;
+			filteredBy: string;
 		};
 	};
 
@@ -30,7 +31,7 @@
 	Tillbaka
 </button>
 
-<div class="flex h-full w-full flex-col items-center justify-between gap-10 sm:gap-4">
+<div class="flex h-full w-full flex-col items-center gap-8">
 	<!-- Profile details -->
 	<div class="flex w-full flex-col items-center gap-4 p-10 sm:flex-row sm:items-start sm:gap-10">
 		<div>
@@ -60,12 +61,22 @@
 	</div>
 
 	<!-- Table description -->
-	<div class="flex w-full flex-col justify-between gap-4">
+	<div class="flex w-full flex-col gap-4">
 		<h1 class="text-2xl font-bold">{data.liuId}s uppgifter:</h1>
-		<div class="flex flex-row items-center justify-between gap-4">
-			<SearchBar />
-			<ActiveCheckBox />
-			<SortMenu />
+		<!-- Small screen -->
+		<div class="flex w-full flex-col justify-between gap-4 text-center sm:hidden">
+			<div class="flex w-full flex-col justify-between gap-4">
+				<SearchBar />
+				<SortMenu {data} />
+			</div>
+		</div>
+
+		<!-- Big screen -->
+		<div class="hidden w-full flex-row items-center justify-between sm:flex">
+			<div class="flex w-full flex-row justify-between">
+				<SearchBar />
+				<ActiveCheckBox {data} />
+			</div>
 		</div>
 	</div>
 

@@ -34,7 +34,9 @@
 	{#each data.tasks as task (task.id)}
 		<TaskCard {task} />
 	{/each}
-	<Pagination totalPages={data.totalPages} />
+	{#if data.totalPages > 1}
+		<Pagination totalPages={data.totalPages} />
+	{/if}
 </div>
 
 <div class="hidden h-full justify-between overflow-x-auto text-center sm:flex sm:flex-col">
