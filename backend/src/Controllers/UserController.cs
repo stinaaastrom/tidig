@@ -26,15 +26,21 @@ namespace backend.src.Controllers
 
 			users.ForEach(user =>
 			{
-				var userView = new UserView { Id = user.Id.ToString(), LiuId = user.LiuId };
+				var userView = new UserView
+				{
+					Id = user.Id,
+					LiuId = user.LiuId,
+					Name = user.Name,
+					EmploymentRate = user.EmploymentRate,
+				};
 				userViews.Add(userView);
 			});
 
 			return Ok(userViews);
 		}
 
-		[HttpGet("profile")]
-		public ActionResult<List<UserView>> GetProfile([FromQuery] Guid userId)
+		[HttpGet("user")]
+		public ActionResult<List<UserView>> GetUser([FromQuery] Guid userId)
 		{
 			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
 			if (userId == Guid.Empty)
@@ -49,7 +55,77 @@ namespace backend.src.Controllers
 				return BadRequest();
 			}
 
-			return Ok(user.ToProfileView());
+			return Ok(user.ToUserView());
+		}
+
+		//curl -X PUT "http://localhost:5142/user" \  -H "Content-Type: application/json" \  -d '{"Id":"00000000-0000-0000-0000-000000000001","LiuId":"fakeuser2","EmploymentRate":"100","Name":"Fake Name"}'
+		[HttpPut("user")]
+		public ActionResult<List<UserView>> UpdateUser([FromBody] UserEdit userEdit)
+		{
+			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
+			if (userEdit == null || userEdit.Id == Guid.Empty)
+			{
+				return BadRequest();
+			}
+
+			var user = db.User.Where(user => user.Id == userEdit.Id).SingleOrDefault();
+
+			if (user == null)
+			{
+				return BadRequest();
+			}
+
+			//Update the user with the new values.
+			if (userEdit.LiuId != null)
+			{
+				user.LiuId = userEdit.LiuId;
+			}
+			if (userEdit.EmploymentRate != null)
+			{
+				user.EmploymentRate = userEdit.EmploymentRate;
+			}
+			if (userEdit.Name != null)
+			{
+				user.Name = userEdit.Name;
+			}
+
+			db.SaveChanges();
+
+			return Ok(user.ToUserView());
+		}
+
+		[HttpPost("user")]
+		public ActionResult<List<UserView>> CreateUser([FromBody] UserCreation userCreation)
+		{
+			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
+			if (userCreation == null || userCreation.LiuId == null)
+			{
+				return BadRequest();
+			}
+
+			//Check if the user already exists.
+			var existingUser = db
+				.User.Where(user => user.LiuId == userCreation.LiuId)
+				.SingleOrDefault();
+
+			if (existingUser != null)
+			{
+				return BadRequest();
+			}
+
+			User user = new User
+			{
+				Id = Guid.NewGuid(),
+				LiuId = userCreation.LiuId,
+				Name = userCreation.Name ?? "no name given",
+				EmploymentRate = userCreation.EmploymentRate ?? "unknown",
+			};
+
+			db.User.Add(user);
+
+			db.SaveChanges();
+
+			return Ok(user.ToUserView());
 		}
 
 		[HttpPost("favourite")] // TODO: Make sure user is a member of the task before adding a favourite.

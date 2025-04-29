@@ -26,6 +26,8 @@ export type TaskView = {
 export type UserView = {
     id: string;
     liuId: string;
+    name: string;
+    employmentRate: string;
 };;
 export type TaskStatus = "Active" | "Archived";;
 export type PaginatedOfTaskView = {
@@ -52,10 +54,12 @@ const Role = z.enum(["User", "Admin"]);
 const SessionData: z.ZodType<SessionData> = z.object({ liuId: z.string().min(1), role: Role });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
 const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
-const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1) });
+const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), employmentRate: z.string().min(1) });
 const TaskStatus = z.enum(["Active", "Archived"]);
 const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
 const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
+const TaskFilteredBy = z.enum(["All", "Active", "Archived"]);
+const filteredBy = TaskFilteredBy.optional().default("All");
 const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
 const sortedBy = TaskSortedBy.optional().default("FavouriteAsc");
 const PaginatedOfTaskView: z.ZodType<PaginatedOfTaskView> = z.object({ items: z.array(TaskView), totalPages: z.number().int() });
@@ -65,6 +69,8 @@ const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().in
 const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string() });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
 const TimeDataMonth = z.object({ userId: z.string().min(1), taskId: z.string().nullish(), totalTimeHours: z.number().int(), totalTimeMinutes: z.number().int(), year: z.number().int(), month: z.number().int() });
+const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), employmentRate: z.string().nullable() }).partial();
+const UserCreation = z.object({ liuId: z.string(), name: z.string().nullable(), employmentRate: z.string().nullable() }).partial();
 const FavouriteCreation = z.object({ taskId: z.string() }).partial();
 
 export const schemas = {
@@ -77,6 +83,8 @@ export const schemas = {
 	TaskStatus,
 	TaskView,
 	TaskMemberCreation,
+	TaskFilteredBy,
+	filteredBy,
 	TaskSortedBy,
 	sortedBy,
 	PaginatedOfTaskView,
@@ -86,6 +94,8 @@ export const schemas = {
 	TimeView,
 	TaskMonthView,
 	TimeDataMonth,
+	UserEdit,
+	UserCreation,
 	FavouriteCreation,
 };
 
@@ -105,6 +115,11 @@ const endpoints = makeApi([
 				name: "pageSize",
 				type: "Query",
 				schema: z.number().int().optional().default(10)
+			},
+			{
+				name: "filteredBy",
+				type: "Query",
+				schema: filteredBy
 			},
 			{
 				name: "sortedBy",
@@ -179,20 +194,6 @@ const endpoints = makeApi([
 			},
 		],
 		response: z.void(),
-	},
-	{
-		method: "get",
-		path: "/profile",
-		alias: "User_GetProfile",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "userId",
-				type: "Query",
-				schema: z.string().optional()
-			},
-		],
-		response: z.array(UserView),
 	},
 	{
 		method: "get",
@@ -344,6 +345,11 @@ const endpoints = makeApi([
 				schema: z.number().int().optional().default(10)
 			},
 			{
+				name: "filteredBy",
+				type: "Query",
+				schema: filteredBy
+			},
+			{
 				name: "sortedBy",
 				type: "Query",
 				schema: sortedBy
@@ -426,6 +432,48 @@ const endpoints = makeApi([
 			},
 		],
 		response: z.array(TimeDataMonth),
+	},
+	{
+		method: "get",
+		path: "/user",
+		alias: "User_GetUser",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "userId",
+				type: "Query",
+				schema: z.string().optional()
+			},
+		],
+		response: z.array(UserView),
+	},
+	{
+		method: "put",
+		path: "/user",
+		alias: "User_UpdateUser",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "body",
+				type: "Body",
+				schema: UserEdit
+			},
+		],
+		response: z.array(UserView),
+	},
+	{
+		method: "post",
+		path: "/user",
+		alias: "User_CreateUser",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "body",
+				type: "Body",
+				schema: UserCreation
+			},
+		],
+		response: z.array(UserView),
 	},
 	{
 		method: "get",
