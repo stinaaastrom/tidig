@@ -737,12 +737,12 @@
         }
       }
     },
-    "/profile": {
+    "/user": {
       "get": {
         "tags": [
           "User"
         ],
-        "operationId": "User_GetProfile",
+        "operationId": "User_GetUser",
         "parameters": [
           {
             "name": "userId",
@@ -754,6 +754,39 @@
             "x-position": 1
           }
         ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_UpdateUser",
+        "requestBody": {
+          "x-name": "userEdit",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserEdit"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -971,14 +1004,25 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "liuId"
+          "liuId",
+          "name",
+          "employmentRate"
         ],
         "properties": {
           "id": {
             "type": "string",
+            "format": "guid",
             "minLength": 1
           },
           "liuId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "employmentRate": {
             "type": "string",
             "minLength": 1
           }
@@ -1217,6 +1261,28 @@
           "month": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "UserEdit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "liuId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "employmentRate": {
+            "type": "string",
+            "nullable": true
           }
         }
       },

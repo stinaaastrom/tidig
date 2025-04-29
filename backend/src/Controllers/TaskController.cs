@@ -197,6 +197,7 @@ namespace backend.src.Controllers
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
+			[FromQuery] string filteredBy = "all",
 			[FromQuery] string search = "",
 			[FromQuery] string liuId = ""
 		)
@@ -221,7 +222,6 @@ namespace backend.src.Controllers
 					.Select(user => user.Id)
 					.SingleOrDefault();
 			}
-
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
 				.ThenInclude(taskMember => taskMember.User)
@@ -232,6 +232,11 @@ namespace backend.src.Controllers
 						|| EF.Functions.Like(task.Activity, search)
 					) && task.TaskMembers.Any(user => user.UserId == userGuid)
 				);
+
+			if (filteredBy == "active")
+			{
+				tasksQuery = tasksQuery.Where(task => task.EndDate == null);
+			}
 
 			if (tasksQuery == null)
 			{
@@ -305,6 +310,7 @@ namespace backend.src.Controllers
 		public ActionResult<Paginated<TaskView>> GetAdminTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
+			[FromQuery] string filteredBy = "all",
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
 			[FromQuery] string search = ""
 		)
@@ -327,6 +333,11 @@ namespace backend.src.Controllers
 						|| EF.Functions.Like(task.Activity, search)
 					)
 				);
+
+			if (filteredBy == "active")
+			{
+				tasksQuery = tasksQuery.Where(task => task.EndDate == null);
+			}
 
 			switch (sortedBy)
 			{
@@ -436,8 +447,10 @@ namespace backend.src.Controllers
 				{
 					var userView = new UserView
 					{
-						Id = member.User.Id.ToString(),
+						Id = member.User.Id,
 						LiuId = member.User.LiuId,
+						Name = member.User.Name,
+						EmploymentRate = member.User.EmploymentRate,
 					};
 					userViews.Add(userView);
 				});
@@ -535,7 +548,13 @@ namespace backend.src.Controllers
 				.Task.Include(task => task.TaskMembers)
 				.Where(task => taskIdList.Contains(task.Id))
 				.SelectMany(task => task.TaskMembers)
-				.Select(tm => new UserView { Id = tm.UserId.ToString(), LiuId = tm.User.LiuId })
+				.Select(tm => new UserView
+				{
+					Id = tm.UserId,
+					LiuId = tm.User.LiuId,
+					Name = tm.User.Name,
+					EmploymentRate = tm.User.EmploymentRate,
+				})
 				.ToList();
 
 			if (members == null || members.Count == 0)
