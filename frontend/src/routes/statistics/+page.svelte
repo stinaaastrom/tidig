@@ -4,6 +4,11 @@
 	import ChartDataLabels from 'chartjs-plugin-datalabels';
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
+	import { goto } from '$app/navigation';
+
+	let { data } = $props();
+
+	import { DAYS } from '$lib';
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	type Holiday = {
@@ -14,15 +19,18 @@
 		type: string;
 	};
 
-	const today = new Date();
 	const MONTHS_IN_YEAR: number = 12;
-	let year = $state(today.getFullYear());
 	let employmentRate = $state(1); // values from 0.0 to 1.0
-	let selectedTask = $state() as (typeof data.tasks)[number];
+
+	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
+
+	let selectedTaskId = $derived(data.selectedTaskId);
+	let selectedTask = $derived(data.tasks.find((task) => task.id === selectedTaskId));
+
+	// Sort list based on the task names
+	let sortedTasks = $derived(data.tasks.slice().sort((a, b) => a.name.localeCompare(b.name)));
+
 	//let selectedPerson = $state(); // chosen person
-	let tasks: typeof data.tasks = $state([]);
-	let taskIds = $derived(tasks.map((task) => task.id as string)); // task ids
-	let { data } = $props();
 	let theme = $derived(data.theme.current);
 
 	//let members = $derived(selectedTask.users);
@@ -37,9 +45,15 @@
 	let linePosY = $state(0); //expected work line y-coordinate
 	//let isAdmin = $state(false); // if admin show users as well
 
-	let showLine = $derived(selectedTask == null);
+	let showLine = $derived(selectedTaskId === null);
 
-	let months = [
+	let expectedWork: number = $state(0); // total expected work for a year
+	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
+
+	// "övertid/mertid" extra work registered by employees
+	let extraTimeMonths: number[] = $derived(diffTimeMonths.map((num) => (num < 0 ? 0 : num))); // only store the extra hours worked
+
+	const months = [
 		'Januari',
 		'Februari',
 		'Mars',
@@ -53,43 +67,36 @@
 		'November',
 		'December'
 	];
-	let hoursPerMonth = [60, 52, 67, 143, 250, 180, 170, 168, 145, 187, 165, 110];
 
-	let totalHoursWorked = $state(0);
-	for (const hours of hoursPerMonth) {
-		totalHoursWorked += hours;
-	}
-
-	let hd = new Holidays('SE');
+	const hd = new Holidays('SE'); // Swedish holidays
 	let redDays: Holiday[] = $state([]); // get red days for a specific year
 
 	$effect(() => {
-		let holidays = hd.getHolidays(year);
-		redDays = holidays.filter((day) => day.type === 'public'); // get red days for a specific year
+		const holidays = hd.getHolidays(data.year);
+		// get red days (public holidays) for a specific year
+		redDays = holidays.filter((day) => day.type === 'public');
 	});
 
-	let expectedWork: number = $state(0); // total expected work for a year
-	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
-
-	// "övertid/mertid" extra work registered by employees
-	let extraTimeMonths: number[] = $derived(diffTimeMonths.map((num) => (num < 0 ? 0 : num))); // only store the extra hours worked
-
+	/** Check if a specific day is a "red day" (public holiday) */
 	function isNotRedDay(date: Date) {
-		// check is a specific day is a red day
-		let formattedDate = date.toISOString().split('T')[0];
+		const formattedDate = date.toISOString().split('T')[0];
 		return !redDays.some((redDay) => redDay.date.split(' ')[0] === formattedDate);
 	}
 
 	$effect(() => {
 		// calculates the difference between expected working time and registered hours for a month
-		let overTimeTemp = []; // Flex time for each month
+		const overTimeTemp = []; // Flex time for each month
 		let expectedTimeTemp = 0; // total expected work time for a year
 		for (let i = 0; i < MONTHS_IN_YEAR; i++) {
-			let currentDate = new Date(year, i, 1); // 1 day of month
-			let endDate = new Date(year, i + 1, 0); // last day of month
+			const currentDate = new Date(data.year, i, 1); // 1 day of month
+			const endDate = new Date(data.year, i + 1, 0); // last day of month
 			let expectedTime = 0; //expected working time for a month
 			while (currentDate <= endDate) {
-				if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6 && isNotRedDay(currentDate)) {
+				if (
+					currentDate.getDay() !== DAYS.SUNDAY &&
+					currentDate.getDay() !== DAYS.SATURDAY &&
+					isNotRedDay(currentDate)
+				) {
 					// if it is not saturday or sunday
 					expectedTime += 8;
 				}
@@ -102,14 +109,14 @@
 		diffTimeMonths = overTimeTemp;
 	});
 
-	// eslint-disable-next-line no-use-before-define
+	/** Get line position of the "Expected work" line in the Chart */
 	function getLinePosition(context: EventContext) {
 		// updates the variables that keep track of the position of the expected work line
 		const { x2, y2 } = context.element;
 		linePosX = x2;
 		linePosY = y2;
 	}
-
+	/** Draw the extension to the "Expected work" line that exceeds the diagram */
 	function drawExtraLine(context: EventContext) {
 		// Extends the line that shows expected work outside the diagram
 		if (showLine) {
@@ -129,22 +136,12 @@
 		}
 		return true;
 	}
-	// all the colors used in the charts
-	let color_primary = getComputedStyle(document.documentElement)
-		.getPropertyValue('--color-primary')
-		.trim();
-	let color_base = getComputedStyle(document.documentElement)
-		.getPropertyValue('--color-base-400')
-		.trim();
-	let color_primary_content = getComputedStyle(document.documentElement)
-		.getPropertyValue('--color-primary-content')
-		.trim();
-	let color_success = getComputedStyle(document.documentElement)
-		.getPropertyValue('--color-success')
-		.trim();
-	let color_error = getComputedStyle(document.documentElement)
-		.getPropertyValue('--color-error')
-		.trim();
+	// Declare all the colors used in the charts
+	let color_primary = '';
+	let color_base = '';
+	let color_primary_content = '';
+	let color_success = '';
+	let color_error = '';
 
 	function updateColors() {
 		color_primary = getComputedStyle(document.documentElement)
@@ -170,6 +167,7 @@
 			verticalChart.destroy();
 		}
 		if (theme) {
+			// Update colors when theme changes
 			updateColors();
 		}
 
@@ -213,7 +211,7 @@
 							display: false // remove horizontal background lines
 						},
 						ticks: {
-							display: false, // Hide labels on y-axis
+							display: true, // Hide labels on y-axis
 							color: color_primary_content
 						},
 						beginAtZero: true
@@ -231,29 +229,14 @@
 						},
 
 						labels: {
-							title: {
-								color: color_primary_content,
-								font: {
-									weight: 'bold',
-									family: 'korolev'
-								},
-								anchor: 'start',
-								align: 'right',
-								clamp: true,
-								formatter: (value, context) => {
-									// Return month name
-									if (context.chart.data.labels === undefined) {
-										return '';
-									} else {
-										return context.chart.data.labels[context.dataIndex];
-									}
-								}
-							},
 							name: {
 								anchor: 'end',
 								align: 'left',
 								offset: 5,
 								formatter: function (value) {
+									if (value === 0) {
+										return '';
+									}
 									return value + ' h';
 								}
 							},
@@ -261,19 +244,18 @@
 								anchor: 'end',
 								align: 'end',
 								formatter: function (value, context) {
-									let index = context.dataIndex;
-									let difference = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const difference = diffTimeMonths[index];
 									if (difference > 0) {
-										return '+ ' + difference;
-									} else {
-										return difference;
+										return `+ ${difference}`;
 									}
+									return difference;
 								},
 								color: function (context) {
-									let index = context.dataIndex;
-									let time = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const time = diffTimeMonths[index];
 									if (time >= 0) return color_success;
-									else return color_error;
+									return color_error;
 								},
 
 								font: {
@@ -385,6 +367,9 @@
 								offset: 5,
 								color: color_primary_content,
 								formatter: function (value) {
+									if (value === 0) {
+										return '';
+									}
 									return value + ' h';
 								}
 							},
@@ -392,19 +377,18 @@
 								anchor: 'end',
 								align: 'end',
 								formatter: function (value, context) {
-									let index = context.dataIndex;
-									let difference = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const difference = diffTimeMonths[index];
 									if (difference > 0) {
-										return '+ ' + difference;
-									} else {
-										return difference;
+										return `+ ${difference}`;
 									}
+									return difference;
 								},
 								color: function (context) {
-									let index = context.dataIndex;
-									let time = diffTimeMonths[index];
+									const index = context.dataIndex;
+									const time = diffTimeMonths[index];
 									if (time >= 0) return color_success;
-									else return color_error;
+									return color_error;
 								},
 
 								font: {
@@ -436,17 +420,32 @@
 		});
 	});
 
-	// Watch for changes and update the chart
+	/** Returns URL for the next year for the currently selected task */
 	function nextYear() {
-		year = year + 1;
-		// TODO: retrieve data for next year
-		// update bar chart with next year's data
+		const year = data.year + 1;
+		return createURL(year);
 	}
 
+	/** Returns URL for the previous year for the currently selected task */
 	function previousYear() {
-		year = year - 1;
-		// TODO: retrieve data for previous year
-		// update bar chart with previous year's data
+		const year = data.year - 1;
+		return createURL(year);
+	}
+
+	/** Returns an URL for the selected task, with the selected year */
+	function changeTask() {
+		return createURL(data.year);
+	}
+
+	/** Create URL based on the available information*/
+	function createURL(year: number) {
+		let url = '';
+		if (selectedTaskId) {
+			url = '?year=' + year + '&taskId=' + selectedTaskId;
+		} else {
+			url = '?year=' + year;
+		}
+		return url;
 	}
 </script>
 
@@ -472,10 +471,24 @@
 		<!-- Uppgifter -->
 		<div class="flex flex-col gap-1">
 			<p class="font font-light">Uppgifter</p>
-			<select class="select select-primary w-full justify-center" bind:value={selectedTask}>
-				<option value={null} selected>Alla uppgifter</option>
-				{#each data.tasks.filter((task) => !taskIds.includes(task.id)) as task (task.id)}
-					<option value={task}>{task.name}</option>
+			<select
+				class="select select-primary w-full justify-center"
+				bind:value={selectedTaskId}
+				onchange={() => {
+					goto(changeTask());
+				}}
+			>
+				{#if selectedTask}
+					<option value={selectedTaskId} selected>{selectedTask.name}</option>
+					<option value={null}>Alla uppgifter</option>
+				{:else}
+					<option value={null} selected>Alla uppgifter</option>
+				{/if}
+				{#each sortedTasks as task (task.id)}
+					<!-- Do not show duplicates when a task has been selected -->
+					{#if task.id !== selectedTaskId}
+						<option value={task.id}>{task.name}</option>
+					{/if}
 				{/each}
 			</select>
 		</div>
@@ -493,14 +506,24 @@
 		</div>
 	</div>
 	<div class="relative z-21 flex items-center gap-2">
-		<h1 class="text-2xl">{year}</h1>
+		<h1 class="text-2xl">{data.year}</h1>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående år">
-			<button class="btn btn-square" onclick={previousYear}>
+			<button
+				class="btn btn-square"
+				onclick={() => {
+					goto(previousYear());
+				}}
+			>
 				<ArrowLeft size="16" />
 			</button>
 		</div>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Nästa år">
-			<button class="btn btn-square" onclick={nextYear}>
+			<button
+				class="btn btn-square"
+				onclick={() => {
+					goto(nextYear());
+				}}
+			>
 				<ArrowRight size="16" />
 			</button>
 		</div>
@@ -533,7 +556,8 @@
 		<div class="w-full p-1">
 			<div class="p. flex w-full items-center justify-between">
 				<h2 class="font font-bold">Antal arbetade timmar:</h2>
-				<p>{totalHoursWorked}</p>
+				<p>{hoursPerMonth.reduce((sum, current) => sum + current, 0)}</p>
+				<!-- summera timmarna i listan -->
 			</div>
 			<div class="flex justify-between">
 				<h2 class="font font-bold">Difftid:</h2>
@@ -541,7 +565,7 @@
 			</div>
 		</div>
 	</div>
-	{#if selectedTask === null}
+	{#if selectedTaskId === null}
 		<!-- if all tasks are selected -->
 		<div class="border-t pt-10 align-middle text-xl font-bold">
 			<h2>Accumulerad diff-, över- och mertid</h2>
@@ -571,27 +595,22 @@
 							>{diffTimeMonths.reduce((sum, current) => sum + current, 0)}</td
 						>
 					</tr>
-					{#if employmentRate === 1}
-						<tr class="h-12">
+					<tr class="h-12">
+						{#if employmentRate === 1}
 							<th class="bg-primary/50 z-10 rounded-bl-lg font-normal">Övertid</th>
 							{#each extraTimeMonths as time, i (i)}
 								<td class="text-center">{time}</td>
 							{/each}
-							<td class="bg-primary/10 text-center"
-								>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
-							>
-						</tr>
-					{:else}
-						<tr class="h-12">
+						{:else}
 							<th class="bg-primary/50 z-10 font-normal">Mertid</th>
 							{#each diffTimeMonths as time, i (i)}
 								<td class="text-center">{time}</td>
 							{/each}
-							<td class="bg-primary/10 rounded-bl-lg text-center"
-								>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
-							>
-						</tr>
-					{/if}
+						{/if}
+						<td class="bg-primary/10 text-center"
+							>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
+						>
+					</tr>
 				</tbody>
 			</table>
 		</div>
@@ -605,15 +624,13 @@
 					<tr class="z-20">
 						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tl-lg border-b"></th>
 						<th class="bg-primary/50 text-base-content overflow-hidden border-b">Difftid</th>
-						{#if employmentRate === 1}
-							<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b"
-								>Övertid</th
-							>
-						{:else}
-							<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b"
-								>Mertid</th
-							>
-						{/if}
+						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b">
+							{#if employmentRate === 1}
+								Övertid
+							{:else}
+								Mertid
+							{/if}
+						</th>
 					</tr>
 				</thead>
 				<tbody>

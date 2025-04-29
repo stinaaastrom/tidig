@@ -1,11 +1,9 @@
 <script lang="ts">
-	import { Info } from 'phosphor-svelte';
+	import { Info, ArrowLeft } from 'phosphor-svelte';
 	import type { TaskView } from '$lib/api';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
 	import SortMenu from '$lib/components/tasks/SortMenu.svelte';
-	import SmallTaskList from '$lib/components/tasks/SmallTaskList.svelte';
-	import BigTaskList from '$lib/components/tasks/BigTaskList.svelte';
-	import Pagination from '$lib/components/tasks/Pagination.svelte';
+	import TaskList from '$lib/components/tasks/TaskList.svelte';
 	import ProfileDetails from '$lib/components/users/profile/ProfileDetails.svelte';
 
 	type Props = {
@@ -18,6 +16,18 @@
 
 	let { data }: Props = $props();
 </script>
+
+<svelte:head>
+	<title>Profil</title>
+</svelte:head>
+
+<button
+	onclick={() => history.back()}
+	class="flex cursor-pointer items-center gap-1 hover:underline"
+>
+	<ArrowLeft size="12" />
+	Tillbaka
+</button>
 
 <div class="flex h-full flex-col items-center justify-between gap-10 sm:gap-30">
 	<div class="flex h-full flex-col gap-4">
@@ -40,11 +50,7 @@
 			<div class="flex h-full flex-col items-center justify-between">
 				<!-- Checking if there are tasks to display -->
 				{#if data.tasks.length > 0}
-					<!-- Small screen task list -->
-					<SmallTaskList tasks={data.tasks} />
-
-					<!-- Big screen task list -->
-					<BigTaskList tasks={data.tasks} />
+					<TaskList {data} />
 				{:else}
 					<!-- No tasks found -->
 					<div class="text-base-content mt-8 text-center text-lg opacity-60">
@@ -53,6 +59,5 @@
 				{/if}
 			</div>
 		</div>
-		<Pagination totalPages={data.totalPages} />
 	</div>
 </div>

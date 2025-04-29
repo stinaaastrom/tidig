@@ -1,18 +1,25 @@
 <script lang="ts">
-	import Pagination from '$lib/components/tasks/Pagination.svelte';
 	import TaskListHeader from '$lib/components/tasks/TaskListHeader.svelte';
-	import SmallTaskList from '$lib/components/tasks/SmallTaskList.svelte';
-	import BigTaskList from '$lib/components/tasks/BigTaskList.svelte';
+	import TaskList from '$lib/components/tasks/TaskList.svelte';
 	import { Info } from 'phosphor-svelte';
+	import type { TaskView } from '$lib/api';
 
-	let { data } = $props();
+	type Props = {
+		data: {
+			liuId: string;
+			tasks: TaskView[];
+			totalPages: number;
+		};
+	};
+
+	let { data }: Props = $props();
 </script>
 
 <svelte:head>
 	<title>Uppgifter</title>
 </svelte:head>
 
-<div class="flex h-fit flex-col items-center gap-10 sm:gap-20">
+<div class="flex h-full flex-col items-center gap-10 sm:gap-20">
 	<!-- Header for the tasks page -->
 	<div class="flex w-full flex-row gap-4">
 		<h1 class="text-2xl font-bold">Uppgifter</h1>
@@ -31,10 +38,7 @@
 			<!-- Checking if there are tasks to display -->
 			{#if data.tasks.length > 0}
 				<!-- Small screen task list -->
-				<SmallTaskList tasks={data.tasks} />
-
-				<!-- Big screen task list -->
-				<BigTaskList tasks={data.tasks} />
+				<TaskList {data} />
 			{:else}
 				<!-- No tasks found -->
 				<div class="text-base-content mt-8 text-center text-lg opacity-60">
@@ -43,5 +47,4 @@
 			{/if}
 		</div>
 	</div>
-	<Pagination totalPages={data.totalPages} />
 </div>

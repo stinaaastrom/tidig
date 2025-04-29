@@ -5,8 +5,7 @@
 
 	function sortLink(sort: string) {
 		const url = new URL(page.url);
-		sort = `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`;
-		url.searchParams.set('sort', sort);
+		url.searchParams.set('sort', `${sort}Asc` === sortParam ? `${sort}Desc` : `${sort}Asc`);
 		return `${url.pathname}?${url.searchParams.toString()}`;
 	}
 
@@ -21,7 +20,7 @@
 	<div tabindex="0" role="button" class="btn w-auto whitespace-nowrap">Sortera efter</div>
 	<ul class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
 		<li>
-			<a href={sortLink('Favorite')}> Favorit </a>
+			<a href={sortLink('Favourite')}> Favorit </a>
 		</li>
 		<li>
 			<a href={sortLink('Name')}> Namn </a>
@@ -36,7 +35,7 @@
 			<a href={sortLink('StartDate')}> Startdatum </a>
 		</li>
 		<li>
-			<a href={sortLink('Members')}> Medlemmar </a>
+			<a href={sortLink('Users')}> Medlemmar </a>
 		</li>
 	</ul>
 </div>

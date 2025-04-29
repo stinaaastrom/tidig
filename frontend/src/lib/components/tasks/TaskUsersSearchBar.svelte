@@ -1,36 +1,42 @@
 <script lang="ts">
-	import type { TaskView } from '$lib/api';
+	import type { UserView } from '$lib/api';
 	import { Combobox } from 'bits-ui';
 	import { MagnifyingGlass } from 'phosphor-svelte';
 
+	const MIN_WAIT = 500;
+
 	type Props = {
 		open?: boolean;
-		onselect?: (task: TaskView) => void;
+		onselect?: (member: UserView) => void;
 	};
 
 	let { onselect = () => {}, open = $bindable(false) }: Props = $props();
 
 	let searchValue = $state('');
 	let value = $state('');
-	let fetching = $state() as Promise<TaskView[]>;
+	let fetching = $state() as Promise<UserView[]>;
 	// Used to hide the loading spinner when the input is empty
 	let fetchCount = $state(0);
 
-	let tasks: TaskView[] = [];
+	let members: UserView[] = [];
 
 	// TODO: debounce
-	async function fetchTasks() {
-		const response = await fetch(`/api/tasks?search=${searchValue}`, {
+	async function fetchUsers() {
+		const response = await fetch(`/api/users?search=${searchValue}`, {
 			method: 'GET'
 		});
-		tasks = await response.json();
+
+		// users = z.array(userSelectSchema).parse(await response.json());
+		// TODO: parse this
+		members = await response.json();
+
 		fetchCount++;
-		return tasks;
+		return members;
 	}
 
 	async function handleInput(e: Event & { currentTarget: HTMLInputElement }) {
 		searchValue = e.currentTarget.value;
-		fetching = fetchTasks();
+		fetching = fetchUsers();
 	}
 </script>
 
@@ -41,24 +47,24 @@
 	bind:value
 	allowDeselect={false}
 	onOpenChange={() => (searchValue = '')}
-	onValueChange={(taskId) => {
-		const task = tasks.find((task) => taskId == task.id);
-		if (!task) return;
-		onselect(task);
+	onValueChange={(userId) => {
+		const user = members.find((user) => userId === user.id);
+		if (!user) return;
+		onselect(user);
 	}}
 >
 	<div class="relative">
 		<Combobox.Input
 			class="input w-full pl-8"
-			placeholder="Lägg till uppgift"
-			aria-label="Lägg till uppgift"
+			placeholder="Lägg till användare"
+			aria-label="Lägg till användare"
 			oninput={handleInput}
 			autocomplete="off"
 		/>
 		<Combobox.Trigger class="absolute top-2 left-2">
 			<MagnifyingGlass size="16" />
 		</Combobox.Trigger>
-		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, 500))])}
+		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, MIN_WAIT))])}
 			{#if fetchCount > 0}
 				<span class="loading loading-spinner loading-sm absolute top-1/2 right-2 -translate-y-1/2"
 				></span>
@@ -69,17 +75,17 @@
 		<Combobox.Content
 			class="card bg-base-100 relative z-20 w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm select-none"
 		>
-			{#await fetching then tasks}
-				{#each tasks as task (task.id)}
+			{#await fetching then users}
+				{#each users as user (user.id)}
 					<Combobox.Item
-						value={task.id}
-						label={task.name}
+						value={String(user.id)}
+						label={user.liuId}
 						class="data-highlighted:bg-base-200 rounded-md p-2"
 					>
-						{task.name}
+						{user.liuId}
 					</Combobox.Item>
 				{:else}
-					<span class="rounded-md p-2 bg-base-200"> Inga uppgifter hittades </span>
+					<span class="rounded-md p-2 bg-base-200"> Inga personer hittades </span>
 				{/each}
 			{:catch error}
 				<span>Fel: {error.message}</span>

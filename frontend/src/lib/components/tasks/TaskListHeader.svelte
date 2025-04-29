@@ -16,10 +16,10 @@
 </div>
 
 <div class="hidden flex-row items-center justify-between sm:flex">
-	<SearchBar />
-	<SortMenu />
 	<a href="/tasks/new" class="btn btn-primary btn-md flex items-center gap-2">
 		<p>Skapa ny uppgift</p>
 		<Plus size="24" />
 	</a>
+	<SearchBar />
+	<SortMenu />
 </div>

@@ -35,6 +35,11 @@ namespace backend.src.Models
 
 		private string ConvertMinutesToTime(int minutes)
 		{
+			if (minutes == 0) {
+				return "";
+			}
+
+
 			int hours = minutes / 60;
 			int remainingMinutes = minutes % 60;
 			return string.Format("{0:D2}:{1:D2}", hours, remainingMinutes);
@@ -52,7 +57,43 @@ namespace backend.src.Models
 		[Required]
 		public required DateTime Date { get; set; }
 
-		[Required]
+		[Required(AllowEmptyStrings = true)]
 		public required string Minutes { get; set; }
+	}
+
+	public class TimeDataMonth
+	{
+		[Required]
+		public required string UserId { get; set; }
+
+		public string? TaskId { get; set; }
+
+		[Required]
+		public required int TotalTimeHours { get; set; }
+
+		[Required]
+		public required int TotalTimeMinutes { get; set; }
+
+		[Required]
+		public required int Year { get; set; }
+
+		[Required]
+		public required int Month { get; set; }
+	}
+
+	public class AdminViewTimeData
+	{
+		public string? TaskId { get; set; }
+
+		[Required]
+		public required int Year { get; set; }
+
+		public required int? Month { get; set; }
+
+		[Required]
+		public required int TotalTimeHours { get; set; }
+
+		[Required]
+		public required int TotalTimeMinutes { get; set; }
 	}
 }

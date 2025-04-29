@@ -1,9 +1,10 @@
-import { fail } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { z } from 'zod';
 import { CalendarDate, today as getToday, parseDate } from '@internationalized/date';
 import { schemas } from '$lib/api/index.js';
+import { HTTP, JSON_INDENT } from '$lib';
 
 const taskWithTimes = z.object({
 	tasks: schemas.TaskMonthView.array(),
@@ -21,38 +22,45 @@ export const load = async ({ url, locals }) => {
 		date = getToday('Europe/Stockholm');
 	}
 
-	const res = await locals.client.Time_GetMonthTimes({
-		queries: {
-			year: date.year,
-			month: date.month
-		}
-	});
+	try {
+		const res = await locals.client.Time_GetMonthTimes({
+			queries: {
+				year: date.year,
+				month: date.month
+			}
+		});
+		const form = await superValidate(
+			{ tasks: res, year: date.year, month: date.month },
+			zod(taskWithTimes)
+		);
 
-	const form = await superValidate(
-		{ tasks: res, year: date.year, month: date.month },
-		zod(taskWithTimes)
-	);
+		const firstDayofMonth = date.set({ day: 1 });
 
-	const firstDayofMonth = date.set({ day: 1 });
-
-	return {
-		form,
-		dateStart: firstDayofMonth.toString()
-	};
+		return {
+			form,
+			dateStart: firstDayofMonth.toString()
+		};
+	} catch (e) {
+		console.error('Error fetching times:', e);
+		error(HTTP.INTERNAL_SERVER_ERROR, {
+			message: 'Fel vid hämtning av tider',
+			json: JSON.stringify(e, null, JSON_INDENT)
+		});
+	}
 };
 
 export const actions = {
 	registerTimes: async ({ request, locals }) => {
 		const form = await superValidate(request, zod(taskWithTimes));
 		if (!form.valid) {
-			return fail(400, { form });
+			return fail(HTTP.BAD_REQUEST, { form });
 		}
 
 		try {
 			await locals.client.Time_SaveMonthTimes(form.data.tasks);
 		} catch (error) {
 			console.error('Error saving times:', error);
-			return fail(500, {
+			return fail(HTTP.INTERNAL_SERVER_ERROR, {
 				message: 'Something went wrong',
 				form
 			});
@@ -68,7 +76,7 @@ export const actions = {
 			});
 		} catch (error) {
 			console.error('Error copying months:', error);
-			return fail(500, {
+			return fail(HTTP.INTERNAL_SERVER_ERROR, {
 				message: 'Something went wrong',
 				form
 			});
