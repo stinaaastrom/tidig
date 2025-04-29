@@ -85,7 +85,7 @@ För att slippa LiU-SSO och kunna använda `curl`.
 Navigera till `backend`.
 
 Starta backend med loginbypass
-```
+```sh
 dotnet run --login-bypass
 ```
 
@@ -110,9 +110,11 @@ Nu krävs en `.env` för att prata med LiU SSO.
 ```sh
 TenantId=913f18ec-7f26-4c5f-a816-784fe9a58edd
 ClientId=0fccf093-0da9-4500-8489-a8dbf7b9cd4b
-CertificatePath="keys/example.pfx" # fråga SamuelÅ...
+ClientSecret=... # fråga SamuelÅ/Axel
 RedirectUri="http://localhost:5173/auth"
 
-BypassLiuId=fakeuser
+BypassLiuId=fakeuser # sätter både din LiuId OCH AccountId
 BypassRole=Admin # eller User
 ```
+
+Du kan alltså härma att du är en av personerna från `/seed`, genom att sätta `BypassLiuId` till någon av de låtsaspersonerna i seed-metoden.
