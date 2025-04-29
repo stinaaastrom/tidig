@@ -196,8 +196,8 @@ namespace backend.src.Controllers
 		public ActionResult<Paginated<TaskView>> GetTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
+			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
-			[FromQuery] string filteredBy = "all",
 			[FromQuery] string search = "",
 			[FromQuery] string liuId = ""
 		)
@@ -233,14 +233,21 @@ namespace backend.src.Controllers
 					) && task.TaskMembers.Any(user => user.UserId == userGuid)
 				);
 
-			if (filteredBy == "active")
-			{
-				tasksQuery = tasksQuery.Where(task => task.EndDate == null);
-			}
-
 			if (tasksQuery == null)
 			{
 				return BadRequest();
+			}
+
+			switch (filteredBy)
+			{
+				case TaskFilteredBy.Active:
+					tasksQuery = tasksQuery.Where(task => task.EndDate == null);
+					break;
+				case TaskFilteredBy.Archived:
+					tasksQuery = tasksQuery.Where(task => task.EndDate != null);
+					break;
+				default:
+					break;
 			}
 
 			switch (sortedBy)
@@ -310,7 +317,7 @@ namespace backend.src.Controllers
 		public ActionResult<Paginated<TaskView>> GetAdminTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
-			[FromQuery] string filteredBy = "all",
+			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
 			[FromQuery] string search = ""
 		)
@@ -334,9 +341,21 @@ namespace backend.src.Controllers
 					)
 				);
 
-			if (filteredBy == "active")
+			if (tasksQuery == null)
 			{
-				tasksQuery = tasksQuery.Where(task => task.EndDate == null);
+				return BadRequest();
+			}
+
+			switch (filteredBy)
+			{
+				case TaskFilteredBy.Active:
+					tasksQuery = tasksQuery.Where(task => task.EndDate == null);
+					break;
+				case TaskFilteredBy.Archived:
+					tasksQuery = tasksQuery.Where(task => task.EndDate != null);
+					break;
+				default:
+					break;
 			}
 
 			switch (sortedBy)

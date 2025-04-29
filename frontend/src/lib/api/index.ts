@@ -58,6 +58,8 @@ const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z
 const TaskStatus = z.enum(["Active", "Archived"]);
 const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
 const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
+const TaskFilteredBy = z.enum(["All", "Active", "Archived"]);
+const filteredBy = TaskFilteredBy.optional().default("All");
 const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
 const sortedBy = TaskSortedBy.optional().default("FavouriteAsc");
 const PaginatedOfTaskView: z.ZodType<PaginatedOfTaskView> = z.object({ items: z.array(TaskView), totalPages: z.number().int() });
@@ -81,6 +83,8 @@ export const schemas = {
 	TaskStatus,
 	TaskView,
 	TaskMemberCreation,
+	TaskFilteredBy,
+	filteredBy,
 	TaskSortedBy,
 	sortedBy,
 	PaginatedOfTaskView,
@@ -115,7 +119,7 @@ const endpoints = makeApi([
 			{
 				name: "filteredBy",
 				type: "Query",
-				schema: z.string().optional().default("all")
+				schema: filteredBy
 			},
 			{
 				name: "sortedBy",
@@ -341,14 +345,14 @@ const endpoints = makeApi([
 				schema: z.number().int().optional().default(10)
 			},
 			{
+				name: "filteredBy",
+				type: "Query",
+				schema: filteredBy
+			},
+			{
 				name: "sortedBy",
 				type: "Query",
 				schema: sortedBy
-			},
-			{
-				name: "filteredBy",
-				type: "Query",
-				schema: z.string().optional().default("all")
 			},
 			{
 				name: "search",

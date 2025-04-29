@@ -44,6 +44,13 @@ namespace backend.src.Models
 		Archived,
 	}
 
+	public enum TaskFilteredBy
+	{
+		All,
+		Active,
+		Archived,
+	}
+
 	public enum TaskSortedBy
 	{
 		NameAsc,

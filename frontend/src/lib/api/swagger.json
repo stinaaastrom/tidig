@@ -266,6 +266,19 @@
             "x-position": 2
           },
           {
+            "name": "filteredBy",
+            "in": "query",
+            "schema": {
+              "default": "All",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskFilteredBy"
+                }
+              ]
+            },
+            "x-position": 3
+          },
+          {
             "name": "sortedBy",
             "in": "query",
             "schema": {
@@ -275,15 +288,6 @@
                   "$ref": "#/components/schemas/TaskSortedBy"
                 }
               ]
-            },
-            "x-position": 3
-          },
-          {
-            "name": "filteredBy",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "default": "all"
             },
             "x-position": 4
           },
@@ -351,8 +355,12 @@
             "name": "filteredBy",
             "in": "query",
             "schema": {
-              "type": "string",
-              "default": "all"
+              "default": "All",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskFilteredBy"
+                }
+              ]
             },
             "x-position": 3
           },
@@ -1139,6 +1147,20 @@
             "format": "int32"
           }
         }
+      },
+      "TaskFilteredBy": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "All",
+          "Active",
+          "Archived"
+        ],
+        "enum": [
+          "All",
+          "Active",
+          "Archived"
+        ]
       },
       "TaskSortedBy": {
         "type": "string",
