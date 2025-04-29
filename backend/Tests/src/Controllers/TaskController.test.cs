@@ -97,7 +97,7 @@ namespace backend.Tests.src.Controllers
 				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = user.LiuId }
 			);
 
-			Assert.IsType<OkObjectResult>(result);
+			Assert.IsType<OkResult>(result.Result);
 
 			// TODO: Actulally assert result!
 		}

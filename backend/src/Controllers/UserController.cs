@@ -94,15 +94,7 @@ namespace backend.src.Controllers
 			}
 			Console.WriteLine("Adding favourite");
 
-			task.Favourites.Add(
-				new Favourite
-				{
-					TaskId = task.Id,
-					UserId = user,
-					User = db.User.Where(u => u.Id == user).SingleOrDefault(),
-					Task = db.Task.Where(t => t.Id == task.Id).SingleOrDefault(),
-				}
-			);
+			task.Favourites.Add(new Favourite { TaskId = task.Id, UserId = user });
 
 			await db.SaveChangesAsync();
 
@@ -142,15 +134,6 @@ namespace backend.src.Controllers
 				Console.WriteLine(fav.UserId);
 			}
 
-			// Make sure the favourization exists.
-			if (!task.Favourites.Any(fav => fav.UserId == user))
-			{
-				Console.WriteLine("Favourite not found.");
-				Console.WriteLine("UserId: " + user);
-				Console.WriteLine("TaskId: " + task.Id);
-				return BadRequest();
-			}
-
 			var favouriteToRemove = task.Favourites.SingleOrDefault(fav => fav.UserId == user);
 
 			if (favouriteToRemove != null)
@@ -160,6 +143,9 @@ namespace backend.src.Controllers
 			}
 			else
 			{
+				Console.WriteLine("Favourite not found.");
+				Console.WriteLine("UserId: " + user);
+				Console.WriteLine("TaskId: " + task.Id);
 				return BadRequest();
 			}
 
