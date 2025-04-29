@@ -57,7 +57,6 @@ namespace backend.src.Controllers
 				users[3].Id,
 				users[4].Id,
 				users[5].Id,
-				users[6].Id,
 			};
 
 			// Create Taskids.
