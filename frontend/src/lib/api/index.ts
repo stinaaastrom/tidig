@@ -177,27 +177,6 @@ const endpoints = makeApi([
 	},
 	{
 		method: "get",
-		path: "/reset",
-		alias: "Debug_Reset",
-		requestFormat: "json",
-		response: z.void(),
-	},
-	{
-		method: "get",
-		path: "/members-of-tasks/:taskIds",
-		alias: "Task_GetMembersOfTasks",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "taskIds",
-				type: "Path",
-				schema: z.string()
-			},
-		],
-		response: z.void(),
-	},
-	{
-		method: "get",
 		path: "/profile",
 		alias: "User_GetProfile",
 		requestFormat: "json",
@@ -384,7 +363,7 @@ const endpoints = makeApi([
 				schema: z.string().optional().default("")
 			},
 			{
-				name: "userId",
+				name: "liuId",
 				type: "Query",
 				schema: z.string().optional().default("")
 			},
