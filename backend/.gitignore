@@ -6,3 +6,4 @@ data
 keys/*
 .env
 cookies.txt
+Migrations/
