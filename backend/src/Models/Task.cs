@@ -251,6 +251,9 @@ namespace backend.src.Models
 				{
 					timeViews.Add(time.ToView());
 				});
+			//List<TimeView> timeViews = Times.Select(t => t.toView()).ToList();
+			//Står att detta ska funka lika bra, kke mer cleant, TODO om jag hinner, test att byta ut.
+
 
 			var taskMonthView = new TaskMonthView
 			{
@@ -302,5 +305,26 @@ namespace backend.src.Models
 
 		[Required]
 		public required int Month { get; set; }
+	}
+
+	public class TaskMonthAdminData
+	{
+		[Required]
+		public Guid TaskId { get; set; }
+
+		[Required]
+		public required string Activity { get; set; }
+
+		[Required]
+		public required string Name { get; set; }
+
+		[Required]
+		public required DateTime StartDate { get; set; }
+
+		[Required]
+		public DateTime? EndDate { get; set; }
+
+		[Required]
+		public required List<AdminViewTimeData> TimeData { get; set; } = new();
 	}
 }
