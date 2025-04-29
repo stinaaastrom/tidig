@@ -77,9 +77,20 @@
 					<Combobox.Item
 						value={task.id}
 						label={task.name}
-						class="data-highlighted:bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm"
+						class="data-highlighted:bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm flex justify-between items-center text-center"
 					>
 						{task.name}
+						{#if task.isFavourite}
+							<div class="rating items-center scale-60 pb-1">
+								<input
+									type="checkbox"
+									name={`rating-${task}`}
+									class="mask mask-star-2 checked:bg-primary"
+									checked={true}
+									aria-label="1 star"
+								/>
+							</div>
+						{/if}
 					</Combobox.Item>
 				{:else}
 					<span class="rounded-md bg-base-200 p-1 text-xs sm:p-2 sm:text-sm">
