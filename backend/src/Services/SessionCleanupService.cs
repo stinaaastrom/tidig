@@ -13,7 +13,6 @@ public class SessionCleanupService(IServiceProvider serviceProvider) : Backgroun
 			var now = DateTime.Now;
 			var tomorrow = now.AddDays(1);
 			var nextRunTime = new DateTime(tomorrow.Year, tomorrow.Month, tomorrow.Day, 3, 0, 0);
-			Console.WriteLine(nextRunTime);
 
 			await Task.Delay(tomorrow - now, stoppingToken);
 			Console.WriteLine($"Session cleanup started at {DateTime.UtcNow}");
