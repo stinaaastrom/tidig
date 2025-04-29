@@ -1,10 +1,11 @@
+import { HTTP } from '$lib';
 import { redirect } from '@sveltejs/kit';
 
 export const GET = async ({ url, cookies, locals }) => {
 	const code = url.searchParams.get('code');
 	const path = url.searchParams.get('state') ?? '/';
 
-	if (!code) redirect(302, '/login');
+	if (!code) redirect(HTTP.TEMPORARY_REDIRECT, '/login');
 
 	try {
 		const { sessionId } = await locals.client.Auth_CreateSession({
@@ -16,5 +17,6 @@ export const GET = async ({ url, cookies, locals }) => {
 	} catch (err) {
 		console.error(err);
 	}
-	redirect(302, path);
+
+	redirect(HTTP.TEMPORARY_REDIRECT, path);
 };

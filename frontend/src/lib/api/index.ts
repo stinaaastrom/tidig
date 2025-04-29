@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 import { makeApi, Zodios, type ZodiosOptions } from "@zodios/core";
 import { z } from "zod";
 
@@ -60,9 +62,8 @@ const sortedBy = TaskSortedBy.optional().default("FavouriteAsc");
 const PaginatedOfTaskView: z.ZodType<PaginatedOfTaskView> = z.object({ items: z.array(TaskView), totalPages: z.number().int() });
 const sortedBy__2 = TaskSortedBy.optional().default("StartDateDesc");
 const TaskMonthRequest = z.object({ taskId: z.string().min(1), year: z.number().int(), month: z.number().int() });
-const TaskMonthMapping = z.object({ taskId: z.string().min(1), userId: z.string().min(1), month: z.number().int(), year: z.number().int() });
 const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().int() });
-const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string().min(1) });
+const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string() });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
 const FavouriteCreation = z.object({ taskId: z.string() }).partial();
 
@@ -82,7 +83,6 @@ export const schemas = {
 	PaginatedOfTaskView,
 	sortedBy__2,
 	TaskMonthRequest,
-	TaskMonthMapping,
 	CopyMonthRequest,
 	TimeView,
 	TaskMonthView,
@@ -174,6 +174,41 @@ const endpoints = makeApi([
 			},
 		],
 		response: z.void(),
+	},
+	{
+		method: "get",
+		path: "/reset",
+		alias: "Debug_Reset",
+		requestFormat: "json",
+		response: z.void(),
+	},
+	{
+		method: "get",
+		path: "/members-of-tasks/:taskIds",
+		alias: "Task_GetMembersOfTasks",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "taskIds",
+				type: "Path",
+				schema: z.string()
+			},
+		],
+		response: z.void(),
+	},
+	{
+		method: "get",
+		path: "/profile",
+		alias: "User_GetProfile",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "userId",
+				type: "Query",
+				schema: z.string().optional()
+			},
+		],
+		response: z.array(UserView),
 	},
 	{
 		method: "get",
@@ -317,7 +352,7 @@ const endpoints = makeApi([
 			{
 				name: "body",
 				type: "Body",
-				schema: TaskMonthMapping
+				schema: TaskMonthRequest
 			},
 		],
 		response: z.void(),

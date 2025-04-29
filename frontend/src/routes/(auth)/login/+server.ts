@@ -1,4 +1,5 @@
 import { redirect } from '@sveltejs/kit';
+import { HTTP } from '$lib';
 
 export const GET = async ({ locals, url }) => {
 	const path = url.searchParams.get('path') ?? '/';
@@ -6,5 +7,5 @@ export const GET = async ({ locals, url }) => {
 		queries: { path }
 	});
 	const loginUri = authRequest.loginUri;
-	redirect(302, loginUri);
+	redirect(HTTP.TEMPORARY_REDIRECT, loginUri);
 };

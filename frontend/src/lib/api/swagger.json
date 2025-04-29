@@ -467,11 +467,11 @@
         ],
         "operationId": "Task_DeleteTaskMonth",
         "requestBody": {
-          "x-name": "taskMonthMapping",
+          "x-name": "taskMonthRequest",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TaskMonthMapping"
+                "$ref": "#/components/schemas/TaskMonthRequest"
               }
             }
           },
@@ -664,6 +664,40 @@
               "default": ""
             },
             "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_GetProfile",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
           }
         ],
         "responses": {
@@ -1023,36 +1057,6 @@
           }
         }
       },
-      "TaskMonthMapping": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "taskId",
-          "userId",
-          "month",
-          "year"
-        ],
-        "properties": {
-          "taskId": {
-            "type": "string",
-            "format": "guid",
-            "minLength": 1
-          },
-          "userId": {
-            "type": "string",
-            "format": "guid",
-            "minLength": 1
-          },
-          "month": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "year": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "CopyMonthRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -1134,8 +1138,7 @@
             "minLength": 1
           },
           "minutes": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           }
         }
       },

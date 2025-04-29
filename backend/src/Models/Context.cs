@@ -118,6 +118,23 @@ namespace backend.src.Models
 		public ICollection<Time> Times { get; set; } = [];
 
 		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
+
+		public ProfileView ToProfileView()
+		{
+			return new ProfileView
+			{
+				Id = Id,
+				LiuId = LiuId,
+				EmploymentRate = "mockdata%", // TODO: Set to something.
+			};
+		}
+	}
+
+	public class ProfileView
+	{
+		public required Guid Id { get; set; }
+		public required string LiuId { get; set; }
+		public required string EmploymentRate { get; set; } // TODO: Set to something.
 	}
 
 	public class TimeReport

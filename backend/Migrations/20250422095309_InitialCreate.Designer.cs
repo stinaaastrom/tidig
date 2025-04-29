@@ -11,7 +11,7 @@ using backend.src.Models;
 namespace backend.Migrations
 {
     [DbContext(typeof(TrsDbContext))]
-    [Migration("20250418090826_InitialCreate")]
+    [Migration("20250422095309_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />

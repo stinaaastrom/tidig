@@ -5,7 +5,7 @@
 
 	let { data } = $props();
 
-	let activeTab: 'personer' | 'uppgift' = $state('uppgift');
+	const activeTab: 'personer' | 'uppgift' = $state('uppgift');
 
 	let selectedTasks = $state<TaskView[]>([]);
 	let chosenTasks = $state<TaskView[]>([]);
