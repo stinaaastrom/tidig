@@ -53,7 +53,7 @@ namespace backend.src.Controllers
 		}
 
 		[HttpPost("favourite")] // TODO: Make sure user is a member of the task before adding a favourite.
-		public ActionResult AddFavourite(FavouriteCreation favourite)
+		public async Task<ActionResult> AddFavourite(FavouriteCreation favourite)
 		{
 			if (favourite.TaskId == Guid.Empty)
 			{
@@ -61,20 +61,20 @@ namespace backend.src.Controllers
 				return BadRequest();
 			}
 
-			var task = db
+			var task = await db
 				.Task.Include(task => task.Favourites)
 				.Where(task => task.Id == favourite.TaskId)
-				.SingleOrDefault();
+				.SingleOrDefaultAsync();
 
 			if (task == null)
 			{
 				return BadRequest();
 			}
 
-			var user = db
+			var user = await db
 				.User.Where(user => user.Id == session.UserId)
 				.Select(user => user.Id)
-				.SingleOrDefault();
+				.SingleOrDefaultAsync();
 
 			if (user == Guid.Empty)
 			{
@@ -104,7 +104,7 @@ namespace backend.src.Controllers
 				}
 			);
 
-			db.SaveChanges();
+			await db.SaveChangesAsync();
 
 			return Ok();
 		}
