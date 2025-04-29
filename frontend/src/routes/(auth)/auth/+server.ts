@@ -1,5 +1,5 @@
 import { HTTP } from '$lib';
-import { redirect } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 
 export const GET = async ({ url, cookies, locals }) => {
 	const code = url.searchParams.get('code');
@@ -13,9 +13,11 @@ export const GET = async ({ url, cookies, locals }) => {
 				code
 			}
 		});
+
 		cookies.set('session_id', sessionId, { path: '/' });
 	} catch (err) {
 		console.error(err);
+		error(HTTP.UNAUTHORIZED);
 	}
 
 	redirect(HTTP.TEMPORARY_REDIRECT, path);
