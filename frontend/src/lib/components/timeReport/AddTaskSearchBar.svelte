@@ -17,6 +17,7 @@
 	let fetching = $state() as Promise<TaskView[]>;
 	// Used to hide the loading spinner when the input is empty
 	let fetchCount = $state(0);
+	let favoriteCount = $state(0);
 
 	let tasks: TaskView[] = [];
 
@@ -27,6 +28,7 @@
 		});
 
 		tasks = (await response.json()).items;
+		favoriteCount = tasks.filter(task => task.isFavourite).length;
 		fetchCount++;
 		return tasks;
 	}
@@ -73,30 +75,55 @@
 			class="card bg-base-100 relative z-20 w-40 min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm shadow-2xl select-none sm:w-[var(--bits-combobox-anchor-width)]"
 		>
 			{#await fetching then tasks}
-				{#each tasks as task (task.id)}
-					<Combobox.Item
-						value={task.id}
-						label={task.name}
-						class="data-highlighted:bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm flex justify-between items-center text-center"
-					>
-						{task.name}
-						{#if task.isFavourite}
-							<div class="rating items-center scale-60 pb-1">
-								<input
-									type="checkbox"
-									name={`rating-${task}`}
-									class="mask mask-star-2 checked:bg-primary"
-									checked={true}
-									aria-label="1 star"
-								/>
-							</div>
+				{#if favoriteCount > 0}
+					<Combobox.Group>
+						<Combobox.GroupHeading>Favoriter</Combobox.GroupHeading>
+						{#each tasks as task, i (task.id)}
+							{#if i < favoriteCount}
+								<Combobox.Item
+									value={task.id}
+									label={task.name}
+									class="data-highlighted:bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm flex justify-between items-center text-center"
+								>
+									{task.name}
+									<div class="rating items-center scale-60 pb-1">
+										<input
+											type="checkbox"
+											name={`rating-${task}`}
+											class="mask mask-star-2 checked:bg-primary"
+											checked={true}
+											aria-label="1 star"
+										/>
+									</div>
+								</Combobox.Item>
+							{/if}
+						{:else}
+						<span class="rounded-md bg-base-200 p-1 text-xs sm:p-2 sm:text-sm">
+							Inga uppgifter hittades
+						</span>
+						{/each}
+					</Combobox.Group>
+				{/if}
+
+				<Combobox.Group>
+					<Combobox.GroupHeading>Uppgifter</Combobox.GroupHeading>
+					{#each tasks as task, i (task.id)}
+						{#if i >= favoriteCount}
+							<Combobox.Item
+								value={task.id}
+								label={task.name}
+								class="data-highlighted:bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm"
+							>
+								{task.name}
+							</Combobox.Item>
 						{/if}
-					</Combobox.Item>
-				{:else}
+					{:else}
 					<span class="rounded-md bg-base-200 p-1 text-xs sm:p-2 sm:text-sm">
 						Inga uppgifter hittades
 					</span>
-				{/each}
+					{/each}
+				</Combobox.Group>
+				
 			{:catch error}
 				<span>Fel: {error.message}</span>
 			{/await}
