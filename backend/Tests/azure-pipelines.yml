@@ -11,15 +11,16 @@ trigger:
 
 steps:
 
-  - script: dotnet test
+  - script: |
+      dotnet tool restore
+      dotnet test
     workingDirectory: backend/Tests
     displayName: 'Run backend tests'
 
   - script: |
-      target_dir="/home/sermuns/.public/pum2-testing/$BRANCH/$(git rev-parse HEAD)"
-      mkdir -p "$target_dir"
-      rsync -av --delete "coverage/" "$target_dir/"
-      echo "Successfully synced to $target_dir"
+      tar -C coverage -cf coverage.tar .
+      curl -F "file=@coverage.tar" http://milou.lysator.liu.se:49003/upload/$BRANCH/$(git rev-parse HEAD)
+      echo -e "\nSuccessfully synced to server"
     displayName: 'Sync coverage to remote server'
     workingDirectory: backend/Tests
     env:

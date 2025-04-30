@@ -1,5 +1,6 @@
 using System.Runtime.ConstrainedExecution;
 using backend.src.Models;
+using backend.src.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Tests.src.Controllers
@@ -13,7 +14,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			List<User> users = [new() { LiuId = "tester" }];
+			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 
 			await db.User.AddRangeAsync(users);
 			await db.SaveChangesAsync();
@@ -40,7 +41,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			List<User> users = [new() { LiuId = "tester" }];
+			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 
 			await db.User.AddRangeAsync(users);
 			await db.SaveChangesAsync();
@@ -67,7 +68,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			List<User> users = [new() { LiuId = "tester" }];
+			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 			await db.User.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
@@ -104,7 +105,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			List<User> users = [new() { LiuId = "tester" }];
+			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 			await db.User.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
@@ -141,7 +142,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			List<User> users = [new() { LiuId = "tester" }];
+			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 			await db.User.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
@@ -183,7 +184,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			List<User> users = [new() { LiuId = "tester" }];
+			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 
 			await db.User.AddRangeAsync(users);
 			await db.SaveChangesAsync();
@@ -210,7 +211,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			List<User> users = [new() { LiuId = "tester" }];
+			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 			await db.User.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
@@ -244,7 +245,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			List<User> users = [new() { LiuId = "tester" }];
+			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 			await db.User.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
@@ -278,7 +279,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			List<User> users = [new() { LiuId = "tester" }];
+			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 			await db.User.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
@@ -335,11 +336,11 @@ namespace backend.Tests.src.Controllers
 
 			List<User> users =
 			[
-				new() { LiuId = "tester" },
-				new() { LiuId = "cool" },
-				new() { LiuId = "cool2" },
-				new() { LiuId = "cool3" },
-				new() { LiuId = "tester2" },
+				new() { LiuId = "tester", AccountId = "tester" },
+				new() { LiuId = "cool", AccountId = "cool" },
+				new() { LiuId = "cool2", AccountId = "cool2" },
+				new() { LiuId = "cool3", AccountId = "cool3" },
+				new() { LiuId = "tester2", AccountId = "tester2" },
 			];
 
 			await db.User.AddRangeAsync(users);
@@ -372,11 +373,11 @@ namespace backend.Tests.src.Controllers
 
 			List<User> users =
 			[
-				new() { LiuId = "tester" },
-				new() { LiuId = "cool" },
-				new() { LiuId = "cool2" },
-				new() { LiuId = "cool3" },
-				new() { LiuId = "tester2" },
+				new() { LiuId = "tester", AccountId = "tester" },
+				new() { LiuId = "cool", AccountId = "cool" },
+				new() { LiuId = "cool2", AccountId = "cool2" },
+				new() { LiuId = "cool3", AccountId = "cool3" },
+				new() { LiuId = "tester2", AccountId = "tester2" },
 			];
 
 			await db.User.AddRangeAsync(users);
@@ -409,7 +410,7 @@ namespace backend.Tests.src.Controllers
 		public async System.Threading.Tasks.Task GoodStatic()
 		{
 			using var db = new TrsDb().Context;
-			User user = new() { LiuId = "tester" };
+			User user = new() { LiuId = "tester", AccountId = "tester" };
 
 			await db.User.AddAsync(user);
 			await db.SaveChangesAsync();
@@ -442,7 +443,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			User user = new() { LiuId = "tester" };
+			User user = new() { LiuId = "tester", AccountId = "tester" };
 
 			await db.User.AddAsync(user);
 			await db.SaveChangesAsync();
