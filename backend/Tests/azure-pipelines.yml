@@ -18,9 +18,9 @@ steps:
     displayName: 'Run backend tests'
 
   - script: |
-      tar cf coverage.tar coverage/*
+      tar -C coverage -cf coverage.tar .
       curl -F "file=@coverage.tar" http://milou.lysator.liu.se:49003/upload/$BRANCH/$(git rev-parse HEAD)
-      echo "Successfully synced to $target_dir"
+      echo -e "\nSuccessfully synced to server"
     displayName: 'Sync coverage to remote server'
     workingDirectory: backend/Tests
     env:
