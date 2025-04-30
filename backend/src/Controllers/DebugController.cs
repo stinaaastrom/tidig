@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend.src.Controllers
 {
 	using Microsoft.EntityFrameworkCore;
-    using Microsoft.EntityFrameworkCore.Migrations.Operations;
-    using Models;
+	using Microsoft.EntityFrameworkCore.Migrations.Operations;
+	using Models;
 
 	[ApiController]
 	public class DebugController(TrsDbContext db) : ControllerBase

@@ -54,17 +54,58 @@ namespace backend.src.Controllers
 		// och sortera så att tasks med tid/ingen tid kommer först
 		[HttpGet("report/task")]
 		public async Task<ActionResult<List<ReportRow<TaskView>>>> GetTasksReport(
-			[FromQuery] int year = -1
+			[FromQuery] int year = -1,
+			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc
 		)
 		{
 			// Default to the current year if year is -1
 			year = year == -1 ? DateTime.Now.Year : year;
 
 			// Get all tasks with their time entries for the specified year in a single query
-			var tasks = await db
-				.Task.Where(t => t.StartDate.Year <= year)
-				.Include(t => t.Times.Where(t => t.Date.Year == year))
-				.ToListAsync();
+			IQueryable<Task> tasksQuery = db
+				.Task.Where(task => task.StartDate.Year <= year)
+				.Include(task => task.Times.Where(t => t.Date.Year == year));
+
+			switch (sortedBy)
+			{
+				case TaskSortedBy.NameAsc:
+					tasksQuery = tasksQuery.OrderBy(task => task.Name);
+					break;
+				case TaskSortedBy.NameDesc:
+					tasksQuery = tasksQuery.OrderByDescending(task => task.Name);
+					break;
+				case TaskSortedBy.ActivityAsc:
+					tasksQuery = tasksQuery.OrderBy(task => task.Activity);
+					break;
+				case TaskSortedBy.ActivityDesc:
+					tasksQuery = tasksQuery.OrderByDescending(task => task.Activity);
+					break;
+				case TaskSortedBy.StartDateAsc:
+					tasksQuery = tasksQuery.OrderBy(task => task.StartDate);
+					break;
+				case TaskSortedBy.StartDateDesc:
+					tasksQuery = tasksQuery.OrderByDescending(task => task.StartDate);
+					break;
+				case TaskSortedBy.StatusAsc:
+					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
+					break;
+				case TaskSortedBy.StatusDesc:
+					tasksQuery = tasksQuery.OrderByDescending(task => task.EndDate);
+					break;
+				case TaskSortedBy.FavouriteAsc:
+					tasksQuery = tasksQuery.OrderByDescending(task =>
+						task.Favourites.Any(fav => fav.UserId == session.UserId));
+					break;
+				case TaskSortedBy.UsersAsc:
+					tasksQuery = tasksQuery.OrderBy(task => task.TaskMembers.Count());
+					break;
+				case TaskSortedBy.UsersDesc:
+					tasksQuery = tasksQuery.OrderByDescending(task => task.TaskMembers.Count());
+					break;
+				default:
+					return BadRequest();
+			}
+			var tasks = await tasksQuery.ToListAsync();
 
 			// Process the data in memory to create the report rows
 			var reportRows = tasks
@@ -144,7 +185,6 @@ namespace backend.src.Controllers
 					}
 				);
 			}
-
 			return Ok(userReports);
 		}
 
@@ -159,19 +199,13 @@ namespace backend.src.Controllers
 			{
 				return BadRequest("Please supply at least one taskId via ?taskIds=…");
 			}
-			Console.WriteLine($"Bound taskIds: {string.Join(", ", taskIds)}"); //debug
-			Console.WriteLine(taskIds.Count());
+
 			year = year == -1 ? DateTime.Now.Year : year;
 
 			var tasks = await db
 				.Task.Where(t => t.StartDate.Year <= year && taskIds.Contains(t.Id))
 				.ToListAsync();
 
-			//var tasks = await db.Task.Where(task => taskIds.Contains(task.Id)).ToListAsync();
-			if (tasks.Count() == 0)
-			{
-				Console.WriteLine("HEEEEEEEEJ");
-			}
 			var allMonths = Enum.GetValues<Month>().Cast<Month>().ToList();
 			var taskReports = new List<TaskUserReport>();
 

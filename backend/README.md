@@ -80,10 +80,13 @@ curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F54
 
 ### Rapportvy: Utifrån en lista av userIds som indata, få en ReportView lista av rapporterad tid per månad, per uppgift utifrån angivet år. Byt ut till riktiga Idns och önskade år. 
 ```sh
-curl http://localhost:5142/report/users-task?userIds=1111-…&userIds=2222-…&year=2025
+curl "http://localhost:5142/report/users-task?userIds=1111-…&userIds=2222-…&year=2025"
 ```
+
+
+### Raportvyn: Se users inrapporterade tid tifrån de tasks man skickar in
 ```sh
-curl "http://localhost:5142/report/users-task?userIds=1111-…&userIds=2222-…"
+curl "http://localhost:5142/report/tasks-user?taskIds=1111-…&taskIds=2222-…&year=2024"
 ```
 
 # TODO: 
