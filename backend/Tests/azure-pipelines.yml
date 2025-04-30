@@ -11,7 +11,9 @@ trigger:
 
 steps:
 
-  - script: dotnet test
+  - script: |
+      dotnet tool restore
+      dotnet test
     workingDirectory: backend/Tests
     displayName: 'Run backend tests'
 
