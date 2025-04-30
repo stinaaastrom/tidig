@@ -1,4 +1,5 @@
 using backend.src.Models;
+using backend.src.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Tests.src.Controllers
@@ -12,7 +13,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			User user = new() { LiuId = "tester" };
+			User user = new() { LiuId = "tester", AccountId = "tester" };
 
 			TrsTask[] newTasks =
 			[
@@ -67,7 +68,7 @@ namespace backend.Tests.src.Controllers
 		{
 			using var db = new TrsDb().Context;
 
-			User user = new() { LiuId = "tester" };
+			User user = new() { LiuId = "tester", AccountId = "tester" };
 
 			TrsTask[] newTasks =
 			[
