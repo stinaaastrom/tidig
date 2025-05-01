@@ -1,4 +1,7 @@
-name: Check web vitals with Lighthouse
+trigger: none
+
+pr:
+  - main
 
 pool:
   name: PUM2
@@ -7,6 +10,7 @@ variables:
   npm_config_cache: $(Pipeline.Workspace)/frontend/.npm
 
 steps:
+
 - task: Cache@2
   inputs:
     key: 'npm | "$(Agent.OS)" | frontend/package-lock.json'
@@ -22,5 +26,4 @@ steps:
   env:
     BACKEND_URL: "http://localhost:5142"
     LIGHTHOUSE_BUILD_TOKEN: $(LighthouseBuildToken)
-    #CHROME_PATH: /home/sermuns/Applications/ungoogled-chromium_133.0.6943.98-1_linux/chrome
     LHCI_BUILD_CONTEXT__CURRENT_BRANCH: $(Build.SourceBranchName)

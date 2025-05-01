@@ -1,19 +1,23 @@
-pool:
-  name: PUM2
+trigger: none
 
-trigger:
+pr:
   branches:
     include:
-      - '*'
+      - main
   paths:
     include:
       - 'backend/**'
 
+pool:
+  name: PUM2
+
 steps:
 
-  - script: |
-      dotnet tool restore
-      dotnet test
+  - script: dotnet tool restore
+    workingDirectory: backend/Tests
+    displayName: 'Install tools'
+
+  - script: dotnet test
     workingDirectory: backend/Tests
     displayName: 'Run backend tests'
 
