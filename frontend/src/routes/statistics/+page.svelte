@@ -605,11 +605,9 @@
 			<table class="table">
 				<thead class="bg-primary/50 text-primary-content text-center">
 					<tr class="z-20">
-						<th class="text-base-content z-10 rounded-tl-lg border-b text-center"
-						></th>
+						<th class="text-base-content z-10 rounded-tl-lg border-b text-center"></th>
 						{#each months as month (month)}
-							<th class="border-b">{month.substring(0, MONTH_ABBREVIATION_LENGTH)}</th
-							>
+							<th class="border-b">{month.substring(0, MONTH_ABBREVIATION_LENGTH)}</th>
 						{/each}
 						<th class="rounded-tr-lg border-b">Totalt</th>
 					</tr>
