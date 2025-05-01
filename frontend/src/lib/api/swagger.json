@@ -289,6 +289,19 @@
             "x-position": 2
           },
           {
+            "name": "filteredBy",
+            "in": "query",
+            "schema": {
+              "default": "All",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskFilteredBy"
+                }
+              ]
+            },
+            "x-position": 3
+          },
+          {
             "name": "sortedBy",
             "in": "query",
             "schema": {
@@ -299,7 +312,7 @@
                 }
               ]
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "search",
@@ -308,7 +321,7 @@
               "type": "string",
               "default": ""
             },
-            "x-position": 4
+            "x-position": 5
           },
           {
             "name": "liuId",
@@ -317,7 +330,7 @@
               "type": "string",
               "default": ""
             },
-            "x-position": 5
+            "x-position": 6
           }
         ],
         "responses": {
@@ -362,6 +375,19 @@
             "x-position": 2
           },
           {
+            "name": "filteredBy",
+            "in": "query",
+            "schema": {
+              "default": "All",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskFilteredBy"
+                }
+              ]
+            },
+            "x-position": 3
+          },
+          {
             "name": "sortedBy",
             "in": "query",
             "schema": {
@@ -372,7 +398,7 @@
                 }
               ]
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "search",
@@ -381,7 +407,7 @@
               "type": "string",
               "default": ""
             },
-            "x-position": 4
+            "x-position": 5
           }
         ],
         "responses": {
@@ -760,12 +786,12 @@
         }
       }
     },
-    "/profile": {
+    "/user": {
       "get": {
         "tags": [
           "User"
         ],
-        "operationId": "User_GetProfile",
+        "operationId": "User_GetUser",
         "parameters": [
           {
             "name": "userId",
@@ -777,6 +803,72 @@
             "x-position": 1
           }
         ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_UpdateUser",
+        "requestBody": {
+          "x-name": "userEdit",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserEdit"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_CreateUser",
+        "requestBody": {
+          "x-name": "userCreation",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreation"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -1007,14 +1099,25 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "liuId"
+          "liuId",
+          "name",
+          "employmentRate"
         ],
         "properties": {
           "id": {
             "type": "string",
+            "format": "guid",
             "minLength": 1
           },
           "liuId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "employmentRate": {
             "type": "string",
             "minLength": 1
           }
@@ -1080,6 +1183,20 @@
             "format": "int32"
           }
         }
+      },
+      "TaskFilteredBy": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "All",
+          "Active",
+          "Archived"
+        ],
+        "enum": [
+          "All",
+          "Active",
+          "Archived"
+        ]
       },
       "TaskSortedBy": {
         "type": "string",
@@ -1253,6 +1370,45 @@
           "month": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "UserEdit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "liuId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "employmentRate": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "UserCreation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "liuId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "employmentRate": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
