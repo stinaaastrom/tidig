@@ -37,13 +37,12 @@ namespace backend.src.Controllers
 			// Users
 			List<User> users = new List<User>
 			{
-				new User { LiuId = "fakeuser" },
-				new User { LiuId = "jakob" },
-				new User { LiuId = "axebe" },
-				new User { LiuId = "alial" },
-				new User { LiuId = "samak" },
-				new User { LiuId = "janedoe" },
-				new User { LiuId = "johnsmith" },
+				new User { LiuId = "jakob", AccountId = "jakob" },
+				new User { LiuId = "axebe", AccountId = "axebe" },
+				new User { LiuId = "alial", AccountId = "alial" },
+				new User { LiuId = "samak", AccountId = "samak" },
+				new User { LiuId = "janedoe", AccountId = "janedoe" },
+				new User { LiuId = "johnsmith", AccountId = "johnsmith" },
 			};
 
 			// Force a fake id for fakeuser to make it easier to test
@@ -58,7 +57,6 @@ namespace backend.src.Controllers
 				users[3].Id,
 				users[4].Id,
 				users[5].Id,
-				users[6].Id,
 			};
 
 			// Create Taskids.
