@@ -218,7 +218,7 @@
 				<tr>
 					<th class="z-10 h-13 py-2 sm:h-16">
 						<div class="flex w-20 sm:w-40">
-							<SearchBox onselect={addTask} />
+							<SearchBox onselect={addTask} selectedTasks={$form.tasks.map((task) => task.id)} />
 						</div>
 					</th>
 					{#each $form.tasks[0]?.times as time (getTimeId(time))}
