@@ -128,9 +128,24 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("session")]
-		public ActionResult<SessionData> GetSession()
+		public async Task<ActionResult<SessionData>> GetSession()
 		{
-			return Ok(new SessionData { LiuId = session.LiuId, Role = session.Role });
+			var name = await db
+				.User.Where(u => u.Id == session.UserId)
+				.Select(u => u.Name)
+				.FirstOrDefaultAsync();
+
+			if (name == null)
+				return BadRequest("Failed to get user");
+
+			return Ok(
+				new SessionData
+				{
+					LiuId = session.LiuId,
+					Role = session.Role,
+					Name = name,
+				}
+			);
 		}
 	}
 }
