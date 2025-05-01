@@ -11,6 +11,8 @@ processes:
     working_dir: backend
     command: |
       dotnet tool restore
+      rm -rf Migrations/*
+      dotnet ef migrations add Init
       dotnet ef database update
       dotnet run --login-bypass
     ready_log_line: "Application started. Press Ctrl+C to shut down."
