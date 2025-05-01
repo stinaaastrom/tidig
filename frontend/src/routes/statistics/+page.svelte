@@ -501,7 +501,7 @@
 <svelte:head>
 	<title>Min statistik</title>
 </svelte:head>
-<div class="grid gap-5 pt-10">
+<div class="flex flex-col gap-5 pt-10">
 	<h1 class="text-4xl font-bold">Min statistik</h1>
 	<div class="relative z-31 flex items-center gap-4">
 		<!-- Uppgifter -->
@@ -600,18 +600,18 @@
 
 		<!--Table for showing summary of data for desktop-->
 		<div
-			class=" rounded-box border-base-content bg-base-600 hidden overflow-hidden border sm:block"
+			class=" rounded-box border-base-content bg-base-600 hidden overflow-x-auto border sm:block"
 		>
-			<table class="table-pin-cols table-pin-rows table">
+			<table class="table">
 				<thead class="bg-primary/50 text-primary-content text-center">
 					<tr class="z-20">
-						<th class="bg-primary/50 text-base-content z-10 rounded-tl-lg border-b text-center"
+						<th class="text-base-content z-10 rounded-tl-lg border-b text-center"
 						></th>
 						{#each months as month (month)}
-							<th class="bg-primary/50 border-b">{month.substring(0, MONTH_ABBREVIATION_LENGTH)}</th
+							<th class="border-b">{month.substring(0, MONTH_ABBREVIATION_LENGTH)}</th
 							>
 						{/each}
-						<th class="bg-primary/50 rounded-tr-lg border-b">Totalt</th>
+						<th class="rounded-tr-lg border-b">Totalt</th>
 					</tr>
 				</thead>
 				<tbody>
