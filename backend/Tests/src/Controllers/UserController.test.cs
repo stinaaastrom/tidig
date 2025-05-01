@@ -355,7 +355,11 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetUserList(count: 10, search: "");
+			var result = await userController.GetUserList(
+				count: 10,
+				search: "",
+				taskId: Guid.Empty
+			);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -392,7 +396,11 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetUserList(count: 10, search: "cool");
+			var result = await userController.GetUserList(
+				count: 10,
+				search: "cool",
+				taskId: Guid.Empty
+			);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -404,7 +412,7 @@ namespace backend.Tests.src.Controllers
 		}
 	}
 
-	public class GetProfileTest
+	public class GetUserTest
 	{
 		[Fact]
 		public async System.Threading.Tasks.Task GoodStatic()
@@ -424,18 +432,18 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetProfile(user.Id);
+			var result = await userController.GetUser(user.Id);
 
 			Assert.NotNull(result);
 
 			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
 
-			var profileView = okResult.Value as ProfileView;
-			Assert.NotNull(profileView);
+			var userView = okResult.Value as UserView;
+			Assert.NotNull(userView);
 
-			Assert.Equal(user.Id, profileView.Id);
-			Assert.Equal("tester", profileView.LiuId);
+			Assert.Equal(user.Id, userView.Id);
+			Assert.Equal("tester", userView.LiuId);
 		}
 
 		[Fact]
@@ -457,18 +465,18 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetProfile(Guid.Empty);
+			var result = await userController.GetUser(Guid.Empty);
 
 			Assert.NotNull(result);
 
 			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
 
-			var profileView = okResult.Value as ProfileView;
-			Assert.NotNull(profileView);
+			var userView = okResult.Value as UserView;
+			Assert.NotNull(userView);
 
-			Assert.Equal(user.Id, profileView.Id);
-			Assert.Equal("tester", profileView.LiuId);
+			Assert.Equal(user.Id, userView.Id);
+			Assert.Equal("tester", userView.LiuId);
 		}
 
 		[Fact]
@@ -485,7 +493,7 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetProfile(Guid.Empty);
+			var result = await userController.GetUser(Guid.Empty);
 
 			Assert.NotNull(result);
 

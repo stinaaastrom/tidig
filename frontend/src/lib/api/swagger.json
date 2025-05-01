@@ -750,6 +750,15 @@
         "operationId": "User_GetUserList",
         "parameters": [
           {
+            "name": "taskId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
             "name": "count",
             "in": "query",
             "schema": {
@@ -757,7 +766,7 @@
               "format": "int32",
               "default": 10
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "search",
@@ -766,7 +775,7 @@
               "type": "string",
               "default": ""
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -809,10 +818,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserView"
-                  }
+                  "$ref": "#/components/schemas/UserView"
                 }
               }
             }
@@ -830,39 +836,6 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UserEdit"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "User"
-        ],
-        "operationId": "User_CreateUser",
-        "requestBody": {
-          "x-name": "userCreation",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserCreation"
               }
             }
           },
@@ -1384,23 +1357,6 @@
           "liuId": {
             "type": "string",
             "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "employmentRate": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "UserCreation": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "liuId": {
-            "type": "string"
           },
           "name": {
             "type": "string",

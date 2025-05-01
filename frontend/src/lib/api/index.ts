@@ -71,7 +71,6 @@ const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), task
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
 const TimeDataMonth = z.object({ userId: z.string().min(1), taskId: z.string().nullish(), totalTimeHours: z.number().int(), totalTimeMinutes: z.number().int(), year: z.number().int(), month: z.number().int() });
 const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), employmentRate: z.string().nullable() }).partial();
-const UserCreation = z.object({ liuId: z.string(), name: z.string().nullable(), employmentRate: z.string().nullable() }).partial();
 const FavouriteCreation = z.object({ taskId: z.string() }).partial();
 
 export const schemas = {
@@ -97,7 +96,6 @@ export const schemas = {
 	TaskMonthView,
 	TimeDataMonth,
 	UserEdit,
-	UserCreation,
 	FavouriteCreation,
 };
 
@@ -456,7 +454,7 @@ const endpoints = makeApi([
 				schema: z.string().optional()
 			},
 		],
-		response: z.array(UserView),
+		response: UserView,
 	},
 	{
 		method: "put",
@@ -473,25 +471,16 @@ const endpoints = makeApi([
 		response: z.array(UserView),
 	},
 	{
-		method: "post",
-		path: "/user",
-		alias: "User_CreateUser",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "body",
-				type: "Body",
-				schema: UserCreation
-			},
-		],
-		response: z.array(UserView),
-	},
-	{
 		method: "get",
 		path: "/users",
 		alias: "User_GetUserList",
 		requestFormat: "json",
 		parameters: [
+			{
+				name: "taskId",
+				type: "Query",
+				schema: z.string().optional()
+			},
 			{
 				name: "count",
 				type: "Query",
