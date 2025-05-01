@@ -19,8 +19,10 @@
 		type: string;
 	};
 
+	// Constants
 	const MONTHS_IN_YEAR: number = 12;
 	let employmentRate = $state(1); // values from 0.0 to 1.0
+	const MONTH_ABBREVIATION_LENGTH = 3;
 
 	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
 	let maxHours = $derived(Math.max(...hoursPerMonth));
@@ -41,7 +43,12 @@
 	let linePosX = $state(0); //expected work line x-coordinate
 	let linePosY = $state(0); //expected work line y-coordinate
 
+	// Line showing expected work time
 	let showLine = $derived(selectedTaskId === null);
+	const DASH_LENGTH = 6;
+	const SPACE_BETWEEN_DASHES = 4;
+	const BORDER_DASH_CONFIG = [DASH_LENGTH, SPACE_BETWEEN_DASHES]; // line consists of dashes for 6 px, with 4 px between each dash
+	const FLOATING_LABEL_ADJUSTMENT = 10; // Label attached to the line
 
 	let expectedWork: number = $state(0); // total expected work for a year
 	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
@@ -79,6 +86,9 @@
 		return !redDays.some((redDay) => redDay.date.split(' ')[0] === formattedDate);
 	}
 
+	// Constants
+	const HOURS_PER_DAY = 8;
+
 	$effect(() => {
 		// calculates the difference between expected working time and registered hours for a month
 		const overTimeTemp = []; // Flex time for each month
@@ -94,7 +104,7 @@
 					isNotRedDay(currentDate)
 				) {
 					// if it is not saturday or sunday
-					expectedTime += 8;
+					expectedTime += HOURS_PER_DAY;
 				}
 				currentDate.setDate(currentDate.getDate() + 1);
 			}
@@ -114,6 +124,7 @@
 	}
 	/** Draw the extension to the "Expected work" line that exceeds the diagram */
 	function drawExtraLine(context: EventContext) {
+		const LINE_LENGTH = 50;
 		// Extends the line that shows expected work outside the diagram
 		if (showLine) {
 			const ctx = context.chart.ctx;
@@ -126,7 +137,7 @@
 			ctx.beginPath();
 
 			ctx.moveTo(x, y); // end point for annotation line
-			ctx.lineTo(x, y + 50);
+			ctx.lineTo(x, y + LINE_LENGTH);
 			ctx.stroke();
 			ctx.restore();
 		}
@@ -228,19 +239,20 @@
 							name: {
 								anchor: 'end',
 								align: function (context) {
-									// align labels different based on size of staple
+									// align labels different based on size of bar
 									const value = context.dataset.data[context.dataIndex];
 									if (typeof value === 'number') {
+										const minimum_quota = 16;
 										const quota = maxHours / value;
-										if (value === null || quota >= 16) {
-											return 'right'; // if small value, put label to the right of the staple
+										if (value === null || quota >= minimum_quota) {
+											return 'right'; // if small value, put label to the right of the bar
 										}
 									}
-									return 'left'; // otherwise, put label inside staple
+									return 'left'; // otherwise, put label inside bar
 								},
 								offset: 5,
 								formatter: function (value) {
-									return value + ' h';
+									return `${value} h`;
 								}
 							},
 							value: {
@@ -248,14 +260,17 @@
 								align: 'end',
 								offset: function (context) {
 									const value = context.dataset.data[context.dataIndex]; // value of bar
+									const minimum_quota = 16;
+									const offset = 20;
+									const factor = 5;
 									if (typeof value === 'number') {
 										const quota = maxHours / value;
-										if (value === null || quota >= 16) {
+										if (value === null || quota >= minimum_quota) {
 											const extraOffset: number = value.toString().length; // make offset bigger based on how big the value is
-											return 20 + 5 * extraOffset; // if small value, move label to avoid overlapping
+											return offset + factor * extraOffset; // if small value, move label to avoid overlapping
 										}
 									}
-									return 0; // otherwise, put label inside staple
+									return 0; // otherwise, put label inside bar
 								},
 								formatter: function (value, context) {
 									const index = context.dataIndex;
@@ -293,7 +308,7 @@
 									.trim(),
 								borderWidth: 2,
 								display: showLine,
-								borderDash: [6, 4],
+								borderDash: BORDER_DASH_CONFIG,
 								label: {
 									content: 'Förväntad arbetstid',
 									display: showLine,
@@ -378,36 +393,37 @@
 							name: {
 								anchor: 'end',
 								align: function (context) {
-									// align labels different based on size of staple
-									const value = context.dataset.data[context.dataIndex]; // value of staple
-
+									// align labels different based on size of bar
+									const value = context.dataset.data[context.dataIndex]; // value of bar
+									const minimum_quota = 16;
 									if (typeof value === 'number') {
 										const quota = maxHours / value;
-										if (value === null || quota >= 16) {
-											return 'end'; // if small value, put label on top of staple
+										if (value === null || quota >= minimum_quota) {
+											return 'end'; // if small value, put label on top of bar
 										}
 									}
-									return 'start'; // otherwise, put label inside staple
+									return 'start'; // otherwise, put label inside bar
 								},
 								offset: 5,
 								color: color_primary_content,
 								formatter: function (value) {
-									return value + ' h';
+									return `${value} h`;
 								}
 							},
 							value: {
 								anchor: 'end',
 								align: 'end',
 								offset: function (context) {
+									const OFFSET = 25;
 									const value = context.dataset.data[context.dataIndex];
-
+									const minimum_quota = 16;
 									if (typeof value === 'number') {
 										const quota = maxHours / value;
-										if (value === null || quota >= 16) {
-											return 25; // if small value, put label on top of staple
+										if (value === null || quota >= minimum_quota) {
+											return OFFSET; // if small value, put label on top of bar
 										}
 									}
-									return 0; // otherwise, put label inside staple
+									return 0; // otherwise, put label inside bar
 								},
 								formatter: function (value, context) {
 									const index = context.dataIndex;
@@ -438,7 +454,7 @@
 						annotations: {
 							line1: {
 								type: 'line',
-								borderDash: [6, 4],
+								borderDash: BORDER_DASH_CONFIG,
 								yMin: (employmentRate * expectedWork) / MONTHS_IN_YEAR,
 								yMax: (employmentRate * expectedWork) / MONTHS_IN_YEAR,
 								borderColor: color_primary_content,
@@ -474,9 +490,9 @@
 	function createURL(year: number) {
 		let url = '';
 		if (selectedTaskId) {
-			url = '?year=' + year + '&taskId=' + selectedTaskId;
+			url = `?year=${year}&taskId=${selectedTaskId}`;
 		} else {
-			url = '?year=' + year;
+			url = `?year=${year}`;
 		}
 		return url;
 	}
@@ -555,7 +571,8 @@
 			{#if showLine}
 				<div
 					class="absolute flex justify-center text-nowrap"
-					style="top: {linePosY - 10}px; left: {linePosX + 10}px;"
+					style="top: {linePosY - FLOATING_LABEL_ADJUSTMENT}px; left: {linePosX +
+						FLOATING_LABEL_ADJUSTMENT}px;"
 				>
 					<h2>Förväntad arbetstid</h2>
 				</div>
@@ -591,7 +608,8 @@
 						<th class="bg-primary/50 text-base-content z-10 rounded-tl-lg border-b text-center"
 						></th>
 						{#each months as month (month)}
-							<th class="bg-primary/50 border-b">{month.substring(0, 3)}</th>
+							<th class="bg-primary/50 border-b">{month.substring(0, MONTH_ABBREVIATION_LENGTH)}</th
+							>
 						{/each}
 						<th class="bg-primary/50 rounded-tr-lg border-b">Totalt</th>
 					</tr>
