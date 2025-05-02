@@ -21,7 +21,7 @@
 
 	let { data } = $props();
 
-	const { form, enhance, errors, delayed, tainted, isTainted } = superForm(data.form, {
+	const { form, enhance, errors, delayed } = superForm(data.form, {
 		dataType: 'json',
 		delayMs: 200,
 		onResult: async () => {
