@@ -124,7 +124,7 @@
             "schema": {
               "type": "integer",
               "format": "int32",
-              "default": -1
+              "nullable": true
             },
             "x-position": 1
           }
@@ -159,9 +159,22 @@
             "schema": {
               "type": "integer",
               "format": "int32",
-              "default": -1
+              "nullable": true
             },
             "x-position": 1
+          },
+          {
+            "name": "sortedBy",
+            "in": "query",
+            "schema": {
+              "default": "StartDateDesc",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskSortedBy"
+                }
+              ]
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -208,7 +221,7 @@
             "schema": {
               "type": "integer",
               "format": "int32",
-              "default": -1
+              "nullable": true
             },
             "x-position": 2
           }
@@ -257,7 +270,7 @@
             "schema": {
               "type": "integer",
               "format": "int32",
-              "default": -1
+              "nullable": true
             },
             "x-position": 2
           }
@@ -302,7 +315,7 @@
             "schema": {
               "type": "integer",
               "format": "int32",
-              "default": -1
+              "nullable": true
             },
             "x-position": 2
           }
@@ -347,7 +360,7 @@
             "schema": {
               "type": "integer",
               "format": "int32",
-              "default": -1
+              "nullable": true
             },
             "x-position": 2
           }
@@ -1229,6 +1242,36 @@
           "Archived"
         ]
       },
+      "TaskSortedBy": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "NameAsc",
+          "NameDesc",
+          "ActivityAsc",
+          "ActivityDesc",
+          "StartDateAsc",
+          "StartDateDesc",
+          "StatusAsc",
+          "StatusDesc",
+          "FavouriteAsc",
+          "UsersAsc",
+          "UsersDesc"
+        ],
+        "enum": [
+          "NameAsc",
+          "NameDesc",
+          "ActivityAsc",
+          "ActivityDesc",
+          "StartDateAsc",
+          "StartDateDesc",
+          "StatusAsc",
+          "StatusDesc",
+          "FavouriteAsc",
+          "UsersAsc",
+          "UsersDesc"
+        ]
+      },
       "UserTaskReport": {
         "type": "object",
         "additionalProperties": false,
@@ -1357,36 +1400,6 @@
             "format": "int32"
           }
         }
-      },
-      "TaskSortedBy": {
-        "type": "string",
-        "description": "",
-        "x-enumNames": [
-          "NameAsc",
-          "NameDesc",
-          "ActivityAsc",
-          "ActivityDesc",
-          "StartDateAsc",
-          "StartDateDesc",
-          "StatusAsc",
-          "StatusDesc",
-          "FavouriteAsc",
-          "UsersAsc",
-          "UsersDesc"
-        ],
-        "enum": [
-          "NameAsc",
-          "NameDesc",
-          "ActivityAsc",
-          "ActivityDesc",
-          "StartDateAsc",
-          "StartDateDesc",
-          "StatusAsc",
-          "StatusDesc",
-          "FavouriteAsc",
-          "UsersAsc",
-          "UsersDesc"
-        ]
       },
       "TaskMonthRequest": {
         "type": "object",

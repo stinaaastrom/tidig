@@ -17,13 +17,12 @@ namespace backend.src.Controllers
 			[FromQuery] int? year
 		)
 		{
-			// Default to the current year if year is -1
-			year = year == null ? DateTime.Now.Year : year;
+			// Default to the current year
+			year ??= DateTime.Now.Year;
 
 			// Get all users with their time entries for the specified year in a single query
 			var users = await db
-				.User // Note: changed 'User' to 'Users' assuming that's your DbSet name
-				.Include(u => u.Times.Where(t => t.Date.Year == year))
+				.User.Include(u => u.Times.Where(t => t.Date.Year == year))
 				.ToListAsync();
 
 			// Process the data in memory to create the report rows
@@ -58,8 +57,8 @@ namespace backend.src.Controllers
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc
 		)
 		{
-			// Default to the current year if year is -1
-			year = year == null ? DateTime.Now.Year : year;
+			// Default to the current year
+			year ??= DateTime.Now.Year;
 
 			// Get all tasks with their time entries for the specified year in a single query
 			IQueryable<Task> tasksQuery = db
@@ -143,7 +142,8 @@ namespace backend.src.Controllers
 				return BadRequest("Please supply at least one userId via ?userIds=…");
 			}
 
-			year = year == -1 ? DateTime.Now.Year : year;
+			// Default to the current year
+			year ??= DateTime.Now.Year;
 			var users = await db.User.Where(user => userIds.Contains(user.Id)).ToListAsync();
 			var allMonths = Enum.GetValues<Month>().Cast<Month>().ToList();
 			var userReports = new List<UserTaskReport>();
@@ -201,7 +201,8 @@ namespace backend.src.Controllers
 				return BadRequest("Please supply at least one taskId via ?taskIds=…");
 			}
 
-			year = year == null ? DateTime.Now.Year : year;
+			// Default to the current year
+			year ??= DateTime.Now.Year;
 
 			var tasks = await db
 				.Task.Where(t => t.StartDate.Year <= year && taskIds.Contains(t.Id))
@@ -252,8 +253,8 @@ namespace backend.src.Controllers
 			[FromQuery] int? year
 		)
 		{
-			// Default to the current year if year is -1
-			year = year == null ? DateTime.Now.Year : year;
+			// Default to the current year
+			year ??= DateTime.Now.Year;
 			// Get all tasks with their time entries for the specified year in a single query
 			var users = await db
 				.User.Include(t => t.Times.Where(t => t.Date.Year == year && t.TaskId == taskId))
@@ -289,8 +290,8 @@ namespace backend.src.Controllers
 			[FromQuery] int? year
 		)
 		{
-			// Default to the current year if year is -1
-			year = year == null ? DateTime.Now.Year : year;
+			// Default to the current year
+			year ??= DateTime.Now.Year;
 			// Get all tasks with their time entries for the specified year in a single query
 			var tasks = await db
 				.Task.Include(t => t.Times.Where(t => t.Date.Year == year && t.UserId == userId))
