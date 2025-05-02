@@ -21,9 +21,16 @@ export const load = async ({ locals, parent, url }) => {
 			}
 		});
 
+		const task = await locals.client.Task_GetTask({
+			params: {
+				id_string: taskId
+			}
+		});
+
 		return {
+			year,
 			rows,
-			year
+			task
 		};
 	} catch (e) {
 		console.error('Error fetching tasks:', e);

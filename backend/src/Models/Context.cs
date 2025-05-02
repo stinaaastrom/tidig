@@ -118,8 +118,7 @@ namespace backend.src.Models
 
 		public UserView ToUserView()
 		{
-			var userView = new UserView { Id = Id.ToString(), LiuId = LiuId };
-			return userView;
+			return new UserView { Id = Id.ToString(), LiuId = LiuId };
 		}
 
 		public ProfileView ToProfileView()
@@ -135,8 +134,13 @@ namespace backend.src.Models
 
 	public class ProfileView
 	{
+		[Required]
 		public required Guid Id { get; set; }
+
+		[Required]
 		public required string LiuId { get; set; }
+
+		[Required]
 		public required string EmploymentRate { get; set; } // TODO: Set to something.
 	}
 

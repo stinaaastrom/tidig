@@ -222,7 +222,7 @@ const endpoints = makeApi([
 				schema: z.string().optional()
 			},
 		],
-		response: z.array(UserView),
+		response: UserView,
 	},
 	{
 		method: "get",

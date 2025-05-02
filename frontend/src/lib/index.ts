@@ -30,4 +30,6 @@ const DAYS = {
 
 const JSON_INDENT = 4;
 
-export { HTTP, MINUTES, DAYS, JSON_INDENT, SECONDS };
+const TIMEZONE = "Europe/Stockholm";
+
+export { HTTP, MINUTES, DAYS, JSON_INDENT, SECONDS, TIMEZONE };

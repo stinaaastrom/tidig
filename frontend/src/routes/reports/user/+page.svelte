@@ -7,11 +7,11 @@
 	let { data } = $props();
 </script>
 
-<div class="p-4">
-	<h2 class="text-xl">Arbetad tid för användare</h2>
+<div class="flex flex-col gap-2 p-4">
+	<h2 class="text-xl">Arbetad tid för {data.user?.liuId ?? 'användare'}</h2>
 	<UserSearch
 		onselect={(user) => {
-			goto(setParam('user', user.id));
+			goto(setParam('user', user.id), { replaceState: true });
 		}}
 	/>
 	{#if data.rows}

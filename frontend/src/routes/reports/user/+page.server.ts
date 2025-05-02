@@ -21,9 +21,15 @@ export const load = async ({ locals, parent, url }) => {
 			}
 		});
 
+		const user = await locals.client.User_GetProfile({
+			queries: {
+				userId
+			}
+		});
 		return {
+			year,
 			rows,
-			year
+			user
 		};
 	} catch (e) {
 		console.error('Error fetching tasks:', e);

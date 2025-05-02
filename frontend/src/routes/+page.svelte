@@ -9,7 +9,7 @@
 	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 	import { page } from '$app/state';
-	import { MINUTES } from '$lib';
+	import { MINUTES, TIMEZONE } from '$lib';
 	import DateAnimate from '$lib/components/timeReport/DateAnimate.svelte';
 
 	const USE_QUOTES = true;
@@ -21,7 +21,7 @@
 
 	let { data } = $props();
 
-	const { form, enhance, errors, delayed } = superForm(data.form, {
+	const { form, enhance, errors, delayed, tainted, isTainted } = superForm(data.form, {
 		dataType: 'json',
 		delayMs: 200,
 		onResult: async () => {
@@ -199,7 +199,7 @@
 			>
 		</div>
 		<div class="tooltip" data-tip="Nuvarande månad">
-			<a href="/?date={today('Europe/Stockholm')}" class="btn join-item btn-sm sm:btn-md"> Idag </a>
+			<a href="/?date={today(TIMEZONE)}" class="btn join-item btn-sm sm:btn-md"> Idag </a>
 		</div>
 		<div class="tooltip" data-tip="Nästa månad">
 			<a href="/?date={currentDate.add({ months: 1 })}" class="btn join-item btn-sm sm:btn-md"
@@ -216,7 +216,7 @@
 		<table class="table-pin-rows table-pin-cols table">
 			<thead>
 				<tr>
-					<th class="z-10 h-13 py-2 sm:h-16">
+					<th class="h-13 z-10 py-2 sm:h-16">
 						<div class="flex w-20 sm:w-40">
 							<SearchBox onselect={addTask} />
 						</div>
@@ -232,7 +232,7 @@
 							</div>
 						</td>
 					{/each}
-					<td class="bg-base-100 sticky right-0 left-0 w-16"></td>
+					<td class="bg-base-100 left-0 right-0 w-16 sm:sticky"></td>
 				</tr>
 			</thead>
 
@@ -268,20 +268,21 @@
 										/>
 
 										<div
-											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-16 -translate-x-1/2 border p-2 text-center peer-focus:block"
+											class="bg-base-100 border-base-content/20 rounded-box absolute left-1/2 top-6 z-20 hidden w-fit -translate-x-1/2 whitespace-nowrap border p-2 text-center peer-focus:block"
 										>
-											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) || 'Okänt'}
+											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) ||
+												'Okänt format'}
 										</div>
 
 										{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
-											<div class="text-error absolute top-4 left-1/2 -translate-x-1/2">Error</div>
+											<div class="text-error absolute left-1/2 top-4 -translate-x-1/2">Error</div>
 										{/if}
 									</div>
 								</td>
 							{/each}
 
 							<td
-								class="group-hover:bg-base-200 bg-base-100 right-0 left-0 z-20 w-16 py-1 sm:sticky"
+								class="group-hover:bg-base-200 bg-base-100 left-0 right-0 z-20 w-16 py-1 sm:sticky"
 							>
 								<div>
 									<button
@@ -315,7 +316,7 @@
 								</div>
 							</td>
 						{/each}
-						<td class="bg-base-100 right-0 left-0 sm:sticky"></td>
+						<td class="bg-base-100 left-0 right-0 sm:sticky"></td>
 					</tr>
 				{:else}
 					<tr>

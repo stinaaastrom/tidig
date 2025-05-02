@@ -34,7 +34,7 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("profile")]
-		public ActionResult<List<UserView>> GetProfile([FromQuery] Guid userId)
+		public ActionResult<UserView> GetProfile([FromQuery] Guid userId)
 		{
 			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
 			if (userId == Guid.Empty)

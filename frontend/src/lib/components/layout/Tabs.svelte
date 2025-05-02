@@ -11,19 +11,22 @@
 	type Props = {
 		routes: Route[];
 		children: Snippet;
+		replaceState?: boolean;
 	};
 
-	let { routes, children }: Props = $props();
+	let { routes, children, replaceState = true }: Props = $props();
 </script>
 
 <div class="tabs tabs-lift">
 	{#each routes as route, index (index)}
+		<!-- a tag cant be disabled
+		if tab needs to be disabled generate a button element instead -->
 		<svelte:element
 			this={route.disabled ? 'button' : 'a'}
 			href={route.href}
 			class:tab-active={route.href === page.url.pathname}
 			class="tab"
-			data-sveltekit-replacestate
+			data-sveltekit-replacestate={replaceState}
 			data-sveltekit-keepfocus
 			{...route.disabled ? { disabled: true } : {}}
 		>

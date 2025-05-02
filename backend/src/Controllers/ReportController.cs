@@ -14,11 +14,11 @@ namespace backend.src.Controllers
 		//-----------------Users/month view-----------------//
 		[HttpGet("report/users")]
 		public async Task<ActionResult<List<ReportRow<UserView>>>> GetUsersReport(
-			[FromQuery] int year = -1
+			[FromQuery] int? year
 		)
 		{
 			// Default to the current year if year is -1
-			year = year == -1 ? DateTime.Now.Year : year;
+			year = year == null ? DateTime.Now.Year : year;
 
 			// Get all users with their time entries for the specified year in a single query
 			var users = await db
@@ -54,12 +54,12 @@ namespace backend.src.Controllers
 		// och sortera så att tasks med tid/ingen tid kommer först
 		[HttpGet("report/task")]
 		public async Task<ActionResult<List<ReportRow<TaskView>>>> GetTasksReport(
-			[FromQuery] int year = -1,
+			[FromQuery] int? year,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc
 		)
 		{
 			// Default to the current year if year is -1
-			year = year == -1 ? DateTime.Now.Year : year;
+			year = year == null ? DateTime.Now.Year : year;
 
 			// Get all tasks with their time entries for the specified year in a single query
 			IQueryable<Task> tasksQuery = db
@@ -94,7 +94,8 @@ namespace backend.src.Controllers
 					break;
 				case TaskSortedBy.FavouriteAsc:
 					tasksQuery = tasksQuery.OrderByDescending(task =>
-						task.Favourites.Any(fav => fav.UserId == session.UserId));
+						task.Favourites.Any(fav => fav.UserId == session.UserId)
+					);
 					break;
 				case TaskSortedBy.UsersAsc:
 					tasksQuery = tasksQuery.OrderBy(task => task.TaskMembers.Count());
@@ -134,7 +135,7 @@ namespace backend.src.Controllers
 		[HttpGet("report/users-task")]
 		public async Task<ActionResult<List<UserTaskReport>>> GetUsersTaskReport(
 			[FromQuery] List<Guid> userIds,
-			[FromQuery] int year = -1
+			[FromQuery] int? year
 		)
 		{
 			if (userIds == null || userIds.Count == 0)
@@ -192,7 +193,7 @@ namespace backend.src.Controllers
 		[HttpGet("report/tasks-user")]
 		public async Task<ActionResult<List<TaskUserReport>>> GetTasksUserReport(
 			[FromQuery] List<Guid> taskIds,
-			[FromQuery] int year = -1
+			[FromQuery] int? year
 		)
 		{
 			if (taskIds == null || taskIds.Count == 0)
@@ -200,7 +201,7 @@ namespace backend.src.Controllers
 				return BadRequest("Please supply at least one taskId via ?taskIds=…");
 			}
 
-			year = year == -1 ? DateTime.Now.Year : year;
+			year = year == null ? DateTime.Now.Year : year;
 
 			var tasks = await db
 				.Task.Where(t => t.StartDate.Year <= year && taskIds.Contains(t.Id))
@@ -248,11 +249,11 @@ namespace backend.src.Controllers
 		[HttpGet("report/task/{taskId}")]
 		public async Task<ActionResult<List<ReportRow<UserView>>>> GetUserReport(
 			[FromRoute] Guid taskId,
-			[FromQuery] int year = -1
+			[FromQuery] int? year
 		)
 		{
 			// Default to the current year if year is -1
-			year = year == -1 ? DateTime.Now.Year : year;
+			year = year == null ? DateTime.Now.Year : year;
 			// Get all tasks with their time entries for the specified year in a single query
 			var users = await db
 				.User.Include(t => t.Times.Where(t => t.Date.Year == year && t.TaskId == taskId))
@@ -285,11 +286,11 @@ namespace backend.src.Controllers
 		[HttpGet("report/user/{userId}")]
 		public async Task<ActionResult<List<ReportRow<TaskView>>>> GetTaskReport(
 			[FromRoute] Guid userId,
-			[FromQuery] int year = -1
+			[FromQuery] int? year
 		)
 		{
 			// Default to the current year if year is -1
-			year = year == -1 ? DateTime.Now.Year : year;
+			year = year == null ? DateTime.Now.Year : year;
 			// Get all tasks with their time entries for the specified year in a single query
 			var tasks = await db
 				.Task.Include(t => t.Times.Where(t => t.Date.Year == year && t.UserId == userId))

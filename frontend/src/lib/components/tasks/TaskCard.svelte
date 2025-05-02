@@ -17,7 +17,7 @@
 	<div class="mb-4 flex items-center justify-between">
 		<FavoriteStar {task}></FavoriteStar>
 		<h2
-			class="max-w-1/2 overflow-hidden text-lg font-bold text-ellipsis whitespace-nowrap"
+			class="max-w-1/2 overflow-hidden text-ellipsis whitespace-nowrap text-lg font-bold"
 			title={task.name}
 		>
 			{task.name}
