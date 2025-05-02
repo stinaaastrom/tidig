@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { TaskMonthView, TaskView } from '$lib/api';
+	import type { TaskView } from '$lib/api';
 	import { Combobox } from 'bits-ui';
 	import { MagnifyingGlass } from 'phosphor-svelte';
 
@@ -92,7 +92,7 @@
 								>
 									<div class="flex items-center gap-1 text-center">
 										<div class="mask mask-star-2 bg-base-content/30 h-3 w-3"></div>
-										<p class="p-0 text-center">{task.name}</p>
+										<p class="pt-0.5 text-center">{task.name}</p>
 									</div>
 								</Combobox.Item>
 							{/if}
@@ -116,7 +116,7 @@
 						{/each}
 					</Combobox.Group>
 				{/if}
-				{#if normalTaskCount == 0 && favoriteCount == 0}
+				{#if normalTaskCount === 0 && favoriteCount === 0}
 					<span class="bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm">
 						Inga uppgifter hittades
 					</span>
