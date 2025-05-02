@@ -90,6 +90,7 @@ const TaskMonthRequest = z.object({ taskId: z.string().min(1), year: z.number().
 const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().int() });
 const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string() });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
+const TimeDataMonth = z.object({ userId: z.string().min(1), taskId: z.string().nullish(), totalTimeHours: z.number().int(), totalTimeMinutes: z.number().int(), year: z.number().int(), month: z.number().int() });
 const FavouriteCreation = z.object({ taskId: z.string() }).partial();
 
 export const schemas = {
@@ -116,6 +117,7 @@ export const schemas = {
 	CopyMonthRequest,
 	TimeView,
 	TaskMonthView,
+	TimeDataMonth,
 	FavouriteCreation,
 };
 
@@ -532,6 +534,39 @@ const endpoints = makeApi([
 			},
 		],
 		response: z.array(TaskMonthView),
+	},
+	{
+		method: "get",
+		path: "/times/:year",
+		alias: "Time_GetTimeDataYear",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "year",
+				type: "Path",
+				schema: z.string()
+			},
+		],
+		response: z.array(TimeDataMonth),
+	},
+	{
+		method: "get",
+		path: "/times/:year/:taskId",
+		alias: "Time_GetTimeDataYearTask",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "year",
+				type: "Path",
+				schema: z.string()
+			},
+			{
+				name: "taskId",
+				type: "Path",
+				schema: z.string()
+			},
+		],
+		response: z.array(TimeDataMonth),
 	},
 	{
 		method: "get",

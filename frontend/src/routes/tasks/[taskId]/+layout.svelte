@@ -16,7 +16,7 @@
 
 <h1 class="text-2xl font-bold">
 	{#if data.existingTask}
-		Redigera uppgift
+		Uppgift
 	{:else}
 		Skapa ny uppgift
 	{/if}
