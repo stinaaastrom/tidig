@@ -404,7 +404,7 @@ namespace backend.Tests.src.Controllers
 		}
 	}
 
-	public class GetProfileTest
+	public class GetUserTest
 	{
 		[Fact]
 		public async System.Threading.Tasks.Task GoodStatic()
@@ -424,14 +424,14 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetProfile(user.Id);
+			var result = await userController.GetUser(user.Id);
 
 			Assert.NotNull(result);
 
 			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
 
-			var profileView = okResult.Value as ProfileView;
+			var profileView = okResult.Value as UserView;
 			Assert.NotNull(profileView);
 
 			Assert.Equal(user.Id, profileView.Id);
@@ -457,14 +457,14 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetProfile(Guid.Empty);
+			var result = await userController.GetUser(Guid.Empty);
 
 			Assert.NotNull(result);
 
 			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
 
-			var profileView = okResult.Value as ProfileView;
+			var profileView = okResult.Value as UserView;
 			Assert.NotNull(profileView);
 
 			Assert.Equal(user.Id, profileView.Id);
@@ -485,7 +485,7 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetProfile(Guid.Empty);
+			var result = await userController.GetUser(Guid.Empty);
 
 			Assert.NotNull(result);
 
