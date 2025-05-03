@@ -39,22 +39,20 @@
 <div
 	class="bg-neutral text-neutral-content relative flex items-center justify-between px-2 sm:justify-around"
 >
-	<div class="flex gap-4 sm:hidden">
-		<button
-			onclick={() => {
-				open = !open;
-			}}
-			class="cursor-pointer"
-		>
-			{#if open === true}
-				<X size="36" />
-			{:else}
-				<List size="36" />
-			{/if}
-		</button>
-		<MagnifyingGlass size="36" />
-	</div>
+	<button
+		onclick={() => {
+			open = !open;
+		}}
+		class="cursor-pointer sm:hidden"
+	>
+		{#if open === true}
+			<X size="36" />
+		{:else}
+			<List size="36" />
+		{/if}
+	</button>
 	<div class="hidden h-full sm:flex">
+		<img src="/logo_horizontal.svg" alt="Logo" class="mx-4 hidden w-20 md:block" />
 		{#each buttons as item (item.name)}
 			{@const isActive =
 				page.url.pathname.startsWith(item.link) && (item.link !== '/' || page.url.pathname === '/')}
@@ -67,9 +65,10 @@
 			</a>
 		{/each}
 	</div>
+	<img src="/logo_horizontal.svg" alt="Logo" class="mx-4 w-20 sm:hidden" />
 	<div
 		onclick={() => (open = false)}
-		class="dropdown dropdown-end sm:dropdown-center dropdown-hover"
+		class="dropdown dropdown-end lg:dropdown-center dropdown-hover"
 		role="button"
 		tabindex="0"
 		aria-haspopup="true"
@@ -85,7 +84,7 @@
 			<span class="hidden flex-col sm:flex"> {session.liuId} </span>
 		</div>
 		<div
-			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content top-11 z-1 flex w-56 flex-col justify-start gap-4 p-4 font-light shadow-sm"
+			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content z-1 top-11 flex w-56 flex-col justify-start gap-4 p-4 font-light shadow-sm"
 			tabindex="-1"
 		>
 			<div class="flex items-center gap-4">
@@ -132,7 +131,7 @@
 		</div>
 	</div>
 	{#if open}
-		<div class="bg-neutral absolute top-12 left-0 z-50 flex w-full flex-col sm:hidden">
+		<div class="bg-neutral absolute left-0 top-12 z-50 flex w-full flex-col sm:hidden">
 			{#each buttons as item (item.name)}
 				{@const isActive =
 					page.url.pathname.startsWith(item.link) &&

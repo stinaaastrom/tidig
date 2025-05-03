@@ -9,5 +9,5 @@
 	<div class="mx-auto flex w-full flex-grow flex-col gap-4 px-3 py-6 sm:max-w-[80%]">
 		{@render children()}
 	</div>
-	<footer class="flex justify-center p-2 text-sm">LiU Tidsredovisningssystem</footer>
+	<footer class="flex justify-center p-2 text-sm">TIDIG (Tidsreodvisning för DIGIT)</footer>
 </div>
