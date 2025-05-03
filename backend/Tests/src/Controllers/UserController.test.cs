@@ -10,6 +10,7 @@ namespace backend.Tests.src.Controllers
 	public class RemoveFavouriteTest
 	{
 		[Fact]
+		// Tests if trying to remove a favourite with taskId = Guid.Empty fails
 		public async System.Threading.Tasks.Task EmptyTaskId()
 		{
 			using var db = new TrsDb().Context;
@@ -37,6 +38,7 @@ namespace backend.Tests.src.Controllers
 		}
 
 		[Fact]
+		// Tests if trying to remove a favourite with non existant task fails
 		public async System.Threading.Tasks.Task RandomTaskId()
 		{
 			using var db = new TrsDb().Context;
@@ -64,6 +66,7 @@ namespace backend.Tests.src.Controllers
 		}
 
 		[Fact]
+		// Tests if trying to remove a favourite with a session user that does not exist fails
 		public async System.Threading.Tasks.Task SessionUserIdRandom()
 		{
 			using var db = new TrsDb().Context;
@@ -101,6 +104,7 @@ namespace backend.Tests.src.Controllers
 		}
 
 		[Fact]
+		// Tests if trying to remove a that does not exist fails
 		public async System.Threading.Tasks.Task NoFavoriteFound()
 		{
 			using var db = new TrsDb().Context;
@@ -138,6 +142,7 @@ namespace backend.Tests.src.Controllers
 		}
 
 		[Fact]
+		// Tests if remove a favourite works
 		public async System.Threading.Tasks.Task Good()
 		{
 			using var db = new TrsDb().Context;
@@ -180,6 +185,7 @@ namespace backend.Tests.src.Controllers
 	public class AddFavouriteTest
 	{
 		[Fact]
+		// Tests if favouriting with the task id being empty fails
 		public async System.Threading.Tasks.Task AddFavouriteNoTask()
 		{
 			using var db = new TrsDb().Context;
@@ -207,6 +213,7 @@ namespace backend.Tests.src.Controllers
 		}
 
 		[Fact]
+		// Tests if favouriting a task where the session user does not exist
 		public async System.Threading.Tasks.Task SessionUserIdRandom()
 		{
 			using var db = new TrsDb().Context;
@@ -241,6 +248,7 @@ namespace backend.Tests.src.Controllers
 		}
 
 		[Fact]
+		// Tests if favouriting a task that does not exist fails
 		public async System.Threading.Tasks.Task TaskIdRandom()
 		{
 			using var db = new TrsDb().Context;
@@ -275,6 +283,7 @@ namespace backend.Tests.src.Controllers
 		}
 
 		[Fact]
+		// Tests fully adding a favourite
 		public async System.Threading.Tasks.Task AddFavourite()
 		{
 			using var db = new TrsDb().Context;
@@ -330,6 +339,7 @@ namespace backend.Tests.src.Controllers
 	public class GetUsersTest
 	{
 		[Fact]
+		// Tests if getting users with empty search works
 		public async System.Threading.Tasks.Task SearchAll()
 		{
 			using var db = new TrsDb().Context;
@@ -355,7 +365,11 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetUserList(count: 10, search: "");
+			var result = await userController.GetUserList(
+				count: 10,
+				search: "",
+				taskId: Guid.Empty
+			);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -367,6 +381,7 @@ namespace backend.Tests.src.Controllers
 		}
 
 		[Fact]
+		// Tests if the search function works
 		public async System.Threading.Tasks.Task SearchCool()
 		{
 			using var db = new TrsDb().Context;
@@ -392,7 +407,11 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetUserList(count: 10, search: "cool");
+			var result = await userController.GetUserList(
+				count: 10,
+				search: "cool",
+				taskId: Guid.Empty
+			);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -407,38 +426,44 @@ namespace backend.Tests.src.Controllers
 	public class GetUserTest
 	{
 		[Fact]
+		// Tests if specifying a user returns the user
 		public async System.Threading.Tasks.Task GoodStatic()
 		{
 			using var db = new TrsDb().Context;
-			User user = new() { LiuId = "tester", AccountId = "tester" };
+			List<User> users =
+			[
+				new() { LiuId = "tester", AccountId = "tester" },
+				new() { LiuId = "tester2", AccountId = "tester2" },
+			];
 
-			await db.User.AddAsync(user);
+			await db.User.AddRangeAsync(users);
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()
 			{
-				UserId = user.Id,
-				LiuId = user.LiuId,
+				UserId = users[0].Id,
+				LiuId = users[0].LiuId,
 				Role = Role.Admin,
 			};
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetUser(user.Id);
+			var result = await userController.GetUser(users[1].Id);
 
 			Assert.NotNull(result);
 
 			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
 
-			var profileView = okResult.Value as UserView;
-			Assert.NotNull(profileView);
+			var userView = okResult.Value as UserView;
+			Assert.NotNull(userView);
 
-			Assert.Equal(user.Id, profileView.Id);
-			Assert.Equal("tester", profileView.LiuId);
+			Assert.Equal(users[1].Id, userView.Id);
+			Assert.Equal("tester2", userView.LiuId);
 		}
 
 		[Fact]
+		// Tests with userId = Guid.Empty returns the user of the current session
 		public async System.Threading.Tasks.Task GoodEmpty()
 		{
 			using var db = new TrsDb().Context;
@@ -457,21 +482,22 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetUser(Guid.Empty);
+			var result = await userController.GetUser(userId: Guid.Empty);
 
 			Assert.NotNull(result);
 
 			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
 
-			var profileView = okResult.Value as UserView;
-			Assert.NotNull(profileView);
+			var userView = okResult.Value as UserView;
+			Assert.NotNull(userView);
 
-			Assert.Equal(user.Id, profileView.Id);
-			Assert.Equal("tester", profileView.LiuId);
+			Assert.Equal(user.Id, userView.Id);
+			Assert.Equal("tester", userView.LiuId);
 		}
 
 		[Fact]
+		// Tests if trying to get a user not in the database returns bad result
 		public async System.Threading.Tasks.Task Bad()
 		{
 			using var db = new TrsDb().Context;

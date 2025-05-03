@@ -12,6 +12,7 @@ import { z } from "zod";
 export type SessionData = {
     liuId: string;
     role: Role;
+    name: string;
 };;
 export type Role = "User" | "Admin";;
 export type TaskView = {
@@ -52,7 +53,7 @@ export type TimeView = {
 const AuthRequest = z.object({ loginUri: z.string().min(1) });
 const AuthResponse = z.object({ sessionId: z.string().min(1) });
 const Role = z.enum(["User", "Admin"]);
-const SessionData: z.ZodType<SessionData> = z.object({ liuId: z.string().min(1), role: Role });
+const SessionData: z.ZodType<SessionData> = z.object({ liuId: z.string().min(1), role: Role, name: z.string().min(1) });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
 const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), employmentRate: z.string().min(1) });
@@ -476,6 +477,11 @@ const endpoints = makeApi([
 		alias: "User_GetUserList",
 		requestFormat: "json",
 		parameters: [
+			{
+				name: "taskId",
+				type: "Query",
+				schema: z.string().optional()
+			},
 			{
 				name: "count",
 				type: "Query",

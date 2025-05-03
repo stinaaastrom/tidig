@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:35124"
+      "url": "http://localhost:35123"
     }
   ],
   "paths": {
@@ -750,6 +750,15 @@
         "operationId": "User_GetUserList",
         "parameters": [
           {
+            "name": "taskId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
             "name": "count",
             "in": "query",
             "schema": {
@@ -757,7 +766,7 @@
               "format": "int32",
               "default": 10
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "search",
@@ -766,7 +775,7 @@
               "type": "string",
               "default": ""
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -949,7 +958,8 @@
         "additionalProperties": false,
         "required": [
           "liuId",
-          "role"
+          "role",
+          "name"
         ],
         "properties": {
           "liuId": {
@@ -958,6 +968,10 @@
           },
           "role": {
             "$ref": "#/components/schemas/Role"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
           }
         }
       },

@@ -11,6 +11,7 @@ namespace backend.src.Controllers
 	{
 		[HttpGet("users")]
 		public async Task<ActionResult<List<UserView>>> GetUserList(
+			[FromQuery] Guid taskId,
 			[FromQuery] int count = 10,
 			[FromQuery] string search = ""
 		)
@@ -22,6 +23,7 @@ namespace backend.src.Controllers
 			var users = await db
 				.User.Include(user => user.TaskMembers)
 				.Where(user => EF.Functions.Like(user.LiuId, search))
+				.Where(user => !user.TaskMembers.Any(tm => tm.TaskId == taskId))
 				.Take(count)
 				.ToListAsync();
 

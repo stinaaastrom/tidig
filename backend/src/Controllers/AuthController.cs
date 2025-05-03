@@ -43,6 +43,7 @@ namespace backend.src.Controllers
 		{
 			string accountId;
 			string liuId;
+			string name;
 			Role role;
 			DateTimeOffset expiresOn;
 
@@ -51,6 +52,7 @@ namespace backend.src.Controllers
 			if (loginBypass)
 			{
 				liuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "fakeuser";
+				name = DotNetEnv.Env.GetString("BypassName") ?? "Fake User";
 				accountId = liuId;
 				if (!Enum.TryParse(DotNetEnv.Env.GetString("BypassRole"), out role))
 				{
@@ -69,11 +71,6 @@ namespace backend.src.Controllers
 					.app.AcquireTokenByAuthorizationCode(clientApp.scopes, code)
 					.ExecuteAsync();
 
-				// foreach (var claim in res.ClaimsPrincipal.Claims)
-				// {
-				// 	Console.WriteLine($"{claim}");
-				// }
-
 				bool isAdmin = res.ClaimsPrincipal.Claims.Any(c =>
 					c.Type == "roles" && c.Value == "trsAdmin"
 				);
@@ -90,25 +87,33 @@ namespace backend.src.Controllers
 
 				accountId = res.Account.HomeAccountId.Identifier;
 				liuId = res.Account.Username.Split('@')[0];
+				name = res.ClaimsPrincipal.Claims.First(c => c.Type == "name").Value;
 				expiresOn = res.ExpiresOn;
 			}
 
-			Guid userId = await db
+			User? user = await db
 				.User.Where(user => user.AccountId == accountId)
-				.Select(user => user.Id)
 				.FirstOrDefaultAsync();
 
-			if (userId == Guid.Empty)
+			if (user == null)
 			{
-				var newUser = new User { LiuId = liuId, AccountId = accountId };
-				await db.User.AddAsync(newUser);
-				await db.SaveChangesAsync();
-				userId = newUser.Id;
+				user = new User
+				{
+					LiuId = liuId,
+					AccountId = accountId,
+					Name = name,
+				};
+				await db.User.AddAsync(user);
 			}
+			else if (user.Name != name)
+			{
+				user.Name = name;
+			}
+			await db.SaveChangesAsync();
 
 			var session = new Session
 			{
-				UserId = userId,
+				UserId = user.Id,
 				Role = role,
 				ExpiresOn = expiresOn,
 			};
@@ -123,9 +128,24 @@ namespace backend.src.Controllers
 		}
 
 		[HttpGet("session")]
-		public ActionResult<SessionData> GetSession()
+		public async Task<ActionResult<SessionData>> GetSession()
 		{
-			return Ok(new SessionData { LiuId = session.LiuId, Role = session.Role });
+			var name = await db
+				.User.Where(u => u.Id == session.UserId)
+				.Select(u => u.Name)
+				.FirstOrDefaultAsync();
+
+			if (name == null)
+				return BadRequest("Failed to get user");
+
+			return Ok(
+				new SessionData
+				{
+					LiuId = session.LiuId,
+					Role = session.Role,
+					Name = name,
+				}
+			);
 		}
 	}
 }

@@ -22,6 +22,9 @@ namespace backend.src.Models
 
 		[Required]
 		public required Role Role { get; set; }
+
+		[Required]
+		public required string Name { get; set; }
 	}
 
 	public enum Role
