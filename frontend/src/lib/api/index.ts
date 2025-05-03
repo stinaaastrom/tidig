@@ -81,12 +81,16 @@ const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc
 const sortedBy = TaskSortedBy.optional().default("StartDateDesc");
 const TaskStatus = z.enum(["Active", "Archived"]);
 const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
+<<<<<<< HEAD
 const ReportRowOfTaskView: z.ZodType<ReportRowOfTaskView> = z.object({ item: TaskView, name: z.string().min(1), values: z.array(MonthValue) });
 const UserTaskReport: z.ZodType<UserTaskReport> = z.object({ user: UserView, taskReports: z.array(ReportRowOfTaskView) });
 const TaskUserReport: z.ZodType<TaskUserReport> = z.object({ task: TaskView, userReports: z.array(ReportRowOfUserView) });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
 const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
+=======
+const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() });
+>>>>>>> main
 const TaskFilteredBy = z.enum(["All", "Active", "Archived"]);
 const filteredBy = TaskFilteredBy.optional().default("All");
 const sortedBy__2 = TaskSortedBy.optional().default("FavouriteAsc");
@@ -96,8 +100,13 @@ const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().in
 const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string() });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
 const TimeDataMonth = z.object({ userId: z.string().min(1), taskId: z.string().nullish(), totalTimeHours: z.number().int(), totalTimeMinutes: z.number().int(), year: z.number().int(), month: z.number().int() });
+<<<<<<< HEAD
 const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), employmentRate: z.string().nullable() }).partial();
 const FavouriteCreation = z.object({ taskId: z.string() }).partial();
+=======
+const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), employmentRate: z.string().nullable() });
+const FavouriteCreation = z.object({ taskId: z.string() });
+>>>>>>> main
 
 export const schemas = {
 	AuthRequest,
@@ -189,7 +198,7 @@ const endpoints = makeApi([
 			{
 				name: "body",
 				type: "Body",
-				schema: z.object({ taskId: z.string() }).partial()
+				schema: z.object({ taskId: z.string() })
 			},
 		],
 		response: z.void(),
@@ -203,7 +212,7 @@ const endpoints = makeApi([
 			{
 				name: "body",
 				type: "Body",
-				schema: z.object({ taskId: z.string() }).partial()
+				schema: z.object({ taskId: z.string() })
 			},
 		],
 		response: z.void(),
