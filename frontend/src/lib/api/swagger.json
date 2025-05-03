@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:35123"
+      "url": "http://localhost:35124"
     }
   ],
   "paths": {
@@ -809,10 +809,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserView"
-                  }
+                  "$ref": "#/components/schemas/UserView"
                 }
               }
             }
@@ -830,39 +827,6 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UserEdit"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "User"
-        ],
-        "operationId": "User_CreateUser",
-        "requestBody": {
-          "x-name": "userCreation",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserCreation"
               }
             }
           },
@@ -1384,23 +1348,6 @@
           "liuId": {
             "type": "string",
             "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "employmentRate": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "UserCreation": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "liuId": {
-            "type": "string"
           },
           "name": {
             "type": "string",
