@@ -50,5 +50,5 @@ export const getQuarterTotal = <T>(quarter: Quarter, rows: Row<T>[]) =>
 export const format = (minutes: number) => {
 	const hours = Math.floor(minutes / SECONDS);
 	const remainingMinutes = minutes % MINUTES;
-	return `${String(hours).padStart(FORMAT_PADDING, '0')}h ${String(remainingMinutes).padStart(FORMAT_PADDING, '0')}m`;
+	return `${String(hours).padStart(FORMAT_PADDING, '0')}:${String(remainingMinutes).padStart(FORMAT_PADDING, '0')}`;
 };
