@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend.src.Controllers
 {
 	using System.ComponentModel.DataAnnotations;
+	using backend.src.Services;
 	using Microsoft.EntityFrameworkCore;
 	using Microsoft.OpenApi.Any;
 	using Models;
@@ -29,7 +30,7 @@ namespace backend.src.Controllers
 			var reportRows = users
 				.Select(user => new ReportRow<UserView>
 				{
-					Item = new UserView { Id = user.Id.ToString(), LiuId = user.LiuId },
+					Item = user.ToUserView(),
 					Name = user.LiuId, // Using LiuId as the display name
 					Values = Enum.GetValues<Month>()
 						.Select(month => new MonthValue
@@ -179,11 +180,7 @@ namespace backend.src.Controllers
 					.ToList();
 
 				userReports.Add(
-					new UserTaskReport
-					{
-						User = new UserView { Id = user.Id.ToString(), LiuId = user.LiuId },
-						TaskReports = taskReports,
-					}
+					new UserTaskReport { User = user.ToUserView(), TaskReports = taskReports }
 				);
 			}
 			return Ok(userReports);
@@ -264,7 +261,7 @@ namespace backend.src.Controllers
 			var reportRows = users
 				.Select(user => new ReportRow<UserView>
 				{
-					Item = new UserView { Id = user.Id.ToString(), LiuId = user.LiuId },
+					Item = user.ToUserView(),
 					Name = user.LiuId, // Using LiuId as the display name
 					Values = Enum.GetValues<Month>()
 						.Select(month => new MonthValue

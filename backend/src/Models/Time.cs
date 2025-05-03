@@ -35,10 +35,10 @@ namespace backend.src.Models
 
 		private string ConvertMinutesToTime(int minutes)
 		{
-			if (minutes == 0) {
+			if (minutes == 0)
+			{
 				return "";
 			}
-
 
 			int hours = minutes / 60;
 			int remainingMinutes = minutes % 60;
