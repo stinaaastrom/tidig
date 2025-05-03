@@ -37,13 +37,12 @@ namespace backend.src.Controllers
 			// Users
 			List<User> users = new List<User>
 			{
-				new User { LiuId = "fakeuser" },
-				new User { LiuId = "jakob" },
-				new User { LiuId = "axebe" },
-				new User { LiuId = "alial" },
-				new User { LiuId = "samak" },
-				new User { LiuId = "janedoe" },
-				new User { LiuId = "johnsmith" },
+				new User { LiuId = "jakob", AccountId = "jakob" },
+				new User { LiuId = "axebe", AccountId = "axebe" },
+				new User { LiuId = "alial", AccountId = "alial" },
+				new User { LiuId = "samak", AccountId = "samak" },
+				new User { LiuId = "janedoe", AccountId = "janedoe" },
+				new User { LiuId = "johnsmith", AccountId = "johnsmith" },
 			};
 
 			// Force a fake id for fakeuser to make it easier to test
@@ -58,7 +57,6 @@ namespace backend.src.Controllers
 				users[3].Id,
 				users[4].Id,
 				users[5].Id,
-				users[6].Id,
 			};
 
 			// Create Taskids.
@@ -294,41 +292,41 @@ namespace backend.src.Controllers
 					Task = tasks[0], // Set foreign key
 				},
 				new Time
-                {
-                    Date = DateTime.Today.AddDays(-1).AddMonths(-2),
-                    Minutes = 9600,
-                    TaskId = taskIds[4], // Set foreign key
-                    UserId = userIds[0], // Set foreign key
-                    User = users[0], // Set foreign key
-                    Task = tasks[4], // Set foreign key
-                },
-                new Time
-                {
-                    Date = DateTime.Today.AddDays(-6),
-                    Minutes = 400,
-                    TaskId = taskIds[4], // Set foreign key
-                    UserId = userIds[0], // Set foreign key
-                    User = users[0], // Set foreign key
-                    Task = tasks[4], // Set foreign key
-                },
-                new Time
-                {
-                    Date = DateTime.Today.AddDays(-1).AddMonths(-3),
-                    Minutes = 9122,
-                    TaskId = taskIds[5], // Set foreign key
-                    UserId = userIds[0], // Set foreign key
-                    User = users[0], // Set foreign key
-                    Task = tasks[5], // Set foreign key
-                },
-                new Time
-                {
-                    Date = DateTime.Today.AddDays(-1).AddMonths(3).AddYears(-1),
-                    Minutes = 531,
-                    TaskId = taskIds[5], // Set foreign key
-                    UserId = userIds[0], // Set foreign key
-                    User = users[0], // Set foreign key
-                    Task = tasks[5], // Set foreign key
-                },
+				{
+					Date = DateTime.Today.AddDays(-1).AddMonths(-2),
+					Minutes = 9600,
+					TaskId = taskIds[4], // Set foreign key
+					UserId = userIds[0], // Set foreign key
+					User = users[0], // Set foreign key
+					Task = tasks[4], // Set foreign key
+				},
+				new Time
+				{
+					Date = DateTime.Today.AddDays(-6),
+					Minutes = 400,
+					TaskId = taskIds[4], // Set foreign key
+					UserId = userIds[0], // Set foreign key
+					User = users[0], // Set foreign key
+					Task = tasks[4], // Set foreign key
+				},
+				new Time
+				{
+					Date = DateTime.Today.AddDays(-1).AddMonths(-3),
+					Minutes = 9122,
+					TaskId = taskIds[5], // Set foreign key
+					UserId = userIds[0], // Set foreign key
+					User = users[0], // Set foreign key
+					Task = tasks[5], // Set foreign key
+				},
+				new Time
+				{
+					Date = DateTime.Today.AddDays(-1).AddMonths(3).AddYears(-1),
+					Minutes = 531,
+					TaskId = taskIds[5], // Set foreign key
+					UserId = userIds[0], // Set foreign key
+					User = users[0], // Set foreign key
+					Task = tasks[5], // Set foreign key
+				},
 				new Time
 				{
 					Date = DateTime.Today.AddDays(-2),

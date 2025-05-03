@@ -5,6 +5,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
+
+    <CollectCoverage>true</CollectCoverage>
+    <CoverletOutput>coverage/coverage.xml</CoverletOutput>
+    <CoverletOutputFormat>cobertura</CoverletOutputFormat>
+    <ExcludeByFile>**/Migrations/**/*.cs</ExcludeByFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -25,4 +30,9 @@
   <ItemGroup>
     <ProjectReference Include="..\backend.csproj" />
   </ItemGroup>
+
+  <Target Name="GenerateCoverageReport" AfterTargets="GenerateCoverageResult">
+    <Exec Command='dotnet reportgenerator -reports:"coverage/coverage.xml" -targetdir:"coverage" -reporttypes:Html' />
+  </Target>
+
 </Project>

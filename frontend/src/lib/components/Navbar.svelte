@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ArrowRight, List, MagnifyingGlass, Minus, X } from 'phosphor-svelte';
 	import { page } from '$app/state';
-	import { onNavigate } from '$app/navigation';
+	import { goto, onNavigate } from '$app/navigation';
 	import type { ThemeController } from '$lib/state.svelte';
 	import UserIcon from './users/UserIcon.svelte';
 	import type { SessionData } from '$lib/api';
@@ -126,7 +126,9 @@
 			>
 
 			<a href="/settings" class="btn btn-ghost justify-start font-light"> Inställningar </a>
-			<button class="btn btn-ghost justify-start font-light">Logga ut</button>
+			<button class="btn btn-ghost justify-start font-light" onclick={() => goto('/logout')}>
+				Logga ut
+			</button>
 		</div>
 	</div>
 	{#if open}

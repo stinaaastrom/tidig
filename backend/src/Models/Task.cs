@@ -44,6 +44,13 @@ namespace backend.src.Models
 		Archived,
 	}
 
+	public enum TaskFilteredBy
+	{
+		All,
+		Active,
+		Archived,
+	}
+
 	public enum TaskSortedBy
 	{
 		NameAsc,
@@ -57,15 +64,6 @@ namespace backend.src.Models
 		FavouriteAsc,
 		UsersAsc,
 		UsersDesc,
-	}
-
-	public class UserView
-	{
-		[Required]
-		public required string Id { get; set; }
-
-		[Required]
-		public required string LiuId { get; set; }
 	}
 
 	public class TaskView
@@ -140,7 +138,7 @@ namespace backend.src.Models
 		public Guid Id { get; set; }
 		public required string Activity { get; set; }
 		public required string Name { get; set; }
-		public required DateTime StartDate { get; set; }
+		public DateTime StartDate { get; set; } = DateTime.Now;
 		public DateTime? EndDate { get; set; }
 
 		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
@@ -169,8 +167,10 @@ namespace backend.src.Models
 				{
 					var userView = new UserView
 					{
-						Id = user.UserId.ToString(),
+						Id = user.UserId,
 						LiuId = user.User.LiuId,
+						Name = user.User.Name,
+						EmploymentRate = user.User.EmploymentRate,
 					};
 					userViews.Add(userView);
 				});
@@ -211,8 +211,10 @@ namespace backend.src.Models
 					{
 						var userView = new UserView
 						{
-							Id = user.UserId.ToString(),
+							Id = user.UserId,
 							LiuId = user.User.LiuId,
+							Name = user.User.Name,
+							EmploymentRate = user.User.EmploymentRate,
 						};
 						userViews.Add(userView);
 					}
@@ -269,8 +271,6 @@ namespace backend.src.Models
 		}
 	}
 
-	// TODO: Divide into view and db.
-	// Jakob: Not needed, this is only for the database.
 	public class TaskMonthMapping
 	{
 		[Required]

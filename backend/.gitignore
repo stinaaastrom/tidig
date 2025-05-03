@@ -5,3 +5,5 @@ data
 **/*.db
 keys/*
 .env
+cookies.txt
+Migrations/
