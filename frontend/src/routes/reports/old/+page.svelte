@@ -76,10 +76,10 @@
 
 	// manually insert some users
 	users = [
-		{ id: '1', liuId: 'John Johnson' },
-		{ id: '2', liuId: 'Bob Andersson' },
-		{ id: '3', liuId: 'Grupp A' },
-		{ id: '4', liuId: 'Grupp B' }
+		{ id: '1', liuId: 'John Johnson', name: 'John Johnson', employmentRate: '100%' },
+		{ id: '2', liuId: 'Bob Andersson', name: 'Bob Andersson', employmentRate: '50%' },
+		{ id: '3', liuId: 'Grupp A', name: 'Grupp A', employmentRate: '100%' },
+		{ id: '4', liuId: 'Grupp B', name: 'Grupp B', employmentRate: '100%' }
 	];
 
 	let showReport = $state(false);

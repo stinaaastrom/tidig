@@ -21,7 +21,7 @@ export const load = async ({ locals, parent, url }) => {
 			}
 		});
 
-		const user = await locals.client.User_GetProfile({
+		const user = await locals.client.User_GetUser({
 			queries: {
 				userId
 			}

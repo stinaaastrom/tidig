@@ -1119,39 +1119,6 @@
             }
           }
         }
-      },
-      "post": {
-        "tags": [
-          "User"
-        ],
-        "operationId": "User_CreateUser",
-        "requestBody": {
-          "x-name": "userCreation",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserCreation"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserView"
-                  }
-                }
-              }
-            }
-          }
-        }
       }
     },
     "/favourite": {
@@ -1265,7 +1232,19 @@
           }
         }
       },
-      "TaskEdit": {
+      "Role": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "User",
+          "Admin"
+        ],
+        "enum": [
+          "User",
+          "Admin"
+        ]
+      },
+      "ReportRowOfUserView": {
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -1294,14 +1273,25 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "liuId"
+          "liuId",
+          "name",
+          "employmentRate"
         ],
         "properties": {
           "id": {
             "type": "string",
+            "format": "guid",
             "minLength": 1
           },
           "liuId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "employmentRate": {
             "type": "string",
             "minLength": 1
           }
@@ -1469,8 +1459,8 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id",
-          "liuId"
+          "user",
+          "taskReports"
         ],
         "properties": {
           "user": {
@@ -1512,10 +1502,9 @@
         "properties": {
           "taskId": {
             "type": "string",
-            "format": "guid",
             "minLength": 1
           },
-          "liuId": {
+          "activity": {
             "type": "string",
             "nullable": true
           },
@@ -1595,34 +1584,18 @@
           }
         }
       },
-      "TaskSortedBy": {
+      "TaskFilteredBy": {
         "type": "string",
         "description": "",
         "x-enumNames": [
-          "NameAsc",
-          "NameDesc",
-          "ActivityAsc",
-          "ActivityDesc",
-          "StartDateAsc",
-          "StartDateDesc",
-          "StatusAsc",
-          "StatusDesc",
-          "FavouriteAsc",
-          "UsersAsc",
-          "UsersDesc"
+          "All",
+          "Active",
+          "Archived"
         ],
         "enum": [
-          "NameAsc",
-          "NameDesc",
-          "ActivityAsc",
-          "ActivityDesc",
-          "StartDateAsc",
-          "StartDateDesc",
-          "StatusAsc",
-          "StatusDesc",
-          "FavouriteAsc",
-          "UsersAsc",
-          "UsersDesc"
+          "All",
+          "Active",
+          "Archived"
         ]
       },
       "TaskMonthRequest": {
@@ -1781,23 +1754,6 @@
           "liuId": {
             "type": "string",
             "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "employmentRate": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "UserCreation": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "liuId": {
-            "type": "string"
           },
           "name": {
             "type": "string",
