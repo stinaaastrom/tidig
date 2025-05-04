@@ -29,14 +29,7 @@ namespace backend.src.Controllers
 
 			users.ForEach(user =>
 			{
-				var userView = new UserView
-				{
-					Id = user.Id,
-					LiuId = user.LiuId,
-					Name = user.Name,
-					EmploymentRate = user.EmploymentRate,
-				};
-				userViews.Add(userView);
+				userViews.Add(user.ToUserView());
 			});
 
 			return Ok(userViews);

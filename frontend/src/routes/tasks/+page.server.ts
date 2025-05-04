@@ -11,9 +11,9 @@ export const load = async ({ locals, url }) => {
 
 	// Checks so that you only can see your own tasklist with favourites
 	if (locals.session.role === 'User') {
-		if (liuId !== locals.session.liuId) {
+		if (liuId !== locals.session.user.liuId) {
 			const redirectUrl = new URL(url);
-			redirectUrl.searchParams.set('user', locals.session.liuId);
+			redirectUrl.searchParams.set('user', locals.session.user.liuId);
 		}
 	}
 

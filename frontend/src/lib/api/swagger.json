@@ -957,21 +957,15 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "liuId",
           "role",
-          "name"
+          "user"
         ],
         "properties": {
-          "liuId": {
-            "type": "string",
-            "minLength": 1
-          },
           "role": {
             "$ref": "#/components/schemas/Role"
           },
-          "name": {
-            "type": "string",
-            "minLength": 1
+          "user": {
+            "$ref": "#/components/schemas/UserView"
           }
         }
       },
@@ -986,6 +980,40 @@
           "User",
           "Admin"
         ]
+      },
+      "UserView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "liuId",
+          "name",
+          "employmentRate",
+          "email"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid",
+            "minLength": 1
+          },
+          "liuId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "employmentRate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "TaskEdit": {
         "type": "object",
@@ -1069,35 +1097,6 @@
           },
           "isFavourite": {
             "type": "boolean"
-          }
-        }
-      },
-      "UserView": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "liuId",
-          "name",
-          "employmentRate"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid",
-            "minLength": 1
-          },
-          "liuId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1
-          },
-          "employmentRate": {
-            "type": "string",
-            "minLength": 1
           }
         }
       },
@@ -1364,6 +1363,10 @@
             "nullable": true
           },
           "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
             "type": "string",
             "nullable": true
           },
