@@ -25,17 +25,12 @@
 <!-- Search bar component -->
 <search>
 	<form>
-		<label class="input h-10 w-full sm:h-8 sm:w-50">
-			<div class="block sm:hidden">
-				<MagnifyingGlass size="26" />
-			</div>
-			<div class="hidden sm:block">
-				<MagnifyingGlass size="16" />
-			</div>
+		<label class="input w-full sm:h-8 sm:w-50">
+			<MagnifyingGlass size="16" />
 			<input
 				oninput={updateSearch}
 				type="search"
-				class="grow text-2xl sm:text-sm"
+				class="grow text-sm"
 				placeholder="Sök"
 				bind:value={searchQuery}
 			/>

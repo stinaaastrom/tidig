@@ -10,6 +10,8 @@
 
 	let { filteredBy }: Props = $props();
 
+	const uid = $props.id();
+
 	function toggleFilter(filter: FilterType) {
 		goto(setParam('filter', filter), {
 			replaceState: true,
@@ -18,7 +20,6 @@
 	}
 </script>
 
-<!-- Big screen -->
 <fieldset
 	class="fieldset bg-base-100 border-base-300 rounded-box m-auto flex w-full flex-row items-center justify-between border px-4 pb-4"
 >
@@ -28,7 +29,7 @@
 		<label class="label cursor-pointer gap-2">
 			<input
 				type="radio"
-				name="filter"
+				name="filter-{uid}"
 				value="All"
 				class="radio"
 				checked={filteredBy === 'All'}
@@ -39,7 +40,7 @@
 		<label class="label cursor-pointer gap-2">
 			<input
 				type="radio"
-				name="filter"
+				name="filter-{uid}"
 				value="Active"
 				class="radio"
 				checked={filteredBy === 'Active'}
@@ -50,7 +51,7 @@
 		<label class="label cursor-pointer gap-2">
 			<input
 				type="radio"
-				name="filter"
+				name="filter-{uid}"
 				value="Archived"
 				class="radio"
 				checked={filteredBy === 'Archived'}

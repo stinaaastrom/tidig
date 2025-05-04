@@ -2,8 +2,9 @@
 	import TaskList from '$lib/components/tasks/TaskList.svelte';
 	import { Info, Plus } from 'phosphor-svelte';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
-	import Filters from '$lib/components/tasks/Filters.svelte';
 	import FilterBox from '$lib/components/tasks/FilterBox.svelte';
+	import SortSelect from '$lib/components/tasks/SortSelect.svelte';
+	import FilterSelect from '$lib/components/tasks/FilterSelect.svelte';
 
 	let { data } = $props();
 </script>
@@ -18,7 +19,7 @@
 		<div class="flex w-full flex-row gap-4">
 			<h1 class="text-2xl font-bold">Uppgifter</h1>
 			<div
-				class="tooltip tooltip-bottom"
+				class="tooltip tooltip-bottom hidden sm:flex"
 				data-tip="För att sortera uppgifter kan du klicka på kolumnnamnen i tabellen. Klicka på stjärnorna för att favorisera en uppgift."
 			>
 				<Info size="32" />
@@ -32,9 +33,8 @@
 
 	<div class="flex h-full w-full flex-col gap-4">
 		<!-- Small screen -->
-		<div class="flex w-full flex-col justify-between gap-4 text-center sm:hidden">
+		<div class="flex w-full flex-col justify-between text-center sm:hidden">
 			<div class="flex w-full flex-col justify-between gap-4">
-				<SearchBar />
 				<a
 					href="/tasks/new"
 					class="btn btn-primary btn-md flex h-10 items-center gap-2 text-lg sm:hidden"
@@ -42,7 +42,11 @@
 					<p>Skapa ny uppgift</p>
 					<Plus size="24" weight="bold" />
 				</a>
-				<Filters filteredBy={data.filteredBy} />
+				<SearchBar />
+			</div>
+			<div class="">
+				<FilterSelect filteredBy={data.filteredBy} />
+				<SortSelect />
 			</div>
 		</div>
 

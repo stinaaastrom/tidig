@@ -15,7 +15,7 @@ export const load = async ({ locals, url }) => {
 		if (liuId !== locals.session.liuId) {
 			const redirectUrl = new URL(url);
 			redirectUrl.searchParams.set('user', locals.session.liuId);
-			redirect(303, redirectUrl.toString());
+			redirect(HTTP.UNAUTHORIZED, redirectUrl.toString());
 		}
 	}
 

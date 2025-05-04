@@ -6,7 +6,7 @@ export const load = async ({ locals, url }) => {
 	try {
 		const search = url.searchParams.get('search') || '';
 		const page = Number(url.searchParams.get('page')) || 1;
-		const pageSize = 10;
+		const pageSize = 8;
 		const filteredBy = schemas.TaskFilteredBy.catch('All').parse(url.searchParams.get('filter'));
 		const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('sort'));
 		const liuId = url.searchParams.get('user') || '';

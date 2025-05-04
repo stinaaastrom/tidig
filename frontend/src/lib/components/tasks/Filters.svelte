@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { FilterType } from '$lib/api';
 	import FilterBox from './FilterBox.svelte';
-	import SortBox from './SortBox.svelte';
+	import SortBox from './SortSelect.svelte';
 
 	type Props = {
 		filteredBy: FilterType;

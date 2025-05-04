@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { Info, ArrowLeft } from 'phosphor-svelte';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
-	import Filters from '$lib/components/tasks/Filters.svelte';
 	import TaskList from '$lib/components/tasks/TaskList.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 	import FilterBox from '$lib/components/tasks/FilterBox.svelte';
+	import SortSelect from '$lib/components/tasks/SortSelect.svelte';
+	import FilterSelect from '$lib/components/tasks/FilterSelect.svelte';
 
 	let { data } = $props();
 </script>
@@ -31,7 +32,7 @@
 			<div class="flex gap-4">
 				<h1>Profil</h1>
 				<div
-					class="tooltip tooltip-bottom"
+					class="tooltip tooltip-bottom hidden sm:flex"
 					data-tip="För att sortera uppgifter kan du klicka på kolumnnamnen i tabellen. Klicka på stjärnorna för att favorisera en uppgift."
 				>
 					<Info size="32" />
@@ -54,10 +55,11 @@
 	<div class="flex w-full flex-col gap-4">
 		<h1 class="text-2xl font-bold">{data.liuId}s uppgifter:</h1>
 		<!-- Small screen -->
-		<div class="flex w-full flex-col justify-between gap-4 text-center sm:hidden">
-			<div class="flex w-full flex-col justify-between gap-4">
-				<SearchBar />
-				<Filters filteredBy={data.filteredBy} />
+		<div class="flex w-full flex-col justify-between text-center sm:hidden">
+			<SearchBar />
+			<div class="">
+				<FilterSelect filteredBy={data.filteredBy} />
+				<SortSelect />
 			</div>
 		</div>
 
