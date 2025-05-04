@@ -1,19 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { setParam } from '$lib/state.svelte';
+	import { schemas } from '$lib/api';
+	import { z } from 'zod';
 
-	type SortType =
-		| 'NameAsc'
-		| 'NameDesc'
-		| 'ActivityAsc'
-		| 'ActivityDesc'
-		| 'StartDateAsc'
-		| 'StartDateDesc'
-		| 'StatusAsc'
-		| 'StatusDesc'
-		| 'FavouriteAsc'
-		| 'UsersAsc'
-		| 'UsersDesc';
+	type SortType = z.infer<typeof schemas.TaskSortedBy>;
 
 	type Props = {
 		sortedBy: SortType;
