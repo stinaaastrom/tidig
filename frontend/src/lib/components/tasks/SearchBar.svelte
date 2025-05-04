@@ -25,7 +25,7 @@
 <!-- Search bar component -->
 <search>
 	<form>
-		<label class="input h-10 w-full sm:h-auto sm:w-50">
+		<label class="input h-10 w-full sm:h-8 sm:w-50">
 			<div class="block sm:hidden">
 				<MagnifyingGlass size="26" />
 			</div>

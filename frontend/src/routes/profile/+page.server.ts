@@ -24,7 +24,8 @@ export const load = async ({ locals, url }) => {
 		return {
 			tasks: response.items || [],
 			totalPages: response.totalPages || 1,
-			liuId: liuId
+			filteredBy,
+			liuId
 		};
 	} catch (e) {
 		error(HTTP.INTERNAL_SERVER_ERROR, {

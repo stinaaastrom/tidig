@@ -48,6 +48,7 @@ export type TimeView = {
     date: string;
     minutes: string;
 };;
+export type FilterType = 'All' | 'Active' | 'Archived';
 
 const LoginData = z.object({ sessionId: z.string().min(1) });
 const Role = z.enum(["User", "Admin"]);
@@ -56,6 +57,7 @@ const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().null
 const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), employmentRate: z.string().min(1) });
 const TaskStatus = z.enum(["Active", "Archived"]);
+const FilterType = z.enum(["All", "Active", "Archived"]);
 const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
 const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
 const TaskFilteredBy = z.enum(["All", "Active", "Archived"]);
@@ -85,6 +87,7 @@ export const schemas = {
 	TaskMemberCreation,
 	TaskFilteredBy,
 	filteredBy,
+	FilterType,
 	TaskSortedBy,
 	sortedBy,
 	PaginatedOfTaskView,

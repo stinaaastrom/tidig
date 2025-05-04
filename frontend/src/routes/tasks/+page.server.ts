@@ -39,7 +39,8 @@ export const load = async ({ locals, url }) => {
 		return {
 			tasks: res.items,
 			totalPages: res.totalPages,
-			filteredBy
+			filteredBy,
+			sortedBy
 		};
 	} catch (e) {
 		console.error('Error fetching tasks:', e);

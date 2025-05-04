@@ -1,22 +1,12 @@
 <script lang="ts">
 	import { Info, ArrowLeft } from 'phosphor-svelte';
-	import type { TaskView } from '$lib/api';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
-	import SortMenu from '$lib/components/tasks/SortMenu.svelte';
+	import Filters from '$lib/components/tasks/Filters.svelte';
 	import TaskList from '$lib/components/tasks/TaskList.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
-	import ActiveCheckBox from '$lib/components/tasks/ActiveCheckBox.svelte';
+	import FilterBox from '$lib/components/tasks/FilterBox.svelte';
 
-	type Props = {
-		data: {
-			liuId: string;
-			tasks: TaskView[];
-			totalPages: number;
-			filteredBy: string;
-		};
-	};
-
-	let { data }: Props = $props();
+	let { data } = $props();
 </script>
 
 <svelte:head>
@@ -67,15 +57,14 @@
 		<div class="flex w-full flex-col justify-between gap-4 text-center sm:hidden">
 			<div class="flex w-full flex-col justify-between gap-4">
 				<SearchBar />
-				<SortMenu {data} />
+				<Filters filteredBy={data.filteredBy} />
 			</div>
 		</div>
 
 		<!-- Big screen -->
 		<div class="hidden w-full flex-row items-center justify-between sm:flex">
 			<div class="flex w-full flex-row justify-between">
-				<SearchBar />
-				<ActiveCheckBox {data} />
+				<FilterBox filteredBy={data.filteredBy} />
 			</div>
 		</div>
 	</div>
@@ -84,7 +73,7 @@
 		<div class="flex h-full flex-col items-center justify-between">
 			<!-- Checking if there are tasks to display -->
 			{#if data.tasks.length > 0}
-				<TaskList {data} />
+				<TaskList liuId={data.session.liuId} tasks={data.tasks} totalPages={data.totalPages} />
 			{:else}
 				<!-- No tasks found -->
 				<div class="text-base-content mt-8 text-center text-lg opacity-60">
