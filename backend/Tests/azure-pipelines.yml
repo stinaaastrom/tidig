@@ -1,31 +1,31 @@
-pool:
-  name: PUM2
+trigger: none
 
-trigger:
+pr:
   branches:
     include:
-      - '*'
+      - main
   paths:
     include:
       - 'backend/**'
 
+pool:
+  name: PUM2
+
 steps:
 
-  - script: ./test.sh
+  - script: dotnet tool restore
     workingDirectory: backend/Tests
-    displayName: 'Run dotnet tests'
+    displayName: 'Install tools'
+
+  - script: dotnet test
+    workingDirectory: backend/Tests
+    displayName: 'Run backend tests'
 
   - script: |
-
-      target_dir="/home/sermuns/.public/pum2-testing/$BRANCH/$(git rev-parse HEAD)"
-
-      mkdir -p "$target_dir"
-
-      rsync -av --delete "coverage/html/" "$target_dir/"
-
-      echo "Successfully synced to $target_dir"
+      tar -C coverage -cf coverage.tar .
+      curl -F "file=@coverage.tar" http://milou.lysator.liu.se:49003/upload/$BRANCH/$(git rev-parse HEAD)
+      echo -e "\nSuccessfully synced to server"
     displayName: 'Sync coverage to remote server'
     workingDirectory: backend/Tests
     env:
       BRANCH: $(Build.SourceBranchName)
-

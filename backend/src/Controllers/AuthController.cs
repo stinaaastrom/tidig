@@ -3,57 +3,149 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend.src.Controllers
 {
 	using System.ComponentModel.DataAnnotations;
+	using backend.src.Services;
 	using Microsoft.EntityFrameworkCore;
-	using Microsoft.OpenApi.Extensions;
 	using Models;
 
-	public class LoginData
-	{
-		[Required]
-		public required Guid SessionId { get; set; }
-	}
-
-	public class SessionData
-	{
-		[Required]
-		public required string LiuId { get; set; }
-
-		[Required]
-		public required Role Role { get; set; }
-	}
-
 	[ApiController]
-	public class AuthController(TrsDbContext db, SessionContext session) : ControllerBase
+	public class AuthController(
+		TrsDbContext db,
+		SessionContext session,
+		ClientApplicationService clientApp,
+		IConfiguration config
+	) : ControllerBase
 	{
-		[HttpGet("login")]
-		public async Task<ActionResult<LoginData>> Login(
-			[Required] [FromQuery] string liuid,
-			[FromQuery] Role role
-		)
+		[HttpGet("sso-uri")]
+		public async Task<ActionResult<AuthRequest>> GetSSOUri([FromQuery] string path = "/")
 		{
-			Guid userId = await db
-				.User.Where(user => user.LiuId == liuid)
-				.Select(user => user.Id)
-				.FirstOrDefaultAsync();
-
-			if (userId == Guid.Empty)
+			if (config["LoginBypass"] != null)
 			{
-				var newUser = new User { LiuId = liuid };
-				await db.User.AddAsync(newUser);
-				await db.SaveChangesAsync();
-				userId = newUser.Id;
+				return Ok(new AuthRequest { LoginUri = $"/auth?code=bypass&state={path}" });
 			}
 
-			var session = await db.Session.AddAsync(new Session { UserId = userId, Role = role });
+			if (clientApp.app == null)
+			{
+				throw new Exception("clientApp is null");
+			}
+
+			var res = await clientApp
+				.app.GetAuthorizationRequestUrl(clientApp.scopes)
+				.WithExtraQueryParameters($"state={path}")
+				.ExecuteAsync();
+
+			return Ok(new AuthRequest { LoginUri = res.AbsoluteUri });
+		}
+
+		[HttpGet("auth")]
+		public async Task<ActionResult<AuthResponse>> CreateSession(
+			[Required] [FromQuery] string code
+		)
+		{
+			string accountId;
+			string liuId;
+			string name;
+			Role role;
+			DateTimeOffset expiresOn;
+
+			bool loginBypass = config["LoginBypass"] != null;
+
+			if (loginBypass)
+			{
+				liuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "fakeuser";
+				name = DotNetEnv.Env.GetString("BypassName") ?? "Fake User";
+				accountId = liuId;
+				if (!Enum.TryParse(DotNetEnv.Env.GetString("BypassRole"), out role))
+				{
+					role = Role.User;
+				}
+				expiresOn = DateTimeOffset.UtcNow.AddDays(7);
+			}
+			else
+			{
+				if (clientApp.app == null)
+				{
+					throw new Exception("clientApp is null");
+				}
+
+				var res = await clientApp
+					.app.AcquireTokenByAuthorizationCode(clientApp.scopes, code)
+					.ExecuteAsync();
+
+				bool isAdmin = res.ClaimsPrincipal.Claims.Any(c =>
+					c.Type == "roles" && c.Value == "trsAdmin"
+				);
+				bool isUser = res.ClaimsPrincipal.Claims.Any(c =>
+					c.Type == "roles" && c.Value == "trsUser"
+				);
+
+				if (isAdmin)
+					role = Role.Admin;
+				else if (isUser)
+					role = Role.User;
+				else
+					return Unauthorized();
+
+				accountId = res.Account.HomeAccountId.Identifier;
+				liuId = res.Account.Username.Split('@')[0];
+				name = res.ClaimsPrincipal.Claims.First(c => c.Type == "name").Value;
+				expiresOn = res.ExpiresOn;
+			}
+
+			User? user = await db
+				.User.Where(user => user.AccountId == accountId)
+				.FirstOrDefaultAsync();
+
+			if (user == null)
+			{
+				user = new User
+				{
+					LiuId = liuId,
+					AccountId = accountId,
+					Name = name,
+				};
+				await db.User.AddAsync(user);
+			}
+			else if (user.Name != name)
+			{
+				user.Name = name;
+			}
 			await db.SaveChangesAsync();
 
-			return Ok(new LoginData { SessionId = session.Entity.Id });
+			var session = new Session
+			{
+				UserId = user.Id,
+				Role = role,
+				ExpiresOn = expiresOn,
+			};
+
+			await db.Session.AddAsync(session);
+			await db.SaveChangesAsync();
+
+			if (loginBypass)
+				Response.Cookies.Append("session_id", session.Id.ToString());
+
+			return Ok(new AuthResponse { SessionId = session.Id });
 		}
 
 		[HttpGet("session")]
-		public ActionResult<SessionData> GetSession()
+		public async Task<ActionResult<SessionData>> GetSession()
 		{
-			return Ok(new SessionData { LiuId = session.LiuId, Role = session.Role });
+			var name = await db
+				.User.Where(u => u.Id == session.UserId)
+				.Select(u => u.Name)
+				.FirstOrDefaultAsync();
+
+			if (name == null)
+				return BadRequest("Failed to get user");
+
+			return Ok(
+				new SessionData
+				{
+					LiuId = session.LiuId,
+					Role = session.Role,
+					Name = name,
+				}
+			);
 		}
 	}
 }

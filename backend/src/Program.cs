@@ -3,12 +3,11 @@ using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using backend.src.Models;
-using Microsoft.AspNetCore.Mvc;
+using backend.src.Services;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Distributed;
-using Namotion.Reflection;
 using NSwag;
 
+DotNetEnv.Env.Load();
 var builder = WebApplication.CreateBuilder(args);
 
 var loginBypass = false;
@@ -16,6 +15,10 @@ var loginBypass = false;
 if (builder.Environment.IsDevelopment())
 {
 	loginBypass = args.Contains("--login-bypass");
+	if (loginBypass)
+	{
+		builder.Configuration["LoginBypass"] = "bypass";
+	}
 	Console.WriteLine($"LoginBypass: {loginBypass}");
 
 	builder.Services.AddOpenApiDocument(options =>
@@ -52,6 +55,11 @@ builder
 
 builder.Services.AddScoped<SessionContext>(); // Our session context
 
+builder.Services.AddHostedService<SessionCleanupService>();
+
+builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
+builder.Services.AddSingleton<ClientApplicationService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -79,31 +87,23 @@ app.Use(
 
 app.MapControllers();
 
+// TODO: Should move to its own file
 app.Use(
 	async (context, next) =>
 	{
 		var sessionContext = context.RequestServices.GetRequiredService<SessionContext>();
 
-		if (loginBypass)
+		string[] publicPaths = ["/login", "/seed", "/sso-uri", "/auth"];
+		foreach (var path in publicPaths)
 		{
-			sessionContext.UserId = Guid.Parse("00000000-0000-0000-0000-000000000001");
-			sessionContext.LiuId = "fakeuser";
-			sessionContext.Role = Role.User;
-
-			await next(context);
-			return;
+			if (context.Request.Path.StartsWithSegments(path))
+			{
+				await next(context);
+				return;
+			}
 		}
 
 		var isGuid = Guid.TryParse(context.Request.Cookies["session_id"], out Guid sessionToken);
-		var isLogin = context.Request.Path.StartsWithSegments("/login");
-		var isSeed = context.Request.Path.StartsWithSegments("/seed");
-
-		if (isLogin || isSeed)
-		{
-			await next(context);
-			return;
-		}
-
 		if (!isGuid)
 		{
 			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
@@ -126,7 +126,7 @@ app.Use(
 			return;
 		}
 
-		if (session.Expiry < DateTime.Now)
+		if (session.ExpiresOn < DateTime.Now)
 		{
 			db.Session.Remove(session);
 			await db.SaveChangesAsync();

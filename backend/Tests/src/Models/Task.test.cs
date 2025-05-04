@@ -11,7 +11,11 @@ namespace backend.Tests.src.Models
 			using var trsDb = new TrsDb();
 			var db = trsDb.Context;
 
-			User[] users = [new User() { LiuId = "liuid1" }, new User() { LiuId = "liuid2" }];
+			User[] users =
+			[
+				new User() { LiuId = "liuid1", AccountId = "liuid1" },
+				new User() { LiuId = "liuid2", AccountId = "liuid2" },
+			];
 
 			await db.User.AddRangeAsync(users);
 

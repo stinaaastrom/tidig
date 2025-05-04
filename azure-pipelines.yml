@@ -1,42 +1,30 @@
-# Node.js
-# Build a general Node.js project with npm.
-# Add steps that analyze code, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+trigger: none
 
-# Dont run on every commit
-# trigger:
-#   branches:
-#     include:
-#     - '*'  # This will trigger on all branches
-#   paths:
-#     include:
-#     - 'frontend/**'
-
-pr:  # Add PR trigger to run pipeline on pull requests
-  branches:
-    include:
-    - main
-  paths:
-    include:
-    - 'frontend/**'
+pr:
+  - main
 
 pool:
   name: PUM2
 
+variables:
+  npm_config_cache: $(Pipeline.Workspace)/frontend/.npm
+
 steps:
-- task: NodeTool@0
+
+- task: Cache@2
   inputs:
-    versionSpec: '22.x'
-  displayName: 'Install Node.js'
+    key: 'npm | "$(Agent.OS)" | frontend/package-lock.json'
+    path: $(npm_config_cache)
+  displayName: Cache npm
 
-- script: |
-    npm install
-    npm run check
+- script: npm install
   workingDirectory: frontend
-  displayName: 'Run type check'
+  displayName: 'Install dependencies'
 
-- script: |
-    npm install
-    npm run lint
+- script: npm run check
   workingDirectory: frontend
-  displayName: 'Run linting'
+  displayName: 'Type-check'
+
+- script: npm run lint
+  workingDirectory: frontend
+  displayName: 'Linting'

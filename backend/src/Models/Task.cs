@@ -138,7 +138,7 @@ namespace backend.src.Models
 		public Guid Id { get; set; }
 		public required string Activity { get; set; }
 		public required string Name { get; set; }
-		public required DateTime StartDate { get; set; }
+		public DateTime StartDate { get; set; } = DateTime.Now;
 		public DateTime? EndDate { get; set; }
 
 		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
@@ -271,8 +271,6 @@ namespace backend.src.Models
 		}
 	}
 
-	// TODO: Divide into view and db.
-	// Jakob: Not needed, this is only for the database.
 	public class TaskMonthMapping
 	{
 		[Required]

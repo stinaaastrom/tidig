@@ -84,5 +84,43 @@ curl -X GET http://localhost:5142/times/{year}/{taskid?}
 curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"	
 ```
 
-# TODO: 
-- [] Lägg till hur man använder våra nya fina ändpunkter. 
+# Login-bypass
+
+För att slippa LiU-SSO och kunna använda `curl`.
+
+Navigera till `backend`.
+
+Starta backend med loginbypass
+```sh
+dotnet run --login-bypass
+```
+
+Kör:
+```sh
+curl -c cookies.txt localhost:5142/auth?code=a
+```
+
+Nu har du en session, kakorna sparade i `./cookies.txt`
+
+Du kan göra `curl`:s som vanligt nu, om du lägger til `-b cookies.txt`
+
+```sh
+curl -b cookies.txt localhost:5142/tasks
+```
+
+
+# `.env`
+
+Nu krävs en `.env` för att prata med LiU SSO.
+
+```sh
+TenantId=913f18ec-7f26-4c5f-a816-784fe9a58edd
+ClientId=0fccf093-0da9-4500-8489-a8dbf7b9cd4b
+ClientSecret=... # fråga SamuelÅ/Axel
+RedirectUri="http://localhost:5173/auth"
+
+BypassLiuId=fakeuser # sätter både din LiuId OCH AccountId
+BypassRole=Admin # eller User
+```
+
+Du kan alltså härma att du är en av personerna från `/seed`, genom att sätta `BypassLiuId` till någon av de låtsaspersonerna i seed-metoden.

@@ -12,6 +12,7 @@ import { z } from "zod";
 export type SessionData = {
     liuId: string;
     role: Role;
+    name: string;
 };;
 export type Role = "User" | "Admin";;
 export type TaskView = {
@@ -50,16 +51,17 @@ export type TimeView = {
 };;
 export type FilterType = 'All' | 'Active' | 'Archived';
 
-const LoginData = z.object({ sessionId: z.string().min(1) });
+const AuthRequest = z.object({ loginUri: z.string().min(1) });
+const AuthResponse = z.object({ sessionId: z.string().min(1) });
 const Role = z.enum(["User", "Admin"]);
-const SessionData: z.ZodType<SessionData> = z.object({ liuId: z.string().min(1), role: Role });
+const SessionData: z.ZodType<SessionData> = z.object({ liuId: z.string().min(1), role: Role, name: z.string().min(1) });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
 const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), employmentRate: z.string().min(1) });
 const TaskStatus = z.enum(["Active", "Archived"]);
 const FilterType = z.enum(["All", "Active", "Archived"]);
 const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
-const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
+const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() });
 const TaskFilteredBy = z.enum(["All", "Active", "Archived"]);
 const filteredBy = TaskFilteredBy.optional().default("All");
 const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
@@ -71,12 +73,12 @@ const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().in
 const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string() });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
 const TimeDataMonth = z.object({ userId: z.string().min(1), taskId: z.string().nullish(), totalTimeHours: z.number().int(), totalTimeMinutes: z.number().int(), year: z.number().int(), month: z.number().int() });
-const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), employmentRate: z.string().nullable() }).partial();
-const UserCreation = z.object({ liuId: z.string(), name: z.string().nullable(), employmentRate: z.string().nullable() }).partial();
-const FavouriteCreation = z.object({ taskId: z.string() }).partial();
+const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), employmentRate: z.string().nullable() });
+const FavouriteCreation = z.object({ taskId: z.string() });
 
 export const schemas = {
-	LoginData,
+	AuthRequest,
+	AuthResponse,
 	Role,
 	SessionData,
 	TaskEdit,
@@ -87,7 +89,6 @@ export const schemas = {
 	TaskMemberCreation,
 	TaskFilteredBy,
 	filteredBy,
-	FilterType,
 	TaskSortedBy,
 	sortedBy,
 	PaginatedOfTaskView,
@@ -98,7 +99,6 @@ export const schemas = {
 	TaskMonthView,
 	TimeDataMonth,
 	UserEdit,
-	UserCreation,
 	FavouriteCreation,
 };
 
@@ -138,6 +138,20 @@ const endpoints = makeApi([
 		response: PaginatedOfTaskView,
 	},
 	{
+		method: "get",
+		path: "/auth",
+		alias: "Auth_CreateSession",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "code",
+				type: "Query",
+				schema: z.string().optional()
+			},
+		],
+		response: z.object({ sessionId: z.string().min(1) }),
+	},
+	{
 		method: "post",
 		path: "/favourite",
 		alias: "User_AddFavourite",
@@ -146,7 +160,7 @@ const endpoints = makeApi([
 			{
 				name: "body",
 				type: "Body",
-				schema: z.object({ taskId: z.string() }).partial()
+				schema: z.object({ taskId: z.string() })
 			},
 		],
 		response: z.void(),
@@ -160,29 +174,10 @@ const endpoints = makeApi([
 			{
 				name: "body",
 				type: "Body",
-				schema: z.object({ taskId: z.string() }).partial()
+				schema: z.object({ taskId: z.string() })
 			},
 		],
 		response: z.void(),
-	},
-	{
-		method: "get",
-		path: "/login",
-		alias: "Auth_Login",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "liuid",
-				type: "Query",
-				schema: z.string().optional()
-			},
-			{
-				name: "role",
-				type: "Query",
-				schema: z.enum(["User", "Admin"]).optional()
-			},
-		],
-		response: z.object({ sessionId: z.string().min(1) }),
 	},
 	{
 		method: "get",
@@ -218,6 +213,20 @@ const endpoints = makeApi([
 		alias: "Auth_GetSession",
 		requestFormat: "json",
 		response: SessionData,
+	},
+	{
+		method: "get",
+		path: "/sso-uri",
+		alias: "Auth_GetSSOUri",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "path",
+				type: "Query",
+				schema: z.string().optional().default("/")
+			},
+		],
+		response: z.object({ loginUri: z.string().min(1) }),
 	},
 	{
 		method: "put",
@@ -448,7 +457,7 @@ const endpoints = makeApi([
 				schema: z.string().optional()
 			},
 		],
-		response: z.array(UserView),
+		response: UserView,
 	},
 	{
 		method: "put",
@@ -465,25 +474,16 @@ const endpoints = makeApi([
 		response: z.array(UserView),
 	},
 	{
-		method: "post",
-		path: "/user",
-		alias: "User_CreateUser",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "body",
-				type: "Body",
-				schema: UserCreation
-			},
-		],
-		response: z.array(UserView),
-	},
-	{
 		method: "get",
 		path: "/users",
 		alias: "User_GetUserList",
 		requestFormat: "json",
 		parameters: [
+			{
+				name: "taskId",
+				type: "Query",
+				schema: z.string().optional()
+			},
 			{
 				name: "count",
 				type: "Query",
