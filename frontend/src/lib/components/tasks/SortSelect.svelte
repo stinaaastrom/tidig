@@ -2,34 +2,49 @@
 	import { goto } from '$app/navigation';
 	import { setParam } from '$lib/state.svelte';
 
-	function sortLink(sort: string) {
-		goto(setParam('sort', sort), {
+	type SortType =
+		| 'NameAsc'
+		| 'NameDesc'
+		| 'ActivityAsc'
+		| 'ActivityDesc'
+		| 'StartDateAsc'
+		| 'StartDateDesc'
+		| 'StatusAsc'
+		| 'StatusDesc'
+		| 'FavouriteAsc'
+		| 'UsersAsc'
+		| 'UsersDesc';
+
+	type Props = {
+		sortedBy: SortType;
+	};
+
+	let { sortedBy }: Props = $props();
+
+	const sortType = [
+		{ value: 'Name', label: 'Namn' },
+		{ value: 'Activity', label: 'Aktivitet' },
+		{ value: 'Status', label: 'Status' },
+		{ value: 'StartDate', label: 'Startdatum' },
+		{ value: 'Users', label: 'Medlemmar' }
+	];
+
+	function sortLink() {
+		goto(setParam('sort', sortedBy), {
 			replaceState: true,
 			keepFocus: true
 		});
-	}
-
-	function handleChange(event: Event) {
-		const target = event.target as HTMLSelectElement;
-		const value = target.value;
-		sortLink(value);
 	}
 </script>
 
 <fieldset class="fieldset w-full">
 	<legend class="fieldset-legend">Sortera</legend>
-	<select class="select w-full" onchange={handleChange}>
-		<option disabled selected>Välj sortering</option>
+	<select class="select w-full" onchange={sortLink} bind:value={sortedBy}>
+		<option value="" disabled>Välj sortering</option>
 		<option value="FavouriteAsc">Favorit</option>
-		<option value="NameAsc">Namn (Stigande)</option>
-		<option value="NameDesc">Namn (Avtagande)</option>
-		<option value="ActivityAsc">Aktivitet (Stigande)</option>
-		<option value="ActivityDesc">Aktivitet (Avtagande)</option>
-		<option value="StatusAsc">Status (Stigande)</option>
-		<option value="StatusDesc">Status (Avtagande)</option>
-		<option value="StartDateAsc">Startdatum (Stigande)</option>
-		<option value="StartDateDesc">Startdatum (Avtagande)</option>
-		<option value="UsersAsc">Medlemmar (Stigande)</option>
-		<option value="UsersDesc">Medlemmar (Avtagande)</option>
+		{#each sortType as type (type)}
+			<option value="{type.value}Asc">{type.label} (Stigande)</option>
+			<option value="{type.value}Desc">{type.label} (Avtagande)</option>
+		{/each}
 	</select>
 </fieldset>

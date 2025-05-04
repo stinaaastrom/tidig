@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { setQuery } from '$lib/state.svelte';
 	import { MagnifyingGlass } from 'phosphor-svelte';
 
 	let searchQuery = $state('');
@@ -9,13 +10,8 @@
 	function updateSearch(event: Event) {
 		event.preventDefault(); // Prevent the default form submission
 
-		const url = new URL(window.location.href);
-		url.searchParams.set('search', searchQuery);
-
-		url.searchParams.set('page', '1');
-
 		// Keep the focus on the search bar
-		goto(url.toString(), {
+		goto(setQuery({ search: `${searchQuery}`, page: `1` }), {
 			replaceState: true,
 			keepFocus: true
 		});

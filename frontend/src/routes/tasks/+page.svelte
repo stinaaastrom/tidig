@@ -46,7 +46,7 @@
 			</div>
 			<div class="">
 				<FilterSelect filteredBy={data.filteredBy} />
-				<SortSelect />
+				<SortSelect sortedBy={data.sortedBy} />
 			</div>
 		</div>
 
