@@ -14,7 +14,7 @@
 
 <tr
 	class="hover:bg-base-200 h-16 cursor-pointer"
-	onclick={() => goto(`/tasks/${task.id ? task.id : 'helt fel'}${liuId ? `?user=${liuId}` : ''}`)}
+	onclick={() => goto(`/tasks/${task.id ? task.id : ''}${liuId ? `?user=${liuId}` : ''}`)}
 >
 	<td onclick={(event) => event.stopPropagation()}>
 		<FavoriteStar {task} />

@@ -7,14 +7,12 @@
 	import type { TaskView } from '$lib/api';
 
 	interface Props {
-		data: {
-			liuId: string;
-			tasks: TaskView[];
-			totalPages: number;
-		};
+		liuId: string;
+		tasks: TaskView[];
+		totalPages: number;
 	}
 
-	let { data }: Props = $props();
+	let { liuId, tasks, totalPages }: Props = $props();
 	let sortParam = $state('');
 
 	function sortLink(sort: string) {
@@ -31,10 +29,12 @@
 </script>
 
 <div class="flex w-full flex-col gap-4 sm:hidden">
-	{#each data.tasks as task (task.id)}
+	{#each tasks as task (task.id)}
 		<TaskCard {task} />
 	{/each}
-	<Pagination totalPages={data.totalPages} />
+	{#if totalPages > 1}
+		<Pagination {totalPages} />
+	{/if}
 </div>
 
 <div class="hidden h-full justify-between overflow-x-auto text-center sm:flex sm:flex-col">
@@ -80,12 +80,12 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each data.tasks as task (task.id)}
-				<TaskRow {task} liuId={data.liuId} />
+			{#each tasks as task (task.id)}
+				<TaskRow {task} {liuId} />
 			{/each}
 		</tbody>
 	</table>
-	{#if data.totalPages > 1}
-		<Pagination totalPages={data.totalPages} />
+	{#if totalPages > 1}
+		<Pagination {totalPages} />
 	{/if}
 </div>
