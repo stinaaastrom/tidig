@@ -6,7 +6,7 @@
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import { goto } from '$app/navigation';
 	import { DAYS } from '$lib';
-	import { setQuery } from '$lib/state.svelte.js';
+	import { setQuery, setParam } from '$lib/state.svelte.js';
 
 	// constants
 	const MONTHS_IN_YEAR: number = 12;
@@ -492,7 +492,7 @@
 				class="select select-primary w-full justify-center"
 				bind:value={selectedTaskId}
 				onchange={() => {
-					goto(setQuery({ year: data.year, taskId: selectedTaskId }));
+					goto(setParam('taskId', selectedTaskId));
 				}}
 			>
 				{#if selectedTask}
@@ -525,12 +525,12 @@
 	<div class="relative z-21 flex items-center gap-2">
 		<h1 class="text-2xl">{data.year}</h1>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående år">
-			<a class="btn btn-square" href={setQuery({ year: data.year - 1, taskId: selectedTaskId })}>
+			<a class="btn btn-square" href={setParam('year', data.year - 1)}>
 				<ArrowLeft size="16" />
 			</a>
 		</div>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Nästa år">
-			<a class="btn btn-square" href={setQuery({ year: data.year + 1, taskId: selectedTaskId })}>
+			<a class="btn btn-square" href={setParam('year', data.year + 1)}>
 				<ArrowRight size="16" />
 			</a>
 		</div>
