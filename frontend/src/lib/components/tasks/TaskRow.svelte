@@ -21,7 +21,7 @@
 		<FavoriteStar {task} />
 	</td>
 	<td
-		class="max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap text-start font-bold"
+		class="max-w-[200px] overflow-hidden text-start font-bold text-ellipsis whitespace-nowrap"
 		title={task.name}>{task.name}</td
 	>
 
