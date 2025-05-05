@@ -477,34 +477,6 @@
 			plugins: [ChartDataLabels, ChartAnnotation]
 		});
 	});
-
-	/** Returns URL for the next year for the currently selected task */
-	function nextYear() {
-		const year = data.year + 1;
-		return createURL(year);
-	}
-
-	/** Returns URL for the previous year for the currently selected task */
-	function previousYear() {
-		const year = data.year - 1;
-		return createURL(year);
-	}
-
-	/** Returns an URL for the selected task, with the selected year */
-	function changeTask() {
-		return createURL(data.year);
-	}
-
-	/** Create URL based on the available information*/
-	function createURL(year: number) {
-		let url = '';
-		if (selectedTaskId) {
-			url = `?year=${year}&taskId=${selectedTaskId}`;
-		} else {
-			url = `?year=${year}`;
-		}
-		return url;
-	}
 </script>
 
 <svelte:head>
