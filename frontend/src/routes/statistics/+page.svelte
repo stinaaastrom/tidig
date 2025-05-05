@@ -9,6 +9,7 @@
 	let { data } = $props();
 
 	import { DAYS } from '$lib';
+	import { unknown } from 'superstruct';
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	type Holiday = {
@@ -19,11 +20,14 @@
 		type: string;
 	};
 
+	let employmentRate: number = Number(data.profile?.employmentRate);
+	if (isNaN(employmentRate)){
+		employmentRate = 1;
+	}
+
 	const MONTHS_IN_YEAR: number = 12;
-	let employmentRate = $state(1); // values from 0.0 to 1.0
 
 	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
-
 	let selectedTaskId = $derived(data.selectedTaskId);
 	let selectedTask = $derived(data.tasks.find((task) => task.id === selectedTaskId));
 
@@ -454,7 +458,7 @@
 </svelte:head>
 <div class="grid gap-5 pt-10">
 	<h1 class="text-4xl font-bold">Min statistik</h1>
-	<div class="relative z-31 flex items-center gap-4">
+	<div class="relative z-31 flex items-center gap-6">
 		<!-- Personer -->
 		<!-- Not implemented with backend yet
 		{#if isAdmin}
@@ -493,16 +497,9 @@
 			</select>
 		</div>
 		<!-- Sysselsättningsgrad -->
-		<div class="flex flex-col gap-1">
+		<div class="flex flex-col gap-1 justify-start">
 			<p class="font font-light">Sysselsättningsgrad</p>
-			<select class="select select-primary w-full justify-center" bind:value={employmentRate}>
-				<option value={1} selected>100%</option>
-				<option value={0.9}>90%</option>
-				<option value={0.8}>80%</option>
-				<option value={0.75}>75%</option>
-				<option value={0.5}>50%</option>
-				<option value={0.25}>25%</option>
-			</select>
+			<p>{employmentRate * 100} %</p>
 		</div>
 	</div>
 	<div class="relative z-21 flex items-center gap-2">

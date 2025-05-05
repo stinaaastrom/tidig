@@ -4,7 +4,7 @@ import { error } from '@sveltejs/kit';
 export const load = async ({ locals, url }) => {
 	try {
 		const response = await locals.client.Task_GetTaskList();
-
+		const profile_response = await locals.client.User_GetUser();
 		// Get parameters from URL
 		let year = url.searchParams.get('year') || new Date().getFullYear().toString();
 		const taskId = url.searchParams.get('taskId') || '';
@@ -25,7 +25,8 @@ export const load = async ({ locals, url }) => {
 				tasks: response.items,
 				times_list: times_list,
 				year: Number(year),
-				selectedTaskId: taskId
+				selectedTaskId: taskId,
+				profile: profile_response || null
 			};
 		}
 		// On page load, show statistics for all tasks
@@ -34,11 +35,13 @@ export const load = async ({ locals, url }) => {
 				year: year
 			}
 		});
+
 		return {
 			tasks: response.items,
 			times_list: times_list,
 			year: Number(year),
-			selectedTaskId: null
+			selectedTaskId: null,
+			profile: profile_response || null
 		};
 	} catch (e) {
 		console.error('Error fetching tasks:');

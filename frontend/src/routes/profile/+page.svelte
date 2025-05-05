@@ -8,6 +8,26 @@
 	import FilterSelect from '$lib/components/tasks/FilterSelect.svelte';
 
 	let { data } = $props();
+	let profile = data.profile;
+	let employmentRate: number = $state(Number(profile.employmentRate));
+	if (isNaN(employmentRate)){
+		employmentRate = 1;
+	}
+	$effect(() => {
+		updateProfile(employmentRate);
+	});
+	async function updateProfile(employmentRate:number) {
+		const params = new URLSearchParams({
+		id: profile.id,
+		liuId: profile.liuId,
+		name: profile.name,
+		employmentRate: employmentRate.toString()
+		});
+
+		await fetch(`/api/profile?${params.toString()}`, {
+			method: 'PUT'
+		});
+	}
 </script>
 
 <svelte:head>
@@ -42,10 +62,19 @@
 				<div class="flex flex-col gap-2 text-xl font-bold">
 					<h1>Namn:</h1>
 					<h1>LiuId:</h1>
+					<h1>Sysselsättningsgrad:</h1>
 				</div>
 				<div class="flex flex-col gap-2 text-xl font-light">
 					<h1>Namn?</h1>
 					<h1>{data.liuId}</h1>
+					<select class="select select-primary w-full justify-center" bind:value={employmentRate}>
+						<option value={1} selected>100%</option>
+						<option value={0.9}>90%</option>
+						<option value={0.8}>80%</option>
+						<option value={0.75}>75%</option>
+						<option value={0.5}>50%</option>
+						<option value={0.25}>25%</option>
+					</select>
 				</div>
 			</div>
 		</div>
