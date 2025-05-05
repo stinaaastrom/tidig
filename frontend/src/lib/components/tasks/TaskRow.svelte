@@ -3,6 +3,7 @@
 	import MemberGroup from '../users/MemberGroup.svelte';
 	import { goto } from '$app/navigation';
 	import FavoriteStar from './FavoriteStar.svelte';
+	import { setQuery } from '$lib/state.svelte';
 
 	interface Props {
 		task: TaskView;
@@ -14,13 +15,13 @@
 
 <tr
 	class="hover:bg-base-200 h-16 cursor-pointer"
-	onclick={() => goto(`/tasks/${task.id ? task.id : ''}${liuId ? `?user=${liuId}` : ''}`)}
+	onclick={() => goto(setQuery({ user: liuId }, `/tasks/${task.id}`))}
 >
 	<td onclick={(event) => event.stopPropagation()}>
 		<FavoriteStar {task} />
 	</td>
 	<td
-		class="max-w-[200px] overflow-hidden text-start font-bold text-ellipsis whitespace-nowrap"
+		class="max-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap text-start font-bold"
 		title={task.name}>{task.name}</td
 	>
 
