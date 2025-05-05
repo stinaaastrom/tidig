@@ -1,14 +1,30 @@
 <script lang="ts">
 	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
-	import { Chart, registerables } from 'chart.js/auto';
-	import ChartDataLabels from 'chartjs-plugin-datalabels';
+	import { Chart, registerables, type Align } from 'chart.js/auto';
+	import ChartDataLabels, { type Context as DatalabelContext } from 'chartjs-plugin-datalabels';
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import { goto } from '$app/navigation';
+	import { DAYS } from '$lib';
+
+	// constants
+	const MONTHS_IN_YEAR: number = 12;
+	const MONTH_ABBREVIATION_LENGTH = 3;
+	const DASH_LENGTH = 6;
+	const SPACE_BETWEEN_DASHES = 4;
+	const BORDER_DASH_CONFIG = [DASH_LENGTH, SPACE_BETWEEN_DASHES]; // line consists of dashes for 6 px, with 4 px between each dash
+	const FLOATING_LABEL_ADJUSTMENT = 10; // Label attached to the line
+	const HOURS_PER_DAY = 8;
+	const MINIMUM_QUOTA_DESKTOP = 16;
+	const MINIMUM_QUOTA_PHONE = 10;
+	const DESKTOP_OFFSET = 25;
+	const MOBILE_OFFSET = 20;
+	const MOBILE_FACTOR = 5;
+
+	type Align = 'start' | 'end' | 'center' | 'left' | 'right';
 
 	let { data } = $props();
 
-	import { DAYS } from '$lib';
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
 
 	type Holiday = {
@@ -19,10 +35,7 @@
 		type: string;
 	};
 
-	// Constants
-	const MONTHS_IN_YEAR: number = 12;
 	let employmentRate = $state(1); // values from 0.0 to 1.0
-	const MONTH_ABBREVIATION_LENGTH = 3;
 
 	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
 	let maxHours = $derived(Math.max(...hoursPerMonth));
@@ -45,10 +58,6 @@
 
 	// Line showing expected work time
 	let showLine = $derived(selectedTaskId === null);
-	const DASH_LENGTH = 6;
-	const SPACE_BETWEEN_DASHES = 4;
-	const BORDER_DASH_CONFIG = [DASH_LENGTH, SPACE_BETWEEN_DASHES]; // line consists of dashes for 6 px, with 4 px between each dash
-	const FLOATING_LABEL_ADJUSTMENT = 10; // Label attached to the line
 
 	let expectedWork: number = $state(0); // total expected work for a year
 	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
@@ -85,9 +94,6 @@
 		const formattedDate = date.toISOString().split('T')[0];
 		return !redDays.some((redDay) => redDay.date.split(' ')[0] === formattedDate);
 	}
-
-	// Constants
-	const HOURS_PER_DAY = 8;
 
 	$effect(() => {
 		// calculates the difference between expected working time and registered hours for a month
@@ -134,6 +140,7 @@
 			ctx.strokeStyle = typeof options.borderColor === 'string' ? options.borderColor : '#000';
 			ctx.lineDashOffset =
 				typeof options.borderDashOffset === 'number' ? options.borderDashOffset : 0;
+			ctx.setLineDash(BORDER_DASH_CONFIG);
 			ctx.beginPath();
 
 			ctx.moveTo(x, y); // end point for annotation line
@@ -146,16 +153,21 @@
 	// Declare all the colors used in the charts
 	let color_primary = '';
 	let color_base = '';
+	let color_base_content = '';
 	let color_primary_content = '';
 	let color_success = '';
 	let color_error = '';
 
+	/* Update the colors used in the charts when theme changes or new chart is created */
 	function updateColors() {
 		color_primary = getComputedStyle(document.documentElement)
 			.getPropertyValue('--color-primary')
 			.trim();
 		color_base = getComputedStyle(document.documentElement)
 			.getPropertyValue('--color-base-400')
+			.trim();
+		color_base_content = getComputedStyle(document.documentElement)
+			.getPropertyValue('--color-neutral-content')
 			.trim();
 		color_primary_content = getComputedStyle(document.documentElement)
 			.getPropertyValue('--color-primary-content')
@@ -166,6 +178,108 @@
 		color_error = getComputedStyle(document.documentElement)
 			.getPropertyValue('--color-error')
 			.trim();
+	}
+
+	/* Returns properties for the datasets in the mobile and desktop charts */
+	function getDatasets() {
+		return [
+			{
+				label: 'Arbetade timmar',
+				data: hoursPerMonth,
+				backgroundColor: color_primary,
+				borderColor: color_base,
+				borderWidth: 1,
+				borderRadius: 15
+			}
+		];
+	}
+
+	/* Returns font properties for mobile and desktop charts */
+	function getFontSetting() {
+		return {
+			family: 'korolev',
+			weight: 700,
+			size: MONTHS_IN_YEAR
+		};
+	}
+
+	/* Returns a function that decides the alignment of labels based on the size of a specific bar */
+	function getDynamicAlignment(
+		minimum_quota: number,
+		{ smallAlign, largeAlign }: { smallAlign: Align; largeAlign: Align }
+	) {
+		return function (context: DatalabelContext) {
+			// align labels different based on size of bar
+			const value = context.dataset.data[context.dataIndex];
+			if (typeof value === 'number') {
+				const quota = maxHours / value;
+				if (value === null || quota >= minimum_quota || value === 0) {
+					return smallAlign; // if small value, put label to the right of the bar
+				}
+			}
+			return largeAlign; // otherwise, put label inside bar
+		};
+	}
+
+	/* Returns a function that decides the offset of labels based on the size of a specific bar */
+	function getDymanicOffset(minimum_quota: number, isMobile: boolean) {
+		return function (context: DatalabelContext) {
+			const value = context.dataset.data[context.dataIndex]; // value of bar
+			if (typeof value === 'number') {
+				const quota = maxHours / value;
+				if (value === null || quota >= minimum_quota || value === 0) {
+					if (isMobile) {
+						const extraOffset: number = value.toString().length; // make offset bigger based on how big the value is
+						return MOBILE_OFFSET + MOBILE_FACTOR * extraOffset; // if small value, move label to avoid overlapping
+					}
+					return DESKTOP_OFFSET;
+				}
+			}
+			return 0; // return 0 to signal that something is wrong
+		};
+	}
+
+	/* Returns a function that decides the label that shows the time difference for a specific bar */
+	function getDifferenceLabel() {
+		// the function does not work if value is not a parameter in the function even though it is not used
+		return function (value: number, context: DatalabelContext) {
+			const index = context.dataIndex;
+			const difference = diffTimeMonths[index];
+			if (difference > 0) {
+				return `+ ${difference}`;
+			}
+			return difference;
+		};
+	}
+
+	/* Returns a function that decides the labelcolor for a specific bar based on if the value is positive or negative */
+	function getDifferenceColor() {
+		return function (context: DatalabelContext) {
+			const index = context.dataIndex;
+			const time = diffTimeMonths[index];
+			if (time >= 0) return color_success;
+			return color_error;
+		};
+	}
+
+	/* Returns some annotations-line settings that is used for both mobile and desktop view*/
+	function defaultLineSettings(isMobile: boolean) {
+		let linePlacement = {};
+		const lineValue = (employmentRate * expectedWork) / MONTHS_IN_YEAR;
+		if (isMobile) {
+			linePlacement = { xMin: lineValue, xMax: lineValue };
+		} else {
+			linePlacement = { yMin: lineValue, yMax: lineValue };
+		}
+		return {
+			...linePlacement,
+			type: 'line',
+			borderDash: BORDER_DASH_CONFIG,
+
+			borderColor: color_primary_content,
+			borderWidth: 2,
+			display: showLine
+		} as const;
 	}
 
 	$effect(() => {
@@ -182,16 +296,7 @@
 			type: 'bar',
 			data: {
 				labels: months,
-				datasets: [
-					{
-						label: 'Arbetade timmar',
-						data: hoursPerMonth,
-						backgroundColor: color_primary,
-						borderColor: color_base,
-						borderWidth: 1,
-						borderRadius: 15
-					}
-				]
+				datasets: getDatasets()
 			},
 			options: {
 				maintainAspectRatio: false,
@@ -229,27 +334,16 @@
 						display: false
 					},
 					datalabels: {
-						font: {
-							family: 'korolev',
-							weight: 'bold',
-							size: MONTHS_IN_YEAR
-						},
+						font: getFontSetting(),
 
 						labels: {
 							name: {
 								anchor: 'end',
-								align: function (context) {
-									// align labels different based on size of bar
-									const value = context.dataset.data[context.dataIndex];
-									if (typeof value === 'number') {
-										const minimum_quota = 16;
-										const quota = maxHours / value;
-										if (value === null || quota >= minimum_quota) {
-											return 'right'; // if small value, put label to the right of the bar
-										}
-									}
-									return 'left'; // otherwise, put label inside bar
-								},
+								color: color_primary_content,
+								align: getDynamicAlignment(MINIMUM_QUOTA_PHONE, {
+									smallAlign: 'right',
+									largeAlign: 'left'
+								}),
 								offset: 5,
 								formatter: function (value) {
 									return `${value} h`;
@@ -258,35 +352,9 @@
 							value: {
 								anchor: 'end',
 								align: 'end',
-								offset: function (context) {
-									const value = context.dataset.data[context.dataIndex]; // value of bar
-									const minimum_quota = 16;
-									const offset = 20;
-									const factor = 5;
-									if (typeof value === 'number') {
-										const quota = maxHours / value;
-										if (value === null || quota >= minimum_quota) {
-											const extraOffset: number = value.toString().length; // make offset bigger based on how big the value is
-											return offset + factor * extraOffset; // if small value, move label to avoid overlapping
-										}
-									}
-									return 0; // otherwise, put label inside bar
-								},
-								formatter: function (value, context) {
-									const index = context.dataIndex;
-									const difference = diffTimeMonths[index];
-									if (difference > 0) {
-										return `+ ${difference}`;
-									}
-									return difference;
-								},
-								color: function (context) {
-									const index = context.dataIndex;
-									const time = diffTimeMonths[index];
-									if (time >= 0) return color_success;
-									return color_error;
-								},
-
+								offset: getDymanicOffset(MINIMUM_QUOTA_PHONE, true),
+								formatter: getDifferenceLabel(),
+								color: getDifferenceColor(),
 								font: {
 									weight: 'bold',
 									family: 'korolev'
@@ -299,22 +367,15 @@
 						clip: false,
 						annotations: {
 							line1: {
-								type: 'line',
-								xMin: (employmentRate * expectedWork) / MONTHS_IN_YEAR,
-								xMax: (employmentRate * expectedWork) / MONTHS_IN_YEAR,
+								...defaultLineSettings(true),
 								beforeDraw: drawExtraLine,
-								borderColor: getComputedStyle(document.documentElement)
-									.getPropertyValue('--color-base-600')
-									.trim(),
-								borderWidth: 2,
-								display: showLine,
-								borderDash: BORDER_DASH_CONFIG,
 								label: {
 									content: 'Förväntad arbetstid',
 									display: showLine,
 									position: 'start',
 									yAdjust: 80, // place label below chart
-									color: 'white',
+									color: color_base_content,
+									backgroundColor: color_base,
 									font: {
 										family: 'korolev',
 										weight: 500
@@ -341,16 +402,7 @@
 			type: 'bar',
 			data: {
 				labels: months,
-				datasets: [
-					{
-						label: 'Arbetade timmar',
-						data: hoursPerMonth,
-						backgroundColor: color_primary,
-						borderColor: color_base,
-						borderWidth: 1,
-						borderRadius: 15
-					}
-				]
+				datasets: getDatasets()
 			},
 			options: {
 				maintainAspectRatio: false,
@@ -384,26 +436,14 @@
 						display: false
 					},
 					datalabels: {
-						font: {
-							family: 'korolev',
-							weight: 'bold',
-							size: MONTHS_IN_YEAR
-						},
+						font: getFontSetting(),
 						labels: {
 							name: {
 								anchor: 'end',
-								align: function (context) {
-									// align labels different based on size of bar
-									const value = context.dataset.data[context.dataIndex]; // value of bar
-									const minimum_quota = 16;
-									if (typeof value === 'number') {
-										const quota = maxHours / value;
-										if (value === null || quota >= minimum_quota) {
-											return 'end'; // if small value, put label on top of bar
-										}
-									}
-									return 'start'; // otherwise, put label inside bar
-								},
+								align: getDynamicAlignment(MINIMUM_QUOTA_DESKTOP, {
+									smallAlign: 'end',
+									largeAlign: 'start'
+								}),
 								offset: 5,
 								color: color_primary_content,
 								formatter: function (value) {
@@ -413,33 +453,9 @@
 							value: {
 								anchor: 'end',
 								align: 'end',
-								offset: function (context) {
-									const OFFSET = 25;
-									const value = context.dataset.data[context.dataIndex];
-									const minimum_quota = 16;
-									if (typeof value === 'number') {
-										const quota = maxHours / value;
-										if (value === null || quota >= minimum_quota) {
-											return OFFSET; // if small value, put label on top of bar
-										}
-									}
-									return 0; // otherwise, put label inside bar
-								},
-								formatter: function (value, context) {
-									const index = context.dataIndex;
-									const difference = diffTimeMonths[index];
-									if (difference > 0) {
-										return `+ ${difference}`;
-									}
-									return difference;
-								},
-								color: function (context) {
-									const index = context.dataIndex;
-									const time = diffTimeMonths[index];
-									if (time >= 0) return color_success;
-									return color_error;
-								},
-
+								offset: getDymanicOffset(MINIMUM_QUOTA_DESKTOP, false),
+								formatter: getDifferenceLabel(),
+								color: getDifferenceColor(),
 								font: {
 									weight: 'bold',
 									family: 'korolev'
@@ -452,15 +468,7 @@
 						clip: false,
 						beforeDraw: getLinePosition,
 						annotations: {
-							line1: {
-								type: 'line',
-								borderDash: BORDER_DASH_CONFIG,
-								yMin: (employmentRate * expectedWork) / MONTHS_IN_YEAR,
-								yMax: (employmentRate * expectedWork) / MONTHS_IN_YEAR,
-								borderColor: color_primary_content,
-								borderWidth: 2,
-								display: showLine
-							}
+							line1: defaultLineSettings(false)
 						}
 					}
 				}
@@ -502,7 +510,7 @@
 	<title>Min statistik</title>
 </svelte:head>
 <div class="flex flex-col gap-5 pt-10">
-	<h1 class="text-4xl font-bold">Min statistik</h1>
+	<h1 class="text-2xl font-bold">Min statistik</h1>
 	<div class="relative z-31 flex items-center gap-4">
 		<!-- Uppgifter -->
 		<div class="flex flex-col gap-1">
@@ -570,7 +578,7 @@
 			<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>
 			{#if showLine}
 				<div
-					class="absolute flex justify-center text-nowrap"
+					class="absolute flex justify-center text-wrap break-words lg:text-nowrap"
 					style="top: {linePosY - FLOATING_LABEL_ADJUSTMENT}px; left: {linePosX +
 						FLOATING_LABEL_ADJUSTMENT}px;"
 				>
