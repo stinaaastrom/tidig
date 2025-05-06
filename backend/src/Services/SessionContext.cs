@@ -1,8 +1,11 @@
 using backend.src.Models;
 
-public class SessionContext
+namespace backend.src.Services
 {
-	public required Guid UserId { get; set; }
-	public required string LiuId { get; set; }
-	public required Role Role { get; set; }
+	public class SessionContext
+	{
+		public required Guid UserId { get; set; }
+		public required string LiuId { get; set; }
+		public required Role Role { get; set; }
+	}
 }

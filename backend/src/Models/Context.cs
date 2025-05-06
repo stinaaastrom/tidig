@@ -103,35 +103,57 @@ namespace backend.src.Models
 	}
 
 	[Index(nameof(LiuId), IsUnique = true)]
+	[Index(nameof(AccountId), IsUnique = true)]
 	public class User
 	{
 		[Key]
 		public Guid Id { get; set; }
 
+		public required string AccountId { get; set; }
+
 		public required string LiuId { get; set; }
 
+		public string Name { get; set; } = "no name given";
+		public string EmploymentRate { get; set; } = "unknown";
 		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
 		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
 		public ICollection<Time> Times { get; set; } = [];
 
 		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
 
-		public ProfileView ToProfileView()
+		public UserView ToUserView()
 		{
-			return new ProfileView
+			return new UserView
 			{
 				Id = Id,
 				LiuId = LiuId,
-				EmploymentRate = "mockdata%", // TODO: Set to something.
+				Name = Name,
+				EmploymentRate = EmploymentRate,
 			};
 		}
 	}
 
-	public class ProfileView
+	public class UserView
+	{
+		[Required]
+		public required Guid Id { get; set; }
+
+		[Required]
+		public required string LiuId { get; set; }
+
+		[Required]
+		public required string Name { get; set; }
+
+		[Required]
+		public required string EmploymentRate { get; set; }
+	}
+
+	public class UserEdit
 	{
 		public required Guid Id { get; set; }
-		public required string LiuId { get; set; }
-		public required string EmploymentRate { get; set; } // TODO: Set to something.
+		public string? LiuId { get; set; }
+		public string? Name { get; set; }
+		public string? EmploymentRate { get; set; }
 	}
 
 	public class TimeReport
@@ -163,28 +185,5 @@ namespace backend.src.Models
 	{
 		[Key]
 		public required Guid TaskId { get; set; }
-	}
-
-	public enum Role
-	{
-		[Description("user")]
-		User,
-
-		[Description("admin")]
-		Admin,
-	}
-
-	public class Session
-	{
-		[Key]
-		public Guid Id { get; set; }
-
-		[ForeignKey("User")]
-		public required Guid UserId { get; set; }
-		public virtual User User { get; set; } = null!;
-
-		public required Role Role { get; set; }
-
-		public DateTime Expiry { get; set; } = DateTime.Now.AddDays(7);
 	}
 }

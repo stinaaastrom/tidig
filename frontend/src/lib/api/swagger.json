@@ -11,28 +11,21 @@
     }
   ],
   "paths": {
-    "/login": {
+    "/sso-uri": {
       "get": {
         "tags": [
           "Auth"
         ],
-        "operationId": "Auth_Login",
+        "operationId": "Auth_GetSSOUri",
         "parameters": [
           {
-            "name": "liuid",
+            "name": "path",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "default": "/"
             },
             "x-position": 1
-          },
-          {
-            "name": "role",
-            "in": "query",
-            "schema": {
-              "$ref": "#/components/schemas/Role"
-            },
-            "x-position": 2
           }
         ],
         "responses": {
@@ -41,7 +34,37 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LoginData"
+                  "$ref": "#/components/schemas/AuthRequest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "Auth_CreateSession",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
                 }
               }
             }
@@ -266,6 +289,19 @@
             "x-position": 2
           },
           {
+            "name": "filteredBy",
+            "in": "query",
+            "schema": {
+              "default": "All",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskFilteredBy"
+                }
+              ]
+            },
+            "x-position": 3
+          },
+          {
             "name": "sortedBy",
             "in": "query",
             "schema": {
@@ -276,7 +312,7 @@
                 }
               ]
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "search",
@@ -285,7 +321,7 @@
               "type": "string",
               "default": ""
             },
-            "x-position": 4
+            "x-position": 5
           },
           {
             "name": "liuId",
@@ -294,7 +330,7 @@
               "type": "string",
               "default": ""
             },
-            "x-position": 5
+            "x-position": 6
           }
         ],
         "responses": {
@@ -339,6 +375,19 @@
             "x-position": 2
           },
           {
+            "name": "filteredBy",
+            "in": "query",
+            "schema": {
+              "default": "All",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskFilteredBy"
+                }
+              ]
+            },
+            "x-position": 3
+          },
+          {
             "name": "sortedBy",
             "in": "query",
             "schema": {
@@ -349,7 +398,7 @@
                 }
               ]
             },
-            "x-position": 3
+            "x-position": 4
           },
           {
             "name": "search",
@@ -358,7 +407,7 @@
               "type": "string",
               "default": ""
             },
-            "x-position": 4
+            "x-position": 5
           }
         ],
         "responses": {
@@ -701,6 +750,15 @@
         "operationId": "User_GetUserList",
         "parameters": [
           {
+            "name": "taskId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
             "name": "count",
             "in": "query",
             "schema": {
@@ -708,7 +766,7 @@
               "format": "int32",
               "default": 10
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "search",
@@ -717,7 +775,7 @@
               "type": "string",
               "default": ""
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -737,12 +795,12 @@
         }
       }
     },
-    "/profile": {
+    "/user": {
       "get": {
         "tags": [
           "User"
         ],
-        "operationId": "User_GetProfile",
+        "operationId": "User_GetUser",
         "parameters": [
           {
             "name": "userId",
@@ -754,6 +812,36 @@
             "x-position": 1
           }
         ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "User"
+        ],
+        "operationId": "User_UpdateUser",
+        "requestBody": {
+          "x-name": "userEdit",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserEdit"
+              }
+            }
+          },
+          "required": true,
+          "x-position": 1
+        },
         "responses": {
           "200": {
             "description": "",
@@ -838,7 +926,20 @@
   },
   "components": {
     "schemas": {
-      "LoginData": {
+      "AuthRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "loginUri"
+        ],
+        "properties": {
+          "loginUri": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "AuthResponse": {
         "type": "object",
         "additionalProperties": false,
         "required": [
@@ -848,6 +949,28 @@
           "sessionId": {
             "type": "string",
             "format": "guid",
+            "minLength": 1
+          }
+        }
+      },
+      "SessionData": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "liuId",
+          "role",
+          "name"
+        ],
+        "properties": {
+          "liuId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "name": {
+            "type": "string",
             "minLength": 1
           }
         }
@@ -863,23 +986,6 @@
           "User",
           "Admin"
         ]
-      },
-      "SessionData": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "liuId",
-          "role"
-        ],
-        "properties": {
-          "liuId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "role": {
-            "$ref": "#/components/schemas/Role"
-          }
-        }
       },
       "TaskEdit": {
         "type": "object",
@@ -971,14 +1077,25 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "liuId"
+          "liuId",
+          "name",
+          "employmentRate"
         ],
         "properties": {
           "id": {
             "type": "string",
+            "format": "guid",
             "minLength": 1
           },
           "liuId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "employmentRate": {
             "type": "string",
             "minLength": 1
           }
@@ -1044,6 +1161,20 @@
             "format": "int32"
           }
         }
+      },
+      "TaskFilteredBy": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "All",
+          "Active",
+          "Archived"
+        ],
+        "enum": [
+          "All",
+          "Active",
+          "Archived"
+        ]
       },
       "TaskSortedBy": {
         "type": "string",
@@ -1217,6 +1348,28 @@
           "month": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "UserEdit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid"
+          },
+          "liuId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "employmentRate": {
+            "type": "string",
+            "nullable": true
           }
         }
       },

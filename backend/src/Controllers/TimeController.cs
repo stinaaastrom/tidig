@@ -2,10 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
-	using System.Collections.Immutable;
-	using System.ComponentModel.DataAnnotations;
 	using System.Threading.Tasks;
-	using Microsoft.AspNetCore.Http.HttpResults;
+	using backend.src.Services;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
@@ -166,9 +164,7 @@ namespace backend.src.Controllers
 		//--------------------------Statistic frontend view--------------------------//
 
 		[HttpGet("times/{year}")]
-		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYear(
-			string year
-		)
+		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYear(string year)
 		{
 			var userId = session.UserId;
 
@@ -237,7 +233,6 @@ namespace backend.src.Controllers
 				return BadRequest("Invalid year format.");
 			}
 
-		
 			//Return total hours for the task that matches the id,-for each month that year
 			if (!Guid.TryParse(taskId, out Guid parsedTaskId))
 			{
@@ -293,7 +288,6 @@ namespace backend.src.Controllers
 			timeDataMonths = [.. timeDataMonths.OrderBy(td => td.Month)];
 
 			return Ok(timeDataMonths);
-		
 		}
 
 		////--------------------------Admin view reported times--------------------------//

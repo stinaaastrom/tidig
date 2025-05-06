@@ -11,9 +11,8 @@ ci:
       - http://localhost:4173/settings
       - http://localhost:4173/profile
     settings:
-      chromeFlags:
-        - "--no-sandbox"
-        - "--ignore-certificate-errors"
+      chromeFlags: "--no-sandbox --ignore-certificate-errors"
   upload:
     target: lhci
     serverBaseUrl: 'http://milou.lysator.liu.se:49001'
+    ignoreDuplicateBuildFailure: true # force push?

@@ -1,0 +1,212 @@
+namespace backend.Tests.src.Controllers
+{
+	using System.Runtime.CompilerServices;
+	using backend.src.Models;
+	using backend.src.Services;
+	using Microsoft.AspNetCore.Mvc;
+	using TrsTask = backend.src.Models.Task;
+
+	public class GetTimesTest
+	{
+		[Fact]
+		public async System.Threading.Tasks.Task GetMonthTimes2025april()
+		{
+			using var db = new TrsDb().Context;
+
+			List<User> users = [new() { LiuId = "tester1", AccountId = "tester1" }];
+
+			await db.User.AddRangeAsync(users);
+
+			List<TrsTask> tasks =
+			[
+				new() { Name = "Task1", Activity = "5982" },
+				new() { Name = "Babysitting", Activity = "414" },
+				new() { Name = "Hehe", Activity = "4526" },
+				new() { Name = "OOh", Activity = "1326" },
+				new() { Name = "ASH", Activity = "1556" },
+				new() { Name = "YOOO", Activity = "1426" },
+			];
+			await db.Task.AddRangeAsync(tasks);
+
+			tasks[0]
+				.TaskMembers.Add(new TaskMember() { UserId = users[0].Id, TaskId = tasks[0].Id });
+
+			DateTime today = DateTime.Today;
+			List<TaskMonthMapping> taskMonthMappings =
+			[
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[0].Id,
+					Year = 2025,
+					Month = 5,
+				},
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[1].Id,
+					Year = 2025,
+					Month = 3,
+				},
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[2].Id,
+					Year = 2024,
+					Month = 4,
+				},
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[3].Id,
+					Year = 2025,
+					Month = 4,
+				},
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[4].Id,
+					Year = 2026,
+					Month = 4,
+				},
+			];
+			await db.TaskMonthMappings.AddRangeAsync(taskMonthMappings);
+
+			List<Time> newTimes =
+			[
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[0].Id,
+					Date = DateTime.Parse("2025-04-29"),
+					Minutes = 120,
+				},
+			];
+			await db.Time.AddRangeAsync(newTimes);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				UserId = users[0].Id,
+				LiuId = users[0].LiuId,
+				Role = Role.Admin,
+			};
+			var timeController = new backend.src.Controllers.TimeController(db, sessionContext);
+
+			var okResult =
+				timeController.GetMonthTimes(year: 2025, month: 5).Result as OkObjectResult;
+			// If BadRequest was returned, this will be null.
+			Assert.NotNull(okResult);
+
+			var taskMonthViews = okResult.Value as List<TaskMonthView>;
+			Assert.NotNull(taskMonthViews);
+			Assert.Single(taskMonthViews);
+
+			// TODO: THIS IS TERRIBLE, PLEASE CHANGE Task.Id to Guid.
+			Assert.Equal(tasks[0].Id.ToString(), taskMonthViews[0].Id);
+		}
+
+		/// <summary>
+		/// Tests that when GetTimes() is called without specifying year and month arguments,
+		/// the times for the current year and current month are returned
+		/// </summary>
+		/// <returns></returns>
+		[Fact]
+		public async System.Threading.Tasks.Task TestYearGenerates()
+		{
+			// Setup
+			using var db = new TrsDb().Context;
+
+			List<User> users = [new() { LiuId = "tester1", AccountId = "tester1" }];
+
+			await db.User.AddRangeAsync(users);
+
+			List<TrsTask> tasks =
+			[
+				new() { Name = "Task1", Activity = "5982" },
+				new() { Name = "Babysitting", Activity = "414" },
+				new() { Name = "Hehe", Activity = "4526" },
+				new() { Name = "OOh", Activity = "1326" },
+				new() { Name = "ASH", Activity = "1556" },
+				new() { Name = "YOOO", Activity = "1426" },
+			];
+			await db.Task.AddRangeAsync(tasks);
+
+			tasks[0]
+				.TaskMembers.Add(new TaskMember() { UserId = users[0].Id, TaskId = tasks[0].Id });
+
+			DateTime today = DateTime.Today;
+			List<TaskMonthMapping> taskMonthMappings =
+			[
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[0].Id,
+					Year = DateTime.Now.Year, // Current year and month
+					Month = DateTime.Now.Month,
+				},
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[1].Id,
+					Year = 2023,
+					Month = 3,
+				},
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[2].Id,
+					Year = 2023,
+					Month = 4,
+				},
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[3].Id,
+					Year = 2023,
+					Month = 4,
+				},
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[4].Id,
+					Year = 2024,
+					Month = 4,
+				},
+			];
+			await db.TaskMonthMappings.AddRangeAsync(taskMonthMappings);
+
+			List<Time> newTimes =
+			[
+				new()
+				{
+					UserId = users[0].Id,
+					TaskId = tasks[0].Id,
+					Date = DateTime.Parse("2025-04-29"),
+					Minutes = 120,
+				},
+			];
+			await db.Time.AddRangeAsync(newTimes);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				UserId = users[0].Id,
+				LiuId = users[0].LiuId,
+				Role = Role.Admin,
+			};
+			var timeController = new backend.src.Controllers.TimeController(db, sessionContext);
+
+			var okResult = timeController.GetMonthTimes().Result as OkObjectResult;
+			// If BadRequest was returned, this will be null.
+			Assert.NotNull(okResult);
+
+			var taskMonthViews = okResult.Value as List<TaskMonthView>;
+			Assert.NotNull(taskMonthViews);
+			Assert.Single(taskMonthViews);
+
+			// TODO: THIS IS TERRIBLE, PLEASE CHANGE Task.Id to Guid.
+			Assert.Equal(tasks[0].Id.ToString(), taskMonthViews[0].Id);
+		}
+	}
+}
