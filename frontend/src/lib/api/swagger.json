@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:35123"
+      "url": "http://localhost:35124"
     }
   ],
   "paths": {
@@ -750,15 +750,6 @@
         "operationId": "User_GetUserList",
         "parameters": [
           {
-            "name": "taskId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          },
-          {
             "name": "count",
             "in": "query",
             "schema": {
@@ -766,7 +757,7 @@
               "format": "int32",
               "default": 10
             },
-            "x-position": 2
+            "x-position": 1
           },
           {
             "name": "search",
@@ -774,6 +765,15 @@
             "schema": {
               "type": "string",
               "default": ""
+            },
+            "x-position": 2
+          },
+          {
+            "name": "taskId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "nullable": true
             },
             "x-position": 3
           }

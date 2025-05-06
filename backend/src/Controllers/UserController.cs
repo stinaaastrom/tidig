@@ -11,21 +11,27 @@ namespace backend.src.Controllers
 	{
 		[HttpGet("users")]
 		public async Task<ActionResult<List<UserView>>> GetUserList(
-			[FromQuery] Guid taskId,
 			[FromQuery] int count = 10,
-			[FromQuery] string search = ""
+			[FromQuery] string search = "",
+			[FromQuery] string? taskId = null
 		)
 		{
 			List<UserView> userViews = [];
 
 			search = $"%{search}%";
 
-			var users = await db
+			var userQuery = db
 				.User.Include(user => user.TaskMembers)
-				.Where(user => EF.Functions.Like(user.LiuId, search))
-				.Where(user => !user.TaskMembers.Any(tm => tm.TaskId == taskId))
-				.Take(count)
-				.ToListAsync();
+				.Where(user => EF.Functions.Like(user.LiuId, search));
+
+			if (taskId != null)
+			{
+				userQuery = userQuery.Where(user =>
+					user.TaskMembers.Any(tm => tm.TaskId == Guid.Parse(taskId))
+				);
+			}
+
+			var users = await userQuery.Take(count).ToListAsync();
 
 			users.ForEach(user =>
 			{
