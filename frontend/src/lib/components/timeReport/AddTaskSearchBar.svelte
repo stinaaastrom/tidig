@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { TaskView } from '$lib/api';
+	import type { TaskView, TaskMonthView } from '$lib/api';
 	import { Combobox } from 'bits-ui';
 	import { MagnifyingGlass } from 'phosphor-svelte';
 
@@ -8,15 +8,18 @@
 	type Props = {
 		open?: boolean;
 		onselect?: (task: TaskView) => void;
+		selectedTasks?: TaskMonthView[]; // list containing selected tasks
 	};
 
-	let { onselect = () => {}, open = $bindable(false) }: Props = $props();
+	let { onselect = () => {}, open = $bindable(false), selectedTasks = [] }: Props = $props();
 
 	let searchValue = $state('');
 	let value = $state('');
 	let fetching = $state() as Promise<TaskView[]>;
 	// Used to hide the loading spinner when the input is empty
 	let fetchCount = $state(0);
+	let favoriteCount = $state(0);
+	let taskCount = $state(0);
 
 	let tasks: TaskView[] = [];
 
@@ -27,6 +30,9 @@
 		});
 
 		tasks = (await response.json()).items;
+		tasks = tasks.filter((t) => !selectedTasks.some((task) => task.id === t.id)); // reomve tasks that is already visible for user
+		favoriteCount = tasks.filter((task) => task.isFavourite).length;
+		taskCount = tasks.length;
 		fetchCount++;
 		return tasks;
 	}
@@ -42,7 +48,7 @@
 	type="single"
 	bind:open
 	bind:value
-	allowDeselect={false}
+	allowDeselect={true}
 	onOpenChange={() => (searchValue = '')}
 	onValueChange={(taskId) => {
 		const task = tasks.find((task) => taskId === task.id);
@@ -52,7 +58,7 @@
 >
 	<div class="relative">
 		<Combobox.Input
-			class="input w-full pl-8 text-xs sm:text-base"
+			class="input w-full pl-8 text-xs sm:text-sm"
 			placeholder="Sök uppgift"
 			aria-label="Sök uppgift"
 			oninput={handleInput}
@@ -70,22 +76,49 @@
 	</div>
 	<Combobox.Portal>
 		<Combobox.Content
-			class="card bg-base-100 relative z-20 w-40 min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm shadow-2xl select-none sm:w-[var(--bits-combobox-anchor-width)]"
+			class="card bg-base-100 relative z-20 w-40 min-w-[var(--bits-combobox-anchor-width)] p-2 text-xs shadow-2xl select-none sm:w-[var(--bits-combobox-anchor-width)]"
 		>
 			{#await fetching then tasks}
-				{#each tasks as task (task.id)}
-					<Combobox.Item
-						value={task.id}
-						label={task.name}
-						class="data-highlighted:bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm"
-					>
-						{task.name}
-					</Combobox.Item>
-				{:else}
-					<span class="rounded-md bg-base-200 p-1 text-xs sm:p-2 sm:text-sm">
+				{#if taskCount === 0}
+					<span class="bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm">
 						Inga uppgifter hittades
 					</span>
-				{/each}
+				{:else}
+					<Combobox.Group>
+						{#if favoriteCount > 0}
+							<Combobox.GroupHeading class="text-base-content/55 p-1"
+								>Favoriter</Combobox.GroupHeading
+							>
+						{/if}
+						{#each tasks as task, i (task.id)}
+							{#if i === favoriteCount}
+								<Combobox.GroupHeading class="text-base-content/55 p-1"
+									>Uppgifter</Combobox.GroupHeading
+								>
+							{/if}
+							{#if i < favoriteCount}
+								<Combobox.Item
+									value={task.id}
+									label={task.name}
+									class="data-highlighted:bg-base-200 rounded-md text-xs sm:p-2 sm:text-sm"
+								>
+									<div class="flex items-center justify-between">
+										<p class="pt-0.5">{task.name}</p>
+										<div class="mask mask-star-2 bg-base-content/30 h-3 w-3"></div>
+									</div>
+								</Combobox.Item>
+							{:else}
+								<Combobox.Item
+									value={task.id}
+									label={task.name}
+									class="data-highlighted:bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm"
+								>
+									<p>{task.name}</p>
+								</Combobox.Item>
+							{/if}
+						{/each}
+					</Combobox.Group>
+				{/if}
 			{:catch error}
 				<span>Fel: {error.message}</span>
 			{/await}

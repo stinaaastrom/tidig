@@ -56,11 +56,13 @@ namespace backend.src.Controllers
 						&& time.Date <= lastDayOfMonth
 					)
 				)
+				.Include(task => task.Favourites.Where(f => f.UserId == userId))
 				.ToList();
 
 			allTasks.ForEach(task =>
 			{
-				taskViews.Add(task.ToTaskMonthView());
+				bool isFavourite = task.Favourites.Any(f => f.UserId == userId);
+				taskViews.Add(task.ToTaskMonthView(isFavourite));
 			});
 
 			foreach (var taskView in taskViews)

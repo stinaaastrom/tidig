@@ -453,7 +453,7 @@ namespace backend.src.Controllers
 						Id = member.User.Id,
 						LiuId = member.User.LiuId,
 						Name = member.User.Name,
-						EmploymentRate = member.User.EmploymentRate,
+						EmploymentPercentage = member.User.EmploymentPercentage,
 					};
 					userViews.Add(userView);
 				});
@@ -556,7 +556,7 @@ namespace backend.src.Controllers
 					Id = tm.UserId,
 					LiuId = tm.User.LiuId,
 					Name = tm.User.Name,
-					EmploymentRate = tm.User.EmploymentRate,
+					EmploymentPercentage = tm.User.EmploymentPercentage,
 				})
 				.ToList();
 
