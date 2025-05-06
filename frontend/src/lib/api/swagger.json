@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:35123"
+      "url": "http://localhost:35124"
     }
   ],
   "paths": {
@@ -754,7 +754,8 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "guid"
+              "format": "guid",
+              "nullable": true
             },
             "x-position": 1
           },

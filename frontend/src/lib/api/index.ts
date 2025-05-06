@@ -481,7 +481,7 @@ const endpoints = makeApi([
 			{
 				name: "taskId",
 				type: "Query",
-				schema: z.string().optional()
+				schema: z.string().nullish()
 			},
 			{
 				name: "count",
