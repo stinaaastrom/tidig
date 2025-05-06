@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
-	import { onDestroy } from 'svelte';
 	import { Chart, registerables, type Align } from 'chart.js/auto';
 	import ChartDataLabels, { type Context as DatalabelContext } from 'chartjs-plugin-datalabels';
 	import Holidays from 'date-holidays';
@@ -390,6 +389,11 @@
 			},
 			plugins: [ChartDataLabels, ChartAnnotation]
 		});
+		return () => {
+			if (verticalChart !== null) {
+				verticalChart.destroy(); // do cleanup
+			}
+		};
 	});
 
 	$effect(() => {
@@ -477,15 +481,11 @@
 			},
 			plugins: [ChartDataLabels, ChartAnnotation]
 		});
-	});
-
-	// do cleanup
-	onDestroy(() => {
-		if (verticalChart) {
-			verticalChart.destroy();
-		} else if (horizontalChart) {
-			horizontalChart.destroy();
-		}
+		return () => {
+			if (horizontalChart !== null) {
+				horizontalChart.destroy(); // do cleanup
+			}
+		};
 	});
 </script>
 
