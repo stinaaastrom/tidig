@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { params, setParam } from '$lib/state.svelte';
+	import { getParam, setParam } from '$lib/state.svelte';
 	import SearchBar from './SearchBar.svelte';
 
 	type FilterType = 'All' | 'Active' | 'Archived';
 
 	const uid = $props.id();
 
-	let selected = $derived(params.get('filter') || 'All') as FilterType;
+	let selected = $derived(getParam('filter') || 'All') as FilterType;
 
 	const filters: { value: FilterType; label: string }[] = [
 		{ value: 'All', label: 'Alla' },

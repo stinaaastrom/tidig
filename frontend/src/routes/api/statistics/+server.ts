@@ -1,10 +1,11 @@
+import { getParam } from '$lib/state.svelte.js';
 import { json } from '@sveltejs/kit';
 
 // Server file for retrieving data for statistics page
-export const GET = async ({ locals, url }) => {
+export const GET = async ({ locals }) => {
 	try {
-		const taskId = url.searchParams.get('taskId') || '';
-		const year = url.searchParams.get('year') || '';
+		const taskId = getParam('taskId');
+		const year = getParam('year', '');
 		let times_list;
 		if (!taskId) {
 			// Get total time for all tasks

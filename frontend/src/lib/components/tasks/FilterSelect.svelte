@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
-	import { setParam } from '$lib/state.svelte';
+	import { getParam, setParam } from '$lib/state.svelte';
 
 	type FilterType = 'All' | 'Active' | 'Archived';
 
-	let selected = $derived(page.url.searchParams.get('filter') || 'All') as FilterType;
+	let selected = $derived(getParam('filter') || 'All') as FilterType;
 
 	const filters: { value: FilterType; label: string }[] = [
 		{ value: 'All', label: 'Alla' },

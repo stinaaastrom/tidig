@@ -1,5 +1,6 @@
 // This file contains reactive classes that are used to manage global state.
 
+import { getRequestEvent } from '$app/server';
 import { page } from '$app/state';
 import { MediaQuery } from 'svelte/reactivity';
 
@@ -24,7 +25,7 @@ type Theme = (typeof themes)[number];
  *  // Apply dark theme styles
  * }
  */
-class ThemeController {
+export class ThemeController {
 	#prefersDark = new MediaQuery('(prefers-color-scheme: dark)');
 	#systemTheme = $derived(this.#prefersDark.current ? themes[0] : themes[1]);
 
@@ -72,7 +73,7 @@ type QueryParams = {
  * setQuery({ search: 'laptop', category: 'computer' }, { pathname: '/search' });
  * // Returns: '/search?search=laptop&category=computer'
  */
-function setQuery(params: QueryParams, pathname?: string): string {
+export function setQuery(params: QueryParams, pathname?: string): string {
 	const searchParams = new URLSearchParams(page.url.search);
 
 	for (const [key, value] of Object.entries(params)) {
@@ -98,28 +99,90 @@ function setQuery(params: QueryParams, pathname?: string): string {
  * setParam('category', 'electronics');
  * // Returns: '/products?category=electronics'
  */
-function setParam(key: string, value: QueryValue, pathname?: string): string {
+export function setParam(key: string, value: QueryValue, pathname?: string): string {
 	return setQuery({ [key]: value }, pathname);
 }
 
 /**
- * DO NOT USE IN SERVER CODE (load, actions, hooks etc)
- *
  * Get the value of a specific query parameter from the URL.
- * Shorthand for page.url.searchParams.get(key)
+ * First attempts to use the request event's URL, then falls back to the page URL.
  *
- * @param {string} key - The name of the query parameter to retrieve.
- * @returns {string | null} The value of the query parameter, or null if it doesn't exist.
+ * @param key - The name of the query parameter to retrieve.
+ * @param fallback - Optional fallback value to return if parameter is missing.
+ * @returns The value of the query parameter, fallback value, or null if no fallback provided.
  *
  * @example
- * // Assuming current url is 'https://example.com/products?category=books'
- * const category = params.get('category') // Returns: 'books'
+ * // With fallback (always returns string)
+ * const category = getParam('category', 'all') // Returns: actual value or 'all'
+ *
+ * @example
+ * // Without fallback (may return null)
+ * const category = getParam('category') // Returns: actual value or null
  */
-const params = {
-	get: (key: string) => {
+export function getParam(key: string): string | null;
+export function getParam(key: string, fallback: string): string;
+export function getParam(key: string, fallback?: string): string | null {
+	try {
+		const req = getRequestEvent();
+		return req.url.searchParams.get(key) ?? fallback ?? null;
+	} catch {
 		const urlParams = new URLSearchParams(page.url.search);
-		return urlParams.get(key);
+		return urlParams.get(key) ?? fallback ?? null;
 	}
-};
+}
 
-export { ThemeController, setQuery, setParam, params };
+/**
+ * Extract a number value from a URL query parameter.
+ * Returns a fallback value if the parameter doesn't exist or isn't a valid number.
+ *
+ * @param key - The name of the query parameter to retrieve.
+ * @param fallback - Optional fallback value to return if parameter is missing or invalid.
+ * @returns The parameter value as a number, fallback value, or null if no fallback provided.
+ *
+ * @example
+ * // With fallback (always returns number)
+ * const price = getNumberParam('price', 0) // Returns: actual value or 0
+ *
+ * @example
+ * // Without fallback (may return null)
+ * const price = getNumberParam('price') // Returns: actual value or null
+ */
+export function getNumberParam(key: string): number | null;
+export function getNumberParam(key: string, fallback: number): number;
+export function getNumberParam(key: string, fallback?: number): number | null {
+	const value = getParam(key);
+	if (value === null) return fallback ?? null;
+
+	const parsedValue = Number(value);
+	return isNaN(parsedValue) ? (fallback ?? null) : parsedValue;
+}
+
+/**
+ * Extract a boolean value from a URL query parameter.
+ * Accepts 'true' or 'false' (case-insensitive) as valid boolean values.
+ * Returns a fallback value if the parameter doesn't exist or isn't a valid boolean.
+ *
+ * @param key - The name of the query parameter to retrieve.
+ * @param fallback - Optional fallback value to return if parameter is missing or invalid.
+ * @returns The parameter value as a boolean, fallback value, or null if no fallback provided.
+ *
+ * @example
+ * // With fallback (always returns boolean)
+ * const isDarkMode = getBooleanParam('darkMode', false) // Returns: actual value or false
+ *
+ * @example
+ * // Without fallback (may return null)
+ * const isDarkMode = getBooleanParam('darkMode') // Returns: actual value or null
+ */
+export function getBooleanParam(key: string): boolean | null;
+export function getBooleanParam(key: string, fallback: boolean): boolean;
+export function getBooleanParam(key: string, fallback?: boolean): boolean | null {
+	const value = getParam(key);
+	if (value === null) return fallback ?? null;
+
+	const lowerValue = value.toLowerCase();
+	if (lowerValue === 'true') return true;
+	if (lowerValue === 'false') return false;
+
+	return fallback ?? null;
+}

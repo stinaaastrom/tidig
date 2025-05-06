@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { setParam } from '$lib/state.svelte';
+	import { getParam, setParam } from '$lib/state.svelte';
 	import { schemas } from '$lib/api';
 	import { z } from 'zod';
-	import { page } from '$app/state';
 
 	type SortType = z.infer<typeof schemas.TaskSortedBy>;
 
-	let selected = $derived(page.url.searchParams.get('sort') || 'StartDateAsc') as SortType;
+	let selected = $derived(getParam('sort') || 'StartDateAsc') as SortType;
 
 	const sortType = [
 		{ value: 'Name', label: 'Namn' },

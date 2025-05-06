@@ -1,10 +1,9 @@
 <script lang="ts">
 	import Pagination from './Pagination.svelte';
-	import { page } from '$app/state';
 	import TaskRow from './TaskRow.svelte';
 	import TaskCard from './TaskCard.svelte';
 	import type { TaskView } from '$lib/api';
-	import { setParam } from '$lib/state.svelte';
+	import { getParam, setParam } from '$lib/state.svelte';
 	import { Triangle } from 'phosphor-svelte';
 
 	interface Props {
@@ -15,7 +14,7 @@
 
 	let { liuId, tasks, totalPages }: Props = $props();
 
-	const sort = $derived(page.url.searchParams.get('sort') || 'StartDateDesc');
+	const sort = $derived(getParam('sort') || 'StartDateDesc');
 	const ending = $derived(sort.endsWith('Desc') ? 'Asc' : 'Desc');
 
 	const sortTypes = [

@@ -29,4 +29,6 @@ export const DAYS = {
 
 export const JSON_INDENT = 4;
 
+export const TIMEZONE = 'Europe/Stockholm';
+
 export const DEFAULT_PAGE_SIZE = 10;
