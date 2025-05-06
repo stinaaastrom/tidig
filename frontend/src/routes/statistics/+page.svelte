@@ -510,10 +510,10 @@
 	onDestroy(() => {
 		if (verticalChart) {
 			verticalChart.destroy();
-		}else if (horizontalChart){
+		} else if (horizontalChart) {
 			horizontalChart.destroy();
 		}
-  	});
+	});
 </script>
 
 <svelte:head>
