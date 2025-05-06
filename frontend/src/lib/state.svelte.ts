@@ -2,6 +2,7 @@
 
 import { page } from '$app/state';
 import { MediaQuery } from 'svelte/reactivity';
+import type { z } from 'zod';
 
 const themes = ['dark', 'light', 'default'] as const;
 type Theme = (typeof themes)[number];
@@ -63,14 +64,14 @@ type QueryParams = {
  *
  * @example
  * // Assuming current url is 'https://example.com/products?category=books'
- * getUrl({ category: 'electronics', sort: 'price' });
+ * setQuery({ sort: 'price' });
  * // Returns: '/products?category=electronics&sort=price'
  *
- * getUrl({ category: null });
+ * setQuery({ category: null });
  * // Returns: '/products'
  *
- * getUrl({ search: 'laptop' }, { pathname: '/search' });
- * // Returns: '/search?search=laptop'
+ * setQuery({ search: 'laptop', category: 'computer' }, { pathname: '/search' });
+ * // Returns: '/search?search=laptop&category=computer'
  */
 function setQuery(params: QueryParams, pathname?: string): string {
 	const searchParams = new URLSearchParams(page.url.search);
@@ -102,4 +103,23 @@ function setParam(key: string, value: QueryValue, pathname?: string): string {
 	return setQuery({ [key]: value }, pathname);
 }
 
-export { ThemeController, setQuery, setParam };
+/**
+ * Parse and validate query parameters using a Zod schema
+ * @param schema Zod schema defining the expected query parameters and their types
+ * @returns Parsed and validated query parameters object
+ * @throws Will throw an error if validation fails
+ */
+function parseParams<T extends z.ZodType>(schema: T): z.infer<T> {
+	const urlParams = new URLSearchParams(page.url.search);
+	const rawParams: Record<string, string | null> = {};
+
+	// Extract each parameter that exists in the URL
+	for (const [key, value] of urlParams.entries()) {
+		rawParams[key] = value;
+	}
+
+	// Parse and validate with the provided Zod schema
+	return schema.parse(rawParams);
+}
+
+export { ThemeController, setQuery, setParam, parseParams };
