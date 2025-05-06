@@ -1,10 +1,18 @@
 import { json } from '@sveltejs/kit';
 
-export const PUT = async ({ locals, url }) => {
+export const PUT = async ({ request, locals, url }) => {
+    /*
     const id = url.searchParams.get('id') || '';
     const liuId = url.searchParams.get('liuId') || '';
     const name = url.searchParams.get('name') || '';
-    const employmentRate = url.searchParams.get('employmentRate') || '';
+    const employmentRate = url.searchParams.get('employmentRate') || '';*/
+    const data = await request.json();
+
+    const { id, liuId, name, employmentRate } = data;
+    console.log(id);
+    console.log(name);
+    console.log(employmentRate);
+    console.log(liuId);
 
     if (!id || !liuId || ! name || !employmentRate) {
         return json({ error: 'Missing required query parameter' }, { status: 400 });

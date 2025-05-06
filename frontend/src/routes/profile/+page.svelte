@@ -16,18 +16,21 @@
 	$effect(() => {
 		updateProfile(employmentRate);
 	});
-	async function updateProfile(employmentRate:number) {
-		const params = new URLSearchParams({
-		id: profile.id,
-		liuId: profile.liuId,
-		name: profile.name,
-		employmentRate: employmentRate.toString()
-		});
+	async function updateProfile(employmentRate: number) {
+	await fetch('/api/profile', {
+		method: 'PUT',
+		headers: {
+			'Content-Type': 'application/json'
+		},
+		body: JSON.stringify({
+			id: profile.id,
+			liuId: profile.liuId,
+			name: profile.name,
+			employmentRate: employmentRate.toString()
+		})
+	});
+}
 
-		await fetch(`/api/profile?${params.toString()}`, {
-			method: 'PUT'
-		});
-	}
 </script>
 
 <svelte:head>
