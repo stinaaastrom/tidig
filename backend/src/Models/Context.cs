@@ -114,7 +114,10 @@ namespace backend.src.Models
 		public required string LiuId { get; set; }
 
 		public string Name { get; set; } = "no name given";
-		public string EmploymentRate { get; set; } = "unknown";
+
+		[Range(0, 100)]
+		public int EmploymentPercentage { get; set; } = 100;
+
 		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
 		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
 		public ICollection<Time> Times { get; set; } = [];
@@ -128,7 +131,7 @@ namespace backend.src.Models
 				Id = Id,
 				LiuId = LiuId,
 				Name = Name,
-				EmploymentRate = EmploymentRate,
+				EmploymentPercentage = EmploymentPercentage,
 			};
 		}
 	}
@@ -145,7 +148,7 @@ namespace backend.src.Models
 		public required string Name { get; set; }
 
 		[Required]
-		public required string EmploymentRate { get; set; }
+		public required int EmploymentPercentage { get; set; }
 	}
 
 	public class UserEdit
@@ -153,7 +156,7 @@ namespace backend.src.Models
 		public required Guid Id { get; set; }
 		public string? LiuId { get; set; }
 		public string? Name { get; set; }
-		public string? EmploymentRate { get; set; }
+		public int? EmploymentPercentage { get; set; }
 	}
 
 	public class TimeReport
