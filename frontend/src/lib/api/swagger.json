@@ -1079,7 +1079,7 @@
           "id",
           "liuId",
           "name",
-          "employmentRate"
+          "employmentPercentage"
         ],
         "properties": {
           "id": {
@@ -1095,9 +1095,9 @@
             "type": "string",
             "minLength": 1
           },
-          "employmentRate": {
-            "type": "string",
-            "minLength": 1
+          "employmentPercentage": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -1256,7 +1256,8 @@
           "name",
           "times",
           "startDate",
-          "status"
+          "status",
+          "isFavourite"
         ],
         "properties": {
           "id": {
@@ -1283,6 +1284,9 @@
           },
           "status": {
             "$ref": "#/components/schemas/TaskStatus"
+          },
+          "isFavourite": {
+            "type": "boolean"
           }
         }
       },
@@ -1367,8 +1371,9 @@
             "type": "string",
             "nullable": true
           },
-          "employmentRate": {
-            "type": "string",
+          "employmentPercentage": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           }
         }
