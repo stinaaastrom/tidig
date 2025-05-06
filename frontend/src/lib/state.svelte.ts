@@ -109,8 +109,8 @@ function setParam(key: string, value: QueryValue, pathname?: string): string {
  * @returns Parsed and validated query parameters object
  * @throws Will throw an error if validation fails
  */
-function parseParams<T extends z.ZodType>(schema: T): z.infer<T> {
-	const urlParams = new URLSearchParams(page.url.search);
+function parseParams<T extends z.ZodType>(schema: T, url: URL): z.infer<T> {
+	const urlParams = new URLSearchParams(url.search);
 	const rawParams: Record<string, string | null> = {};
 
 	// Extract each parameter that exists in the URL
