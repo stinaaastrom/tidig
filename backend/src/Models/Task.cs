@@ -130,6 +130,9 @@ namespace backend.src.Models
 
 		[Required]
 		public required TaskStatus Status { get; set; }
+
+		[Required]
+		public required bool IsFavourite { get; set; }
 	}
 
 	public class Task
@@ -170,7 +173,7 @@ namespace backend.src.Models
 						Id = user.UserId,
 						LiuId = user.User.LiuId,
 						Name = user.User.Name,
-						EmploymentRate = user.User.EmploymentRate,
+						EmploymentPercentage = user.User.EmploymentPercentage,
 					};
 					userViews.Add(userView);
 				});
@@ -214,7 +217,7 @@ namespace backend.src.Models
 							Id = user.UserId,
 							LiuId = user.User.LiuId,
 							Name = user.User.Name,
-							EmploymentRate = user.User.EmploymentRate,
+							EmploymentPercentage = user.User.EmploymentPercentage,
 						};
 						userViews.Add(userView);
 					}
@@ -234,7 +237,7 @@ namespace backend.src.Models
 			return taskView;
 		}
 
-		public TaskMonthView ToTaskMonthView()
+		public TaskMonthView ToTaskMonthView(bool isFavourite)
 		{
 			TaskStatus status;
 			if (EndDate != null)
@@ -265,6 +268,7 @@ namespace backend.src.Models
 				Times = timeViews,
 				StartDate = StartDate.ToString("yyyy-MM-dd"),
 				Status = status,
+				IsFavourite = isFavourite,
 			};
 
 			return taskMonthView;
