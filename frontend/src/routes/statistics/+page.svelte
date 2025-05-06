@@ -284,10 +284,6 @@
 	}
 
 	$effect(() => {
-		if (verticalChart) {
-			// canvas can only hold one chart at a time
-			verticalChart.destroy();
-		}
 		if (theme) {
 			// Update colors when theme changes
 			updateColors();
@@ -397,10 +393,6 @@
 	});
 
 	$effect(() => {
-		if (horizontalChart) {
-			// canvas can only hold one chart at a time
-			horizontalChart.destroy();
-		}
 		if (theme) {
 			updateColors();
 		}
