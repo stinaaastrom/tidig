@@ -11,9 +11,9 @@ namespace backend.src.Controllers
 	{
 		[HttpGet("users")]
 		public async Task<ActionResult<List<UserView>>> GetUserList(
+			[FromQuery] Guid? taskId = null,
 			[FromQuery] int count = 10,
-			[FromQuery] string search = "",
-			[FromQuery] Guid? taskId = null
+			[FromQuery] string search = ""
 		)
 		{
 			List<UserView> userViews = [];

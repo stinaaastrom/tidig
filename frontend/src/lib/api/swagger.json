@@ -750,6 +750,16 @@
         "operationId": "User_GetUserList",
         "parameters": [
           {
+            "name": "taskId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
             "name": "count",
             "in": "query",
             "schema": {
@@ -757,7 +767,7 @@
               "format": "int32",
               "default": 10
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "search",
@@ -765,16 +775,6 @@
             "schema": {
               "type": "string",
               "default": ""
-            },
-            "x-position": 2
-          },
-          {
-            "name": "taskId",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "guid",
-              "nullable": true
             },
             "x-position": 3
           }

@@ -479,6 +479,11 @@ const endpoints = makeApi([
 		requestFormat: "json",
 		parameters: [
 			{
+				name: "taskId",
+				type: "Query",
+				schema: z.string().nullish()
+			},
+			{
 				name: "count",
 				type: "Query",
 				schema: z.number().int().optional().default(10)
@@ -487,11 +492,6 @@ const endpoints = makeApi([
 				name: "search",
 				type: "Query",
 				schema: z.string().optional().default("")
-			},
-			{
-				name: "taskId",
-				type: "Query",
-				schema: z.string().nullish()
 			},
 		],
 		response: z.array(UserView),
