@@ -243,10 +243,13 @@
 							(time) => time.minutes !== '00:00' && time.minutes !== ''
 						)}
 						<tr class="group">
-							<th class="group-hover:bg-base-200 z-10 py-0" title={task.name}>
+							<th class="group-hover:bg-base-200 z-10 flex justify-between py-0" title={task.name}>
 								{task.name.slice(0, MAX_NAME_LENGTH)}{task.name.length > MAX_NAME_LENGTH
 									? '...'
 									: ''}
+								{#if task.isFavourite}
+									<div class="mask mask-star-2 bg-base-content/30 h-3 w-3"></div>
+								{/if}
 							</th>
 							{#each task.times as time, timeIndex (getTimeId(time))}
 								<td class="group-hover:bg-base-200 p-1">

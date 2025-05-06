@@ -30,7 +30,6 @@
 		});
 
 		tasks = (await response.json()).items;
-		console.log(tasks);
 		tasks = tasks.filter((t) => !selectedTasks.includes(t.id)); // reomve tasks that is already visible for user
 		favoriteCount = tasks.filter((task) => task.isFavourite).length;
 		taskCount = tasks.length;
