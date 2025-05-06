@@ -2,7 +2,6 @@
 
 import { page } from '$app/state';
 import { MediaQuery } from 'svelte/reactivity';
-import type { z } from 'zod';
 
 const themes = ['dark', 'light', 'default'] as const;
 type Theme = (typeof themes)[number];
@@ -104,22 +103,23 @@ function setParam(key: string, value: QueryValue, pathname?: string): string {
 }
 
 /**
- * Parse and validate query parameters using a Zod schema
- * @param schema Zod schema defining the expected query parameters and their types
- * @returns Parsed and validated query parameters object
- * @throws Will throw an error if validation fails
+ * DO NOT USE IN SERVER CODE (load, actions, hooks etc)
+ *
+ * Get the value of a specific query parameter from the URL.
+ * Shorthand for page.url.searchParams.get(key)
+ *
+ * @param {string} key - The name of the query parameter to retrieve.
+ * @returns {string | null} The value of the query parameter, or null if it doesn't exist.
+ *
+ * @example
+ * // Assuming current url is 'https://example.com/products?category=books'
+ * const category = params.get('category') // Returns: 'books'
  */
-function parseParams<T extends z.ZodType>(schema: T, url: URL): z.infer<T> {
-	const urlParams = new URLSearchParams(url.search);
-	const rawParams: Record<string, string | null> = {};
-
-	// Extract each parameter that exists in the URL
-	for (const [key, value] of urlParams.entries()) {
-		rawParams[key] = value;
+const params = {
+	get: (key: string) => {
+		const urlParams = new URLSearchParams(page.url.search);
+		return urlParams.get(key);
 	}
+};
 
-	// Parse and validate with the provided Zod schema
-	return schema.parse(rawParams);
-}
-
-export { ThemeController, setQuery, setParam, parseParams };
+export { ThemeController, setQuery, setParam, params };

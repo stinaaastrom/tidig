@@ -58,15 +58,15 @@
 		<div class="flex w-full flex-col justify-between text-center sm:hidden">
 			<SearchBar />
 			<div class="">
-				<FilterSelect filteredBy={data.filteredBy} />
-				<SortSelect sortedBy={data.sortedBy} />
+				<FilterSelect />
+				<SortSelect />
 			</div>
 		</div>
 
 		<!-- Big screen -->
 		<div class="hidden w-full flex-row items-center justify-between sm:flex">
 			<div class="flex w-full flex-row justify-between">
-				<FilterBox filteredBy={data.filteredBy} />
+				<FilterBox />
 			</div>
 		</div>
 	</div>

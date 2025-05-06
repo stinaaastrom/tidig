@@ -1,14 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { setParam } from '$lib/state.svelte';
 
 	type FilterType = 'All' | 'Active' | 'Archived';
 
-	type Props = {
-		filteredBy: FilterType;
-	};
-
-	let { filteredBy }: Props = $props();
+	let selected = $derived(page.url.searchParams.get('filter') || 'All') as FilterType;
 
 	const filters: { value: FilterType; label: string }[] = [
 		{ value: 'All', label: 'Alla' },
@@ -17,7 +14,7 @@
 	];
 
 	function toggleFilter() {
-		goto(setParam('filter', filteredBy), {
+		goto(setParam('filter', selected), {
 			replaceState: true,
 			keepFocus: true
 		});
@@ -26,7 +23,7 @@
 
 <fieldset class="fieldset w-full">
 	<legend class="fieldset-legend">Filtrera</legend>
-	<select class="select h-8 w-full" bind:value={filteredBy} onchange={toggleFilter}>
+	<select class="select h-8 w-full" bind:value={selected} onchange={toggleFilter}>
 		<option disabled selected>Välj sortering</option>
 		{#each filters as filter (filter)}
 			<option value={filter.value}>{filter.label}</option>

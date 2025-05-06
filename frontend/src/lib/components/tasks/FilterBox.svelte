@@ -1,17 +1,13 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { setParam } from '$lib/state.svelte';
+	import { params, setParam } from '$lib/state.svelte';
 	import SearchBar from './SearchBar.svelte';
 
 	type FilterType = 'All' | 'Active' | 'Archived';
 
-	type Props = {
-		filteredBy: FilterType;
-	};
-
-	let { filteredBy }: Props = $props();
-
 	const uid = $props.id();
+
+	let selected = $derived(params.get('filter') || 'All') as FilterType;
 
 	const filters: { value: FilterType; label: string }[] = [
 		{ value: 'All', label: 'Alla' },
@@ -20,7 +16,7 @@
 	];
 
 	function toggleFilter() {
-		goto(setParam('filter', filteredBy), {
+		goto(setParam('filter', selected), {
 			replaceState: true,
 			keepFocus: true
 		});
@@ -39,8 +35,7 @@
 					name="filter-{uid}"
 					class="radio"
 					value={filter.value}
-					checked={filteredBy === filter.value}
-					bind:group={filteredBy}
+					bind:group={selected}
 					onchange={toggleFilter}
 				/>
 				<span>{filter.label}</span>

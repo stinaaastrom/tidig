@@ -43,7 +43,7 @@ export const load = async ({ locals, url }) => {
 	} catch (e) {
 		console.error('Error fetching tasks:');
 		error(HTTP.INTERNAL_SERVER_ERROR, {
-			message: 'Fel vid hämtning av uppgifter' + ' json:' + JSON.stringify(e, null, JSON_INDENT)
+			message: `Fel vid hämtning av uppgifter`, json: JSON.stringify(e, null, JSON_INDENT)
 		});
 	}
 };

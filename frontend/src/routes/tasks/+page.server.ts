@@ -1,6 +1,6 @@
 import { HTTP, JSON_INDENT } from '$lib';
 import { schemas } from '$lib/api';
-import { error, redirect } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, url }) => {
 	const search = url.searchParams.get('search') || '';
@@ -11,12 +11,10 @@ export const load = async ({ locals, url }) => {
 	const liuId = url.searchParams.get('user') || '';
 
 	// Checks so that you only can see your own tasklist with favourites
-	if (locals.session.role === 'User') {
-		if (liuId !== locals.session.liuId) {
-			const redirectUrl = new URL(url);
-			redirectUrl.searchParams.set('user', locals.session.liuId);
-			redirect(HTTP.UNAUTHORIZED, redirectUrl.toString());
-		}
+	if (locals.session.role === 'User' && liuId && liuId !== locals.session.liuId) {
+		error(HTTP.UNAUTHORIZED, {
+			message: 'Endast administratörer kan se andras användares uppgifter'
+		});
 	}
 
 	const apiRoute =

@@ -3,14 +3,11 @@
 	import { setParam } from '$lib/state.svelte';
 	import { schemas } from '$lib/api';
 	import { z } from 'zod';
+	import { page } from '$app/state';
 
 	type SortType = z.infer<typeof schemas.TaskSortedBy>;
 
-	type Props = {
-		sortedBy: SortType;
-	};
-
-	let { sortedBy }: Props = $props();
+	let selected = $derived(page.url.searchParams.get('sort') || 'StartDateAsc') as SortType;
 
 	const sortType = [
 		{ value: 'Name', label: 'Namn' },
@@ -21,7 +18,7 @@
 	];
 
 	function sortLink() {
-		goto(setParam('sort', sortedBy), {
+		goto(setParam('sort', selected), {
 			replaceState: true,
 			keepFocus: true
 		});
@@ -30,7 +27,7 @@
 
 <fieldset class="fieldset w-full">
 	<legend class="fieldset-legend">Sortera</legend>
-	<select class="select w-full" onchange={sortLink} bind:value={sortedBy}>
+	<select class="select w-full" onchange={sortLink} bind:value={selected}>
 		<option value="" disabled>Välj sortering</option>
 		<option value="FavouriteAsc">Favorit</option>
 		{#each sortType as type (type)}
