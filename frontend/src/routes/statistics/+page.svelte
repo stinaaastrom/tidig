@@ -7,7 +7,7 @@
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import { goto } from '$app/navigation';
 	import { DAYS } from '$lib';
-	import { setQuery, setParam } from '$lib/state.svelte.js';
+	import { setParam } from '$lib/state.svelte.js';
 
 	// constants
 	const MONTHS_IN_YEAR: number = 12;
@@ -478,34 +478,6 @@
 			plugins: [ChartDataLabels, ChartAnnotation]
 		});
 	});
-
-	/** Returns URL for the next year for the currently selected task */
-	function nextYear() {
-		const year = data.year + 1;
-		return createURL(year);
-	}
-
-	/** Returns URL for the previous year for the currently selected task */
-	function previousYear() {
-		const year = data.year - 1;
-		return createURL(year);
-	}
-
-	/** Returns an URL for the selected task, with the selected year */
-	function changeTask() {
-		return createURL(data.year);
-	}
-
-	/** Create URL based on the available information*/
-	function createURL(year: number) {
-		let url = '';
-		if (selectedTaskId) {
-			url = `?year=${year}&taskId=${selectedTaskId}`;
-		} else {
-			url = `?year=${year}`;
-		}
-		return url;
-	}
 
 	// do cleanup
 	onDestroy(() => {
