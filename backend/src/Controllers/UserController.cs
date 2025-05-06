@@ -13,7 +13,7 @@ namespace backend.src.Controllers
 		public async Task<ActionResult<List<UserView>>> GetUserList(
 			[FromQuery] int count = 10,
 			[FromQuery] string search = "",
-			[FromQuery] string? taskId = null
+			[FromQuery] Guid? taskId = null
 		)
 		{
 			List<UserView> userViews = [];
@@ -27,7 +27,7 @@ namespace backend.src.Controllers
 			if (taskId != null)
 			{
 				userQuery = userQuery.Where(user =>
-					user.TaskMembers.Any(tm => tm.TaskId == Guid.Parse(taskId))
+					user.TaskMembers.Any(tm => tm.TaskId == taskId)
 				);
 			}
 
