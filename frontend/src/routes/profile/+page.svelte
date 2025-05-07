@@ -9,9 +9,10 @@
 
 	let { data } = $props();
 	let profile = data.profile;
-	let employmentRate: number = $state(Number(profile.employmentRate));
+	console.log(profile);
+	let employmentRate: number = $state(Number(profile.employmentPercentage));
 	if (isNaN(employmentRate)){
-		employmentRate = 1;
+		employmentRate = 100;
 	}
 	$effect(() => {
 		updateProfile(employmentRate);
@@ -26,7 +27,7 @@
 			id: profile.id,
 			liuId: profile.liuId,
 			name: profile.name,
-			employmentRate: employmentRate.toString()
+			employmentPercentage: employmentRate
 		})
 	});
 }
@@ -71,12 +72,12 @@
 					<h1>Namn?</h1>
 					<h1>{data.liuId}</h1>
 					<select class="select select-primary w-full justify-center" bind:value={employmentRate}>
-						<option value={1} selected>100%</option>
-						<option value={0.9}>90%</option>
-						<option value={0.8}>80%</option>
-						<option value={0.75}>75%</option>
-						<option value={0.5}>50%</option>
-						<option value={0.25}>25%</option>
+						<option value={100} selected>100%</option>
+						<option value={90}>90%</option>
+						<option value={80}>80%</option>
+						<option value={75}>75%</option>
+						<option value={50}>50%</option>
+						<option value={25}>25%</option>
 					</select>
 				</div>
 			</div>
