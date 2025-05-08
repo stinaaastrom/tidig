@@ -83,6 +83,12 @@ export function setQuery(params: QueryParams, pathname?: string): string {
 			searchParams.set(key, String(value));
 		}
 	}
+
+	const paramString = searchParams.toString();
+	if (!paramString) {
+		return pathname ?? page.url.pathname;
+	}
+
 	return `${pathname ?? page.url.pathname}?${searchParams.toString()}`;
 }
 

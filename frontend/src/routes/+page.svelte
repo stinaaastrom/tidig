@@ -2,7 +2,7 @@
 	import { parseDate, CalendarDate, today, parseDateTime } from '@internationalized/date';
 	import { ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
-	import SearchBox from '$lib/components/timeReport/AddTaskSearchBar.svelte';
+	import SearchBox from '$lib/components/timeReport/TaskSearch.svelte';
 	import { invalidateAll, pushState } from '$app/navigation';
 	import { getRandomQuote } from '$lib/data/quotes';
 	import type { TimeView, TaskView, TaskMonthView } from '$lib/api';
@@ -229,7 +229,7 @@
 					{#each $form.tasks[0]?.times as time (getTimeId(time))}
 						<td class="px-0 py-2">
 							<div
-								class="flex w-12 flex-col items-center text-center text-xs font-normal sm:text-sm"
+								class="flex w-full min-w-12 flex-col items-center text-center text-xs font-normal sm:text-sm"
 								class:text-error={getWeekend(time.date)}
 							>
 								<div>{getDayText(time.date)}</div>
@@ -237,7 +237,7 @@
 							</div>
 						</td>
 					{/each}
-					<td class="bg-base-100 sticky right-0 left-0 w-16"></td>
+					<td class="bg-base-100 right-0 left-0 w-16 sm:sticky"></td>
 				</tr>
 			</thead>
 
@@ -278,9 +278,10 @@
 										/>
 
 										<div
-											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-16 -translate-x-1/2 border p-2 text-center peer-focus:block"
+											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-fit -translate-x-1/2 border p-2 text-center whitespace-nowrap peer-focus:block"
 										>
-											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) || 'Okänt'}
+											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) ||
+												'Okänt format'}
 										</div>
 
 										{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}

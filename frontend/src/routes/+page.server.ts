@@ -4,7 +4,7 @@ import { zod } from 'sveltekit-superforms/adapters';
 import { z } from 'zod';
 import { CalendarDate, today as getToday, parseDate } from '@internationalized/date';
 import { schemas } from '$lib/api/index.js';
-import { HTTP, JSON_INDENT } from '$lib';
+import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
 import { getParam } from '$lib/state.svelte.js';
 
 const taskWithTimes = z.object({
@@ -20,7 +20,7 @@ export const load = async ({ locals }) => {
 		date = parseDate(getParam('date', ''));
 	} catch {
 		// Fallback to current month (also when)
-		date = getToday('Europe/Stockholm');
+		date = getToday(TIMEZONE);
 	}
 
 	try {
