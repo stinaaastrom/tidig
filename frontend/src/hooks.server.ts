@@ -37,7 +37,7 @@ const security: Handle = async ({ event, resolve }) => {
 			liuId: 'test',
 			name: 'Test Testsson',
 			email: 'test@example.com',
-			employmentRate: '100%'
+			employmentPercentage: 100
 		}
 	};
 
