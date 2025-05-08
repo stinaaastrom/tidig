@@ -12,7 +12,7 @@ export const load = async ({ locals }) => {
 	const liuId = getParam('user', '');
 
 	// Checks so that you only can see your own tasklist with favourites
-	if (locals.session.role === 'User' && liuId && liuId !== locals.session.liuId) {
+	if (locals.session.role === 'User' && liuId && liuId !== locals.session.user.liuId) {
 		error(HTTP.UNAUTHORIZED, {
 			message: 'Endast administratörer kan se andras användares uppgifter'
 		});
