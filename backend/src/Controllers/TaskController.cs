@@ -549,7 +549,7 @@ namespace backend.src.Controllers
 					Id = tm.UserId,
 					LiuId = tm.User.LiuId,
 					Name = tm.User.Name,
-					EmploymentRate = tm.User.EmploymentRate,
+					EmploymentPercentage = tm.User.EmploymentPercentage,
 					Email = tm.User.Email,
 				})
 				.ToList();

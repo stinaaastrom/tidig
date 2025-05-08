@@ -2,15 +2,16 @@
 	import { parseDate, CalendarDate, today, parseDateTime } from '@internationalized/date';
 	import { ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
-	import SearchBox from '$lib/components/timeReport/AddTaskSearchBar.svelte';
+	import SearchBox from '$lib/components/timeReport/TaskSearch.svelte';
 	import { invalidateAll, pushState } from '$app/navigation';
 	import { getRandomQuote } from '$lib/data/quotes';
 	import type { TimeView, TaskView, TaskMonthView } from '$lib/api';
 	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 	import { page } from '$app/state';
-	import { MINUTES } from '$lib';
+	import { MINUTES, TIMEZONE } from '$lib';
 	import DateAnimate from '$lib/components/timeReport/DateAnimate.svelte';
+	import { getParam, setParam } from '$lib/state.svelte.js';
 
 	const USE_QUOTES = true;
 	const MAX_NAME_LENGTH = 25;
@@ -30,7 +31,7 @@
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
 	});
 
-	let currentDate = $derived.by(() => parseDate(data.dateStart));
+	let currentDate = $derived(parseDate(getParam('date', today(TIMEZONE).toString())));
 
 	// Swedish short form of weekdays, Mån, Tis, Ons, Tor, Fre, Lör, Sön
 	const MONTH_LENGTH = 3;
@@ -194,16 +195,20 @@
 	</div>
 	<div class="join">
 		<div class="tooltip" data-tip="Föregående månad">
-			<a href="/?date={currentDate.subtract({ months: 1 })}" class="btn join-item btn-sm sm:btn-md"
-				><ArrowLeft /></a
+			<a
+				href={setParam('date', String(currentDate.subtract({ months: 1 })))}
+				class="btn join-item btn-sm sm:btn-md"><ArrowLeft /></a
 			>
 		</div>
 		<div class="tooltip" data-tip="Nuvarande månad">
-			<a href="/?date={today('Europe/Stockholm')}" class="btn join-item btn-sm sm:btn-md"> Idag </a>
+			<a href={setParam('date', String(today(TIMEZONE)))} class="btn join-item btn-sm sm:btn-md">
+				Idag
+			</a>
 		</div>
 		<div class="tooltip" data-tip="Nästa månad">
-			<a href="/?date={currentDate.add({ months: 1 })}" class="btn join-item btn-sm sm:btn-md"
-				><ArrowRight /></a
+			<a
+				href={setParam('date', String(currentDate.add({ months: 1 })))}
+				class="btn join-item btn-sm sm:btn-md"><ArrowRight /></a
 			>
 		</div>
 	</div>
@@ -218,13 +223,13 @@
 				<tr>
 					<th class="z-10 h-13 py-2 sm:h-16">
 						<div class="flex w-20 sm:w-40">
-							<SearchBox onselect={addTask} />
+							<SearchBox onselect={addTask} selectedTasks={$form.tasks.map((task) => task)} />
 						</div>
 					</th>
 					{#each $form.tasks[0]?.times as time (getTimeId(time))}
 						<td class="px-0 py-2">
 							<div
-								class="flex w-12 flex-col items-center text-center text-xs font-normal sm:text-sm"
+								class="flex w-full min-w-12 flex-col items-center text-center text-xs font-normal sm:text-sm"
 								class:text-error={getWeekend(time.date)}
 							>
 								<div>{getDayText(time.date)}</div>
@@ -232,7 +237,7 @@
 							</div>
 						</td>
 					{/each}
-					<td class="bg-base-100 sticky right-0 left-0 w-16"></td>
+					<td class="bg-base-100 right-0 left-0 w-16 sm:sticky"></td>
 				</tr>
 			</thead>
 
@@ -244,9 +249,14 @@
 						)}
 						<tr class="group">
 							<th class="group-hover:bg-base-200 z-10 py-0" title={task.name}>
-								{task.name.slice(0, MAX_NAME_LENGTH)}{task.name.length > MAX_NAME_LENGTH
-									? '...'
-									: ''}
+								<div class="flex items-center justify-between">
+									{task.name.slice(0, MAX_NAME_LENGTH)}{task.name.length > MAX_NAME_LENGTH
+										? '...'
+										: ''}
+									{#if task.isFavourite}
+										<div class="mask mask-star-2 bg-base-content/30 h-3 w-3"></div>
+									{/if}
+								</div>
 							</th>
 							{#each task.times as time, timeIndex (getTimeId(time))}
 								<td class="group-hover:bg-base-200 p-1">
@@ -268,9 +278,10 @@
 										/>
 
 										<div
-											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-16 -translate-x-1/2 border p-2 text-center peer-focus:block"
+											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-fit -translate-x-1/2 border p-2 text-center whitespace-nowrap peer-focus:block"
 										>
-											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) || 'Okänt'}
+											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) ||
+												'Okänt format'}
 										</div>
 
 										{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}

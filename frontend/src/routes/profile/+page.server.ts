@@ -1,20 +1,23 @@
 import { HTTP, JSON_INDENT } from '$lib';
 import { schemas } from '$lib/api';
+import { getNumberParam, getParam } from '$lib/state.svelte.js';
 import { error } from '@sveltejs/kit';
 
-export const load = async ({ locals, url }) => {
+export const load = async ({ locals }) => {
 	try {
-		const page = Number(url.searchParams.get('page')) || 1;
-		const pageSize = 10;
-		const search = url.searchParams.get('search') || '';
-		const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('sort'));
-		const liuId = url.searchParams.get('user') || '';
+		const search = getParam('search', '');
+		const page = getNumberParam('page', 1);
+		const pageSize = 8;
+		const filteredBy = schemas.TaskFilteredBy.catch('All').parse(getParam('filter'));
+		const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(getParam('sort'));
+		const liuId = getParam('user', '');
 
 		const tasks = await locals.client.Task_GetTaskList({
 			queries: {
+				search,
 				page,
 				pageSize,
-				search,
+				filteredBy,
 				sortedBy,
 				liuId
 			}
@@ -23,7 +26,9 @@ export const load = async ({ locals, url }) => {
 		return {
 			tasks: tasks.items || [],
 			totalPages: tasks.totalPages || 1,
-			liuId: liuId
+			filteredBy,
+			sortedBy,
+			liuId
 		};
 	} catch (e) {
 		error(HTTP.INTERNAL_SERVER_ERROR, {

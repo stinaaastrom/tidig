@@ -66,6 +66,24 @@ namespace backend.src.Models
 		UsersDesc,
 	}
 
+	public class UserTaskReport
+	{
+		[Required]
+		public required UserView User { get; set; }
+
+		[Required]
+		public required List<ReportRow<TaskView>> TaskReports { get; set; }
+	}
+
+	public class TaskUserReport
+	{
+		[Required]
+		public required TaskView Task { get; set; }
+
+		[Required]
+		public required List<ReportRow<UserView>> UserReports { get; set; }
+	}
+
 	public class TaskView
 	{
 		[Required]
@@ -130,6 +148,9 @@ namespace backend.src.Models
 
 		[Required]
 		public required TaskStatus Status { get; set; }
+
+		[Required]
+		public required bool IsFavourite { get; set; }
 	}
 
 	public class Task
@@ -220,7 +241,7 @@ namespace backend.src.Models
 			return taskView;
 		}
 
-		public TaskMonthView ToTaskMonthView()
+		public TaskMonthView ToTaskMonthView(bool isFavourite)
 		{
 			TaskStatus status;
 			if (EndDate != null)
@@ -251,6 +272,7 @@ namespace backend.src.Models
 				Times = timeViews,
 				StartDate = StartDate.ToString("yyyy-MM-dd"),
 				Status = status,
+				IsFavourite = isFavourite,
 			};
 
 			return taskMonthView;

@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:35123"
+      "url": "http://localhost:35124"
     }
   ],
   "paths": {
@@ -127,6 +127,277 @@
                 "schema": {
                   "type": "string",
                   "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/users": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetUsersReport",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportRowOfUserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/task": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetTasksReport",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
+            "name": "sortedBy",
+            "in": "query",
+            "schema": {
+              "default": "StartDateDesc",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskSortedBy"
+                }
+              ]
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportRowOfTaskView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/users-task": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetUsersTaskReport",
+        "parameters": [
+          {
+            "name": "userIds",
+            "in": "query",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "guid"
+              }
+            },
+            "x-position": 1
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserTaskReport"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/tasks-user": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetTasksUserReport",
+        "parameters": [
+          {
+            "name": "taskIds",
+            "in": "query",
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "guid"
+              }
+            },
+            "x-position": 1
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskUserReport"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/task/{taskId}": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetUserReport",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportRowOfUserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report/user/{userId}": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "operationId": "Report_GetTaskReport",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "nullable": true
+            },
+            "x-position": 2
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReportRowOfTaskView"
+                  }
                 }
               }
             }
@@ -754,7 +1025,8 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "guid"
+              "format": "guid",
+              "nullable": true
             },
             "x-position": 1
           },
@@ -988,7 +1260,7 @@
           "id",
           "liuId",
           "name",
-          "employmentRate",
+          "employmentPercentage",
           "email"
         ],
         "properties": {
@@ -1005,9 +1277,9 @@
             "type": "string",
             "minLength": 1
           },
-          "employmentRate": {
-            "type": "string",
-            "minLength": 1
+          "employmentPercentage": {
+            "type": "integer",
+            "format": "int32"
           },
           "email": {
             "type": "string",
@@ -1015,45 +1287,100 @@
           }
         }
       },
-      "TaskEdit": {
+      "ReportRowOfUserView": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "taskId"
+          "item",
+          "name",
+          "values"
         ],
         "properties": {
-          "taskId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "activity": {
-            "type": "string",
-            "nullable": true
+          "item": {
+            "$ref": "#/components/schemas/UserView"
           },
           "name": {
             "type": "string",
-            "nullable": true
+            "minLength": 1
           },
-          "startDate": {
-            "type": "string",
-            "nullable": true
-          },
-          "endDate": {
-            "type": "string",
-            "nullable": true
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthValue"
+            }
           }
         }
       },
-      "TaskMemberCreation": {
+      "MonthValue": {
         "type": "object",
         "additionalProperties": false,
+        "required": [
+          "month",
+          "minutes"
+        ],
         "properties": {
-          "taskId": {
-            "type": "string",
-            "format": "guid"
+          "month": {
+            "$ref": "#/components/schemas/Month"
           },
-          "liuId": {
-            "type": "string"
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Month": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December"
+        ],
+        "enum": [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December"
+        ]
+      },
+      "ReportRowOfTaskView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item",
+          "name",
+          "values"
+        ],
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/TaskView"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthValue"
+            }
           }
         }
       },
@@ -1111,6 +1438,116 @@
           "Active",
           "Archived"
         ]
+      },
+      "TaskSortedBy": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "NameAsc",
+          "NameDesc",
+          "ActivityAsc",
+          "ActivityDesc",
+          "StartDateAsc",
+          "StartDateDesc",
+          "StatusAsc",
+          "StatusDesc",
+          "FavouriteAsc",
+          "UsersAsc",
+          "UsersDesc"
+        ],
+        "enum": [
+          "NameAsc",
+          "NameDesc",
+          "ActivityAsc",
+          "ActivityDesc",
+          "StartDateAsc",
+          "StartDateDesc",
+          "StatusAsc",
+          "StatusDesc",
+          "FavouriteAsc",
+          "UsersAsc",
+          "UsersDesc"
+        ]
+      },
+      "UserTaskReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "user",
+          "taskReports"
+        ],
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserView"
+          },
+          "taskReports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportRowOfTaskView"
+            }
+          }
+        }
+      },
+      "TaskUserReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "userReports"
+        ],
+        "properties": {
+          "task": {
+            "$ref": "#/components/schemas/TaskView"
+          },
+          "userReports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportRowOfUserView"
+            }
+          }
+        }
+      },
+      "TaskEdit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "taskId"
+        ],
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "activity": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "TaskMemberCreation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "liuId": {
+            "type": "string"
+          }
+        }
       },
       "TaskCreation": {
         "type": "object",
@@ -1175,36 +1612,6 @@
           "Archived"
         ]
       },
-      "TaskSortedBy": {
-        "type": "string",
-        "description": "",
-        "x-enumNames": [
-          "NameAsc",
-          "NameDesc",
-          "ActivityAsc",
-          "ActivityDesc",
-          "StartDateAsc",
-          "StartDateDesc",
-          "StatusAsc",
-          "StatusDesc",
-          "FavouriteAsc",
-          "UsersAsc",
-          "UsersDesc"
-        ],
-        "enum": [
-          "NameAsc",
-          "NameDesc",
-          "ActivityAsc",
-          "ActivityDesc",
-          "StartDateAsc",
-          "StartDateDesc",
-          "StatusAsc",
-          "StatusDesc",
-          "FavouriteAsc",
-          "UsersAsc",
-          "UsersDesc"
-        ]
-      },
       "TaskMonthRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -1255,7 +1662,8 @@
           "name",
           "times",
           "startDate",
-          "status"
+          "status",
+          "isFavourite"
         ],
         "properties": {
           "id": {
@@ -1282,6 +1690,9 @@
           },
           "status": {
             "$ref": "#/components/schemas/TaskStatus"
+          },
+          "isFavourite": {
+            "type": "boolean"
           }
         }
       },
@@ -1370,8 +1781,9 @@
             "type": "string",
             "nullable": true
           },
-          "employmentRate": {
-            "type": "string",
+          "employmentPercentage": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           }
         }
