@@ -5,8 +5,9 @@
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import { goto } from '$app/navigation';
-	import { DAYS } from '$lib';
-	import { setParam } from '$lib/state.svelte.js';
+	import { DAYS, TIMEZONE } from '$lib';
+	import { getNumberParam, getParam, setParam } from '$lib/state.svelte.js';
+	import { today } from '@internationalized/date';
 
 	// constants
 	const MONTHS_IN_YEAR: number = 12;
@@ -37,10 +38,11 @@
 	};
 
 	let employmentRate = $state(1); // values from 0.0 to 1.0
+	let year = $derived(getNumberParam('year', today(TIMEZONE).year));
+	let selectedTaskId = $derived(getParam('taskId')); // taskId from URL
 
 	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
 	let maxHours = $derived(Math.max(...hoursPerMonth));
-	let selectedTaskId = $derived(data.selectedTaskId);
 	let selectedTask = $derived(data.tasks.find((task) => task.id === selectedTaskId));
 
 	// Sort list based on the task names
@@ -85,7 +87,7 @@
 	let redDays: Holiday[] = $state([]); // get red days for a specific year
 
 	$effect(() => {
-		const holidays = hd.getHolidays(data.year);
+		const holidays = hd.getHolidays(year);
 		// get red days (public holidays) for a specific year
 		redDays = holidays.filter((day) => day.type === 'public');
 	});
@@ -101,8 +103,8 @@
 		const overTimeTemp = []; // Flex time for each month
 		let expectedTimeTemp = 0; // total expected work time for a year
 		for (let i = 0; i < MONTHS_IN_YEAR; i++) {
-			const currentDate = new Date(data.year, i, 1); // 1 day of month
-			const endDate = new Date(data.year, i + 1, 0); // last day of month
+			const currentDate = new Date(year, i, 1); // 1 day of month
+			const endDate = new Date(year, i + 1, 0); // last day of month
 			let expectedTime = 0; //expected working time for a month
 			while (currentDate <= endDate) {
 				if (
@@ -486,7 +488,7 @@
 </svelte:head>
 <div class="flex flex-col gap-5 pt-10">
 	<h1 class="text-2xl font-bold">Min statistik</h1>
-	<div class="relative z-31 flex items-center gap-4">
+	<div class="z-31 relative flex items-center gap-4">
 		<!-- Uppgifter -->
 		<div class="flex flex-col gap-1">
 			<p class="font font-light">Uppgifter</p>
@@ -524,15 +526,15 @@
 			</select>
 		</div>
 	</div>
-	<div class="relative z-21 flex items-center gap-2">
-		<h1 class="text-2xl">{data.year}</h1>
+	<div class="z-21 relative flex items-center gap-2">
+		<h1 class="text-2xl">{year}</h1>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående år">
-			<a class="btn btn-square" href={setParam('year', data.year - 1)}>
+			<a class="btn btn-square" href={setParam('year', year - 1)}>
 				<ArrowLeft size="16" />
 			</a>
 		</div>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Nästa år">
-			<a class="btn btn-square" href={setParam('year', data.year + 1)}>
+			<a class="btn btn-square" href={setParam('year', year + 1)}>
 				<ArrowRight size="16" />
 			</a>
 		</div>
@@ -541,13 +543,13 @@
 	<!-- Vertical barchart for desktop, horizontal for mobile -->
 	<div class="flex w-full flex-col items-center justify-between overflow-visible">
 		<div
-			class="chart-container relative z-11 flex h-176 w-full items-center justify-center sm:hidden"
+			class="chart-container z-11 h-176 relative flex w-full items-center justify-center sm:hidden"
 		>
 			<!-- Desktop -->
 			<canvas bind:this={canvasVertical} bind:this={canvasVertical}></canvas>
 		</div>
 		<div
-			class="chart-container content-box relative z-11 hidden h-146 w-full items-center justify-center pb-10 sm:flex"
+			class="chart-container content-box z-11 h-146 relative hidden w-full items-center justify-center pb-10 sm:flex"
 		>
 			<!-- Mobile -->
 			<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>

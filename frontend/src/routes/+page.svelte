@@ -9,8 +9,9 @@
 	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 	import { page } from '$app/state';
-	import { MINUTES } from '$lib';
+	import { MINUTES, TIMEZONE } from '$lib';
 	import DateAnimate from '$lib/components/timeReport/DateAnimate.svelte';
+	import { getParam, setParam } from '$lib/state.svelte.js';
 
 	const USE_QUOTES = true;
 	const MAX_NAME_LENGTH = 25;
@@ -30,7 +31,7 @@
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
 	});
 
-	let currentDate = $derived.by(() => parseDate(data.dateStart));
+	let currentDate = $derived(parseDate(getParam('date', today(TIMEZONE).toString())));
 
 	// Swedish short form of weekdays, Mån, Tis, Ons, Tor, Fre, Lör, Sön
 	const MONTH_LENGTH = 3;
@@ -194,16 +195,20 @@
 	</div>
 	<div class="join">
 		<div class="tooltip" data-tip="Föregående månad">
-			<a href="/?date={currentDate.subtract({ months: 1 })}" class="btn join-item btn-sm sm:btn-md"
-				><ArrowLeft /></a
+			<a
+				href={setParam('date', String(currentDate.subtract({ months: 1 })))}
+				class="btn join-item btn-sm sm:btn-md"><ArrowLeft /></a
 			>
 		</div>
 		<div class="tooltip" data-tip="Nuvarande månad">
-			<a href="/?date={today('Europe/Stockholm')}" class="btn join-item btn-sm sm:btn-md"> Idag </a>
+			<a href={setParam('date', String(today(TIMEZONE)))} class="btn join-item btn-sm sm:btn-md">
+				Idag
+			</a>
 		</div>
 		<div class="tooltip" data-tip="Nästa månad">
-			<a href="/?date={currentDate.add({ months: 1 })}" class="btn join-item btn-sm sm:btn-md"
-				><ArrowRight /></a
+			<a
+				href={setParam('date', String(currentDate.add({ months: 1 })))}
+				class="btn join-item btn-sm sm:btn-md"><ArrowRight /></a
 			>
 		</div>
 	</div>

@@ -19,8 +19,6 @@ export const load = async ({ locals }) => {
 			return {
 				tasks: response.items,
 				times_list: times_list,
-				year: Number(year),
-				selectedTaskId: taskId
 			};
 		}
 		// On page load, show statistics for all tasks
@@ -32,8 +30,6 @@ export const load = async ({ locals }) => {
 		return {
 			tasks: response.items,
 			times_list: times_list,
-			year: Number(year),
-			selectedTaskId: null
 		};
 	} catch (e) {
 		error(HTTP.INTERNAL_SERVER_ERROR, {

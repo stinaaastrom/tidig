@@ -35,11 +35,8 @@ export const load = async ({ locals }) => {
 			zod(taskWithTimes)
 		);
 
-		const firstDayofMonth = date.set({ day: 1 });
-
 		return {
-			form,
-			dateStart: firstDayofMonth.toString()
+			form
 		};
 	} catch (e) {
 		console.error('Error fetching times:', e);
