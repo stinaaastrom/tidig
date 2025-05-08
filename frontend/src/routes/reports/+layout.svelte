@@ -48,11 +48,12 @@
 		{
 			href: `/reports/task`,
 			label: 'Uppgift'
-		},
-		{
-			href: `/reports/old`,
-			label: 'Dynamiskt'
 		}
+		// TODO: add dynamic report route
+		// {
+		// 	href: `/reports/old`,
+		// 	label: 'Dynamiskt'
+		// }
 	]}
 	{children}
 	replaceState={false}

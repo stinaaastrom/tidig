@@ -9,6 +9,7 @@
 		getTotals,
 		QUARTERS
 	} from './utils.svelte';
+	import { MONTHS } from '$lib';
 
 	type Row = {
 		item: T;
@@ -23,8 +24,7 @@
 
 	let { rows, btnClass }: Props = $props();
 
-	let dates = $derived(rows[0].values.map((value) => value.month));
-	let headers = $derived(getHeaders(dates));
+	let headers = $derived(getHeaders(MONTHS));
 	let totals = $derived(getTotals(rows));
 
 	const formatCSV = () => {

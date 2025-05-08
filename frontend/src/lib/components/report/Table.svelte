@@ -10,6 +10,7 @@
 		QUARTERS
 	} from './utils.svelte';
 	import CsvDownload from './CSVDownload.svelte';
+	import { MONTHS } from '$lib';
 
 	type Row = {
 		item: T;
@@ -23,8 +24,7 @@
 
 	let { rows }: Props = $props();
 
-	let dates = $derived(rows[0].values.map((value) => value.month));
-	let headers = $derived(getHeaders(dates));
+	let headers = $derived(getHeaders(MONTHS));
 	let totals = $derived(getTotals(rows));
 </script>
 
@@ -64,9 +64,9 @@
 		<tfoot>
 			<tr class="font-mono">
 				<th class="font-primary text-left">Total</th>
-				{#each rows[0].values as value, index (index)}
+				{#each MONTHS as month, index (index)}
 					<td>
-						{format(getMonthTotal(value.month, rows))}
+						{format(getMonthTotal(month, rows))}
 					</td>
 				{/each}
 				{#each QUARTERS as quarter, index (index)}
