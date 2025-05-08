@@ -27,7 +27,7 @@ namespace backend.src.Controllers
 			if (taskId != null)
 			{
 				userQuery = userQuery.Where(user =>
-					!user.TaskMembers.Any(tm => tm.TaskId == taskId)
+					user.TaskMembers.Any(tm => tm.TaskId == taskId)
 				);
 			}
 

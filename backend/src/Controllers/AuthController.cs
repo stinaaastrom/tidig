@@ -100,21 +100,20 @@ namespace backend.src.Controllers
 				.FirstOrDefaultAsync();
 
 			if (user == null)
-				if (user == null)
+			{
+				user = new User
 				{
-					user = new User
-					{
-						LiuId = liuId,
-						AccountId = accountId,
-						Name = name,
-						Email = email,
-					};
-					await db.User.AddAsync(user);
-				}
-				else if (user.Name != name)
-				{
-					user.Name = name;
-				}
+					LiuId = liuId,
+					AccountId = accountId,
+					Name = name,
+					Email = email,
+				};
+				await db.User.AddAsync(user);
+			}
+			else if (user.Name != name)
+			{
+				user.Name = name;
+			}
 			await db.SaveChangesAsync();
 
 			var session = new Session
