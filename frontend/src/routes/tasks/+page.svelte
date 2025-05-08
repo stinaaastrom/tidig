@@ -45,14 +45,14 @@
 				<SearchBar />
 			</div>
 			<div class="">
-				<FilterSelect filteredBy={data.filteredBy} />
-				<SortSelect sortedBy={data.sortedBy} />
+				<FilterSelect />
+				<SortSelect />
 			</div>
 		</div>
 
 		<!-- Big screen -->
 		<div class="hidden w-full flex-row items-center justify-between sm:flex">
-			<FilterBox filteredBy={data.filteredBy} />
+			<FilterBox />
 		</div>
 
 		<!-- Task list with pagination -->

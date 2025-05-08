@@ -54,6 +54,7 @@ namespace backend.src.Controllers
 						time.UserId == userId
 						&& time.Date >= firstDayOfMonth
 						&& time.Date <= lastDayOfMonth
+						&& time.Minutes != 0
 					)
 				)
 				.Include(task => task.Favourites.Where(f => f.UserId == userId))
@@ -114,11 +115,10 @@ namespace backend.src.Controllers
 
 				foreach (var timeView in taskMonthView.Times)
 				{
-					// Skip entries with 00:00 time
-					if (timeView.Minutes == "00:00" || timeView.Minutes == "")
-					{
-						continue;
-					}
+					// Set default value for minutes if it's empty
+					timeView.Minutes = string.IsNullOrEmpty(timeView.Minutes)
+						? "00:00"
+						: timeView.Minutes;
 
 					// Convert HH:MM format to minutes
 					string[] timeParts = timeView.Minutes.Split(':');

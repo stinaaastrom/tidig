@@ -1,18 +1,13 @@
-import { HTTP, JSON_INDENT } from '$lib';
+import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
+import { getParam } from '$lib/state.svelte.js';
+import { today } from '@internationalized/date';
 import { error } from '@sveltejs/kit';
 
-export const load = async ({ locals, url }) => {
+export const load = async ({ locals }) => {
 	try {
 		const response = await locals.client.Task_GetTaskList();
-
-		// Get parameters from URL
-		let year = url.searchParams.get('year') || new Date().getFullYear().toString();
-		const taskId = url.searchParams.get('taskId') || '';
-
-		if (isNaN(Number(year))) {
-			// Incorrect year format in URL
-			year = new Date().getFullYear().toString(); // Set to default value
-		}
+		const year = getParam('year', String(today(TIMEZONE).year));
+		const taskId = getParam('taskId');
 
 		if (taskId && year) {
 			const times_list = await locals.client.Time_GetTimeDataYearTask({
@@ -23,9 +18,7 @@ export const load = async ({ locals, url }) => {
 			});
 			return {
 				tasks: response.items,
-				times_list: times_list,
-				year: Number(year),
-				selectedTaskId: taskId
+				times_list: times_list
 			};
 		}
 		// On page load, show statistics for all tasks
@@ -36,9 +29,7 @@ export const load = async ({ locals, url }) => {
 		});
 		return {
 			tasks: response.items,
-			times_list: times_list,
-			year: Number(year),
-			selectedTaskId: null
+			times_list: times_list
 		};
 	} catch (e) {
 		error(HTTP.INTERNAL_SERVER_ERROR, {

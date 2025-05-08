@@ -3,7 +3,7 @@ import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { schemas, type TaskView } from '$lib/api/index.js';
 import { today } from '@internationalized/date';
-import { HTTP, JSON_INDENT } from '$lib';
+import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
 import { error } from '@sveltejs/kit';
 
 const schema = zod(schemas.TaskEdit.omit({ taskId: true }));
@@ -11,7 +11,7 @@ export const load = async ({ params, locals }) => {
 	// Create a new task
 	if (params.taskId === 'new') {
 		const form = await superValidate(schema);
-		form.data.startDate = today('Europe/Stockholm').toString();
+		form.data.startDate = today(TIMEZONE).toString();
 
 		return {
 			form,

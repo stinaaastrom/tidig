@@ -54,6 +54,7 @@
 		</button>
 		<MagnifyingGlass size="36" />
 	</div>
+
 	<div class="hidden h-full sm:flex">
 		{#each buttons as item (item.name)}
 			{@const isActive =
