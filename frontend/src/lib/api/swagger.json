@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:35123"
+      "url": "http://localhost:35124"
     }
   ],
   "paths": {
@@ -750,6 +750,16 @@
         "operationId": "User_GetUserList",
         "parameters": [
           {
+            "name": "taskId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 1
+          },
+          {
             "name": "count",
             "in": "query",
             "schema": {
@@ -757,7 +767,7 @@
               "format": "int32",
               "default": 10
             },
-            "x-position": 1
+            "x-position": 2
           },
           {
             "name": "search",
@@ -766,7 +776,7 @@
               "type": "string",
               "default": ""
             },
-            "x-position": 2
+            "x-position": 3
           }
         ],
         "responses": {
@@ -809,10 +819,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserView"
-                  }
+                  "$ref": "#/components/schemas/UserView"
                 }
               }
             }
@@ -830,39 +837,6 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UserEdit"
-              }
-            }
-          },
-          "required": true,
-          "x-position": 1
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "User"
-        ],
-        "operationId": "User_CreateUser",
-        "requestBody": {
-          "x-name": "userCreation",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserCreation"
               }
             }
           },
@@ -985,7 +959,8 @@
         "additionalProperties": false,
         "required": [
           "liuId",
-          "role"
+          "role",
+          "name"
         ],
         "properties": {
           "liuId": {
@@ -994,6 +969,10 @@
           },
           "role": {
             "$ref": "#/components/schemas/Role"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
           }
         }
       },
@@ -1101,7 +1080,7 @@
           "id",
           "liuId",
           "name",
-          "employmentRate"
+          "employmentPercentage"
         ],
         "properties": {
           "id": {
@@ -1117,9 +1096,9 @@
             "type": "string",
             "minLength": 1
           },
-          "employmentRate": {
-            "type": "string",
-            "minLength": 1
+          "employmentPercentage": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -1278,7 +1257,8 @@
           "name",
           "times",
           "startDate",
-          "status"
+          "status",
+          "isFavourite"
         ],
         "properties": {
           "id": {
@@ -1305,6 +1285,9 @@
           },
           "status": {
             "$ref": "#/components/schemas/TaskStatus"
+          },
+          "isFavourite": {
+            "type": "boolean"
           }
         }
       },
@@ -1389,25 +1372,9 @@
             "type": "string",
             "nullable": true
           },
-          "employmentRate": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "UserCreation": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "liuId": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "employmentRate": {
-            "type": "string",
+          "employmentPercentage": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           }
         }

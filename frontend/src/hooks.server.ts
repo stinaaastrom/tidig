@@ -32,7 +32,8 @@ const security: Handle = async ({ event, resolve }) => {
 
 	event.locals.session = {
 		liuId: '',
-		role: 'User'
+		role: 'User',
+		name: ''
 	};
 
 	if (route.startsWith('/(auth)')) return resolve(event);

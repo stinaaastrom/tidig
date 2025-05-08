@@ -2,8 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
-	using backend.src.Services;
 	using System.ComponentModel.DataAnnotations;
+	using backend.src.Services;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
@@ -43,13 +43,11 @@ namespace backend.src.Controllers
 				return BadRequest("Invalid task member data.");
 			}
 
-			Console.WriteLine("AddTaskMemebers");
 			var task = db
 				.Task.Include(task => task.TaskMembers)
 				.ThenInclude(tm => tm.User)
 				.Where(task => task.Id == taskMember.TaskId)
 				.Single();
-			Console.WriteLine("TaskId: " + taskMember.TaskId);
 
 			if (task == null)
 			{
@@ -61,21 +59,13 @@ namespace backend.src.Controllers
 				.Select(user => user.Id)
 				.SingleOrDefault();
 
-			Console.WriteLine("UserId: " + taskMember.LiuId);
-
 			if (user == Guid.Empty)
 			{
-				Console.WriteLine("User not found.");
-				return BadRequest();
+				return BadRequest("User not found.");
 			}
 			if (task.TaskMembers == null)
 			{
 				return BadRequest();
-			}
-
-			foreach (TaskMember tm1 in task.TaskMembers)
-			{
-				Console.WriteLine(tm1.UserId);
 			}
 
 			if (task.TaskMembers.Any(tm => tm.UserId == user))
@@ -83,14 +73,7 @@ namespace backend.src.Controllers
 				return BadRequest();
 			}
 
-			task.TaskMembers.Add(
-				new TaskMember
-				{
-					TaskId = task.Id,
-					UserId = user,
-					User = db.User.Where(u => u.Id == user).SingleOrDefault(),
-				}
-			);
+			task.TaskMembers.Add(new TaskMember { TaskId = task.Id, UserId = user });
 
 			db.SaveChanges();
 
@@ -470,7 +453,7 @@ namespace backend.src.Controllers
 						Id = member.User.Id,
 						LiuId = member.User.LiuId,
 						Name = member.User.Name,
-						EmploymentRate = member.User.EmploymentRate,
+						EmploymentPercentage = member.User.EmploymentPercentage,
 					};
 					userViews.Add(userView);
 				});
@@ -573,7 +556,7 @@ namespace backend.src.Controllers
 					Id = tm.UserId,
 					LiuId = tm.User.LiuId,
 					Name = tm.User.Name,
-					EmploymentRate = tm.User.EmploymentRate,
+					EmploymentPercentage = tm.User.EmploymentPercentage,
 				})
 				.ToList();
 

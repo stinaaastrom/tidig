@@ -1,20 +1,13 @@
 <script lang="ts">
 	import { Info, ArrowLeft } from 'phosphor-svelte';
-	import type { TaskView } from '$lib/api';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
-	import SortMenu from '$lib/components/tasks/SortMenu.svelte';
 	import TaskList from '$lib/components/tasks/TaskList.svelte';
-	import ProfileDetails from '$lib/components/users/profile/ProfileDetails.svelte';
+	import UserIcon from '$lib/components/users/UserIcon.svelte';
+	import FilterBox from '$lib/components/tasks/FilterBox.svelte';
+	import SortSelect from '$lib/components/tasks/SortSelect.svelte';
+	import FilterSelect from '$lib/components/tasks/FilterSelect.svelte';
 
-	type Props = {
-		data: {
-			liuId: string;
-			tasks: TaskView[];
-			totalPages: number;
-		};
-	};
-
-	let { data }: Props = $props();
+	let { data } = $props();
 </script>
 
 <svelte:head>
@@ -29,35 +22,66 @@
 	Tillbaka
 </button>
 
-<div class="flex h-full flex-col items-center justify-between gap-10 sm:gap-30">
-	<div class="flex h-full flex-col gap-4">
-		<ProfileDetails liuId={data.liuId} />
-		<div class=" flex flex-col justify-between gap-4 sm:flex-row sm:gap-0">
-			<h1 class="text-2xl font-bold">{data.liuId}'s aktiva uppgifter:</h1>
-			<div class="flex flex-row items-center justify-between gap-4">
-				<SearchBar />
-				<SortMenu />
+<div class="flex h-full w-full flex-col items-center gap-8">
+	<!-- Profile details -->
+	<div class="flex w-full flex-col items-center gap-4 p-10 sm:flex-row sm:items-start sm:gap-10">
+		<div>
+			<UserIcon liuId={data.liuId} class="size-30 text-7xl" />
+		</div>
+		<div class="flex w-full flex-col gap-5 text-2xl font-bold">
+			<div class="flex gap-4">
+				<h1>Profil</h1>
 				<div
-					class="tooltip tooltip-bottom"
+					class="tooltip tooltip-bottom hidden sm:flex"
 					data-tip="För att sortera uppgifter kan du klicka på kolumnnamnen i tabellen. Klicka på stjärnorna för att favorisera en uppgift."
 				>
 					<Info size="32" />
 				</div>
 			</div>
+			<div class=" flex items-center gap-10">
+				<div class="flex flex-col gap-2 text-xl font-bold">
+					<h1>Namn:</h1>
+					<h1>LiuId:</h1>
+				</div>
+				<div class="flex flex-col gap-2 text-xl font-light">
+					<h1>Namn?</h1>
+					<h1>{data.liuId}</h1>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Table description -->
+	<div class="flex w-full flex-col gap-4">
+		<h1 class="text-2xl font-bold">{data.liuId}s uppgifter:</h1>
+		<!-- Small screen -->
+		<div class="flex w-full flex-col justify-between text-center sm:hidden">
+			<SearchBar />
+			<div class="">
+				<FilterSelect filteredBy={data.filteredBy} />
+				<SortSelect sortedBy={data.sortedBy} />
+			</div>
 		</div>
 
-		<div class="flex h-full w-full flex-col gap-4">
-			<div class="flex h-full flex-col items-center justify-between">
-				<!-- Checking if there are tasks to display -->
-				{#if data.tasks.length > 0}
-					<TaskList {data} />
-				{:else}
-					<!-- No tasks found -->
-					<div class="text-base-content mt-8 text-center text-lg opacity-60">
-						Inga uppgifter hittades.
-					</div>
-				{/if}
+		<!-- Big screen -->
+		<div class="hidden w-full flex-row items-center justify-between sm:flex">
+			<div class="flex w-full flex-row justify-between">
+				<FilterBox filteredBy={data.filteredBy} />
 			</div>
+		</div>
+	</div>
+
+	<div class="flex h-full w-full flex-col gap-4">
+		<div class="flex h-full flex-col items-center justify-between">
+			<!-- Checking if there are tasks to display -->
+			{#if data.tasks.length > 0}
+				<TaskList liuId={data.session.liuId} tasks={data.tasks} totalPages={data.totalPages} />
+			{:else}
+				<!-- No tasks found -->
+				<div class="text-base-content mt-8 text-center text-lg opacity-60">
+					Inga uppgifter hittades.
+				</div>
+			{/if}
 		</div>
 	</div>
 </div>

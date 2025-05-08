@@ -11,6 +11,7 @@ namespace backend.src.Controllers
 	{
 		[HttpGet("users")]
 		public async Task<ActionResult<List<UserView>>> GetUserList(
+			[FromQuery] Guid? taskId = null,
 			[FromQuery] int count = 10,
 			[FromQuery] string search = ""
 		)
@@ -19,11 +20,18 @@ namespace backend.src.Controllers
 
 			search = $"%{search}%";
 
-			var users = await db
+			var userQuery = db
 				.User.Include(user => user.TaskMembers)
-				.Where(user => EF.Functions.Like(user.LiuId, search))
-				.Take(count)
-				.ToListAsync();
+				.Where(user => EF.Functions.Like(user.LiuId, search));
+
+			if (taskId != null)
+			{
+				userQuery = userQuery.Where(user =>
+					user.TaskMembers.Any(tm => tm.TaskId == taskId)
+				);
+			}
+
+			var users = await userQuery.Take(count).ToListAsync();
 
 			users.ForEach(user =>
 			{
@@ -32,7 +40,7 @@ namespace backend.src.Controllers
 					Id = user.Id,
 					LiuId = user.LiuId,
 					Name = user.Name,
-					EmploymentRate = user.EmploymentRate,
+					EmploymentPercentage = user.EmploymentPercentage,
 				};
 				userViews.Add(userView);
 			});
@@ -81,9 +89,9 @@ namespace backend.src.Controllers
 			{
 				user.LiuId = userEdit.LiuId;
 			}
-			if (userEdit.EmploymentRate != null)
+			if (userEdit.EmploymentPercentage != null)
 			{
-				user.EmploymentRate = userEdit.EmploymentRate;
+				user.EmploymentPercentage = userEdit.EmploymentPercentage.Value;
 			}
 			if (userEdit.Name != null)
 			{
