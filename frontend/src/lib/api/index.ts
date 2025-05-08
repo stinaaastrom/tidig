@@ -9,6 +9,7 @@ import { z } from "zod";
 export type SessionData = {
     liuId: string;
     role: Role;
+    name: string;
 };
 export type Role = "User" | "Admin";
 export type ReportRowOfUserView = {
@@ -20,7 +21,7 @@ export type UserView = {
     id: string;
     liuId: string;
     name: string;
-    employmentRate: string;
+    employmentPercentage: number;
 };
 export type MonthValue = {
     month: Month;
@@ -61,6 +62,7 @@ export type TaskMonthView = {
     times: Array<TimeView>;
     startDate: string;
     status: TaskStatus;
+    isFavourite: boolean;
 };
 export type TimeView = {
     userId: string;
@@ -72,8 +74,8 @@ export type TimeView = {
 const AuthRequest = z.object({ loginUri: z.string().min(1) });
 const AuthResponse = z.object({ sessionId: z.string().min(1) });
 const Role = z.enum(["User", "Admin"]);
-const SessionData: z.ZodType<SessionData> = z.object({ liuId: z.string().min(1), role: Role });
-const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), employmentRate: z.string().min(1) });
+const SessionData: z.ZodType<SessionData> = z.object({ liuId: z.string().min(1), role: Role, name: z.string().min(1) });
+const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), employmentPercentage: z.number().int() });
 const Month = z.enum(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
 const MonthValue: z.ZodType<MonthValue> = z.object({ month: Month, minutes: z.number().int() });
 const ReportRowOfUserView: z.ZodType<ReportRowOfUserView> = z.object({ item: UserView, name: z.string().min(1), values: z.array(MonthValue) });
@@ -94,9 +96,9 @@ const PaginatedOfTaskView: z.ZodType<PaginatedOfTaskView> = z.object({ items: z.
 const TaskMonthRequest = z.object({ taskId: z.string().min(1), year: z.number().int(), month: z.number().int() });
 const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().int() });
 const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string() });
-const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
+const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
 const TimeDataMonth = z.object({ userId: z.string().min(1), taskId: z.string().nullish(), totalTimeHours: z.number().int(), totalTimeMinutes: z.number().int(), year: z.number().int(), month: z.number().int() });
-const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), employmentRate: z.string().nullable() });
+const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), employmentPercentage: z.number().int().nullable() });
 const FavouriteCreation = z.object({ taskId: z.string() });
 
 export const schemas = {
@@ -617,6 +619,11 @@ const endpoints = makeApi([
 		alias: "User_GetUserList",
 		requestFormat: "json",
 		parameters: [
+			{
+				name: "taskId",
+				type: "Query",
+				schema: z.string().nullish()
+			},
 			{
 				name: "count",
 				type: "Query",

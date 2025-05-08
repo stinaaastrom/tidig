@@ -218,7 +218,7 @@
 				<tr>
 					<th class="z-10 h-13 py-2 sm:h-16">
 						<div class="flex w-20 sm:w-40">
-							<SearchBox onselect={addTask} />
+							<SearchBox onselect={addTask} selectedTasks={$form.tasks.map((task) => task)} />
 						</div>
 					</th>
 					{#each $form.tasks[0]?.times as time (getTimeId(time))}
@@ -244,9 +244,14 @@
 						)}
 						<tr class="group">
 							<th class="group-hover:bg-base-200 z-10 py-0" title={task.name}>
-								{task.name.slice(0, MAX_NAME_LENGTH)}{task.name.length > MAX_NAME_LENGTH
-									? '...'
-									: ''}
+								<div class="flex items-center justify-between">
+									{task.name.slice(0, MAX_NAME_LENGTH)}{task.name.length > MAX_NAME_LENGTH
+										? '...'
+										: ''}
+									{#if task.isFavourite}
+										<div class="mask mask-star-2 bg-base-content/30 h-3 w-3"></div>
+									{/if}
+								</div>
 							</th>
 							{#each task.times as time, timeIndex (getTimeId(time))}
 								<td class="group-hover:bg-base-200 p-1">

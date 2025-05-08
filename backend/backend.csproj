@@ -38,6 +38,7 @@
     </PackageReference> -->
 
     <Watch Remove="data/**/*" />
+    <Watch Include=".env" />
 
     <Compile Remove="Tests/**" />
     <None Remove="Tests/**" />

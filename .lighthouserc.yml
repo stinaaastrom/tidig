@@ -15,3 +15,4 @@ ci:
   upload:
     target: lhci
     serverBaseUrl: 'http://milou.lysator.liu.se:49001'
+    ignoreDuplicateBuildFailure: true # force push?

@@ -11,34 +11,39 @@
 </script>
 
 <a
-	class="bg-base-200 card card-border flex w-full max-w-2xl flex-col gap-2 p-4"
+	class="bg-base-200 card card-border flex w-full max-w-2xl overflow-hidden"
 	href="/tasks/{task.id}?tab=members"
 >
-	<div class="mb-4 flex items-center justify-between">
-		<FavoriteStar {task} />
+	<!-- Color card separately with a "header" and "content" part -->
+	<div class="bg-primary-content/10 flex items-center justify-between gap-2 p-4">
 		<h2
 			class="max-w-1/2 overflow-hidden text-lg font-bold text-ellipsis whitespace-nowrap"
 			title={task.name}
 		>
 			{task.name}
 		</h2>
+		<button type="button" class="p-1" onclick={(event) => event.stopPropagation()}>
+			<FavoriteStar {task} />
+		</button>
 	</div>
-	<div class="flex items-center justify-between">
-		<p class="text-md">Aktivitet</p>
-		{task.activity}
-	</div>
-	<div class="flex items-center justify-between">
-		<p class="text-md">Medlemmar: {task.users.length}</p>
-		<MemberGroup users={task.users} />
-	</div>
-	<div>
+	<div class="gap-2 p-4">
 		<div class="flex items-center justify-between">
-			<p class="text-md">Start</p>
-			<p class="text-md">Status</p>
+			<p class="text-md">Aktivitet</p>
+			{task.activity}
 		</div>
 		<div class="flex items-center justify-between">
-			<p class="font-bold">{task.startDate.split('T')[0]}</p>
-			<p class="font-bold">{task.status}</p>
+			<p class="text-md">Medlemmar: {task.users.length}</p>
+			<MemberGroup users={task.users} />
+		</div>
+		<div>
+			<div class="flex items-center justify-between">
+				<p class="text-md">Start</p>
+				<p class="text-md">Status</p>
+			</div>
+			<div class="flex items-center justify-between">
+				<p class="font-bold">{task.startDate.split('T')[0]}</p>
+				<p class="font-bold">{task.status}</p>
+			</div>
 		</div>
 	</div>
 </a>

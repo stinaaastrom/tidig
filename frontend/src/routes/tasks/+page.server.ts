@@ -1,12 +1,13 @@
 import { HTTP, JSON_INDENT } from '$lib';
 import { schemas } from '$lib/api';
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 
 export const load = async ({ locals, url }) => {
+	const search = url.searchParams.get('search') || '';
 	const page = Number(url.searchParams.get('page')) || 1;
 	const pageSize = 10;
-	const search = url.searchParams.get('search') || '';
-	const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(url.searchParams.get('sort'));
+	const filteredBy = schemas.TaskFilteredBy.catch('All').parse(url.searchParams.get('filter'));
+	const sortedBy = schemas.TaskSortedBy.catch('FavouriteAsc').parse(url.searchParams.get('sort'));
 	const liuId = url.searchParams.get('user') || '';
 
 	// Checks so that you only can see your own tasklist with favourites
@@ -14,6 +15,7 @@ export const load = async ({ locals, url }) => {
 		if (liuId !== locals.session.liuId) {
 			const redirectUrl = new URL(url);
 			redirectUrl.searchParams.set('user', locals.session.liuId);
+			redirect(HTTP.UNAUTHORIZED, redirectUrl.toString());
 		}
 	}
 
@@ -25,9 +27,10 @@ export const load = async ({ locals, url }) => {
 	try {
 		const res = await apiRoute({
 			queries: {
+				search,
 				page,
 				pageSize,
-				search,
+				filteredBy,
 				sortedBy,
 				liuId
 			}
@@ -35,7 +38,9 @@ export const load = async ({ locals, url }) => {
 
 		return {
 			tasks: res.items,
-			totalPages: res.totalPages
+			totalPages: res.totalPages,
+			filteredBy,
+			sortedBy
 		};
 	} catch (e) {
 		console.error('Error fetching tasks:', e);
