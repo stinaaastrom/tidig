@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { CalendarDate, today as getToday, parseDate } from '@internationalized/date';
 import { schemas } from '$lib/api/index.js';
 import { HTTP, JSON_INDENT } from '$lib';
+import { getParam } from '$lib/state.svelte.js';
 
 const taskWithTimes = z.object({
 	tasks: schemas.TaskMonthView.array(),
@@ -12,11 +13,11 @@ const taskWithTimes = z.object({
 	month: z.number()
 });
 
-export const load = async ({ url, locals }) => {
+export const load = async ({ locals }) => {
 	let date: CalendarDate;
 	try {
 		// Try getting a date from params
-		date = parseDate(url.searchParams.get('date') ?? '');
+		date = parseDate(getParam('date', ''));
 	} catch {
 		// Fallback to current month (also when)
 		date = getToday('Europe/Stockholm');
@@ -34,11 +35,8 @@ export const load = async ({ url, locals }) => {
 			zod(taskWithTimes)
 		);
 
-		const firstDayofMonth = date.set({ day: 1 });
-
 		return {
-			form,
-			dateStart: firstDayofMonth.toString()
+			form
 		};
 	} catch (e) {
 		console.error('Error fetching times:', e);

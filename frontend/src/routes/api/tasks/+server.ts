@@ -1,8 +1,8 @@
+import { getParam } from '$lib/state.svelte.js';
 import { json } from '@sveltejs/kit';
 
-export const GET = async ({ url, locals }) => {
-	const search = url.searchParams.get('search') || '';
-	// const limit = url.searchParams.get('limit') || 10;
+export const GET = async ({ locals }) => {
+	const search = getParam('search', '');
 	// const limit = 50;
 
 	try {
