@@ -55,6 +55,7 @@ namespace backend.src.Controllers
 				liuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "fakeuser";
 				name = DotNetEnv.Env.GetString("BypassName") ?? "Fake User";
 				email = name + "@liu.se";
+				name = DotNetEnv.Env.GetString("BypassName") ?? "Fake User";
 				accountId = liuId;
 				if (!Enum.TryParse(DotNetEnv.Env.GetString("BypassRole"), out role))
 				{
@@ -89,8 +90,8 @@ namespace backend.src.Controllers
 
 				accountId = res.Account.HomeAccountId.Identifier;
 				liuId = res.Account.Username.Split('@')[0];
-				name = res.ClaimsPrincipal.Claims.First(c => c.Type == "name").Value;
 				email = res.ClaimsPrincipal.Claims.First(c => c.Type == "email").Value;
+				name = res.ClaimsPrincipal.Claims.First(c => c.Type == "name").Value;
 				expiresOn = res.ExpiresOn;
 			}
 
@@ -99,20 +100,21 @@ namespace backend.src.Controllers
 				.FirstOrDefaultAsync();
 
 			if (user == null)
-			{
-				user = new User
+				if (user == null)
 				{
-					LiuId = liuId,
-					AccountId = accountId,
-					Name = name,
-					Email = email,
-				};
-				await db.User.AddAsync(user);
-			}
-			else if (user.Name != name)
-			{
-				user.Name = name;
-			}
+					user = new User
+					{
+						LiuId = liuId,
+						AccountId = accountId,
+						Name = name,
+						Email = email,
+					};
+					await db.User.AddAsync(user);
+				}
+				else if (user.Name != name)
+				{
+					user.Name = name;
+				}
 			await db.SaveChangesAsync();
 
 			var session = new Session

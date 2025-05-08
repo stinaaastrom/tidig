@@ -18,7 +18,7 @@ export type UserView = {
     id: string;
     liuId: string;
     name: string;
-    employmentRate: string;
+    employmentPercentage: number;
     email: string;
 };;
 export type TaskView = {
@@ -42,6 +42,7 @@ export type TaskMonthView = {
     times: Array<TimeView>;
     startDate: string;
     status: TaskStatus;
+    isFavourite: boolean;
 };;
 export type TimeView = {
     userId: string;
@@ -53,13 +54,13 @@ export type TimeView = {
 const AuthRequest = z.object({ loginUri: z.string().min(1) });
 const AuthResponse = z.object({ sessionId: z.string().min(1) });
 const Role = z.enum(["User", "Admin"]);
-const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), employmentRate: z.string().min(1), email: z.string().min(1) });
+const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), employmentPercentage: z.number().int(), email: z.string().min(1) });
 const SessionData: z.ZodType<SessionData> = z.object({ role: Role, user: UserView });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
 const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const TaskStatus = z.enum(["Active", "Archived"]);
 const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
-const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() }).partial();
+const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() });
 const TaskFilteredBy = z.enum(["All", "Active", "Archived"]);
 const filteredBy = TaskFilteredBy.optional().default("All");
 const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
@@ -69,10 +70,10 @@ const sortedBy__2 = TaskSortedBy.optional().default("StartDateDesc");
 const TaskMonthRequest = z.object({ taskId: z.string().min(1), year: z.number().int(), month: z.number().int() });
 const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().int() });
 const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string() });
-const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus });
+const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
 const TimeDataMonth = z.object({ userId: z.string().min(1), taskId: z.string().nullish(), totalTimeHours: z.number().int(), totalTimeMinutes: z.number().int(), year: z.number().int(), month: z.number().int() });
-const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), email: z.string().nullable(), employmentRate: z.string().nullable() }).partial();
-const FavouriteCreation = z.object({ taskId: z.string() }).partial();
+const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), email: z.string().nullable(), employmentPercentage: z.number().int().nullable() });
+const FavouriteCreation = z.object({ taskId: z.string() });
 
 export const schemas = {
 	AuthRequest,
@@ -158,7 +159,7 @@ const endpoints = makeApi([
 			{
 				name: "body",
 				type: "Body",
-				schema: z.object({ taskId: z.string() }).partial()
+				schema: z.object({ taskId: z.string() })
 			},
 		],
 		response: z.void(),
@@ -172,7 +173,7 @@ const endpoints = makeApi([
 			{
 				name: "body",
 				type: "Body",
-				schema: z.object({ taskId: z.string() }).partial()
+				schema: z.object({ taskId: z.string() })
 			},
 		],
 		response: z.void(),
@@ -480,7 +481,7 @@ const endpoints = makeApi([
 			{
 				name: "taskId",
 				type: "Query",
-				schema: z.string().optional()
+				schema: z.string().nullish()
 			},
 			{
 				name: "count",
