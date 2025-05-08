@@ -792,34 +792,6 @@ namespace backend.src.Controllers
 				},
 				new Time
 				{
-					Date = DateTime.Today.AddDays(-1).AddMonths(-2),
-					Minutes = 9600,
-					TaskId = tasks.First(t => t.Name == "Babysitting").Id,
-					UserId = users.First(u => u.LiuId == "jakob").Id,
-				},
-				new Time
-				{
-					Date = DateTime.Today.AddDays(-6),
-					Minutes = 400,
-					TaskId = tasks.First(t => t.Name == "Task1").Id,
-					UserId = users.First(u => u.LiuId == "jakob").Id,
-				},
-				new Time
-				{
-					Date = DateTime.Today.AddDays(-1).AddMonths(-3),
-					Minutes = 9122,
-					TaskId = tasks.First(t => t.Name == "Task1").Id,
-					UserId = users.First(u => u.LiuId == "jakob").Id,
-				},
-				new Time
-				{
-					Date = DateTime.Today.AddDays(-1).AddMonths(3).AddYears(-1),
-					Minutes = 531,
-					TaskId = tasks.First(t => t.Name == "Task1").Id,
-					UserId = users.First(u => u.LiuId == "jakob").Id,
-				},
-				new Time
-				{
 					Date = DateTime.Today.AddDays(-2),
 					Minutes = 90,
 					TaskId = tasks.First(t => t.Name == "Code Review").Id,
