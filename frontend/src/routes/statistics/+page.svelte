@@ -36,8 +36,9 @@
 		type: string;
 	};
 
-	let employmentRate: number = Number(data.profile?.employmentPercentage)/100;
-	if (isNaN(employmentRate)){
+	let employmentRate: number = $state(Number(data.profile?.employmentPercentage) / 100);
+	if (isNaN(employmentRate)) {
+		// if the user does not have a employment rate, set default 100
 		employmentRate = 1;
 	}
 
@@ -515,7 +516,7 @@
 			</select>
 		</div>
 		<!-- Sysselsättningsgrad -->
-		<div class="flex flex-col gap-1 justify-start">
+		<div class="flex flex-col justify-start gap-1">
 			<p class="font font-light">Sysselsättningsgrad</p>
 			<p>{employmentRate * 100} %</p>
 		</div>

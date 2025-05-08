@@ -9,29 +9,27 @@
 
 	let { data } = $props();
 	let profile = data.profile;
-	console.log(profile);
-	let employmentRate: number = $state(Number(profile.employmentPercentage));
-	if (isNaN(employmentRate)){
-		employmentRate = 100;
+	let employmentPercentage: number = $state(Number(profile.employmentPercentage));
+	if (isNaN(employmentPercentage)) {
+		// if the user does not have a employment rate, set default 100
+		employmentPercentage = 100;
 	}
-	$effect(() => {
-		updateProfile(employmentRate);
-	});
-	async function updateProfile(employmentRate: number) {
-	await fetch('/api/profile', {
-		method: 'PUT',
-		headers: {
-			'Content-Type': 'application/json'
-		},
-		body: JSON.stringify({
-			id: profile.id,
-			liuId: profile.liuId,
-			name: profile.name,
-			employmentPercentage: employmentRate
-		})
-	});
-}
 
+	/* Update the users profile if employmentPercentage changes*/
+	async function updateProfile() {
+		await fetch('/api/profile', {
+			method: 'PUT',
+			headers: {
+				'Content-Type': 'application/json'
+			},
+			body: JSON.stringify({
+				id: profile.id,
+				liuId: profile.liuId,
+				name: profile.name,
+				employmentPercentage: employmentPercentage
+			})
+		});
+	}
 </script>
 
 <svelte:head>
@@ -49,7 +47,7 @@
 <div class="flex h-full w-full flex-col items-center gap-8">
 	<!-- Profile details -->
 	<div class="flex w-full flex-col items-center gap-4 p-10 sm:flex-row sm:items-start sm:gap-10">
-		<div>
+		<div class="flex h-full items-center justify-center">
 			<UserIcon liuId={data.liuId} class="size-30 text-7xl" />
 		</div>
 		<div class="flex w-full flex-col gap-5 text-2xl font-bold">
@@ -69,15 +67,16 @@
 					<h1>Sysselsättningsgrad:</h1>
 				</div>
 				<div class="flex flex-col gap-2 text-xl font-light">
-					<h1>Namn?</h1>
+					<h1>{profile.name}</h1>
 					<h1>{data.liuId}</h1>
-					<select class="select select-primary w-full justify-center" bind:value={employmentRate}>
-						<option value={100} selected>100%</option>
-						<option value={90}>90%</option>
-						<option value={80}>80%</option>
-						<option value={75}>75%</option>
-						<option value={50}>50%</option>
-						<option value={25}>25%</option>
+					<select
+						class="select select-primary w-full justify-center"
+						bind:value={employmentPercentage}
+						onchange={() => updateProfile()}
+					>
+						{#each Array.from({ length: 20 }, (_, i) => 100 - i * 5) as percent}
+							<option value={percent}>{percent}%</option>
+						{/each}
 					</select>
 				</div>
 			</div>
