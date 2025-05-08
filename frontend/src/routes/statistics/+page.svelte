@@ -21,6 +21,7 @@
 	const DESKTOP_OFFSET = 25;
 	const MOBILE_OFFSET = 20;
 	const MOBILE_FACTOR = 5;
+	const DEFAULT_RATE = 100;
 
 	type Align = 'start' | 'end' | 'center' | 'left' | 'right';
 
@@ -36,7 +37,7 @@
 		type: string;
 	};
 
-	let employmentRate: number = $state(Number(data.profile?.employmentPercentage) / 100);
+	let employmentRate: number = $state(Number(data.profile?.employmentPercentage) / DEFAULT_RATE);
 	if (isNaN(employmentRate)) {
 		// if the user does not have a employment rate, set default 100
 		employmentRate = 1;
@@ -518,7 +519,7 @@
 		<!-- Sysselsättningsgrad -->
 		<div class="flex flex-col justify-start gap-1">
 			<p class="font font-light">Sysselsättningsgrad</p>
-			<p>{employmentRate * 100} %</p>
+			<p>{employmentRate * DEFAULT_RATE} %</p>
 		</div>
 	</div>
 	<div class="relative z-21 flex items-center gap-2">

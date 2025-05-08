@@ -7,12 +7,14 @@
 	import SortSelect from '$lib/components/tasks/SortSelect.svelte';
 	import FilterSelect from '$lib/components/tasks/FilterSelect.svelte';
 
+	const DEFAULT_RATE = 100;
+	const NEXT_RATE = 5;
 	let { data } = $props();
-	let profile = data.profile;
+	const profile = data.profile;
 	let employmentPercentage: number = $state(Number(profile.employmentPercentage));
 	if (isNaN(employmentPercentage)) {
 		// if the user does not have a employment rate, set default 100
-		employmentPercentage = 100;
+		employmentPercentage = DEFAULT_RATE;
 	}
 
 	/* Update the users profile if employmentPercentage changes*/
@@ -74,7 +76,7 @@
 						bind:value={employmentPercentage}
 						onchange={() => updateProfile()}
 					>
-						{#each Array.from({ length: 20 }, (_, i) => 100 - i * 5) as percent}
+						{#each Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE) as percent (percent)}
 							<option value={percent}>{percent}%</option>
 						{/each}
 					</select>
