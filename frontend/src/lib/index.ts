@@ -1,7 +1,7 @@
 import type { Month } from './api';
 
 // place files you want to import through the `$lib` alias in this folder.
-const HTTP = {
+export const HTTP = {
 	OK: 200,
 	CREATED: 201,
 	ACCEPTED: 202,
@@ -18,9 +18,9 @@ const HTTP = {
 	INTERNAL_SERVER_ERROR: 500
 } as const;
 
-const MINUTES = 60;
-const SECONDS = 60;
-const DAYS = {
+export const MINUTES = 60;
+export const SECONDS = 60;
+export const DAYS = {
 	SUNDAY: 0,
 	MONDAY: 1,
 	TUESDAY: 2,
@@ -30,11 +30,11 @@ const DAYS = {
 	SATURDAY: 6
 } as const;
 
-const JSON_INDENT = 4;
+export const JSON_INDENT = 4;
 
-const TIMEZONE = 'Europe/Stockholm';
+export const TIMEZONE = 'Europe/Stockholm';
 
-const MONTHS: Month[] = [
+export const MONTHS: Month[] = [
 	'January',
 	'February',
 	'March',
@@ -49,4 +49,4 @@ const MONTHS: Month[] = [
 	'December'
 ];
 
-export { HTTP, MINUTES, DAYS, JSON_INDENT, SECONDS, TIMEZONE, MONTHS };
+export const DEFAULT_PAGE_SIZE = 10;

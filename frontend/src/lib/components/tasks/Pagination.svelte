@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { CaretLeft, CaretRight, DotsThree } from 'phosphor-svelte';
 	import { page } from '$app/state';
+	import { getParam } from '$lib/state.svelte';
 
 	const PAGE_SIZE = 10;
 
@@ -8,7 +9,7 @@
 		totalPages: number;
 	};
 
-	let currentPage = $state(1);
+	let currentPage = $derived(Number(getParam('page') || 1));
 
 	let { totalPages }: Props = $props();
 
@@ -42,11 +43,6 @@
 
 		return pages;
 	}
-
-	$effect(() => {
-		const url = page.url;
-		currentPage = Number(url.searchParams.get('page') || 1);
-	});
 </script>
 
 <div class="flex flex-col gap-4 pb-20">
