@@ -69,7 +69,7 @@ namespace backend.src.Controllers
 
 		//curl -X PUT "http://localhost:5142/user" \  -H "Content-Type: application/json" \  -d '{"Id":"00000000-0000-0000-0000-000000000001","LiuId":"fakeuser2","EmploymentRate":"100","Name":"Fake Name"}'
 		[HttpPut("user")]
-		public ActionResult<List<UserView>> UpdateUser([FromBody] UserEdit userEdit)
+		public ActionResult<UserView> UpdateUser([FromBody] UserEdit userEdit)
 		{
 			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
 			if (userEdit == null || userEdit.Id == Guid.Empty)
