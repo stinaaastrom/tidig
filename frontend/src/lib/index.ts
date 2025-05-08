@@ -1,4 +1,4 @@
-import type { Month } from "./api";
+import type { Month } from './api';
 
 // place files you want to import through the `$lib` alias in this folder.
 const HTTP = {
