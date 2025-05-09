@@ -68,8 +68,10 @@ namespace backend.src.Controllers
 			IQueryable<Task> tasksQuery = db
 				.Task.Where(task =>
 					(task.StartDate.Year <= year)
-					|| EF.Functions.Like(task.Name, search)
-					|| EF.Functions.Like(task.Activity, search)
+					&& (
+						EF.Functions.Like(task.Name, search)
+						|| EF.Functions.Like(task.Activity, search)
+					)
 				)
 				.Include(task => task.Times.Where(t => t.Date.Year == year));
 
