@@ -12,7 +12,7 @@ export const load = async ({ locals }) => {
 		const sortedBy = schemas.TaskSortedBy.catch('NameDesc').parse(getParam('sort'));
 		const liuId = getParam('user', '');
 
-		const response = await locals.client.Task_GetTaskList({
+		const tasks = await locals.client.Task_GetTaskList({
 			queries: {
 				search,
 				page,
@@ -22,9 +22,10 @@ export const load = async ({ locals }) => {
 				liuId
 			}
 		});
+
 		return {
-			tasks: response.items || [],
-			totalPages: response.totalPages || 1,
+			tasks: tasks.items || [],
+			totalPages: tasks.totalPages || 1,
 			filteredBy,
 			sortedBy,
 			liuId

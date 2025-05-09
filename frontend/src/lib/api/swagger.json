@@ -1229,21 +1229,15 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "liuId",
           "role",
-          "name"
+          "user"
         ],
         "properties": {
-          "liuId": {
-            "type": "string",
-            "minLength": 1
-          },
           "role": {
             "$ref": "#/components/schemas/Role"
           },
-          "name": {
-            "type": "string",
-            "minLength": 1
+          "user": {
+            "$ref": "#/components/schemas/UserView"
           }
         }
       },
@@ -1258,6 +1252,40 @@
           "User",
           "Admin"
         ]
+      },
+      "UserView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "liuId",
+          "name",
+          "employmentPercentage",
+          "email"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "guid",
+            "minLength": 1
+          },
+          "liuId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "employmentPercentage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "email": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "ReportRowOfUserView": {
         "type": "object",
@@ -1280,35 +1308,6 @@
             "items": {
               "$ref": "#/components/schemas/MonthValue"
             }
-          }
-        }
-      },
-      "UserView": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "liuId",
-          "name",
-          "employmentPercentage"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "guid",
-            "minLength": 1
-          },
-          "liuId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1
-          },
-          "employmentPercentage": {
-            "type": "integer",
-            "format": "int32"
           }
         }
       },
@@ -1775,6 +1774,10 @@
             "nullable": true
           },
           "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
             "type": "string",
             "nullable": true
           },

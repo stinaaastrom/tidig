@@ -186,14 +186,7 @@ namespace backend.src.Models
 				?.ToList()
 				.ForEach(user =>
 				{
-					var userView = new UserView
-					{
-						Id = user.UserId,
-						LiuId = user.User.LiuId,
-						Name = user.User.Name,
-						EmploymentPercentage = user.User.EmploymentPercentage,
-					};
-					userViews.Add(userView);
+					userViews.Add(user.User.ToUserView());
 				});
 
 			var taskView = new TaskView
@@ -230,14 +223,7 @@ namespace backend.src.Models
 				{
 					if (user?.User != null)
 					{
-						var userView = new UserView
-						{
-							Id = user.UserId,
-							LiuId = user.User.LiuId,
-							Name = user.User.Name,
-							EmploymentPercentage = user.User.EmploymentPercentage,
-						};
-						userViews.Add(userView);
+						userViews.Add(user.User.ToUserView());
 					}
 				});
 

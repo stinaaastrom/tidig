@@ -82,23 +82,23 @@
 			role="button"
 			tabindex="0"
 		>
-			<UserIcon liuId={session.liuId} />
-			<span class="hidden flex-col sm:flex"> {session.liuId} </span>
+			<UserIcon liuId={session.user.liuId} />
+			<span class="hidden flex-col sm:flex"> {session.user.liuId} </span>
 		</div>
 		<div
-			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content top-11 z-1 flex w-56 flex-col justify-start gap-4 p-4 font-light shadow-sm"
+			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content top-11 z-1 flex w-64 flex-col justify-start gap-4 p-4 font-light shadow-sm"
 			tabindex="-1"
 		>
 			<div class="flex items-center gap-4">
-				<UserIcon liuId={session.liuId} />
+				<UserIcon liuId={session.user.liuId} />
 				<div>
-					<h2 class="font-bold">Jakob Tormalm</h2>
-					<h3>jakto054@liu.se</h3>
+					<h2 class="font-bold">{session.user.name}</h2>
+					<h3>{session.user.email}</h3>
 				</div>
 			</div>
 			<div class="join">
 				<input
-					class="join-item checked:bg-primary btn theme-controller checked:!outline-none"
+					class="join-item checked:bg-primary btn theme-controller w-full shrink checked:!outline-none"
 					type="radio"
 					name="options"
 					aria-label="Mörkt"
@@ -106,7 +106,7 @@
 					bind:group={theme.selectedTheme}
 				/>
 				<input
-					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
+					class="join-item btn checked:bg-primary theme-controller w-full shrink checked:!outline-none"
 					type="radio"
 					name="options"
 					aria-label="Ljust"
@@ -114,7 +114,7 @@
 					bind:group={theme.selectedTheme}
 				/>
 				<input
-					class="join-item btn checked:bg-primary theme-controller checked:!outline-none"
+					class="join-item btn checked:bg-primary theme-controller w-full shrink checked:!outline-none"
 					type="radio"
 					name="options"
 					aria-label="Auto"
@@ -122,7 +122,7 @@
 					bind:group={theme.selectedTheme}
 				/>
 			</div>
-			<a href={`/profile?user=${session.liuId}`} class="btn btn-ghost justify-start font-light"
+			<a href={`/profile?user=${session.user.liuId}`} class="btn btn-ghost justify-start font-light"
 				>Profil</a
 			>
 

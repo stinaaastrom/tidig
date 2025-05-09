@@ -4,7 +4,12 @@ namespace backend.src.Services
 {
 	public class ClientApplicationService
 	{
-		public readonly string[] scopes = ["https://graph.microsoft.com/.default"];
+		public readonly string[] scopes =
+		[
+			"https://graph.microsoft.com/.default",
+			"email",
+			"profile",
+		];
 
 		public IConfidentialClientApplication? app;
 

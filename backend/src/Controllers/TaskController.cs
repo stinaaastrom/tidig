@@ -448,14 +448,7 @@ namespace backend.src.Controllers
 			task.TaskMembers.ToList()
 				.ForEach(member =>
 				{
-					var userView = new UserView
-					{
-						Id = member.User.Id,
-						LiuId = member.User.LiuId,
-						Name = member.User.Name,
-						EmploymentPercentage = member.User.EmploymentPercentage,
-					};
-					userViews.Add(userView);
+					userViews.Add(member.User.ToUserView());
 				});
 
 			Console.WriteLine("UserViews: " + userViews.ToString());
@@ -557,6 +550,7 @@ namespace backend.src.Controllers
 					LiuId = tm.User.LiuId,
 					Name = tm.User.Name,
 					EmploymentPercentage = tm.User.EmploymentPercentage,
+					Email = tm.User.Email,
 				})
 				.ToList();
 
