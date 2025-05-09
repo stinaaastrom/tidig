@@ -365,11 +365,7 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetUserList(
-				count: 10,
-				search: "",
-				taskId: Guid.Empty
-			);
+			var result = await userController.GetUserList(count: 10, search: "");
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -407,11 +403,7 @@ namespace backend.Tests.src.Controllers
 
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
-			var result = await userController.GetUserList(
-				count: 10,
-				search: "cool",
-				taskId: Guid.Empty
-			);
+			var result = await userController.GetUserList(count: 10, search: "cool");
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
