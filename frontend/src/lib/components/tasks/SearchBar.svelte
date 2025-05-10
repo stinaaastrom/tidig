@@ -6,10 +6,10 @@
 	// Update the search query when the form is submitted
 	// keep the pageSize and sort params in the URL
 
-	let query = $derived(getParam('search') || '');
+	let query = $derived(getParam('search', ''));
 
 	function updateSearch() {
-		goto(setQuery({ search: `${query}`, page: `1` }), {
+		goto(setQuery({ search: `${query}`, page: 1 }), {
 			replaceState: true,
 			keepFocus: true
 		});
@@ -18,7 +18,7 @@
 
 <!-- Search bar component -->
 <search>
-	<label class="input w-full sm:h-8 sm:w-50">
+	<label class="input sm:w-50 w-full sm:h-8">
 		<MagnifyingGlass size="16" />
 		<input
 			oninput={updateSearch}

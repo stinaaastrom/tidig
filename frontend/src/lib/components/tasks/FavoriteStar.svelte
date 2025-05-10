@@ -7,10 +7,7 @@
 	let { task }: Props = $props();
 
 	function toggleTaskFavorite() {
-		// Function is called when star is clicked and
-		// determines if the star has been checked or unchecked
-		task.isFavourite = !task.isFavourite;
-		if (task.isFavourite) {
+		if (!task.isFavourite) {
 			favoriteTask();
 		} else {
 			unfavoriteTask();
@@ -38,5 +35,6 @@
 		checked={task.isFavourite}
 		aria-label="1 star"
 		onchange={toggleTaskFavorite}
+		onclick={(e) => e.stopPropagation()}
 	/>
 </div>
