@@ -126,7 +126,7 @@
 				>Profil</a
 			>
 
-			<a href="/settings" class="btn btn-ghost justify-start font-light"> Inställningar </a>
+			<!-- <a href="/settings" class="btn btn-ghost justify-start font-light"> Inställningar </a> -->
 			<button class="btn btn-ghost justify-start font-light" onclick={() => goto('/logout')}>
 				Logga ut
 			</button>

@@ -1,11 +1,30 @@
 <script lang="ts">
 	import { TIMEZONE } from '$lib';
 	import Tabs from '$lib/components/layout/Tabs.svelte';
-	import { setParam } from '$lib/state.svelte';
+	import { setParam } from '$lib/params/client';
 	import { today } from '@internationalized/date';
 	import { ArrowLeft, ArrowRight } from 'phosphor-svelte';
 
 	let { data, children } = $props();
+
+	const routes = $derived.by(() => {
+		const items = [
+			{
+				href: `/reports`,
+				label: 'Alla uppgifter'
+			}
+		];
+
+		if (data.session.role !== 'User') {
+			items.push(
+				{ href: `/reports/users`, label: 'Alla användare' },
+				{ href: `/reports/user`, label: 'Användare' },
+				{ href: `/reports/task`, label: 'Uppgift' }
+			);
+		}
+
+		return items;
+	});
 </script>
 
 <!-- <h1 class="text-2xl font-bold">Rapporter</h1> -->
@@ -31,30 +50,4 @@
 	</div>
 </div>
 
-<Tabs
-	routes={[
-		{
-			href: `/reports`,
-			label: 'Alla uppgifter'
-		},
-		{
-			href: `/reports/users`,
-			label: 'Alla användare'
-		},
-		{
-			href: `/reports/user`,
-			label: 'Användare'
-		},
-		{
-			href: `/reports/task`,
-			label: 'Uppgift'
-		}
-		// TODO: add dynamic report route
-		// {
-		// 	href: `/reports/old`,
-		// 	label: 'Dynamiskt'
-		// }
-	]}
-	{children}
-	replaceState={false}
-/>
+<Tabs {routes} {children} replaceState={false} />

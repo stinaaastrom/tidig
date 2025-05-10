@@ -39,3 +39,7 @@
 		</div>
 	{/each}
 </div>
+
+<div class="hidden">
+	{@render children()}
+</div>

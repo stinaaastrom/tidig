@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { CaretLeft, CaretRight, DotsThree } from 'phosphor-svelte';
 	import { page } from '$app/state';
-	import { getParam } from '$lib/state.svelte';
+	import { getNumberParam } from '$lib/params/client';
 
 	const PAGE_SIZE = 10;
 
@@ -9,7 +9,7 @@
 		totalPages: number;
 	};
 
-	let currentPage = $derived(Number(getParam('page') || 1));
+	let currentPage = $derived(getNumberParam('page', 1));
 
 	let { totalPages }: Props = $props();
 

@@ -1,6 +1,7 @@
 import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
 import { error } from '@sveltejs/kit';
 import { today } from '@internationalized/date';
+// import { getNumberParam } from '$lib/params/server';
 
 export const load = async ({ locals, url }) => {
 	const year = Number(url.searchParams.get('year')) || today(TIMEZONE).year;

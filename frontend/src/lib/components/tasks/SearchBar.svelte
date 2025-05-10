@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { getParam, setQuery } from '$lib/state.svelte';
+	import { getParam, setQuery } from '$lib/params/client';
 	import { MagnifyingGlass } from 'phosphor-svelte';
 
 	// Update the search query when the form is submitted

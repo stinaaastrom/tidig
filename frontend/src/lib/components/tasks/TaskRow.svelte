@@ -3,7 +3,7 @@
 	import MemberGroup from '../users/MemberGroup.svelte';
 	import { goto } from '$app/navigation';
 	import FavoriteStar from './FavoriteStar.svelte';
-	import { setQuery } from '$lib/state.svelte';
+	import { setQuery } from '$lib/params/client';
 
 	interface Props {
 		task: TaskView;

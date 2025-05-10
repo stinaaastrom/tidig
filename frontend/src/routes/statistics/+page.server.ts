@@ -1,13 +1,15 @@
 import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
-import { getParam } from '$lib/state.svelte.js';
+// import { getParam } from '$lib/params/server';
 import { today } from '@internationalized/date';
 import { error } from '@sveltejs/kit';
 
-export const load = async ({ locals }) => {
+export const load = async ({ locals, url }) => {
 	try {
 		const response = await locals.client.Task_GetTaskList();
-		const year = getParam('year', String(today(TIMEZONE).year));
-		const taskId = getParam('taskId');
+		// const year = getParam('year', String(today(TIMEZONE).year));
+		// const taskId = getParam('taskId');
+		const year = url.searchParams.get('year') || String(today(TIMEZONE).year);
+		const taskId = url.searchParams.get('taskId') ?? '';
 
 		if (taskId && year) {
 			const times_list = await locals.client.Time_GetTimeDataYearTask({
