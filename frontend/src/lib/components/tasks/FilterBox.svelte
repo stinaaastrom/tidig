@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { getParam, setParam } from '$lib/state.svelte';
+	import { getParam, setParam } from '$lib/params/client';
 	import SearchBar from './SearchBar.svelte';
 
 	type FilterType = 'All' | 'Active' | 'Archived';
@@ -16,10 +16,10 @@
 		{ value: 'Archived', label: 'Arkiverade' }
 	];
 	function stringToBoolean(str: string | null): boolean {
-		if (str === null){
-			return false; 
+		if (str === null) {
+			return false;
 		}
-    	return str.toLowerCase() === 'true';
+		return str.toLowerCase() === 'true';
 	}
 
 	function toggleFilter() {
@@ -29,7 +29,7 @@
 		});
 	}
 
-	function showOwnTasks(){
+	function showOwnTasks() {
 		ownTasks = !ownTasks;
 		goto(setParam('mytasks', ownTasks), {
 			replaceState: true,
@@ -57,11 +57,16 @@
 			</label>
 		{/each}
 		<label class="label">
-			<input type="checkbox" checked={ownTasks} class="toggle toggle-primary" onclick={showOwnTasks}/>
+			<input
+				type="checkbox"
+				checked={ownTasks}
+				class="toggle toggle-primary"
+				onclick={showOwnTasks}
+			/>
 			Visa endast egna uppgifter
-	  </label>
+		</label>
 	</div>
-	
+
 	<div class="hidden sm:flex">
 		<SearchBar />
 	</div>
