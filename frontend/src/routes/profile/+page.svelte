@@ -96,7 +96,7 @@
 		<div class="flex w-full flex-col justify-between text-center sm:hidden">
 			<SearchBar />
 			<div class="">
-				<FilterSelect />
+				<FilterSelect userRole={data.session.role} isProfile={true} />
 				<SortSelect />
 			</div>
 		</div>
@@ -104,7 +104,7 @@
 		<!-- Big screen -->
 		<div class="hidden w-full flex-row items-center justify-between sm:flex">
 			<div class="flex w-full flex-row justify-between">
-				<FilterBox />
+				<FilterBox userRole={data.session.role} isProfile={true} />
 			</div>
 		</div>
 	</div>

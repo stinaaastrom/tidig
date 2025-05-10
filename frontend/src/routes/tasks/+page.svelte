@@ -28,7 +28,7 @@
 		{#if data.session.role === 'Admin'}
 			<a
 				href="/tasks/new"
-				class="btn btn-primary btn-md flex h-10 items-center gap-2 text-lg sm:hidden"
+				class="btn btn-primary btn-md hidden h-10 items-center gap-2 text-lg sm:flex"
 			>
 				<p>Skapa ny uppgift</p>
 				<Plus size="24" weight="bold" />
@@ -50,14 +50,15 @@
 				<SearchBar />
 			</div>
 			<div class="">
-				<FilterSelect />
+				<FilterSelect userRole={data.session.role} isProfile={false} />
+
 				<SortSelect />
 			</div>
 		</div>
 
 		<!-- Big screen -->
 		<div class="hidden w-full flex-row items-center justify-between sm:flex">
-			<FilterBox />
+			<FilterBox userRole={data.session.role} isProfile={false} />
 		</div>
 
 		<!-- Task list with pagination -->

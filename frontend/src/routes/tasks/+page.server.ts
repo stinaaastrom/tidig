@@ -5,6 +5,7 @@ import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, url }) => {
 	const search = url.searchParams.get('search') ?? '';
+	const mytasks = url.searchParams.get('mytasks') ?? '';
 	const page = Number(url.searchParams.get('page')) || 1;
 	const pageSize = 10;
 	const filteredBy = schemas.TaskFilteredBy.catch('All').parse(url.searchParams.get('filter'));
@@ -17,11 +18,15 @@ export const load = async ({ locals, url }) => {
 			message: 'Endast administratörer kan se andras användares uppgifter'
 		});
 	}
-
-	const apiRoute =
-		locals.session.role === 'Admin'
-			? locals.client.Task_GetAdminTaskList
-			: locals.client.Task_GetTaskList;
+	let apiRoute = null;
+	if (mytasks === 'true') {
+		apiRoute = locals.client.Task_GetTaskList;
+	} else {
+		apiRoute =
+			locals.session.role === 'Admin'
+				? locals.client.Task_GetAdminTaskList
+				: locals.client.Task_GetTaskList;
+	}
 
 	try {
 		const res = await apiRoute({
