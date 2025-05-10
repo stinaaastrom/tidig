@@ -3,7 +3,6 @@ import { setError, superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { CalendarDate, today as getToday, parseDate } from '@internationalized/date';
 import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
-import { getParam } from '$lib/params/server';
 import { z } from 'zod';
 import { schemas } from '$lib/api';
 import { formatTime } from '$lib/utils.svelte.js';
@@ -14,11 +13,11 @@ const taskWithTimes = z.object({
 	month: z.number()
 });
 
-export const load = async ({ locals }) => {
+export const load = async ({ locals, url }) => {
 	let date: CalendarDate;
 	try {
 		// Try getting a date from params
-		date = parseDate(getParam('date', ''));
+		date = parseDate(url.searchParams.get('date') ?? getToday(TIMEZONE).toString());
 	} catch {
 		// Fallback to current month (also when)
 		date = getToday(TIMEZONE);
