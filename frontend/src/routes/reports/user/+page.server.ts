@@ -1,13 +1,14 @@
 import { HTTP, JSON_INDENT } from '$lib';
-import { getParam } from '$lib/params/server';
+// import { getParam } from '$lib/params/server';
 import { adminRequired } from '$lib/server';
 import { error } from '@sveltejs/kit';
 
-export const load = async ({ locals, parent }) => {
+export const load = async ({ locals, parent, url }) => {
 	adminRequired();
 
 	const { year } = await parent();
-	const userId = getParam('userId');
+	// const userId = getParam('userId');
+	const userId = url.searchParams.get('userId') ?? '';
 
 	if (!userId) {
 		return {
