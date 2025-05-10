@@ -23,7 +23,7 @@
 	const MOBILE_OFFSET = 20;
 	const MOBILE_FACTOR = 5;
 	const CURRENT_YEAR = today(TIMEZONE).year;
-	
+
 	type Align = 'start' | 'end' | 'center' | 'left' | 'right';
 
 	let { data } = $props();
