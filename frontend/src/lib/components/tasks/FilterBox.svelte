@@ -6,6 +6,8 @@
 	type FilterType = 'All' | 'Active' | 'Archived';
 
 	const uid = $props.id();
+	let { userRole, isProfile } = $props();
+	console.log(userRole);
 
 	let selected = $derived(getParam('filter') || 'All') as FilterType;
 	let ownTasks = $derived(stringToBoolean(getParam('mytasks'))) as boolean;
@@ -56,15 +58,17 @@
 				<span>{filter.label}</span>
 			</label>
 		{/each}
-		<label class="label">
-			<input
-				type="checkbox"
-				checked={ownTasks}
-				class="toggle toggle-primary"
-				onclick={showOwnTasks}
-			/>
-			Visa endast egna uppgifter
-		</label>
+		{#if userRole === 'Admin' && isProfile === false}
+			<label class="label">
+				<input
+					type="checkbox"
+					checked={ownTasks}
+					class="toggle toggle-primary"
+					onclick={showOwnTasks}
+				/>
+				Visa endast egna uppgifter
+			</label>
+		{/if}
 	</div>
 
 	<div class="hidden sm:flex">
