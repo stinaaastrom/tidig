@@ -7,7 +7,6 @@
 
 	const uid = $props.id();
 	let { userRole, isProfile } = $props();
-	console.log(userRole);
 
 	let selected = $derived(getParam('filter') || 'All') as FilterType;
 	let ownTasks = $derived(stringToBoolean(getParam('mytasks'))) as boolean;
