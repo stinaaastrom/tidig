@@ -11,11 +11,14 @@
 	const NEXT_RATE = 5;
 	let { data } = $props();
 	const profile = data.profile;
-	let employmentPercentage: number = $state(Number(profile.employmentPercentage));
-	if (isNaN(employmentPercentage)) {
-		// if the user does not have a employment rate, set default 100
-		employmentPercentage = DEFAULT_RATE;
-	}
+	let employmentPercentage: number = $derived.by(() => {
+		const percentage = Number(profile.employmentPercentage);
+		if (isNaN(percentage)) {
+			// if the user does not have a employment rate, set default 100
+			return DEFAULT_RATE;
+		}
+		return percentage;
+	});
 
 	/* Update the users profile if employmentPercentage changes*/
 	async function updateProfile() {

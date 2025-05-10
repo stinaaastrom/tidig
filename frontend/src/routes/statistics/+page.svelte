@@ -36,12 +36,15 @@
 		name: string;
 		type: string;
 	};
-
-	let employmentRate: number = $state(Number(data.profile?.employmentPercentage) / DEFAULT_RATE);
-	if (isNaN(employmentRate)) {
-		// if the user does not have a employment rate, set default 100
-		employmentRate = 1;
-	}
+	const profile = data.profile;
+	let employmentPercentage: number = $derived.by(() => {
+		const percentage = Number(profile.employmentPercentage);
+		if (isNaN(percentage)) {
+			// if the user does not have a employment rate, set default 100
+			return DEFAULT_RATE;
+		}
+		return percentage;
+	});
 
 	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
 	let maxHours = $derived(Math.max(...hoursPerMonth));
@@ -271,7 +274,7 @@
 	/* Returns some annotations-line settings that is used for both mobile and desktop view*/
 	function defaultLineSettings(isMobile: boolean) {
 		let linePlacement = {};
-		const lineValue = (employmentRate * expectedWork) / MONTHS_IN_YEAR;
+		const lineValue = ((employmentPercentage / DEFAULT_RATE) * expectedWork) / MONTHS_IN_YEAR;
 		if (isMobile) {
 			linePlacement = { xMin: lineValue, xMax: lineValue };
 		} else {
@@ -519,7 +522,7 @@
 		<!-- Sysselsättningsgrad -->
 		<div class="flex flex-col justify-start gap-1">
 			<p class="font font-light">Sysselsättningsgrad</p>
-			<p>{employmentRate * DEFAULT_RATE} %</p>
+			<p>{employmentPercentage} %</p>
 		</div>
 	</div>
 	<div class="relative z-21 flex items-center gap-2">
@@ -604,7 +607,7 @@
 						>
 					</tr>
 					<tr class="h-12">
-						{#if employmentRate === 1}
+						{#if employmentPercentage === DEFAULT_RATE}
 							<th class="bg-primary/50 z-10 rounded-bl-lg text-center font-normal">Övertid</th>
 						{:else}
 							<th class="bg-primary/50 z-10 text-center font-normal">Mertid</th>
@@ -630,7 +633,7 @@
 						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tl-lg border-b"></th>
 						<th class="bg-primary/50 text-base-content overflow-hidden border-b">Difftid</th>
 						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b">
-							{#if employmentRate === 1}
+							{#if employmentPercentage === DEFAULT_RATE}
 								Övertid
 							{:else}
 								Mertid
