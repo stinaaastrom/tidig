@@ -50,7 +50,7 @@
 				<SearchBar />
 			</div>
 			<div class="">
-				<FilterSelect userRole={data.session.role} isProfile={false}/>
+				<FilterSelect userRole={data.session.role} isProfile={false} />
 
 				<SortSelect />
 			</div>
@@ -58,7 +58,7 @@
 
 		<!-- Big screen -->
 		<div class="hidden w-full flex-row items-center justify-between sm:flex">
-			<FilterBox userRole={data.session.role} isProfile={false}/>
+			<FilterBox userRole={data.session.role} isProfile={false} />
 		</div>
 
 		<!-- Task list with pagination -->
