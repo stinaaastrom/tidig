@@ -4,7 +4,7 @@ import { today } from '@internationalized/date';
 // import { getNumberParam } from '$lib/params/server';
 
 export const load = async ({ locals, url }) => {
-	const year = Number(url.searchParams.get('year')) || today(TIMEZONE).year; 
+	const year = Number(url.searchParams.get('year')) || today(TIMEZONE).year;
 
 	try {
 		const rows = await locals.client.Report_GetTasksReport({

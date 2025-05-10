@@ -4,7 +4,6 @@ import { schemas } from '$lib/api';
 import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, url }) => {
-
 	const search = url.searchParams.get('search') ?? '';
 	const page = Number(url.searchParams.get('page')) || 1;
 	const pageSize = 10;
