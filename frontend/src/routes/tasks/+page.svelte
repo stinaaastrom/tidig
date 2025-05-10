@@ -46,13 +46,16 @@
 			</div>
 			<div class="">
 				<FilterSelect />
+				
 				<SortSelect />
 			</div>
+			
 		</div>
 
 		<!-- Big screen -->
 		<div class="hidden w-full flex-row items-center justify-between sm:flex">
 			<FilterBox />
+			
 		</div>
 
 		<!-- Task list with pagination -->

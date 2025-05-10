@@ -5,6 +5,7 @@ import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals }) => {
 	const search = getParam('search', '');
+	const mytasks = getParam('mytasks', '');
 	const page = getNumberParam('page', 1);
 	const pageSize = 10;
 	const filteredBy = schemas.TaskFilteredBy.catch('All').parse(getParam('filter'));
@@ -17,11 +18,19 @@ export const load = async ({ locals }) => {
 			message: 'Endast administratörer kan se andras användares uppgifter'
 		});
 	}
-
-	const apiRoute =
+	let apiRoute = null;
+	console.log("task", mytasks);
+	if (mytasks === "true"){
+		console.log("here");
+		apiRoute = locals.client.Task_GetTaskList;
+	}else{
+		console.log("here2");
+		apiRoute =
 		locals.session.role === 'Admin'
 			? locals.client.Task_GetAdminTaskList
 			: locals.client.Task_GetTaskList;
+	}
+	
 
 	try {
 		const res = await apiRoute({

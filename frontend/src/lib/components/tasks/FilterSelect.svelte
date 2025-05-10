@@ -27,5 +27,7 @@
 		{#each filters as filter (filter)}
 			<option value={filter.value}>{filter.label}</option>
 		{/each}
+		
 	</select>
 </fieldset>
+
