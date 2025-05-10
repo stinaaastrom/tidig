@@ -1,7 +1,6 @@
 // This file contains the functions to manage query parameters in URLs. It is for internal use only and should not be used directly in the application.
 // Instead the exports from ./client.ts and .server.ts should be used.
 
-
 export type QueryValue = string | number | boolean | null | undefined;
 
 export type QueryParams = {
@@ -28,7 +27,12 @@ export function INTERNAL_setQuery(params: QueryParams, url: URL, pathname?: stri
 	return `${pathname ?? url.pathname}?${searchParams.toString()}`;
 }
 /** USE CLIENT OR SERVER SPECIFIC VERSION */
-export function INTERNAL_setParam(key: string, value: QueryValue, url: URL, pathname?: string): string {
+export function INTERNAL_setParam(
+	key: string,
+	value: QueryValue,
+	url: URL,
+	pathname?: string
+): string {
 	return INTERNAL_setQuery({ [key]: value }, url, pathname);
 }
 /** USE CLIENT OR SERVER SPECIFIC VERSION */
@@ -51,7 +55,11 @@ export function INTERNAL_getNumberParam(key: string, url: URL, fallback?: number
 /** USE CLIENT OR SERVER SPECIFIC VERSION */
 export function INTERNAL_getBooleanParam(key: string, url: URL): boolean | null;
 export function INTERNAL_getBooleanParam(key: string, url: URL, fallback: boolean): boolean;
-export function INTERNAL_getBooleanParam(key: string, url: URL, fallback?: boolean): boolean | null {
+export function INTERNAL_getBooleanParam(
+	key: string,
+	url: URL,
+	fallback?: boolean
+): boolean | null {
 	const value = INTERNAL_getParam(key, url);
 	if (value === null) return fallback ?? null;
 

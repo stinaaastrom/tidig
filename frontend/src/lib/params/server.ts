@@ -3,8 +3,8 @@ import {
 	INTERNAL_setQuery,
 	INTERNAL_setParam,
 	INTERNAL_getParam,
-    INTERNAL_getNumberParam,
-    INTERNAL_getBooleanParam,
+	INTERNAL_getNumberParam,
+	INTERNAL_getBooleanParam,
 	type QueryParams,
 	type QueryValue
 } from '.';

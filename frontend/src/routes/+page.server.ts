@@ -60,7 +60,7 @@ export const actions = {
 			task.times.forEach((time, timeIndex) => {
 				try {
 					// Convert time string to number
-					task.times[timeIndex].minutes = formatTime(time.minutes, false)
+					task.times[timeIndex].minutes = formatTime(time.minutes, false);
 				} catch {
 					console.error('Invalid time format:', time.minutes);
 					setError(form, `tasks[${taskIndex}].times[${timeIndex}].minutes`, 'Invalid time format');

@@ -4,7 +4,7 @@ import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, parent }) => {
 	const { year } = await parent();
-	const taskId = getParam('taskId')
+	const taskId = getParam('taskId');
 
 	if (!taskId) {
 		return {

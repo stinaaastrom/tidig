@@ -46,8 +46,7 @@ export const load = async ({ params, locals }) => {
 
 export const actions = {
 	update: async ({ request, params, locals }) => {
-		adminRequired()
-
+		adminRequired();
 
 		const form = await superValidate(request, schema);
 
@@ -74,8 +73,8 @@ export const actions = {
 		redirect(HTTP.FOUND, `/tasks`);
 	},
 	create: async ({ request, locals }) => {
-		adminRequired()
-		
+		adminRequired();
+
 		const form = await superValidate(request, schema);
 
 		if (!form.valid) {

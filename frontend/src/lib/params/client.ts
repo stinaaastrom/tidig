@@ -3,12 +3,11 @@ import {
 	INTERNAL_setQuery,
 	INTERNAL_setParam,
 	INTERNAL_getParam,
-    INTERNAL_getNumberParam,
-    INTERNAL_getBooleanParam,
+	INTERNAL_getNumberParam,
+	INTERNAL_getBooleanParam,
 	type QueryParams,
 	type QueryValue
 } from '.';
-
 
 const getUrl = () => page.url;
 
@@ -34,7 +33,7 @@ const getUrl = () => page.url;
  */
 
 export const setQuery = (params: QueryParams, pathname?: string) =>
-    INTERNAL_setQuery(params, getUrl(), pathname);
+	INTERNAL_setQuery(params, getUrl(), pathname);
 /**
  * Sets a single query parameter in the URL.
  *
@@ -49,7 +48,7 @@ export const setQuery = (params: QueryParams, pathname?: string) =>
  * // Returns: '/products?category=electronics'
  */
 export const setParam = (key: string, value: QueryValue, pathname?: string) =>
-    INTERNAL_setParam(key, value, getUrl(), pathname);
+	INTERNAL_setParam(key, value, getUrl(), pathname);
 
 /**
  * Get the value of a specific query parameter from the URL.
@@ -70,10 +69,10 @@ export const setParam = (key: string, value: QueryValue, pathname?: string) =>
 export function getParam(key: string): string | null;
 export function getParam(key: string, fallback: string): string;
 export function getParam(key: string, fallback?: string): string | null {
-    if (fallback === undefined) {
-        return INTERNAL_getParam(key, getUrl());
-    }
-    return INTERNAL_getParam(key, getUrl(), fallback);
+	if (fallback === undefined) {
+		return INTERNAL_getParam(key, getUrl());
+	}
+	return INTERNAL_getParam(key, getUrl(), fallback);
 }
 
 /**
@@ -95,10 +94,10 @@ export function getParam(key: string, fallback?: string): string | null {
 export function getNumberParam(key: string): number | null;
 export function getNumberParam(key: string, fallback: number): number;
 export function getNumberParam(key: string, fallback?: number): number | null {
-    if (fallback === undefined) {
-        return INTERNAL_getNumberParam(key, getUrl());
-    }
-    return INTERNAL_getNumberParam(key, getUrl(), fallback);
+	if (fallback === undefined) {
+		return INTERNAL_getNumberParam(key, getUrl());
+	}
+	return INTERNAL_getNumberParam(key, getUrl(), fallback);
 }
 
 /**
@@ -121,8 +120,8 @@ export function getNumberParam(key: string, fallback?: number): number | null {
 export function getBooleanParam(key: string): boolean | null;
 export function getBooleanParam(key: string, fallback: boolean): boolean;
 export function getBooleanParam(key: string, fallback?: boolean): boolean | null {
-    if (fallback === undefined) {
-        return INTERNAL_getBooleanParam(key, getUrl());
-    }
-    return INTERNAL_getBooleanParam(key, getUrl(), fallback);
+	if (fallback === undefined) {
+		return INTERNAL_getBooleanParam(key, getUrl());
+	}
+	return INTERNAL_getBooleanParam(key, getUrl(), fallback);
 }

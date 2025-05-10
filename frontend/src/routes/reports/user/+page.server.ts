@@ -7,7 +7,7 @@ export const load = async ({ locals, parent }) => {
 	adminRequired();
 
 	const { year } = await parent();
-	const userId = getParam('userId')
+	const userId = getParam('userId');
 
 	if (!userId) {
 		return {
