@@ -27,13 +27,14 @@ export const load = async ({ locals, url }) => {
 				liuId
 			}
 		});
-
+		const profile_response = await locals.client.User_GetUser();
 		return {
 			tasks: tasks.items || [],
 			totalPages: tasks.totalPages || 1,
 			filteredBy,
 			sortedBy,
-			liuId
+			liuId,
+			profile: profile_response
 		};
 	} catch (e) {
 		error(HTTP.INTERNAL_SERVER_ERROR, {

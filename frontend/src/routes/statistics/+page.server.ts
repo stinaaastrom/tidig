@@ -6,8 +6,7 @@ import { error } from '@sveltejs/kit';
 export const load = async ({ locals, url }) => {
 	try {
 		const response = await locals.client.Task_GetTaskList();
-		// const year = getParam('year', String(today(TIMEZONE).year));
-		// const taskId = getParam('taskId');
+		const profile_response = await locals.client.User_GetUser();
 		const year = url.searchParams.get('year') || String(today(TIMEZONE).year);
 		const taskId = url.searchParams.get('taskId') ?? '';
 
@@ -20,7 +19,10 @@ export const load = async ({ locals, url }) => {
 			});
 			return {
 				tasks: response.items,
-				times_list: times_list
+				times_list: times_list,
+				year: Number(year),
+				selectedTaskId: taskId,
+				profile: profile_response || null
 			};
 		}
 		// On page load, show statistics for all tasks
@@ -29,9 +31,13 @@ export const load = async ({ locals, url }) => {
 				year: year
 			}
 		});
+
 		return {
 			tasks: response.items,
-			times_list: times_list
+			times_list: times_list,
+			year: Number(year),
+			selectedTaskId: null,
+			profile: profile_response || null
 		};
 	} catch (e) {
 		error(HTTP.INTERNAL_SERVER_ERROR, {

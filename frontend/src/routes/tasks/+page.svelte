@@ -44,14 +44,15 @@
 			<SearchBar />
 		</div>
 		<div class="">
-			<FilterSelect />
+			<FilterSelect userRole={data.session.role} isProfile={false} />
+
 			<SortSelect />
 		</div>
 	</div>
 
 	<!-- Big screen -->
 	<div class="hidden w-full flex-row items-center justify-between sm:flex">
-		<FilterBox />
+		<FilterBox userRole={data.session.role} isProfile={false} />
 	</div>
 
 	<!-- Task list with pagination -->
