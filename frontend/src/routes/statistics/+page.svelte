@@ -22,7 +22,8 @@
 	const DESKTOP_OFFSET = 25;
 	const MOBILE_OFFSET = 20;
 	const MOBILE_FACTOR = 5;
-
+	const CURRENT_YEAR = today(TIMEZONE).year;
+	
 	type Align = 'start' | 'end' | 'center' | 'left' | 'right';
 
 	let { data } = $props();
@@ -533,11 +534,13 @@
 				<ArrowLeft size="16" />
 			</a>
 		</div>
-		<div class="tooltip tooltip-bottom z-22" data-tip="Nästa år">
-			<a class="btn btn-square" href={setParam('year', year + 1)}>
-				<ArrowRight size="16" />
-			</a>
-		</div>
+		{#if year < CURRENT_YEAR}
+			<div class="tooltip tooltip-bottom z-22" data-tip="Nästa år">
+				<a class="btn btn-square" href={setParam('year', year + 1)}>
+					<ArrowRight size="16" />
+				</a>
+			</div>
+		{/if}
 	</div>
 
 	<!-- Vertical barchart for desktop, horizontal for mobile -->
