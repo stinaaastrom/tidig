@@ -8,9 +8,9 @@ export const PUT = async ({ request, locals }) => {
     const employmentRate = url.searchParams.get('employmentRate') || '';*/
 	const data = await request.json();
 
-	const { id, liuId, name, employmentPercentage } = data;
+	const { id, liuId, name, email, employmentPercentage } = data;
 
-	if (!id || !liuId || !name || !employmentPercentage) {
+	if (!id || !liuId || !name || !employmentPercentage || !email) {
 		return json({ error: 'Missing required query parameter' }, { status: 400 });
 	}
 	try {
@@ -18,6 +18,7 @@ export const PUT = async ({ request, locals }) => {
 			id: id,
 			liuId: liuId,
 			name: name,
+			email: email,
 			employmentPercentage: employmentPercentage
 		});
 		return json({ message: `Updated user profile. liuId: ${liuId}` });

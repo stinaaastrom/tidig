@@ -31,6 +31,7 @@
 				id: profile.id,
 				liuId: profile.liuId,
 				name: profile.name,
+				email:profile.email, 
 				employmentPercentage: employmentPercentage
 			})
 		});

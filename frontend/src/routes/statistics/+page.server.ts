@@ -6,8 +6,7 @@ import { error } from '@sveltejs/kit';
 export const load = async ({ locals, url }) => {
 	try {
 		const response = await locals.client.Task_GetTaskList();
-		const profile_response = await locals.client.User_GetUser();		// const year = getParam('year', String(today(TIMEZONE).year));
-		// const taskId = getParam('taskId');
+		const profile_response = await locals.client.User_GetUser();
 		const year = url.searchParams.get('year') || String(today(TIMEZONE).year);
 		const taskId = url.searchParams.get('taskId') ?? '';
 
