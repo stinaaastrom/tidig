@@ -1,6 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import { HTTP } from '$lib';
-import { getParam } from '$lib/state.svelte.js';
+import { getParam } from '$lib/params/server';
 
 export const GET = async ({ locals }) => {
 	const path = getParam('path', '/');

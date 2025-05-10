@@ -14,7 +14,7 @@
 
 	let searchValue = $state('');
 	let value = $state('');
-	let fetching = $state() as Promise<UserView[]>;
+	let fetching = $state(fetchUsers());
 	// Used to hide the loading spinner when the input is empty
 	let fetchCount = $state(0);
 
@@ -61,19 +61,19 @@
 			oninput={handleInput}
 			autocomplete="off"
 		/>
-		<Combobox.Trigger class="absolute top-2 left-2">
+		<Combobox.Trigger class="absolute left-2 top-2">
 			<MagnifyingGlass size="16" />
 		</Combobox.Trigger>
 		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, MIN_WAIT))])}
 			{#if fetchCount > 0}
-				<span class="loading loading-spinner loading-sm absolute top-1/2 right-2 -translate-y-1/2"
+				<span class="loading loading-spinner loading-sm absolute right-2 top-1/2 -translate-y-1/2"
 				></span>
 			{/if}
 		{/await}
 	</div>
 	<Combobox.Portal>
 		<Combobox.Content
-			class="card bg-base-100 relative z-20 w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm select-none"
+			class="card bg-base-100 relative z-20 w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] select-none p-2 text-sm"
 		>
 			{#await fetching then users}
 				{#each users as user (user.id)}

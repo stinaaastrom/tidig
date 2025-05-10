@@ -1,11 +1,12 @@
 import { error, fail } from '@sveltejs/kit';
-import { superValidate } from 'sveltekit-superforms';
+import { setError, superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
-import { z } from 'zod';
 import { CalendarDate, today as getToday, parseDate } from '@internationalized/date';
-import { schemas } from '$lib/api/index.js';
 import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
-import { getParam } from '$lib/state.svelte.js';
+import { getParam } from '$lib/params/server';
+import { z } from 'zod';
+import { schemas } from '$lib/api';
+import { formatTime } from '$lib/utils.svelte.js';
 
 const taskWithTimes = z.object({
 	tasks: schemas.TaskMonthView.array(),
@@ -24,14 +25,15 @@ export const load = async ({ locals }) => {
 	}
 
 	try {
-		const res = await locals.client.Time_GetMonthTimes({
+		const tasks = await locals.client.Time_GetMonthTimes({
 			queries: {
 				year: date.year,
 				month: date.month
 			}
 		});
+
 		const form = await superValidate(
-			{ tasks: res, year: date.year, month: date.month },
+			{ tasks, year: date.year, month: date.month },
 			zod(taskWithTimes)
 		);
 
@@ -54,6 +56,23 @@ export const actions = {
 			return fail(HTTP.BAD_REQUEST, { form });
 		}
 
+		form.data.tasks.forEach((task, taskIndex) => {
+			task.times.forEach((time, timeIndex) => {
+				try {
+					// Convert time string to number
+					task.times[timeIndex].minutes = formatTime(time.minutes, false)
+				} catch {
+					console.error('Invalid time format:', time.minutes);
+					setError(form, `tasks[${taskIndex}].times[${timeIndex}].minutes`, 'Invalid time format');
+				}
+			});
+		});
+
+		if (!form.valid) {
+			return fail(HTTP.BAD_REQUEST, { form });
+		}
+
+		// transform the string minutes (eg 24:55) back to numbers
 		try {
 			await locals.client.Time_SaveMonthTimes(form.data.tasks);
 		} catch (error) {

@@ -1,21 +1,21 @@
 <script lang="ts">
-	import type { TaskView, TaskMonthView } from '$lib/api';
+	import type { TaskView } from '$lib/api';
 	import { Combobox } from 'bits-ui';
 	import { MagnifyingGlass } from 'phosphor-svelte';
 
-	const MIN_WAIT = 500;
+	const MIN_WAIT_MS = 300;
 
 	type Props = {
 		open?: boolean;
 		onselect?: (task: TaskView) => void;
-		selectedTasks?: TaskMonthView[]; // list containing selected tasks
+		selectedTaskIds?: string[]; // list containing selected tasks
 	};
 
-	let { onselect = () => {}, open = $bindable(false), selectedTasks = [] }: Props = $props();
+	let { onselect = () => {}, open = $bindable(false), selectedTaskIds = [] }: Props = $props();
 
 	let searchValue = $state('');
 	let value = $state('');
-	let fetching = $state() as Promise<TaskView[]>;
+	let fetching = $state(fetchTasks());
 	// Used to hide the loading spinner when the input is empty
 	let fetchCount = $state(0);
 	let favoriteCount = $state(0);
@@ -30,7 +30,7 @@
 		});
 
 		tasks = (await response.json()).items;
-		tasks = tasks.filter((t) => !selectedTasks.some((task) => task.id === t.id)); // reomve tasks that is already visible for user
+		tasks = tasks.filter((t) => !selectedTaskIds.includes(t.id)); // reomve tasks that is already visible for user
 		favoriteCount = tasks.filter((task) => task.isFavourite).length;
 		taskCount = tasks.length;
 		fetchCount++;
@@ -63,20 +63,22 @@
 			aria-label="Sök uppgift"
 			oninput={handleInput}
 			autocomplete="off"
+			onfocus={() => (open = true)}
 		/>
-		<Combobox.Trigger class="absolute top-2 left-2">
+		<Combobox.Trigger onclick={() => (open = true)} class="absolute left-2 top-2 z-10">
 			<MagnifyingGlass size="16" />
 		</Combobox.Trigger>
-		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, MIN_WAIT))])}
-			{#if fetchCount > 0}
-				<span class="loading loading-spinner loading-sm absolute top-1/2 right-2 -translate-y-1/2"
+		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, MIN_WAIT_MS))])}
+			{#if fetchCount > 1}
+				<span
+					class="loading loading-spinner loading-sm absolute right-2 top-1/2 z-10 -translate-y-1/2"
 				></span>
 			{/if}
 		{/await}
 	</div>
 	<Combobox.Portal>
 		<Combobox.Content
-			class="card bg-base-100 relative z-20 w-40 min-w-[var(--bits-combobox-anchor-width)] p-2 text-xs shadow-2xl select-none sm:w-[var(--bits-combobox-anchor-width)]"
+			class="card bg-base-100 relative z-20 w-40 min-w-[var(--bits-combobox-anchor-width)] select-none p-2 text-xs shadow-2xl sm:w-[var(--bits-combobox-anchor-width)]"
 		>
 			{#await fetching then tasks}
 				{#if taskCount === 0}

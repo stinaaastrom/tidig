@@ -1,7 +1,10 @@
 import { HTTP, JSON_INDENT } from '$lib';
+import { adminRequired } from '$lib/server';
 import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, parent }) => {
+	adminRequired();
+
 	const { year } = await parent();
 
 	try {

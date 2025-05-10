@@ -33,10 +33,6 @@
 		<thead>
 			<tr>
 				<th class="z-10">
-					<!-- <button class="btn btn-success btn-wide">
-						Ladda ner
-						<FileCsv class="size-6" />
-					</button> -->
 					<CsvDownload {rows} />
 				</th>
 				{#each headers as header, index (index)}
