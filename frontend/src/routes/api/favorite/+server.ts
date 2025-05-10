@@ -1,4 +1,4 @@
-import { getParam } from '$lib/state.svelte.js';
+import { getParam } from '$lib/params/server';
 import { json } from '@sveltejs/kit';
 
 export const POST = async ({ locals }) => {

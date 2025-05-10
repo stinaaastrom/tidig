@@ -1,9 +1,10 @@
 import { HTTP, JSON_INDENT } from '$lib';
+import { getParam } from '$lib/params/server.js';
 import { error } from '@sveltejs/kit';
 
-export const load = async ({ locals, parent, url }) => {
+export const load = async ({ locals, parent }) => {
 	const { year } = await parent();
-	const taskId = url.searchParams.get('task') || '';
+	const taskId = getParam('taskId');
 
 	if (!taskId) {
 		return {

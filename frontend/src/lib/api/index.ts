@@ -66,6 +66,7 @@ export type TaskMonthView = {
     isFavourite: boolean;
 };
 export type TimeView = {
+    id: string;
     userId: string;
     taskId: string;
     date: string;
@@ -96,7 +97,7 @@ const sortedBy__2 = TaskSortedBy.optional().default("FavouriteAsc");
 const PaginatedOfTaskView: z.ZodType<PaginatedOfTaskView> = z.object({ items: z.array(TaskView), totalPages: z.number().int() });
 const TaskMonthRequest = z.object({ taskId: z.string().min(1), year: z.number().int(), month: z.number().int() });
 const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().int() });
-const TimeView: z.ZodType<TimeView> = z.object({ userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string() });
+const TimeView: z.ZodType<TimeView> = z.object({ id: z.string().min(1), userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string() });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
 const TimeDataMonth = z.object({ userId: z.string().min(1), taskId: z.string().nullish(), totalTimeHours: z.number().int(), totalTimeMinutes: z.number().int(), year: z.number().int(), month: z.number().int() });
 const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), email: z.string().nullable(), employmentPercentage: z.number().int().nullable() });

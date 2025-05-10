@@ -6,7 +6,7 @@
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import { goto } from '$app/navigation';
 	import { DAYS, TIMEZONE } from '$lib';
-	import { getNumberParam, getParam, setParam } from '$lib/state.svelte.js';
+	import { getNumberParam, getParam, setParam } from '$lib/params/client';
 	import { today } from '@internationalized/date';
 
 	// constants

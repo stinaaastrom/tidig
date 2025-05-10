@@ -3,7 +3,7 @@
 	import TaskRow from './TaskRow.svelte';
 	import TaskCard from './TaskCard.svelte';
 	import type { TaskView } from '$lib/api';
-	import { getParam, setParam } from '$lib/state.svelte';
+	import { getParam, setParam } from '$lib/params/client';
 	import { Triangle } from 'phosphor-svelte';
 
 	interface Props {

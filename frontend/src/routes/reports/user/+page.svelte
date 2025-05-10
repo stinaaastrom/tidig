@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import Table from '$lib/components/report/Table.svelte';
 	import UserSearch from '$lib/components/tasks/UserSearch.svelte';
-	import { setParam } from '$lib/state.svelte.js';
+	import { setParam } from '$lib/params/client';
 
 	let { data } = $props();
 </script>

@@ -79,6 +79,7 @@ namespace backend.src.Controllers
 						taskView.Times.Add(
 							new TimeView
 							{
+								Id = $"{date:yyyy-MM-dd}-{userId}-{taskView.Id}",
 								UserId = userId.ToString(),
 								TaskId = taskView.Id,
 								Date = date,

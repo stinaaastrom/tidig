@@ -6,6 +6,8 @@
 
 	let { data } = $props();
 
+	let disabled = $derived(data.session.role === 'User');
+
 	const { form, errors, message } = superForm(data.form, {
 		customValidity: true,
 		validators: zod(schemas.TaskEdit),
@@ -32,6 +34,7 @@
 		<legend class="fieldset-legend">Namn</legend>
 		<input
 			bind:value={$form.name}
+			{disabled}
 			name="name"
 			type="text"
 			class="input w-full"
@@ -49,6 +52,7 @@
 		<legend class="fieldset-legend">Aktivtet</legend>
 		<input
 			bind:value={$form.activity}
+			{disabled}
 			name="activity"
 			type="text"
 			class="input w-full"
@@ -67,7 +71,13 @@
 	<!-- Start date -->
 	<fieldset class="fieldset">
 		<legend class="fieldset-legend">Startdatum</legend>
-		<input bind:value={$form.startDate} name="created" type="date" class="input w-full" />
+		<input
+			bind:value={$form.startDate}
+			{disabled}
+			name="created"
+			type="date"
+			class="input w-full"
+		/>
 	</fieldset>
 
 	<!-- <fieldset class="fieldset">
@@ -75,7 +85,9 @@
 		<input bind:value={$form.} name="created" type="date" class="input w-full" />
 	</fieldset> -->
 
-	<button class="btn btn-primary w-full">
-		{data.existingTask ? 'Spara' : 'Skapa'}
-	</button>
+	{#if !disabled}
+		<button class="btn btn-primary w-full">
+			{data.existingTask ? 'Spara' : 'Skapa'}
+		</button>
+	{/if}
 </form>

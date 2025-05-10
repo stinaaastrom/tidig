@@ -14,7 +14,7 @@
 
 	let searchValue = $state('');
 	let value = $state('');
-	let fetching = $state() as Promise<UserView[]>;
+	let fetching = $state(fetchUsers());
 	// Used to hide the loading spinner when the input is empty
 	let fetchCount = $state(0);
 

@@ -1,6 +1,6 @@
 import { HTTP, JSON_INDENT } from '$lib';
 import { schemas } from '$lib/api';
-import { getNumberParam, getParam } from '$lib/state.svelte.js';
+import { getNumberParam, getParam } from '$lib/params/server';
 import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals }) => {
