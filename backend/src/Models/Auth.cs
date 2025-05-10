@@ -18,13 +18,10 @@ namespace backend.src.Models
 	public class SessionData
 	{
 		[Required]
-		public required string LiuId { get; set; }
-
-		[Required]
 		public required Role Role { get; set; }
 
 		[Required]
-		public required string Name { get; set; }
+		public required UserView User { get; set; }
 	}
 
 	public enum Role

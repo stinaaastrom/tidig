@@ -1,7 +1,9 @@
+// import { getParam } from '$lib/params/server';
 import { json } from '@sveltejs/kit';
 
 export const POST = async ({ locals, url }) => {
-	const taskId = url.searchParams.get('taskId') || '';
+	// const taskId = getParam('taskId');
+	const taskId = url.searchParams.get('taskId');
 
 	if (!taskId) {
 		return json({ error: 'Missing required query parameter: taskId' }, { status: 400 });
@@ -19,7 +21,8 @@ export const POST = async ({ locals, url }) => {
 };
 
 export const DELETE = async ({ locals, url }) => {
-	const taskId = url.searchParams.get('taskId') || '';
+	// const taskId = getParam('taskId');
+	const taskId = url.searchParams.get('taskId');
 
 	if (!taskId) {
 		return json({ error: 'Missing required query parameter: taskId' }, { status: 400 });

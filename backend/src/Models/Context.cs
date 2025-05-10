@@ -113,6 +113,7 @@ namespace backend.src.Models
 
 		public required string LiuId { get; set; }
 
+		public string Email { get; set; } = "no email given";
 		public string Name { get; set; } = "no name given";
 
 		[Range(0, 100)]
@@ -132,6 +133,7 @@ namespace backend.src.Models
 				LiuId = LiuId,
 				Name = Name,
 				EmploymentPercentage = EmploymentPercentage,
+				Email = Email,
 			};
 		}
 	}
@@ -149,6 +151,9 @@ namespace backend.src.Models
 
 		[Required]
 		public required int EmploymentPercentage { get; set; }
+
+		[Required]
+		public required string Email { get; set; }
 	}
 
 	public class UserEdit
@@ -156,6 +161,7 @@ namespace backend.src.Models
 		public required Guid Id { get; set; }
 		public string? LiuId { get; set; }
 		public string? Name { get; set; }
+		public string? Email { get; set; }
 		public int? EmploymentPercentage { get; set; }
 	}
 

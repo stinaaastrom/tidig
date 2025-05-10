@@ -1,18 +1,15 @@
-import { HTTP, JSON_INDENT } from '$lib';
+import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
+// import { getParam } from '$lib/params/server';
+import { today } from '@internationalized/date';
 import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, url }) => {
 	try {
 		const response = await locals.client.Task_GetTaskList();
-		const profile_response = await locals.client.User_GetUser();
-		// Get parameters from URL
-		let year = url.searchParams.get('year') || new Date().getFullYear().toString();
-		const taskId = url.searchParams.get('taskId') || '';
-
-		if (isNaN(Number(year))) {
-			// Incorrect year format in URL
-			year = new Date().getFullYear().toString(); // Set to default value
-		}
+		const profile_response = await locals.client.User_GetUser();		// const year = getParam('year', String(today(TIMEZONE).year));
+		// const taskId = getParam('taskId');
+		const year = url.searchParams.get('year') || String(today(TIMEZONE).year);
+		const taskId = url.searchParams.get('taskId') ?? '';
 
 		if (taskId && year) {
 			const times_list = await locals.client.Time_GetTimeDataYearTask({

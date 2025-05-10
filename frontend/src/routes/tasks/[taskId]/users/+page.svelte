@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { X } from 'phosphor-svelte';
-	import SearchBox from '$lib/components/tasks/TaskUsersSearchBar.svelte';
+	import SearchBox from '$lib/components/tasks/UserSearch.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 
 	let { data } = $props();
+
+	let admin = $derived(data.session.role === 'Admin');
 
 	function getEmail(user: UserView) {
 		return `${user.liuId.split(' ').join('.').toLowerCase()}@liu.se`;
@@ -39,7 +41,9 @@
 <!-- Users assigned to task -->
 <div class="flex flex-col sm:flex-col sm:justify-between">
 	<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
-	<SearchBox onselect={(user) => addUser(user)} />
+	{#if admin}
+		<SearchBox onselect={(user) => addUser(user)} />
+	{/if}
 </div>
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
 	{#each data.users as user (user.id)}
@@ -50,13 +54,15 @@
 					<div>{user.liuId}</div>
 					<div class="text-xs font-semibold opacity-60">{getEmail(user)}</div>
 				</div>
-				<button
-					type="button"
-					class="btn btn-error btn-square btn-sm"
-					onclick={() => removeUser(user)}
-				>
-					<X size="16" />
-				</button>
+				{#if admin}
+					<button
+						type="button"
+						class="btn btn-error btn-square btn-sm"
+						onclick={() => removeUser(user)}
+					>
+						<X size="16" />
+					</button>
+				{/if}
 			</li>
 		</a>
 	{:else}

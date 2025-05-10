@@ -95,15 +95,15 @@
 		<div class="flex w-full flex-col justify-between text-center sm:hidden">
 			<SearchBar />
 			<div class="">
-				<FilterSelect filteredBy={data.filteredBy} />
-				<SortSelect sortedBy={data.sortedBy} />
+				<FilterSelect />
+				<SortSelect />
 			</div>
 		</div>
 
 		<!-- Big screen -->
 		<div class="hidden w-full flex-row items-center justify-between sm:flex">
 			<div class="flex w-full flex-row justify-between">
-				<FilterBox filteredBy={data.filteredBy} />
+				<FilterBox />
 			</div>
 		</div>
 	</div>
@@ -112,7 +112,7 @@
 		<div class="flex h-full flex-col items-center justify-between">
 			<!-- Checking if there are tasks to display -->
 			{#if data.tasks.length > 0}
-				<TaskList liuId={data.session.liuId} tasks={data.tasks} totalPages={data.totalPages} />
+				<TaskList liuId={data.session.user.liuId} tasks={data.tasks} totalPages={data.totalPages} />
 			{:else}
 				<!-- No tasks found -->
 				<div class="text-base-content mt-8 text-center text-lg opacity-60">

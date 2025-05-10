@@ -66,6 +66,24 @@ namespace backend.src.Models
 		UsersDesc,
 	}
 
+	public class UserTaskReport
+	{
+		[Required]
+		public required UserView User { get; set; }
+
+		[Required]
+		public required List<ReportRow<TaskView>> TaskReports { get; set; }
+	}
+
+	public class TaskUserReport
+	{
+		[Required]
+		public required TaskView Task { get; set; }
+
+		[Required]
+		public required List<ReportRow<UserView>> UserReports { get; set; }
+	}
+
 	public class TaskView
 	{
 		[Required]
@@ -168,14 +186,7 @@ namespace backend.src.Models
 				?.ToList()
 				.ForEach(user =>
 				{
-					var userView = new UserView
-					{
-						Id = user.UserId,
-						LiuId = user.User.LiuId,
-						Name = user.User.Name,
-						EmploymentPercentage = user.User.EmploymentPercentage,
-					};
-					userViews.Add(userView);
+					userViews.Add(user.User.ToUserView());
 				});
 
 			var taskView = new TaskView
@@ -212,14 +223,7 @@ namespace backend.src.Models
 				{
 					if (user?.User != null)
 					{
-						var userView = new UserView
-						{
-							Id = user.UserId,
-							LiuId = user.User.LiuId,
-							Name = user.User.Name,
-							EmploymentPercentage = user.User.EmploymentPercentage,
-						};
-						userViews.Add(userView);
+						userViews.Add(user.User.ToUserView());
 					}
 				});
 

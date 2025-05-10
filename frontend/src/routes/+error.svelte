@@ -22,7 +22,7 @@
 	<h1>{page.status} {page.error?.message}</h1>
 	<!-- {page.error?.stack} -->
 
-	{#if dev}
+	{#if dev && page.error?.json}
 		<div class="bg-base-100 border-base-300 collapse-arrow collapse border">
 			<input type="checkbox" />
 			<div class="collapse-title font-semibold">Visa detaljer om fel:</div>

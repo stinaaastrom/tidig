@@ -25,10 +25,15 @@
 				<Info size="32" />
 			</div>
 		</div>
-		<a href="/tasks/new" class="btn btn-primary btn-md hidden h-8 items-center gap-2 sm:flex">
-			<p>Skapa ny uppgift</p>
-			<Plus size="18" weight="bold" />
-		</a>
+		{#if data.session.role === 'Admin'}
+			<a
+				href="/tasks/new"
+				class="btn btn-primary btn-md flex h-10 items-center gap-2 text-lg sm:hidden"
+			>
+				<p>Skapa ny uppgift</p>
+				<Plus size="24" weight="bold" />
+			</a>
+		{/if}
 	</div>
 
 	<div class="flex h-full w-full flex-col gap-4">
@@ -45,14 +50,14 @@
 				<SearchBar />
 			</div>
 			<div class="">
-				<FilterSelect filteredBy={data.filteredBy} />
-				<SortSelect sortedBy={data.sortedBy} />
+				<FilterSelect />
+				<SortSelect />
 			</div>
 		</div>
 
 		<!-- Big screen -->
 		<div class="hidden w-full flex-row items-center justify-between sm:flex">
-			<FilterBox filteredBy={data.filteredBy} />
+			<FilterBox />
 		</div>
 
 		<!-- Task list with pagination -->
@@ -60,7 +65,7 @@
 			<!-- Checking if there are tasks to display -->
 			{#if data.tasks.length > 0}
 				<!-- Small screen task list -->
-				<TaskList liuId={data.session.liuId} tasks={data.tasks} totalPages={data.totalPages} />
+				<TaskList liuId={data.session.user.liuId} tasks={data.tasks} totalPages={data.totalPages} />
 			{:else}
 				<!-- No tasks found -->
 				<div class="text-base-content mt-8 text-center text-lg opacity-60">

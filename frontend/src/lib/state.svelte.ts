@@ -1,6 +1,4 @@
 // This file contains reactive classes that are used to manage global state.
-
-import { page } from '$app/state';
 import { MediaQuery } from 'svelte/reactivity';
 
 const themes = ['dark', 'light', 'default'] as const;
@@ -24,7 +22,7 @@ type Theme = (typeof themes)[number];
  *  // Apply dark theme styles
  * }
  */
-class ThemeController {
+export class ThemeController {
 	#prefersDark = new MediaQuery('(prefers-color-scheme: dark)');
 	#systemTheme = $derived(this.#prefersDark.current ? themes[0] : themes[1]);
 
@@ -45,61 +43,3 @@ class ThemeController {
 		}
 	}
 }
-
-type QueryValue = string | number | boolean | null | undefined;
-
-type QueryParams = {
-	[key: string]: QueryValue;
-};
-
-/**
- * Generates a new URL based on the current page URL, updating query parameters.
- *
- * @param {QueryParams} params - Key-value pairs to set or delete in the query string.
- *                                If a value is `null` or `undefined`, the key is removed.
- * @param {Options} [options] - Optional settings.
- * @param {string} [options.pathname] - If provided, replaces the current pathname.
- * @returns {string} The updated URL string with the modified query parameters.
- *
- * @example
- * // Assuming current url is 'https://example.com/products?category=books'
- * getUrl({ category: 'electronics', sort: 'price' });
- * // Returns: '/products?category=electronics&sort=price'
- *
- * getUrl({ category: null });
- * // Returns: '/products'
- *
- * getUrl({ search: 'laptop' }, { pathname: '/search' });
- * // Returns: '/search?search=laptop'
- */
-function setQuery(params: QueryParams, pathname?: string): string {
-	const searchParams = new URLSearchParams(page.url.search);
-
-	for (const [key, value] of Object.entries(params)) {
-		if (value === null || value === undefined) {
-			searchParams.delete(key);
-		} else {
-			searchParams.set(key, String(value));
-		}
-	}
-	return `${pathname ?? page.url.pathname}?${searchParams.toString()}`;
-}
-
-/**
- * Sets a single query parameter in the URL.
- *
- * @param {string} key - The name of the query parameter to set.
- * @param {string | number | boolean} value - The value to assign to the query parameter.
- * @param {string} [pathname] - If provided, replaces the current pathname.
- * @returns {string} The updated URL string with the modified query parameter.
- *
- * @example
- * Assuming current url is 'https://example.com/products'
- * setParam('category', 'electronics');
- * // Returns: '/products?category=electronics'
- */
-function setParam(key: string, value: QueryValue, pathname?: string): string {
-	return setQuery({ [key]: value }, pathname);
-}
-
-export { ThemeController, setQuery, setParam };

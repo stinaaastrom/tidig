@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend.src.Controllers
 {
 	using System.Data.Common;
+	using Microsoft.EntityFrameworkCore.Migrations.Operations;
 	using Models;
 
 	[ApiController]
@@ -165,7 +166,7 @@ namespace backend.src.Controllers
 					Id = taskIds[5],
 					Name = "Project Kickoff",
 					Activity = "14091023",
-					StartDate = DateTime.Now.AddDays(-10),
+					StartDate = DateTime.Now.AddDays(-10).AddYears(-1),
 					TaskMembers =
 					[
 						new()
@@ -198,7 +199,7 @@ namespace backend.src.Controllers
 					Id = taskIds[6],
 					Name = "Design Review",
 					Activity = "68901312",
-					StartDate = DateTime.Now.AddDays(-5),
+					StartDate = DateTime.Now.AddDays(-5).AddMonths(4).AddYears(-2),
 					TaskMembers =
 					[
 						new()

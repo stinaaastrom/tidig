@@ -2,15 +2,17 @@
 	import { parseDate, CalendarDate, today, parseDateTime } from '@internationalized/date';
 	import { ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
-	import SearchBox from '$lib/components/timeReport/AddTaskSearchBar.svelte';
+	import SearchBox from '$lib/components/timeReport/TaskSearch.svelte';
 	import { invalidateAll, pushState } from '$app/navigation';
 	import { getRandomQuote } from '$lib/data/quotes';
-	import type { TimeView, TaskView, TaskMonthView } from '$lib/api';
+	import type { TaskMonthView, TaskView } from '$lib/api';
 	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 	import { page } from '$app/state';
-	import { MINUTES } from '$lib';
+	import { MINUTES, TIMEZONE } from '$lib';
 	import DateAnimate from '$lib/components/timeReport/DateAnimate.svelte';
+	import { getParam, setParam } from '$lib/params/client';
+	import { formatTime, toNumberMinutes } from '$lib/utils.svelte.js';
 
 	const USE_QUOTES = true;
 	const MAX_NAME_LENGTH = 25;
@@ -21,7 +23,7 @@
 
 	let { data } = $props();
 
-	const { form, enhance, errors, delayed } = superForm(data.form, {
+	const { form, enhance, errors, delayed, isTainted, tainted } = superForm(data.form, {
 		dataType: 'json',
 		delayMs: 200,
 		onResult: async () => {
@@ -30,7 +32,7 @@
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
 	});
 
-	let currentDate = $derived.by(() => parseDate(data.dateStart));
+	let currentDate = $derived(parseDate(getParam('date', today(TIMEZONE).toString())));
 
 	// Swedish short form of weekdays, Mån, Tis, Ons, Tor, Fre, Lör, Sön
 	const MONTH_LENGTH = 3;
@@ -44,55 +46,13 @@
 
 	const getDayNumber = (date: string) => parseDateTime(date.split('+')[0]).day;
 
-	// A function to format the time in HH:MM format
-	// It takes a string of one of the following formats:
-	// 1. 08:00 -> 08:00
-	// 2. 8:00 -> 08:00
-	// 3. 8 -> 08:00
-	// 4. 4.5 -> 04:30
-	// 5. 4 -> 04:00
-	// 6. 0.5 -> 00:30
-	// 7. 0 -> 00:00
-	// If the string is not in one of these formats, it returns an empty string
-
 	const TIME_PADDING = 2;
-	const formatTime = (time: string): string => {
-		if (/^\d{1,2}:\d{2}$/.test(time)) {
-			// Matches HH:MM or H:MM
-			const [hours, minutes] = time.split(':');
-			return `${hours.padStart(TIME_PADDING, '0')}:${minutes}`;
-		} else if (/^\d{1,2}$/.test(time)) {
-			// Matches H or HH
-			return `${time.padStart(TIME_PADDING, '0')}:00`;
-		} else if (/^\d{1,2}\.\d$/.test(time)) {
-			// Matches H.M (decimal format)
-			const [hours, fraction] = time.split('.');
-			const minutes = Math.round(parseFloat(`0.${fraction}`) * MINUTES)
-				.toString()
-				.padStart(TIME_PADDING, '0');
-			return `${hours.padStart(TIME_PADDING, '0')}:${minutes}`;
-		} else if (time === '0') {
-			return '00:00';
-		}
-		return '';
-	};
-
-	const timeToMinutes = (time: string): number => {
-		if (time === '00:00') return 0;
-
-		try {
-			const [hours, minutes] = time.split(':');
-			return parseInt(hours) * MINUTES + parseInt(minutes);
-		} catch {
-			return 0;
-		}
-	};
 
 	const getTotalForDate = (date: string, tasks: TaskMonthView[]) => {
 		const total = tasks.reduce((acc, task) => {
 			const time = task.times.find((t) => t.date.startsWith(date));
-			if (time && time.minutes !== '00:00' && time.minutes !== '') {
-				return acc + timeToMinutes(time.minutes);
+			if (time) {
+				return acc + toNumberMinutes(time.minutes);
 			}
 			return acc;
 		}, 0);
@@ -110,8 +70,6 @@
 		const formattedTime = formatTime(time);
 		if (formattedTime) {
 			$form.tasks[taskIndex].times[timeIndex].minutes = formattedTime;
-
-			// submitButton.click();
 		}
 	};
 
@@ -162,8 +120,6 @@
 		});
 		await invalidateAll();
 	};
-
-	const getTimeId = (time: TimeView) => `${time.taskId}-${time.userId}-${time.date}`;
 </script>
 
 <svelte:head>
@@ -194,22 +150,36 @@
 	</div>
 	<div class="join">
 		<div class="tooltip" data-tip="Föregående månad">
-			<a href="/?date={currentDate.subtract({ months: 1 })}" class="btn join-item btn-sm sm:btn-md"
-				><ArrowLeft /></a
+			<a
+				href={setParam('date', String(currentDate.subtract({ months: 1 })))}
+				class="btn join-item btn-sm sm:btn-md"><ArrowLeft /></a
 			>
 		</div>
 		<div class="tooltip" data-tip="Nuvarande månad">
-			<a href="/?date={today('Europe/Stockholm')}" class="btn join-item btn-sm sm:btn-md"> Idag </a>
+			<a href={setParam('date', String(today(TIMEZONE)))} class="btn join-item btn-sm sm:btn-md">
+				Idag
+			</a>
 		</div>
 		<div class="tooltip" data-tip="Nästa månad">
-			<a href="/?date={currentDate.add({ months: 1 })}" class="btn join-item btn-sm sm:btn-md"
-				><ArrowRight /></a
+			<a
+				href={setParam('date', String(currentDate.add({ months: 1 })))}
+				class="btn join-item btn-sm sm:btn-md"><ArrowRight /></a
 			>
 		</div>
 	</div>
 </div>
 
-<form method="POST" use:enhance action="?/registerTimes">
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<form
+	method="POST"
+	use:enhance
+	action="?/registerTimes"
+	onkeydown={(e) => {
+		if (e.key === 'Enter') {
+			e.preventDefault();
+		}
+	}}
+>
 	<div
 		class="rounded-box border-base-content/5 bg-base-100 max-h-[75vh] overflow-x-auto overflow-y-auto border"
 	>
@@ -218,13 +188,13 @@
 				<tr>
 					<th class="z-10 h-13 py-2 sm:h-16">
 						<div class="flex w-20 sm:w-40">
-							<SearchBox onselect={addTask} selectedTasks={$form.tasks.map((task) => task)} />
+							<SearchBox onselect={addTask} selectedTaskIds={$form.tasks.map((task) => task.id)} />
 						</div>
 					</th>
-					{#each $form.tasks[0]?.times as time (getTimeId(time))}
+					{#each $form.tasks[0]?.times as time (time.id)}
 						<td class="px-0 py-2">
 							<div
-								class="flex w-12 flex-col items-center text-center text-xs font-normal sm:text-sm"
+								class="flex w-full min-w-12 flex-col items-center text-center text-xs font-normal sm:text-sm"
 								class:text-error={getWeekend(time.date)}
 							>
 								<div>{getDayText(time.date)}</div>
@@ -232,7 +202,7 @@
 							</div>
 						</td>
 					{/each}
-					<td class="bg-base-100 sticky right-0 left-0 w-16"></td>
+					<td class="bg-base-100 right-0 left-0 w-16 sm:sticky"></td>
 				</tr>
 			</thead>
 
@@ -253,13 +223,21 @@
 									{/if}
 								</div>
 							</th>
-							{#each task.times as time, timeIndex (getTimeId(time))}
-								<td class="group-hover:bg-base-200 p-1">
+							{#each task.times as time, timeIndex (time.id)}
+								<td
+									class={[
+										'group-hover:bg-base-200 p-1',
+										isTainted($tainted?.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes) &&
+											'bg-warning/50',
+										formatTime($form.tasks[taskIndex].times[timeIndex].minutes) === '' &&
+											'!bg-error/50'
+									]}
+								>
 									<div class="relative">
 										<input
 											type="text"
 											name="time"
-											class="peer w-full rounded-none text-center"
+											class="peer w-full rounded-none text-center outline-0"
 											autocomplete="off"
 											autocapitalize="none"
 											autocorrect="off"
@@ -267,15 +245,17 @@
 											onblur={() => formatFormTime(taskIndex, timeIndex)}
 											onkeydown={(e) => {
 												if (e.key === 'Enter') {
+													e.preventDefault();
 													formatFormTime(taskIndex, timeIndex);
 												}
 											}}
 										/>
 
 										<div
-											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-16 -translate-x-1/2 border p-2 text-center peer-focus:block"
+											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-fit -translate-x-1/2 border p-2 text-center whitespace-nowrap peer-focus:block"
 										>
-											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) || 'Okänt'}
+											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) ||
+												'Okänt format'}
 										</div>
 
 										{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
@@ -311,7 +291,7 @@
 					<!-- add a table row for totals -->
 					<tr>
 						<th class="z-10 py-4 font-normal">Summa</th>
-						{#each $form.tasks[0]?.times as time (getTimeId(time))}
+						{#each $form.tasks[0]?.times as time (time.id)}
 							<td class="p-1">
 								<div class="flex w-full flex-col items-center text-center font-normal">
 									<p class="text-base-content">
