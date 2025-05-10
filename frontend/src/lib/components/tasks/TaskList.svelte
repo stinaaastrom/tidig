@@ -19,10 +19,19 @@
 		{ value: 'Favorite', label: 'Favorit', class: 'w-16 max-w-16, p-0' },
 		{ value: 'Name', label: 'Namn', class: 'w-1/4' },
 		{ value: 'Activity', label: 'Aktivitet', class: 'w-1/4' },
-		{ value: 'Status', label: 'Status' },
 		{ value: 'Users', label: 'Användare' },
-		{ value: 'StartDate', label: 'Startdatum' }
+		{ value: 'StartDate', label: 'Startdatum' },
+		{ value: 'EndDate', label: 'Slutdatum' },
+		{ value: 'Status', label: 'Status' }
 	];
+
+	const translateStatus = (status: string) => {
+		// Archived -> Arkiverad
+		// Active -> Aktiv
+		if (status === 'Archived') return 'Arkiverad';
+		if (status === 'Active') return 'Aktiv';
+		return '';
+	};
 </script>
 
 <div class="flex w-full flex-col gap-4 sm:hidden">
@@ -65,13 +74,14 @@
 					</td>
 
 					<td title={task.activity}>{task.activity}</td>
-					<td>{task.status}</td>
 					<td>
-						<a href="tasks/{task.id}?tab=members">
+						<a href="tasks/{task.id}/users">
 							<MemberGroup users={task.users} />
 						</a>
 					</td>
 					<td>{task.startDate.split('T')[0]}</td>
+					<td>{task.endDate.split('T')[0]}</td>
+					<td>{translateStatus(task.status)}</td>
 				</tr>
 			{/each}
 		</tbody>

@@ -40,6 +40,7 @@ export type TaskView = {
     name: string;
     users: Array<UserView>;
     startDate: string;
+    endDate: string;
     status: TaskStatus;
     isFavourite: boolean;
 };
@@ -81,10 +82,10 @@ const SessionData: z.ZodType<SessionData> = z.object({ role: Role, user: UserVie
 const Month = z.enum(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
 const MonthValue: z.ZodType<MonthValue> = z.object({ month: Month, minutes: z.number().int() });
 const ReportRowOfUserView: z.ZodType<ReportRowOfUserView> = z.object({ item: UserView, name: z.string().min(1), values: z.array(MonthValue) });
-const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
+const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "EndDateAsc", "EndDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
 const sortedBy = TaskSortedBy.optional().default("StartDateDesc");
 const TaskStatus = z.enum(["Active", "Archived"]);
-const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
+const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), endDate: z.string(), status: TaskStatus, isFavourite: z.boolean() });
 const ReportRowOfTaskView: z.ZodType<ReportRowOfTaskView> = z.object({ item: TaskView, name: z.string().min(1), values: z.array(MonthValue) });
 const UserTaskReport: z.ZodType<UserTaskReport> = z.object({ user: UserView, taskReports: z.array(ReportRowOfTaskView) });
 const TaskUserReport: z.ZodType<TaskUserReport> = z.object({ task: TaskView, userReports: z.array(ReportRowOfUserView) });

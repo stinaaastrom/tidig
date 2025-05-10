@@ -1393,6 +1393,7 @@
           "name",
           "users",
           "startDate",
+          "endDate",
           "status",
           "isFavourite"
         ],
@@ -1418,6 +1419,9 @@
           "startDate": {
             "type": "string",
             "minLength": 1
+          },
+          "endDate": {
+            "type": "string"
           },
           "status": {
             "$ref": "#/components/schemas/TaskStatus"
@@ -1449,6 +1453,8 @@
           "ActivityDesc",
           "StartDateAsc",
           "StartDateDesc",
+          "EndDateAsc",
+          "EndDateDesc",
           "StatusAsc",
           "StatusDesc",
           "FavouriteAsc",
@@ -1462,6 +1468,8 @@
           "ActivityDesc",
           "StartDateAsc",
           "StartDateDesc",
+          "EndDateAsc",
+          "EndDateDesc",
           "StatusAsc",
           "StatusDesc",
           "FavouriteAsc",

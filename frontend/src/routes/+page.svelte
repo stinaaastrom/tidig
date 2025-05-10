@@ -153,7 +153,7 @@
 		<table class="table-pin-rows table-pin-cols table">
 			<thead>
 				<tr>
-					<th class="h-13 z-10 py-2 sm:h-16">
+					<th class="z-10 h-13 py-2 sm:h-16">
 						<div class="flex w-20 sm:w-40">
 							<SearchBox onselect={addTask} selectedTaskIds={$form.tasks.map((task) => task.id)} />
 						</div>
@@ -169,7 +169,7 @@
 							</div>
 						</td>
 					{/each}
-					<td class="bg-base-100 left-0 right-0 w-16 sm:sticky"></td>
+					<td class="bg-base-100 right-0 left-0 w-16 sm:sticky"></td>
 				</tr>
 			</thead>
 
@@ -218,7 +218,7 @@
 										/>
 
 										<div
-											class="bg-base-100 border-base-content/20 rounded-box absolute left-1/2 top-6 z-20 hidden w-fit -translate-x-1/2 whitespace-nowrap border p-2 text-center peer-focus:block"
+											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-fit -translate-x-1/2 border p-2 text-center whitespace-nowrap peer-focus:block"
 										>
 											{#if formatTime($form.tasks[taskIndex].times[timeIndex].minutes).error}
 												Okänt format
@@ -229,14 +229,14 @@
 										</div>
 
 										{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
-											<div class="text-error absolute left-1/2 top-4 -translate-x-1/2">Error</div>
+											<div class="text-error absolute top-4 left-1/2 -translate-x-1/2">Error</div>
 										{/if}
 									</div>
 								</td>
 							{/each}
 
 							<td
-								class="group-hover:bg-base-200 bg-base-100 left-0 right-0 z-20 w-16 py-1 sm:sticky"
+								class="group-hover:bg-base-200 bg-base-100 right-0 left-0 z-20 w-16 py-1 sm:sticky"
 							>
 								<div>
 									<button
@@ -265,7 +265,7 @@
 								</div>
 							</td>
 						{/each}
-						<td class="bg-base-100 left-0 right-0 sm:sticky"></td>
+						<td class="bg-base-100 right-0 left-0 sm:sticky"></td>
 					</tr>
 					<!-- If no tasks are currently added -->
 				{:else}

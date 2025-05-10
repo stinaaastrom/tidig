@@ -6,13 +6,10 @@
 	let { data, children } = $props();
 </script>
 
-<button
-	onclick={() => history.back()}
-	class="flex cursor-pointer items-center gap-1 hover:underline"
->
+<a href="/tasks" class="flex cursor-pointer items-center gap-1 hover:underline">
 	<ArrowLeft size="12" />
 	Tillbaka
-</button>
+</a>
 
 <h1 class="text-2xl font-bold">
 	{#if data.existingTask}

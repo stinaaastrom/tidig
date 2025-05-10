@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import Table from '$lib/components/report/Table.svelte';
-	import TaskSearch from '$lib/components/timeReport/TaskSearch.svelte';
+	import TaskSearch from '$lib/components/times/TaskSearch.svelte';
 	import { setParam } from '$lib/params/client';
 
 	let { data } = $props();
