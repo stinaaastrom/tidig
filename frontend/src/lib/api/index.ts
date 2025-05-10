@@ -613,7 +613,7 @@ const endpoints = makeApi([
 				schema: UserEdit
 			},
 		],
-		response: z.array(UserView),
+		response: UserView,
 	},
 	{
 		method: "get",

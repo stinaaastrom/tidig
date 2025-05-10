@@ -22,6 +22,7 @@
 	const DESKTOP_OFFSET = 25;
 	const MOBILE_OFFSET = 20;
 	const MOBILE_FACTOR = 5;
+	const DEFAULT_RATE = 100;
 
 	type Align = 'start' | 'end' | 'center' | 'left' | 'right';
 
@@ -36,8 +37,15 @@
 		name: string;
 		type: string;
 	};
-
-	let employmentRate = $state(1); // values from 0.0 to 1.0
+	const profile = data.profile;
+	let employmentPercentage: number = $derived.by(() => {
+		const percentage = Number(profile.employmentPercentage);
+		if (isNaN(percentage)) {
+			// if the user does not have a employment rate, set default 100
+			return DEFAULT_RATE;
+		}
+		return percentage;
+	});
 	let year = $derived(getNumberParam('year', today(TIMEZONE).year));
 	let selectedTaskId = $derived(getParam('taskId')); // taskId from URL
 
@@ -268,7 +276,7 @@
 	/* Returns some annotations-line settings that is used for both mobile and desktop view*/
 	function defaultLineSettings(isMobile: boolean) {
 		let linePlacement = {};
-		const lineValue = (employmentRate * expectedWork) / MONTHS_IN_YEAR;
+		const lineValue = ((employmentPercentage / DEFAULT_RATE) * expectedWork) / MONTHS_IN_YEAR;
 		if (isMobile) {
 			linePlacement = { xMin: lineValue, xMax: lineValue };
 		} else {
@@ -514,16 +522,9 @@
 			</select>
 		</div>
 		<!-- Sysselsättningsgrad -->
-		<div class="flex flex-col gap-1">
+		<div class="flex flex-col justify-start gap-1">
 			<p class="font font-light">Sysselsättningsgrad</p>
-			<select class="select select-primary w-full justify-center" bind:value={employmentRate}>
-				<option value={1} selected>100%</option>
-				<option value={0.9}>90%</option>
-				<option value={0.8}>80%</option>
-				<option value={0.75}>75%</option>
-				<option value={0.5}>50%</option>
-				<option value={0.25}>25%</option>
-			</select>
+			<p>{employmentPercentage} %</p>
 		</div>
 	</div>
 	<div class="relative z-21 flex items-center gap-2">
@@ -608,7 +609,7 @@
 						>
 					</tr>
 					<tr class="h-12">
-						{#if employmentRate === 1}
+						{#if employmentPercentage === DEFAULT_RATE}
 							<th class="bg-primary/50 z-10 rounded-bl-lg text-center font-normal">Övertid</th>
 						{:else}
 							<th class="bg-primary/50 z-10 text-center font-normal">Mertid</th>
@@ -634,7 +635,7 @@
 						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tl-lg border-b"></th>
 						<th class="bg-primary/50 text-base-content overflow-hidden border-b">Difftid</th>
 						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b">
-							{#if employmentRate === 1}
+							{#if employmentPercentage === DEFAULT_RATE}
 								Övertid
 							{:else}
 								Mertid
