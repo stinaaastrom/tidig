@@ -1,24 +1,32 @@
 <script lang="ts">
-	import { parseDate, CalendarDate, today, parseDateTime } from '@internationalized/date';
+	import { parseDate, today } from '@internationalized/date';
 	import { ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
-	import SearchBox from '$lib/components/timeReport/TaskSearch.svelte';
-	import { invalidateAll, pushState } from '$app/navigation';
-	import { getRandomQuote } from '$lib/data/quotes';
+	import SearchBox from '$lib/components/times/TaskSearch.svelte';
+	import { invalidateAll } from '$app/navigation';
 	import type { TaskMonthView, TaskView } from '$lib/api';
 	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
-	import { page } from '$app/state';
-	import { MINUTES, TIMEZONE } from '$lib';
-	import DateAnimate from '$lib/components/timeReport/DateAnimate.svelte';
+	import { TIMEZONE } from '$lib';
+	import DateAnimate from '$lib/components/times/DateAnimate.svelte';
 	import { getParam, setParam } from '$lib/params/client';
-	import { formatTime, toNumberMinutes } from '$lib/utils.svelte.js';
+	import { twMerge } from 'tailwind-merge';
+	import RandomQuote from '$lib/components/times/RandomQuote.svelte';
+	import {
+		formatTime,
+		getDayNumber,
+		getDayText,
+		getMonth,
+		isWeekend,
+		toNumberMinutes,
+		toStringMinutes
+	} from '$lib/components/times/utils.svelte.js';
+	import type { TaskRow } from '$lib/types.js';
+	import RemoveTask, { setRemoveTask } from '$lib/components/times/RemoveTask.svelte';
 
-	const USE_QUOTES = true;
 	const MAX_NAME_LENGTH = 25;
 	const MIN_COLS = 2;
 
-	let removeTaskDialog = $state() as HTMLDialogElement;
 	let lastSave = $state(new Date());
 
 	let { data } = $props();
@@ -33,20 +41,9 @@
 	});
 
 	let currentDate = $derived(parseDate(getParam('date', today(TIMEZONE).toString())));
-
-	// Swedish short form of weekdays, Mån, Tis, Ons, Tor, Fre, Lör, Sön
-	const MONTH_LENGTH = 3;
-	const getDayText = (date: string) => {
-		const d = new Date(date);
-		const formatter = new Intl.DateTimeFormat('sv-SE', { weekday: 'short' });
-		const parts = formatter.formatToParts(d);
-		const day = parts.find((part) => part.type === 'weekday')?.value;
-		return day?.slice(0, MONTH_LENGTH).toUpperCase();
-	};
-
-	const getDayNumber = (date: string) => parseDateTime(date.split('+')[0]).day;
-
-	const TIME_PADDING = 2;
+	let errorExists = $derived(
+		$form.tasks.some((task) => task.times.some((time) => formatTime(time.minutes).error))
+	);
 
 	const getTotalForDate = (date: string, tasks: TaskMonthView[]) => {
 		const total = tasks.reduce((acc, task) => {
@@ -57,44 +54,34 @@
 			return acc;
 		}, 0);
 
-		// if total is 0 or not a number, return empty string
-		if (total === 0 || isNaN(total)) return '';
-
-		return `${Math.floor(total / MINUTES)
-			.toString()
-			.padStart(TIME_PADDING, '0')}:${(total % MINUTES).toString().padStart(TIME_PADDING, '0')}`;
+		const time = toStringMinutes(total);
+		if (time === '00:00') return '';
+		return time;
 	};
 
 	const formatFormTime = (taskIndex: number, timeIndex: number) => {
 		const time = $form.tasks[taskIndex].times[timeIndex].minutes;
 		const formattedTime = formatTime(time);
-		if (formattedTime) {
-			$form.tasks[taskIndex].times[timeIndex].minutes = formattedTime;
+		if (!formattedTime.error) {
+			$form.tasks[taskIndex].times[timeIndex].minutes = formattedTime.value;
 		}
 	};
 
-	const getWeekend = (date: string) => {
-		const SUNDAY = 0;
-		const SATURDAY = 6;
-		return [SUNDAY, SATURDAY].includes(new Date(date).getDay()); // Lördag eller söndag
-	};
+	const handleCSVImport = (rows: TaskRow[]) => {
+		rows.forEach((row) => {
+			const taskIndex = $form.tasks.findIndex((task) => task.id === row.taskId);
+			if (taskIndex === -1) return;
+			row.times.forEach((time) => {
+				if (time.minutes === '00:00') return;
 
-	const getMonth = (date: CalendarDate): string => {
-		const months = [
-			'Januari',
-			'Februari',
-			'Mars',
-			'April',
-			'Maj',
-			'Juni',
-			'Juli',
-			'Augusti',
-			'September',
-			'Oktober',
-			'November',
-			'December'
-		];
-		return months[date.month - 1];
+				const timeIndex = $form.tasks[taskIndex].times.findIndex((t) =>
+					t.date.startsWith(time.date)
+				);
+				if (timeIndex === -1) return;
+
+				$form.tasks[taskIndex].times[timeIndex].minutes = time.minutes;
+			});
+		});
 	};
 
 	const addTask = async (task: TaskView) => {
@@ -108,31 +95,11 @@
 		});
 		await invalidateAll();
 	};
-
-	const removeTask = async (taskId: string) => {
-		// POST to /api/task/{taskId}/removeMonth
-		await fetch(`/api/task/${taskId}/removeMonth`, {
-			method: 'POST',
-			body: JSON.stringify({ year: currentDate.year, month: currentDate.month }),
-			headers: {
-				'Content-Type': 'application/json'
-			}
-		});
-		await invalidateAll();
-	};
 </script>
 
 <svelte:head>
 	<title>Tidsredovisning</title>
 </svelte:head>
-
-<svelte:window
-	onkeydown={(e) => {
-		if (e.key === 'Escape' && removeTaskDialog.open) {
-			removeTaskDialog.close();
-		}
-	}}
-/>
 
 <!-- Header -->
 <div class="flex items-center justify-between">
@@ -195,7 +162,7 @@
 						<td class="px-0 py-2">
 							<div
 								class="flex w-full min-w-12 flex-col items-center text-center text-xs font-normal sm:text-sm"
-								class:text-error={getWeekend(time.date)}
+								class:text-error={isWeekend(time.date)}
 							>
 								<div>{getDayText(time.date)}</div>
 								<div class="text-base-content text-xs sm:text-sm">{getDayNumber(time.date)}</div>
@@ -209,9 +176,6 @@
 			<tbody>
 				{#if $form.tasks.length > 0}
 					{#each $form.tasks as task, taskIndex (task.id)}
-						{@const dataExists = $form.tasks[taskIndex].times.some(
-							(time) => time.minutes !== '00:00' && time.minutes !== ''
-						)}
 						<tr class="group">
 							<th class="group-hover:bg-base-200 z-10 py-0" title={task.name}>
 								<div class="flex items-center justify-between">
@@ -227,10 +191,12 @@
 								<td
 									class={[
 										'group-hover:bg-base-200 p-1',
-										isTainted($tainted?.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes) &&
-											'bg-warning/50',
-										formatTime($form.tasks[taskIndex].times[timeIndex].minutes) === '' &&
-											'!bg-error/50'
+										twMerge(
+											isTainted($tainted?.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes) &&
+												'!bg-warning/40',
+											formatTime($form.tasks[taskIndex].times[timeIndex].minutes).error &&
+												'!bg-error'
+										)
 									]}
 								>
 									<div class="relative">
@@ -254,8 +220,12 @@
 										<div
 											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-fit -translate-x-1/2 border p-2 text-center whitespace-nowrap peer-focus:block"
 										>
-											{formatTime($form.tasks[taskIndex].times[timeIndex].minutes) ||
-												'Okänt format'}
+											{#if formatTime($form.tasks[taskIndex].times[timeIndex].minutes).error}
+												Okänt format
+											{:else}
+												{formatTime($form.tasks[taskIndex].times[timeIndex].minutes).value ??
+													'00:00'}
+											{/if}
 										</div>
 
 										{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
@@ -270,13 +240,8 @@
 							>
 								<div>
 									<button
-										onclick={async () => {
-											// If data exists, show confirmation dialog
-											if (dataExists) {
-												pushState('', { removeTaskDialog: task });
-												return;
-											}
-											await removeTask(task.id);
+										onclick={() => {
+											setRemoveTask(task);
 										}}
 										type="button"
 										class="btn btn-ghost btn-sm btn-square"
@@ -302,19 +267,12 @@
 						{/each}
 						<td class="bg-base-100 right-0 left-0 sm:sticky"></td>
 					</tr>
+					<!-- If no tasks are currently added -->
 				{:else}
 					<tr>
 						<td class="text-center" colspan={MIN_COLS}>
 							<div class="flex h-32 flex-col items-center justify-center gap-2 px-4">
-								{#if USE_QUOTES}
-									{@const quote = getRandomQuote(currentDate.toString())}
-									<blockquote class="flex flex-col items-end gap-2">
-										<p>"{quote.text}"</p>
-										<footer class="text-sm italic">- {quote.author}</footer>
-									</blockquote>
-								{:else}
-									<p class="text-lg">Inga uppgifter tillagda</p>
-								{/if}
+								<RandomQuote seed={currentDate.toString()} />
 							</div>
 						</td>
 					</tr>
@@ -327,7 +285,7 @@
 		{#if $form.tasks.length > 0}
 			<div class="flex flex-col items-baseline gap-2 sm:flex-row">
 				<button
-					disabled={$delayed}
+					disabled={$delayed || errorExists}
 					type="submit"
 					class="btn btn-primary btn-sm sm:btn-md mt-4 w-fit sm:w-36"
 				>
@@ -344,25 +302,7 @@
 			</div>
 			<div class="mt-4 flex gap-2">
 				<TimesExport tasks={$form.tasks} {currentDate} />
-				<CsvTimesImport
-					tasks={$form.tasks}
-					onsubmit={(rows) => {
-						rows.forEach((row) => {
-							const taskIndex = $form.tasks.findIndex((task) => task.id === row.taskId);
-							if (taskIndex === -1) return;
-							row.times.forEach((time) => {
-								if (time.minutes === '00:00') return;
-
-								const timeIndex = $form.tasks[taskIndex].times.findIndex((t) =>
-									t.date.startsWith(time.date)
-								);
-								if (timeIndex === -1) return;
-
-								$form.tasks[taskIndex].times[timeIndex].minutes = time.minutes;
-							});
-						});
-					}}
-				/>
+				<CsvTimesImport tasks={$form.tasks} onsubmit={handleCSVImport} />
 			</div>
 		{:else}
 			<button formaction="?/copyMonths" type="submit" class="btn btn-success mt-4"
@@ -375,44 +315,7 @@
 	</div>
 </form>
 
-<dialog
-	bind:this={removeTaskDialog}
-	open={page.state.removeTaskDialog !== undefined}
-	onclose={() => {
-		history.back();
-	}}
-	onclick={(e) => {
-		if (e.target === removeTaskDialog) {
-			removeTaskDialog.close();
-		}
-	}}
-	class="modal"
->
-	<div class="modal-box flex flex-col gap-2">
-		<h3 class="text-lg font-bold">Ta bort uppgift - {page.state.removeTaskDialog?.name}</h3>
-		<p>
-			Den här uppgiften har rapporterad tid denna månad. Om du tar bort uppgiften försvinner all
-			rapporterad tid.
-		</p>
-		<p class="underline">Är du säker på att du vill ta bort uppgiften?</p>
-
-		<div class="modal-action mt-2 flex justify-between">
-			<button
-				onclick={async () => {
-					if (!page.state.removeTaskDialog?.id) return;
-					await removeTask(page.state.removeTaskDialog?.id);
-					removeTaskDialog.close();
-				}}
-				class="btn btn-error"
-			>
-				Ta bort uppgift</button
-			>
-			<form method="dialog">
-				<button class="btn">Stäng</button>
-			</form>
-		</div>
-	</div>
-</dialog>
+<RemoveTask {currentDate} />
 
 <style>
 	th:not(:last-child),

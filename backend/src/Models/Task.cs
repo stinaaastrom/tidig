@@ -59,6 +59,8 @@ namespace backend.src.Models
 		ActivityDesc,
 		StartDateAsc,
 		StartDateDesc,
+		EndDateAsc,
+		EndDateDesc,
 		StatusAsc,
 		StatusDesc,
 		FavouriteAsc,
@@ -100,6 +102,9 @@ namespace backend.src.Models
 
 		[Required]
 		public required string StartDate { get; set; }
+
+		[Required(AllowEmptyStrings = true)]
+		public required string EndDate { get; set; }
 
 		[Required]
 		public required TaskStatus Status { get; set; }
@@ -198,6 +203,7 @@ namespace backend.src.Models
 				// TODO: Fix placeholder here
 				IsFavourite = true,
 				StartDate = StartDate.ToString("yyyy-MM-dd"),
+				EndDate = EndDate?.ToString("yyyy-MM-dd") ?? "",
 				Status = status,
 			};
 
@@ -234,6 +240,7 @@ namespace backend.src.Models
 				Name = Name,
 				Users = userViews,
 				StartDate = StartDate.ToString("yyyy-MM-dd"),
+				EndDate = EndDate?.ToString("yyyy-MM-dd") ?? "",
 				Status = status,
 				IsFavourite = isFavourite,
 			};

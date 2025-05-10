@@ -1,6 +1,6 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
-import { api, SessionData, type TaskMonthView, type TaskView } from '$lib/api';
+import { api, SessionData } from '$lib/api';
 import type { ThemeController } from '$lib/state.svelte';
 
 declare global {
@@ -18,10 +18,6 @@ declare global {
 		interface PageData {
 			session: SessionData;
 			theme: ThemeController;
-		}
-		interface PageState {
-			csvDialogOpen?: boolean;
-			removeTaskDialog?: TaskView | TaskMonthView;
 		}
 		// interface Platform {}
 	}

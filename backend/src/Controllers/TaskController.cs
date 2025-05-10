@@ -27,7 +27,8 @@ namespace backend.src.Controllers
 				task.Name = taskEdit.Name;
 			if (taskEdit.StartDate != null)
 				task.StartDate = DateTime.Parse(taskEdit.StartDate);
-
+			if (taskEdit.EndDate != null)
+				task.EndDate = DateTime.Parse(taskEdit.EndDate);
 			db.SaveChanges();
 
 			return Ok();
@@ -234,6 +235,7 @@ namespace backend.src.Controllers
 					break;
 			}
 
+			Console.WriteLine("sortedBy: " + sortedBy.ToString());
 			switch (sortedBy)
 			{
 				case TaskSortedBy.NameAsc:
@@ -253,6 +255,12 @@ namespace backend.src.Controllers
 					break;
 				case TaskSortedBy.StartDateDesc:
 					tasksQuery = tasksQuery.OrderByDescending(task => task.StartDate);
+					break;
+				case TaskSortedBy.EndDateAsc:
+					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
+					break;
+				case TaskSortedBy.EndDateDesc:
+					tasksQuery = tasksQuery.OrderByDescending(task => task.EndDate);
 					break;
 				case TaskSortedBy.StatusAsc:
 					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
@@ -342,6 +350,7 @@ namespace backend.src.Controllers
 					break;
 			}
 
+			Console.WriteLine("sortedBy: " + sortedBy.ToString());
 			switch (sortedBy)
 			{
 				case TaskSortedBy.NameAsc:
@@ -361,6 +370,12 @@ namespace backend.src.Controllers
 					break;
 				case TaskSortedBy.StartDateDesc:
 					tasksQuery = tasksQuery.OrderByDescending(task => task.StartDate);
+					break;
+				case TaskSortedBy.EndDateAsc:
+					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
+					break;
+				case TaskSortedBy.EndDateDesc:
+					tasksQuery = tasksQuery.OrderByDescending(task => task.EndDate);
 					break;
 				case TaskSortedBy.StatusAsc:
 					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
@@ -460,6 +475,7 @@ namespace backend.src.Controllers
 				Name = task.Name,
 				Users = userViews,
 				StartDate = task.StartDate.ToString("yyyy-MM-dd"),
+				EndDate = task.EndDate?.ToString("yyyy-MM-dd") ?? "",
 				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
 				IsFavourite = true,
 			};

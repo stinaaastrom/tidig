@@ -1,12 +1,24 @@
 <script lang="ts">
+	import { TIMEZONE } from '$lib';
 	import { schemas } from '$lib/api/index.js';
+	import { today } from '@internationalized/date';
 	import { WarningCircle } from 'phosphor-svelte';
+	import { tick } from 'svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import { zod } from 'sveltekit-superforms/adapters';
 
 	let { data } = $props();
 
 	let disabled = $derived(data.session.role === 'User');
+
+	let archiveDialog = $state() as HTMLDialogElement;
+
+	let submitButton = $state() as HTMLButtonElement;
+
+	const confirmArchive = (event: Event) => {
+		event.preventDefault();
+		archiveDialog.showModal();
+	};
 
 	const { form, errors, message } = superForm(data.form, {
 		customValidity: true,
@@ -74,20 +86,53 @@
 		<input
 			bind:value={$form.startDate}
 			{disabled}
-			name="created"
+			name="startDate"
 			type="date"
 			class="input w-full"
 		/>
 	</fieldset>
 
-	<!-- <fieldset class="fieldset">
+	<fieldset class="fieldset mt-4">
 		<legend class="fieldset-legend">Slutdatum</legend>
-		<input bind:value={$form.} name="created" type="date" class="input w-full" />
-	</fieldset> -->
+		<div class="flex items-center gap-2">
+			<input
+				{disabled}
+				name="endDate"
+				bind:value={$form.endDate}
+				type="date"
+				class="input flex-1"
+			/>
+			{#if data.existingTask}
+				<button {disabled} onclick={confirmArchive} type="button" class="btn btn-secondary">
+					Arkivera nu
+				</button>
+			{/if}
+		</div>
+	</fieldset>
 
-	{#if !disabled}
-		<button class="btn btn-primary w-full">
-			{data.existingTask ? 'Spara' : 'Skapa'}
-		</button>
-	{/if}
+	<!-- Archive dialog -->
+	<dialog bind:this={archiveDialog} class="modal">
+		<div class="modal-box">
+			<h3 class="text-lg font-bold">Bekräfta arkivering</h3>
+			<p class="py-4">Vill du verkligen arkivera uppgiften?</p>
+			<div class="modal-action flex gap-2">
+				<button type="button" class="btn" onclick={() => archiveDialog.close()}> Avbryt </button>
+				<button
+					type="button"
+					class="btn btn-error"
+					onclick={async () => {
+						$form.endDate = today(TIMEZONE).toString();
+						await tick();
+						submitButton.click();
+					}}
+				>
+					Ja, arkivera
+				</button>
+			</div>
+		</div>
+	</dialog>
+
+	<button bind:this={submitButton} class="btn btn-primary w-full" {disabled}>
+		{data.existingTask ? 'Spara' : 'Skapa'}
+	</button>
 </form>

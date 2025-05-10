@@ -5,7 +5,7 @@ import { CalendarDate, today as getToday, parseDate } from '@internationalized/d
 import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
 import { z } from 'zod';
 import { schemas } from '$lib/api';
-import { formatTime } from '$lib/utils.svelte.js';
+import { formatTime } from '$lib/components/times/utils.svelte';
 
 const taskWithTimes = z.object({
 	tasks: schemas.TaskMonthView.array(),
@@ -59,7 +59,7 @@ export const actions = {
 			task.times.forEach((time, timeIndex) => {
 				try {
 					// Convert time string to number
-					task.times[timeIndex].minutes = formatTime(time.minutes, false);
+					task.times[timeIndex].minutes = formatTime(time.minutes, false).value;
 				} catch {
 					console.error('Invalid time format:', time.minutes);
 					setError(form, `tasks[${taskIndex}].times[${timeIndex}].minutes`, 'Invalid time format');
