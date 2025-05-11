@@ -55,15 +55,24 @@ namespace backend.src.Controllers
 		[HttpGet("report/task")]
 		public async Task<ActionResult<List<ReportRow<TaskView>>>> GetTasksReport(
 			[FromQuery] int? year,
-			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc
+			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
+			[FromQuery] string search = ""
 		)
 		{
 			// Default to the current year
 			year ??= DateTime.Now.Year;
 
+			search = $"%{search}%";
+
 			// Get all tasks with their time entries for the specified year in a single query
 			IQueryable<Task> tasksQuery = db
-				.Task.Where(task => task.StartDate.Year <= year)
+				.Task.Where(task =>
+					(task.StartDate.Year <= year)
+					&& (
+						EF.Functions.Like(task.Name, search)
+						|| EF.Functions.Like(task.Activity, search)
+					)
+				)
 				.Include(task => task.Times.Where(t => t.Date.Year == year));
 
 			switch (sortedBy)
