@@ -47,24 +47,26 @@
 </div>
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
 	{#each data.users as user (user.id)}
-		<a href={`/profile?user=${user.liuId}`}>
-			<li class="list-row items-center">
+		<!-- <a href={`/profile?user=${user.liuId}`}> -->
+		<li class="list-row items-center">
+			<a href="/profile?user={user.liuId}" class="list-col-grow group flex items-center gap-2">
 				<UserIcon liuId={user.liuId} />
-				<div class="list-col-grow">
+				<div class="group-hover:link">
 					<div>{user.liuId}</div>
 					<div class="text-xs font-semibold opacity-60">{getEmail(user)}</div>
 				</div>
-				{#if admin}
-					<button
-						type="button"
-						class="btn btn-error btn-square btn-sm"
-						onclick={() => removeUser(user)}
-					>
-						<X size="16" />
-					</button>
-				{/if}
-			</li>
-		</a>
+			</a>
+			{#if admin}
+				<button
+					type="button"
+					class="btn btn-error btn-square btn-sm"
+					onclick={() => removeUser(user)}
+				>
+					<X size="16" />
+				</button>
+			{/if}
+		</li>
+		<!-- </a> -->
 	{:else}
 		<!-- If the list contains 0 elements -->
 		<li class="list-row">Inga tillagda användare</li>

@@ -50,4 +50,6 @@
 	</div>
 </div>
 
-<Tabs {routes} {children} replaceState={false} />
+<Tabs {routes} replaceState={false}>
+	{@render children()}
+</Tabs>

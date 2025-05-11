@@ -494,9 +494,9 @@
 <svelte:head>
 	<title>Min statistik</title>
 </svelte:head>
-<div class="flex flex-col gap-5 pt-10">
+<div class="flex flex-col gap-4">
 	<h1 class="text-2xl font-bold">Min statistik</h1>
-	<div class="relative z-31 flex items-center gap-4">
+	<div class="relative flex items-center gap-4">
 		<!-- Uppgifter -->
 		<div class="flex flex-col gap-1">
 			<p class="font font-light">Uppgifter</p>

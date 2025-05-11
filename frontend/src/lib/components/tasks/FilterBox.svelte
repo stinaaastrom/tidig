@@ -1,27 +1,24 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { getParam, setParam } from '$lib/params/client';
+	import { page } from '$app/state';
+	import { getParam, setParam, getBooleanParam } from '$lib/params/client';
 	import SearchBar from './SearchBar.svelte';
+	import { schemas } from '$lib/api';
+	import type { z } from 'zod';
 
-	type FilterType = 'All' | 'Active' | 'Archived';
+	type FilterType = z.infer<typeof schemas.TaskFilteredBy>;
 
 	const uid = $props.id();
-	let { userRole, isProfile } = $props();
 
-	let selected = $derived(getParam('filter') || 'All') as FilterType;
-	let ownTasks = $derived(stringToBoolean(getParam('mytasks'))) as boolean;
+	let selected = $derived(getParam('filter', 'Active')) as FilterType;
+	let ownTasks = $derived(getBooleanParam('mytasks'));
+	let isProfile = $derived(page.url.pathname.startsWith('/profile'));
 
 	const filters: { value: FilterType; label: string }[] = [
-		{ value: 'All', label: 'Alla' },
 		{ value: 'Active', label: 'Aktiva' },
-		{ value: 'Archived', label: 'Arkiverade' }
+		{ value: 'Archived', label: 'Arkiverade' },
+		{ value: 'All', label: 'Alla' }
 	];
-	function stringToBoolean(str: string | null): boolean {
-		if (str === null) {
-			return false;
-		}
-		return str.toLowerCase() === 'true';
-	}
 
 	function toggleFilter() {
 		goto(setParam('filter', selected), {
@@ -31,7 +28,6 @@
 	}
 
 	function showOwnTasks() {
-		ownTasks = !ownTasks;
 		goto(setParam('mytasks', ownTasks), {
 			replaceState: true,
 			keepFocus: true
@@ -57,7 +53,7 @@
 				<span>{filter.label}</span>
 			</label>
 		{/each}
-		{#if userRole === 'Admin' && isProfile === false}
+		{#if page.data.session.role === 'Admin' && isProfile === false}
 			<label class="label">
 				<input
 					type="checkbox"

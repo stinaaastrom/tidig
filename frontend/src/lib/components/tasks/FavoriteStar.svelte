@@ -30,11 +30,10 @@
 <div class="rating items-center">
 	<input
 		type="checkbox"
-		name={`rating-${task}`}
-		class="mask mask-star-2 checked:bg-primary"
+		name="rating-{task.id}"
+		class="mask mask-star-2 checked:bg-primary outline-primary"
 		checked={task.isFavourite}
 		aria-label="1 star"
 		onchange={toggleTaskFavorite}
-		onclick={(e) => e.stopPropagation()}
 	/>
 </div>

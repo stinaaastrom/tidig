@@ -11,14 +11,15 @@
 	let { users }: Props = $props();
 </script>
 
-<div class="avatar-group -space-x-4">
-	{#each users.slice(0, users.length <= MAX_USERS ? MAX_USERS : MAX_USERS - 1) as user (user.id)}
-		<UserIcon liuId={user.liuId} />
+<div class="avatar-group group -space-x-4">
+	{#each users.slice(0, users.length <= MAX_USERS ? MAX_USERS : MAX_USERS - 1) as user, index (index)}
+		<UserIcon liuId={user.liuId} class="group-hover:underline" />
 	{/each}
 	{#if users.length > MAX_USERS}
 		<UserIcon
-			liuId={String(users.length - MAX_USERS - 1)}
+			liuId="+{String(users.length - MAX_USERS - 1)}"
 			color="bg-neutral text-neutral-content"
+			class="group-hover:underline"
 		/>
 	{/if}
 </div>

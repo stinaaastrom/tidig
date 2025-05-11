@@ -55,18 +55,20 @@
 >
 	<div class="relative">
 		<Combobox.Input
-			class="input w-full pl-8"
+			class="input w-full pl-8 text-xs sm:text-sm"
 			placeholder="Lägg till användare"
 			aria-label="Lägg till användare"
 			oninput={handleInput}
 			autocomplete="off"
+			onfocus={() => (open = true)}
 		/>
-		<Combobox.Trigger class="absolute top-2 left-2">
+		<Combobox.Trigger onclick={() => (open = true)} class="absolute top-2 left-2 z-10">
 			<MagnifyingGlass size="16" />
 		</Combobox.Trigger>
 		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, MIN_WAIT))])}
-			{#if fetchCount > 0}
-				<span class="loading loading-spinner loading-sm absolute top-1/2 right-2 -translate-y-1/2"
+			{#if fetchCount > 1}
+				<span
+					class="loading loading-spinner loading-sm absolute top-1/2 right-2 z-10 -translate-y-1/2"
 				></span>
 			{/if}
 		{/await}

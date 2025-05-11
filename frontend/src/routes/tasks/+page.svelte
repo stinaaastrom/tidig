@@ -15,14 +15,14 @@
 </svelte:head>
 
 <!-- Header for the tasks page -->
-<div class="flex w-full items-center px-4">
-	<div class="flex w-full flex-row gap-4">
+<div class="flex w-full items-center">
+	<div class="flex w-full flex-row items-center gap-2">
 		<h1 class="text-2xl font-bold">Uppgifter</h1>
 		<div
 			class="tooltip tooltip-bottom hidden sm:flex"
 			data-tip="För att sortera uppgifter kan du klicka på kolumnnamnen i tabellen. Klicka på stjärnorna för att favorisera en uppgift."
 		>
-			<Info size="32" />
+			<Info size="20" />
 		</div>
 	</div>
 	{#if data.session.role === 'Admin'}
@@ -44,7 +44,7 @@
 			<SearchBar />
 		</div>
 		<div class="">
-			<FilterSelect userRole={data.session.role} isProfile={false} />
+			<FilterSelect />
 
 			<SortSelect />
 		</div>
@@ -52,7 +52,7 @@
 
 	<!-- Big screen -->
 	<div class="hidden w-full flex-row items-center justify-between sm:flex">
-		<FilterBox userRole={data.session.role} isProfile={false} />
+		<FilterBox />
 	</div>
 
 	<!-- Task list with pagination -->

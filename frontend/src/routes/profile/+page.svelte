@@ -10,9 +10,8 @@
 	const DEFAULT_RATE = 100;
 	const NEXT_RATE = 5;
 	let { data } = $props();
-	const profile = data.profile;
 	let employmentPercentage: number = $derived.by(() => {
-		const percentage = Number(profile.employmentPercentage);
+		const percentage = Number(data.profile.employmentPercentage);
 		if (isNaN(percentage)) {
 			// if the user does not have a employment rate, set default 100
 			return DEFAULT_RATE;
@@ -28,10 +27,10 @@
 				'Content-Type': 'application/json'
 			},
 			body: JSON.stringify({
-				id: profile.id,
-				liuId: profile.liuId,
-				name: profile.name,
-				email: profile.email,
+				id: data.profile.id,
+				liuId: data.profile.liuId,
+				name: data.profile.name,
+				email: data.profile.email,
 				employmentPercentage: employmentPercentage
 			})
 		});
@@ -73,7 +72,7 @@
 					<h1>Sysselsättningsgrad:</h1>
 				</div>
 				<div class="flex flex-col gap-2 text-xl font-light">
-					<h1>{profile.name}</h1>
+					<h1>{data.profile.name}</h1>
 					<h1>{data.liuId}</h1>
 					<select
 						class="select select-primary w-full justify-center"
@@ -96,7 +95,7 @@
 		<div class="flex w-full flex-col justify-between text-center sm:hidden">
 			<SearchBar />
 			<div class="">
-				<FilterSelect userRole={data.session.role} isProfile={true} />
+				<FilterSelect />
 				<SortSelect />
 			</div>
 		</div>
@@ -104,7 +103,7 @@
 		<!-- Big screen -->
 		<div class="hidden w-full flex-row items-center justify-between sm:flex">
 			<div class="flex w-full flex-row justify-between">
-				<FilterBox userRole={data.session.role} isProfile={true} />
+				<FilterBox />
 			</div>
 		</div>
 	</div>

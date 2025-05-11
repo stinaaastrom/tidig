@@ -31,7 +31,7 @@
 
 	let { data } = $props();
 
-	const { form, enhance, errors, delayed, isTainted, tainted } = superForm(data.form, {
+	const { form, enhance, delayed, isTainted, tainted } = superForm(data.form, {
 		dataType: 'json',
 		delayMs: 200,
 		onResult: async () => {
@@ -100,7 +100,6 @@
 <svelte:head>
 	<title>Tidsredovisning</title>
 </svelte:head>
-
 <!-- Header -->
 <div class="flex items-center justify-between">
 	<div class="flex items-center gap-4">
@@ -135,6 +134,18 @@
 		</div>
 	</div>
 </div>
+
+{#snippet hoverBox(taskIndex: number, timeIndex: number)}
+	<div
+		class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-fit -translate-x-1/2 border p-2 text-center whitespace-nowrap peer-focus:block"
+	>
+		{#if formatTime($form.tasks[taskIndex].times[timeIndex].minutes).error}
+			Okänt format
+		{:else}
+			{formatTime($form.tasks[taskIndex].times[timeIndex].minutes).value ?? '00:00'}
+		{/if}
+	</div>
+{/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <form
@@ -178,14 +189,12 @@
 					{#each $form.tasks as task, taskIndex (task.id)}
 						<tr class="group">
 							<th class="group-hover:bg-base-200 z-10 py-0" title={task.name}>
-								<div class="flex items-center justify-between">
-									{task.name.slice(0, MAX_NAME_LENGTH)}{task.name.length > MAX_NAME_LENGTH
-										? '...'
-										: ''}
+								<a href="/tasks/{task.id}" class="link flex items-center justify-between truncate">
+									{task.name.slice(0, MAX_NAME_LENGTH)}
 									{#if task.isFavourite}
 										<div class="mask mask-star-2 bg-base-content/30 h-3 w-3"></div>
 									{/if}
-								</div>
+								</a>
 							</th>
 							{#each task.times as time, timeIndex (time.id)}
 								<td
@@ -201,12 +210,9 @@
 								>
 									<div class="relative">
 										<input
-											type="text"
 											name="time"
 											class="peer w-full rounded-none text-center outline-0"
 											autocomplete="off"
-											autocapitalize="none"
-											autocorrect="off"
 											bind:value={$form.tasks[taskIndex].times[timeIndex].minutes}
 											onblur={() => formatFormTime(taskIndex, timeIndex)}
 											onkeydown={(e) => {
@@ -217,20 +223,7 @@
 											}}
 										/>
 
-										<div
-											class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-fit -translate-x-1/2 border p-2 text-center whitespace-nowrap peer-focus:block"
-										>
-											{#if formatTime($form.tasks[taskIndex].times[timeIndex].minutes).error}
-												Okänt format
-											{:else}
-												{formatTime($form.tasks[taskIndex].times[timeIndex].minutes).value ??
-													'00:00'}
-											{/if}
-										</div>
-
-										{#if $errors.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes}
-											<div class="text-error absolute top-4 left-1/2 -translate-x-1/2">Error</div>
-										{/if}
+										{@render hoverBox(taskIndex, timeIndex)}
 									</div>
 								</td>
 							{/each}
@@ -238,17 +231,15 @@
 							<td
 								class="group-hover:bg-base-200 bg-base-100 right-0 left-0 z-20 w-16 py-1 sm:sticky"
 							>
-								<div>
-									<button
-										onclick={() => {
-											setRemoveTask(task);
-										}}
-										type="button"
-										class="btn btn-ghost btn-sm btn-square"
-									>
-										<X />
-									</button>
-								</div>
+								<button
+									onclick={() => {
+										setRemoveTask(task);
+									}}
+									type="button"
+									class="btn btn-ghost btn-sm btn-square"
+								>
+									<X />
+								</button>
 							</td></tr
 						>
 					{/each}
@@ -258,10 +249,10 @@
 						<th class="z-10 py-4 font-normal">Summa</th>
 						{#each $form.tasks[0]?.times as time (time.id)}
 							<td class="p-1">
-								<div class="flex w-full flex-col items-center text-center font-normal">
-									<p class="text-base-content">
-										{getTotalForDate(time.date, $form.tasks)}
-									</p>
+								<div
+									class="text-base-content flex w-full flex-col items-center text-center font-normal"
+								>
+									{getTotalForDate(time.date, $form.tasks)}
 								</div>
 							</td>
 						{/each}

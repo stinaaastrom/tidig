@@ -1,11 +1,8 @@
 <script lang="ts">
 	import { TIMEZONE } from '$lib';
-	import { schemas } from '$lib/api/index.js';
 	import { today } from '@internationalized/date';
 	import { WarningCircle } from 'phosphor-svelte';
-	import { tick } from 'svelte';
 	import { superForm } from 'sveltekit-superforms';
-	import { zod } from 'sveltekit-superforms/adapters';
 
 	let { data } = $props();
 
@@ -20,10 +17,8 @@
 		archiveDialog.showModal();
 	};
 
-	const { form, errors, message } = superForm(data.form, {
-		customValidity: true,
-		validators: zod(schemas.TaskEdit),
-		onError: 'apply'
+	const { form, errors, message, enhance } = superForm(data.form, {
+		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
 	});
 </script>
 
@@ -31,6 +26,7 @@
 	class="flex flex-col gap-4"
 	method="POST"
 	action="?/{data.existingTask ? 'update' : 'create'}"
+	use:enhance
 >
 	<h1 class="text-2xl">Information</h1>
 	<!-- Display any errors from the form submission -->
@@ -103,9 +99,20 @@
 				class="input flex-1"
 			/>
 			{#if data.existingTask}
-				<button {disabled} onclick={confirmArchive} type="button" class="btn btn-secondary">
-					Arkivera nu
-				</button>
+				{#if $form.endDate === ''}
+					<button {disabled} onclick={confirmArchive} type="button" class="btn btn-secondary">
+						Arkivera
+					</button>
+				{:else}
+					<button
+						{disabled}
+						onclick={() => ($form.endDate = '')}
+						type="button"
+						class="btn btn-secondary"
+					>
+						Avarkivera
+					</button>
+				{/if}
 			{/if}
 		</div>
 	</fieldset>
@@ -122,8 +129,7 @@
 					class="btn btn-error"
 					onclick={async () => {
 						$form.endDate = today(TIMEZONE).toString();
-						await tick();
-						submitButton.click();
+						archiveDialog.close();
 					}}
 				>
 					Ja, arkivera

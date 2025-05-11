@@ -29,6 +29,8 @@ namespace backend.src.Controllers
 				task.StartDate = DateTime.Parse(taskEdit.StartDate);
 			if (taskEdit.EndDate != null)
 				task.EndDate = DateTime.Parse(taskEdit.EndDate);
+			else
+				task.EndDate = null;
 			db.SaveChanges();
 
 			return Ok();
