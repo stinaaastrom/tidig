@@ -2,6 +2,7 @@
 	import { TIMEZONE } from '$lib';
 	import { today } from '@internationalized/date';
 	import { WarningCircle } from 'phosphor-svelte';
+	import { tick } from 'svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import { toast } from 'svelte-sonner';
 
