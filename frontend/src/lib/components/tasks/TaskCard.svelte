@@ -17,7 +17,7 @@
 	<!-- Color card separately with a "header" and "content" part -->
 	<div class="bg-primary-content/10 flex items-center justify-between gap-2 p-4">
 		<h2
-			class="max-w-1/2 overflow-hidden text-ellipsis whitespace-nowrap text-lg font-bold"
+			class="max-w-1/2 overflow-hidden text-lg font-bold text-ellipsis whitespace-nowrap"
 			title={task.name}
 		>
 			{task.name}

@@ -145,7 +145,7 @@
 
 {#snippet hoverBox(taskIndex: number, timeIndex: number)}
 	<div
-		class="bg-base-100 border-base-content/20 rounded-box absolute left-1/2 top-6 z-20 hidden w-fit -translate-x-1/2 whitespace-nowrap border p-2 text-center peer-focus:block"
+		class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-fit -translate-x-1/2 border p-2 text-center whitespace-nowrap peer-focus:block"
 	>
 		{#if formatTime($form.tasks[taskIndex].times[timeIndex].minutes).error}
 			Okänt format
@@ -172,7 +172,7 @@
 		<table class=" table">
 			<thead>
 				<tr>
-					<th class="h-13 bg-base-100 sticky left-0 top-0 z-20 py-2 sm:h-16">
+					<th class="bg-base-100 sticky top-0 left-0 z-20 h-13 py-2 sm:h-16">
 						<div class="flex w-32 sm:w-40">
 							<SearchBox
 								onselect={addTask}
@@ -192,7 +192,7 @@
 							</div>
 						</td>
 					{/each}
-					<td class="bg-base-100 left-0 right-0 w-16 sm:sticky"></td>
+					<td class="bg-base-100 right-0 left-0 w-16 sm:sticky"></td>
 				</tr>
 			</thead>
 
@@ -241,7 +241,7 @@
 							{/each}
 
 							<td
-								class="group-hover:bg-base-200 bg-base-100 left-0 right-0 z-20 w-16 py-1 sm:sticky"
+								class="group-hover:bg-base-200 bg-base-100 right-0 left-0 z-20 w-16 py-1 sm:sticky"
 							>
 								<button
 									onclick={() => {
@@ -268,7 +268,7 @@
 								</div>
 							</td>
 						{/each}
-						<td class="bg-base-100 left-0 right-0 sm:sticky"></td>
+						<td class="bg-base-100 right-0 left-0 sm:sticky"></td>
 					</tr>
 					<!-- If no tasks are currently added -->
 				{:else}

@@ -11,7 +11,7 @@ export const GET = async ({ locals, url, params }) => {
 			queries: {
 				count: limit,
 				taskId: params.taskId, // users in task are excluded
-				search,
+				search
 			}
 		});
 		return json(users);
