@@ -1,40 +1,27 @@
 import { HTTP, JSON_INDENT } from '$lib';
-// import { getParam } from '$lib/params/server';
-import { adminRequired } from '$lib/server';
 import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, parent, url }) => {
-	adminRequired();
-
 	const { year } = await parent();
-	// const userId = getParam('userId');
-	const userId = url.searchParams.get('userId') ?? '';
+	// const taskId = getParam('taskId');
+	const user = url.searchParams.get('user') ?? '';
 
-	if (!userId) {
-		return {
-			year
-		};
-	}
+	// taskid is a list of task ids, so we need to split it
+	// remove empty strings
+	const userIds = user.split(',').filter(Boolean);
 
 	try {
-		const rows = await locals.client.Report_GetTaskReport({
+		const reports = await locals.client.Report_GetUsersTaskReport(userIds, {
 			queries: {
 				year
-			},
-			params: {
-				userId
 			}
 		});
 
-		const user = await locals.client.User_GetUser({
-			queries: {
-				userId
-			}
-		});
 		return {
 			year,
-			rows,
-			user
+			reports,
+			userIds,
+			users: reports.map((report) => report.user)
 		};
 	} catch (e) {
 		console.error('Error fetching tasks:', e);

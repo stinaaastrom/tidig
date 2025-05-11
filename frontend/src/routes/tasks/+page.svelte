@@ -26,9 +26,9 @@
 		</div>
 	</div>
 	{#if data.session.role === 'Admin'}
-		<a href="/tasks/new" class="btn btn-primary btn-md hidden items-center gap-2 sm:flex">
+		<a href="/tasks/new" class="btn btn-primary btn-md hidden items-center gap-1 sm:flex">
 			<p>Skapa ny uppgift</p>
-			<Plus size="24" weight="bold" />
+			<Plus size="16" weight="bold" />
 		</a>
 	{/if}
 </div>
@@ -37,9 +37,9 @@
 	<!-- Small screen -->
 	<div class="flex w-full flex-col justify-between text-center sm:hidden">
 		<div class="flex w-full flex-col justify-between gap-4">
-			<a href="/tasks/new" class="btn btn-primary btn-md flex items-center gap-2 sm:hidden">
+			<a href="/tasks/new" class="btn btn-primary btn-md flex items-center gap-1 sm:hidden">
 				<p>Skapa ny uppgift</p>
-				<Plus size="24" weight="bold" />
+				<Plus size="16" weight="bold" />
 			</a>
 			<SearchBar />
 		</div>

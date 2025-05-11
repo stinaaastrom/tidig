@@ -5,34 +5,24 @@ import { error } from '@sveltejs/kit';
 export const load = async ({ locals, parent, url }) => {
 	const { year } = await parent();
 	// const taskId = getParam('taskId');
-	const taskId = url.searchParams.get('taskId') ?? '';
+	const taskId = url.searchParams.get('task') ?? '';
 
-	if (!taskId) {
-		return {
-			year
-		};
-	}
+	// taskid is a list of task ids, so we need to split it
+	// remove empty strings
+	const taskIds = taskId.split(',').filter(Boolean);
 
 	try {
-		const rows = await locals.client.Report_GetUserReport({
+		const reports = await locals.client.Report_GetTasksUserReport(taskIds, {
 			queries: {
 				year
-			},
-			params: {
-				taskId
-			}
-		});
-
-		const task = await locals.client.Task_GetTask({
-			params: {
-				id_string: taskId
 			}
 		});
 
 		return {
 			year,
-			rows,
-			task
+			reports,
+			taskIds,
+			tasks: reports.map((report) => report.task)
 		};
 	} catch (e) {
 		console.error('Error fetching tasks:', e);

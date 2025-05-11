@@ -1,10 +1,17 @@
 // This file contains the functions to manage query parameters in URLs. It is for internal use only and should not be used directly in the application.
 // Instead the exports from ./client.ts and .server.ts should be used.
 
-export type QueryValue = string | number | boolean | null | undefined;
+export type QueryValue = string | number | string[] | number[] | boolean | null | undefined;
 
 export type QueryParams = {
 	[key: string]: QueryValue;
+};
+
+const stringifyValue = (value: QueryValue): string => {
+	if (Array.isArray(value)) {
+		return value.map((v) => String(v)).join(',');
+	}
+	return String(value);
 };
 
 /** USE CLIENT OR SERVER SPECIFIC VERSION */
@@ -15,7 +22,7 @@ export function INTERNAL_setQuery(params: QueryParams, url: URL, pathname?: stri
 		if (value === null || value === undefined) {
 			searchParams.delete(key);
 		} else {
-			searchParams.set(key, String(value));
+			searchParams.set(key, stringifyValue(value));
 		}
 	}
 

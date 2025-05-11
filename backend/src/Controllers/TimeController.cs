@@ -139,7 +139,7 @@ namespace backend.src.Controllers
 						// Update existing time entry
 						existingTime.Minutes = totalMinutes;
 					}
-					else
+					else if (totalMinutes > 0)
 					{
 						// Create new time entry
 						db.Time.Add(

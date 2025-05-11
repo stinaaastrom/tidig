@@ -218,26 +218,12 @@
       }
     },
     "/report/users-task": {
-      "get": {
+      "post": {
         "tags": [
           "Report"
         ],
         "operationId": "Report_GetUsersTaskReport",
         "parameters": [
-          {
-            "name": "userIds",
-            "in": "query",
-            "style": "form",
-            "explode": true,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "guid"
-              }
-            },
-            "x-position": 1
-          },
           {
             "name": "year",
             "in": "query",
@@ -246,9 +232,25 @@
               "format": "int32",
               "nullable": true
             },
-            "x-position": 2
+            "x-position": 1
           }
         ],
+        "requestBody": {
+          "x-name": "userIds",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
         "responses": {
           "200": {
             "description": "",
@@ -267,26 +269,12 @@
       }
     },
     "/report/tasks-user": {
-      "get": {
+      "post": {
         "tags": [
           "Report"
         ],
         "operationId": "Report_GetTasksUserReport",
         "parameters": [
-          {
-            "name": "taskIds",
-            "in": "query",
-            "style": "form",
-            "explode": true,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "guid"
-              }
-            },
-            "x-position": 1
-          },
           {
             "name": "year",
             "in": "query",
@@ -295,9 +283,25 @@
               "format": "int32",
               "nullable": true
             },
-            "x-position": 2
+            "x-position": 1
           }
         ],
+        "requestBody": {
+          "x-name": "taskIds",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
         "responses": {
           "200": {
             "description": "",
@@ -1120,10 +1124,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserView"
-                  }
+                  "$ref": "#/components/schemas/UserView"
                 }
               }
             }

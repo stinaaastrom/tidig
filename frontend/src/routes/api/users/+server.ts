@@ -14,12 +14,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 				taskId: '' // users in task are excluded
 			}
 		});
-		return json(
-			users.map((user) => ({
-				id: user.id,
-				liuId: user.liuId
-			}))
-		);
+		return json(users);
 	} catch (error) {
 		console.error('Error fetching users:', error);
 		return json({ message: 'Error fetching users' }, { status: 500 });
