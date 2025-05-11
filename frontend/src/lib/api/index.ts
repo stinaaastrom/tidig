@@ -90,7 +90,7 @@ const ReportRowOfTaskView: z.ZodType<ReportRowOfTaskView> = z.object({ item: Tas
 const UserTaskReport: z.ZodType<UserTaskReport> = z.object({ user: UserView, taskReports: z.array(ReportRowOfTaskView) });
 const TaskUserReport: z.ZodType<TaskUserReport> = z.object({ task: TaskView, userReports: z.array(ReportRowOfUserView) });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
-const TaskCreation = z.object({ activity: z.string().min(1), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
+const TaskCreation = z.object({ activity: z.string(), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() });
 const TaskFilteredBy = z.enum(["All", "Active", "Archived"]);
 const filteredBy = TaskFilteredBy.optional().default("All");
@@ -485,6 +485,30 @@ const endpoints = makeApi([
 	},
 	{
 		method: "get",
+		path: "/task/userSearch",
+		alias: "Task_TaskUserSearch",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "taskId",
+				type: "Query",
+				schema: z.string().optional()
+			},
+			{
+				name: "count",
+				type: "Query",
+				schema: z.number().int().optional().default(10)
+			},
+			{
+				name: "search",
+				type: "Query",
+				schema: z.string().optional().default("")
+			},
+		],
+		response: z.array(UserView),
+	},
+	{
+		method: "get",
 		path: "/tasks",
 		alias: "Task_GetTaskList",
 		requestFormat: "json",
@@ -587,6 +611,35 @@ const endpoints = makeApi([
 			},
 		],
 		response: z.array(TimeDataMonth),
+	},
+	{
+		method: "get",
+		path: "/times/userSearch",
+		alias: "Time_TimesTaskSearch",
+		requestFormat: "json",
+		parameters: [
+			{
+				name: "year",
+				type: "Query",
+				schema: z.number().int().optional()
+			},
+			{
+				name: "month",
+				type: "Query",
+				schema: z.number().int().optional()
+			},
+			{
+				name: "search",
+				type: "Query",
+				schema: z.string().optional().default("")
+			},
+			{
+				name: "count",
+				type: "Query",
+				schema: z.number().int().optional().default(10)
+			},
+		],
+		response: z.array(TaskView),
 	},
 	{
 		method: "get",

@@ -2,27 +2,32 @@
 	import type { UserView } from '$lib/api';
 	import { Combobox } from 'bits-ui';
 	import { MagnifyingGlass } from 'phosphor-svelte';
+	import { tick } from 'svelte';
 
 	const MIN_WAIT = 500;
 
 	type Props = {
 		open?: boolean;
 		onselect?: (member: UserView) => void;
+		taskId?: string;
 	};
 
-	let { onselect = () => {}, open = $bindable(false) }: Props = $props();
+	let { onselect = () => {}, open = $bindable(false), taskId }: Props = $props();
 
 	let searchValue = $state('');
 	let value = $state('');
 	let fetching = $state(fetchUsers());
 	// Used to hide the loading spinner when the input is empty
 	let fetchCount = $state(0);
+	let ref = $state<HTMLInputElement>(null!);
 
 	let members: UserView[] = [];
 
 	// TODO: debounce
 	async function fetchUsers() {
-		const response = await fetch(`/api/users?search=${searchValue}`, {
+		const path = taskId ? `/api/task/${taskId}/userSearch` : '/api/users';
+
+		const response = await fetch(`${path}?search=${searchValue}`, {
 			method: 'GET'
 		});
 
@@ -47,14 +52,19 @@
 	bind:value
 	allowDeselect={false}
 	onOpenChange={() => (searchValue = '')}
-	onValueChange={(userId) => {
+	onValueChange={async (userId) => {
 		const user = members.find((user) => userId === user.id);
 		if (!user) return;
 		onselect(user);
+		await tick();
+		ref.value = '';
+		fetching = fetchUsers();
+		open = true;
 	}}
 >
 	<div class="relative">
 		<Combobox.Input
+			bind:ref
 			class="input w-full pl-8 text-xs sm:text-sm"
 			placeholder="Lägg till användare"
 			aria-label="Lägg till användare"
@@ -62,20 +72,20 @@
 			autocomplete="off"
 			onfocus={() => (open = true)}
 		/>
-		<Combobox.Trigger onclick={() => (open = true)} class="absolute top-2 left-2 z-10">
+		<Combobox.Trigger onclick={() => (open = true)} class="absolute left-2 top-2 z-10">
 			<MagnifyingGlass size="16" />
 		</Combobox.Trigger>
 		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, MIN_WAIT))])}
 			{#if fetchCount > 1}
 				<span
-					class="loading loading-spinner loading-sm absolute top-1/2 right-2 z-10 -translate-y-1/2"
+					class="loading loading-spinner loading-sm absolute right-2 top-1/2 z-10 -translate-y-1/2"
 				></span>
 			{/if}
 		{/await}
 	</div>
 	<Combobox.Portal>
 		<Combobox.Content
-			class="card bg-base-100 relative z-20 w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm select-none"
+			class="card bg-base-100 relative z-20 w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] select-none p-2 text-sm"
 		>
 			{#await fetching then users}
 				{#each users as user (user.id)}

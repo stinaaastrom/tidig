@@ -11,7 +11,7 @@
 	const uid = $props.id();
 
 	let selected = $derived(getParam('filter', 'Active')) as FilterType;
-	let ownTasks = $derived(getBooleanParam('mytasks'));
+	let ownTasks = $derived(getBooleanParam('mytasks', false));
 	let isProfile = $derived(page.url.pathname.startsWith('/profile'));
 
 	const filters: { value: FilterType; label: string }[] = [
@@ -28,7 +28,7 @@
 	}
 
 	function showOwnTasks() {
-		goto(setParam('mytasks', ownTasks), {
+		goto(setParam('mytasks', !ownTasks), {
 			replaceState: true,
 			keepFocus: true
 		});
@@ -59,7 +59,7 @@
 					type="checkbox"
 					checked={ownTasks}
 					class="toggle toggle-primary"
-					onclick={showOwnTasks}
+					onchange={showOwnTasks}
 				/>
 				Visa endast egna uppgifter
 			</label>

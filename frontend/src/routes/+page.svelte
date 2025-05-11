@@ -23,6 +23,7 @@
 	} from '$lib/components/times/utils.svelte.js';
 	import type { TaskRow } from '$lib/types.js';
 	import RemoveTask, { setRemoveTask } from '$lib/components/times/RemoveTask.svelte';
+	import { toast } from 'svelte-sonner';
 
 	const MAX_NAME_LENGTH = 25;
 	const MIN_COLS = 2;
@@ -34,9 +35,15 @@
 	const { form, enhance, delayed, isTainted, tainted } = superForm(data.form, {
 		dataType: 'json',
 		delayMs: 200,
-		onResult: async () => {
+		onResult: async ({ result }) => {
 			lastSave = new Date();
+			if (result.type === 'success' || result.type === 'redirect') {
+				toast.success('Ändringarna har sparats i systemet');
+			} else {
+				toast.error('Något gick fel när tiderna skulle sparas');
+			}
 		},
+
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
 	});
 
@@ -100,6 +107,7 @@
 <svelte:head>
 	<title>Tidsredovisning</title>
 </svelte:head>
+
 <!-- Header -->
 <div class="flex items-center justify-between">
 	<div class="flex items-center gap-4">
@@ -137,7 +145,7 @@
 
 {#snippet hoverBox(taskIndex: number, timeIndex: number)}
 	<div
-		class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-20 hidden w-fit -translate-x-1/2 border p-2 text-center whitespace-nowrap peer-focus:block"
+		class="bg-base-100 border-base-content/20 rounded-box absolute left-1/2 top-6 z-20 hidden w-fit -translate-x-1/2 whitespace-nowrap border p-2 text-center peer-focus:block"
 	>
 		{#if formatTime($form.tasks[taskIndex].times[timeIndex].minutes).error}
 			Okänt format
@@ -161,12 +169,16 @@
 	<div
 		class="rounded-box border-base-content/5 bg-base-100 max-h-[75vh] overflow-x-auto overflow-y-auto border"
 	>
-		<table class="table-pin-rows table-pin-cols table">
+		<table class=" table">
 			<thead>
 				<tr>
-					<th class="z-10 h-13 py-2 sm:h-16">
-						<div class="flex w-20 sm:w-40">
-							<SearchBox onselect={addTask} selectedTaskIds={$form.tasks.map((task) => task.id)} />
+					<th class="h-13 bg-base-100 sticky left-0 top-0 z-20 py-2 sm:h-16">
+						<div class="flex w-32 sm:w-40">
+							<SearchBox
+								onselect={addTask}
+								selectedTaskIds={$form.tasks.map((task) => task.id)}
+								{currentDate}
+							/>
 						</div>
 					</th>
 					{#each $form.tasks[0]?.times as time (time.id)}
@@ -180,7 +192,7 @@
 							</div>
 						</td>
 					{/each}
-					<td class="bg-base-100 right-0 left-0 w-16 sm:sticky"></td>
+					<td class="bg-base-100 left-0 right-0 w-16 sm:sticky"></td>
 				</tr>
 			</thead>
 
@@ -199,7 +211,7 @@
 							{#each task.times as time, timeIndex (time.id)}
 								<td
 									class={[
-										'group-hover:bg-base-200 p-1',
+										'group-hover:bg-base-200 p-1 transition-colors duration-150 ease-in-out',
 										twMerge(
 											isTainted($tainted?.tasks?.[taskIndex]?.times?.[timeIndex]?.minutes) &&
 												'!bg-warning/40',
@@ -229,7 +241,7 @@
 							{/each}
 
 							<td
-								class="group-hover:bg-base-200 bg-base-100 right-0 left-0 z-20 w-16 py-1 sm:sticky"
+								class="group-hover:bg-base-200 bg-base-100 left-0 right-0 z-20 w-16 py-1 sm:sticky"
 							>
 								<button
 									onclick={() => {
@@ -256,7 +268,7 @@
 								</div>
 							</td>
 						{/each}
-						<td class="bg-base-100 right-0 left-0 sm:sticky"></td>
+						<td class="bg-base-100 left-0 right-0 sm:sticky"></td>
 					</tr>
 					<!-- If no tasks are currently added -->
 				{:else}
@@ -312,5 +324,66 @@
 	th:not(:last-child),
 	td:not(:last-child) {
 		border-right: var(--border) solid color-mix(in oklch, var(--color-base-content) 5%, #0000);
+	}
+
+	th,
+	td {
+		background-color: var(--color-base-100);
+	}
+
+	/* Make top row sticky */
+	thead th:first-child {
+		position: sticky !important;
+		left: 0 !important;
+		top: 0 !important;
+		z-index: 30 !important;
+	}
+
+	thead tr td:last-child {
+		position: sticky !important;
+		right: 0 !important;
+		top: 0 !important;
+		z-index: 30 !important;
+	}
+
+	thead td {
+		position: sticky !important;
+		top: 0 !important;
+		z-index: 20 !important;
+	}
+
+	/* Make left column sticky */
+	tbody th {
+		position: sticky !important;
+		left: 0 !important;
+		z-index: 10 !important;
+	}
+
+	/* Make right column sticky */
+	tbody td:last-child {
+		position: sticky !important;
+		right: 0 !important;
+		z-index: 10 !important;
+	}
+
+	/* Make bottom row (summa row) sticky */
+	tbody tr:last-child th {
+		position: sticky !important;
+		bottom: 0 !important;
+		left: 0 !important;
+		z-index: 30 !important;
+	}
+
+	tbody tr:last-child td {
+		position: sticky !important;
+		bottom: 0 !important;
+		z-index: 20 !important;
+	}
+
+	tbody tr:last-child td:last-child {
+		position: sticky !important;
+		right: 0 !important;
+		bottom: 0 !important;
+		z-index: 30 !important;
 	}
 </style>

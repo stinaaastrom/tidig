@@ -10,14 +10,7 @@
 	const DEFAULT_RATE = 100;
 	const NEXT_RATE = 5;
 	let { data } = $props();
-	let employmentPercentage: number = $derived.by(() => {
-		const percentage = Number(data.profile.employmentPercentage);
-		if (isNaN(percentage)) {
-			// if the user does not have a employment rate, set default 100
-			return DEFAULT_RATE;
-		}
-		return percentage;
-	});
+	let employmentPercentage: number = $derived(data.profile.employmentPercentage);
 
 	/* Update the users profile if employmentPercentage changes*/
 	async function updateProfile() {
@@ -80,7 +73,8 @@
 						onchange={() => updateProfile()}
 					>
 						{#each Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE) as percent (percent)}
-							<option value={percent}>{percent}%</option>
+							<option selected={percent === employmentPercentage} value={percent}>{percent}%</option
+							>
 						{/each}
 					</select>
 				</div>

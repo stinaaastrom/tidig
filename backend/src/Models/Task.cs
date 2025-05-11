@@ -4,8 +4,8 @@ namespace backend.src.Models
 {
 	public class TaskCreation
 	{
-		[Required]
-		public required string Activity { get; set; }
+		[Required(AllowEmptyStrings = true)]
+		public string? Activity { get; set; }
 
 		[Required]
 		public required string Name { get; set; }

@@ -5,7 +5,7 @@
 
 	let { data, children } = $props();
 
-	const routes = [
+	const routes = $derived([
 		{
 			href: `/tasks/${data.taskId}`,
 			label: 'Information'
@@ -16,7 +16,7 @@
 			// Disable the user tab before task has been created
 			disabled: page.url.pathname.endsWith('/new')
 		}
-	];
+	]);
 </script>
 
 <a href="/tasks" class="flex cursor-pointer items-center gap-1 hover:underline">

@@ -293,6 +293,47 @@ namespace backend.src.Controllers
 			return Ok(timeDataMonths);
 		}
 
+		[HttpGet("times/userSearch")]
+		public async Task<ActionResult<List<TaskView>>> TimesTaskSearch(
+			[FromQuery] int year,
+			[FromQuery] int month,
+			[FromQuery] string search = "",
+			[FromQuery] int count = 10
+		)
+		{
+			// it should find any tasks that the user is a member of but they are not mapped to the month and year
+			// and the task name or activity name contains the search string
+
+			var userId = session.UserId;
+			var tasks = await db
+				.Task.Include(task => task.TaskMembers)
+				.Include(task => task.Favourites.Where(f => f.UserId == userId))
+				.Where(task =>
+					task.TaskMembers.Any(user => user.User.Id == userId)
+					&& !db.TaskMonthMappings.Any(map =>
+						map.TaskId == task.Id
+						&& map.UserId == userId
+						&& map.Month == month
+						&& map.Year == year
+					)
+					&& (
+						EF.Functions.Like(task.Name, $"%{search}%")
+						|| EF.Functions.Like(task.Activity, $"%{search}%")
+					)
+				)
+				.Take(count)
+				.ToListAsync();
+
+			List<TaskView> taskViews = [];
+			tasks.ForEach(task =>
+			{
+				bool isFavourite = task.Favourites.Any(f => f.UserId == userId);
+				taskViews.Add(task.ToTaskView(isFavourite));
+			});
+
+			return Ok(taskViews);
+		}
+
 		////--------------------------Admin view reported times--------------------------//
 		/*[HttpGet("admin/times/{year}")]
 		// För varje task (som har med all info om task), visa total

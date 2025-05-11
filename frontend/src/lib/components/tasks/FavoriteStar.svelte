@@ -1,39 +1,20 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import type { TaskView } from '$lib/api';
+	import { Star } from 'phosphor-svelte';
 
 	interface Props {
 		task: TaskView;
 	}
 	let { task }: Props = $props();
 
-	function toggleTaskFavorite() {
-		if (!task.isFavourite) {
-			favoriteTask();
-		} else {
-			unfavoriteTask();
-		}
-	}
-
-	async function favoriteTask() {
-		await fetch(`/api/favorite?taskId=${task.id}`, {
-			method: 'POST'
-		});
-	}
-
-	async function unfavoriteTask() {
-		await fetch(`/api/favorite?taskId=${task.id}`, {
-			method: 'DELETE'
-		});
-	}
+	let action = $derived(`/tasks/${task.id}?/${task.isFavourite ? 'unfavorite' : 'favorite'}`);
+	let weight: 'fill' | 'regular' = $derived(task.isFavourite ? 'fill' : 'regular');
+	let activeClass = $derived(task.isFavourite ? 'fill-primary' : '');
 </script>
 
-<div class="rating items-center">
-	<input
-		type="checkbox"
-		name="rating-{task.id}"
-		class="mask mask-star-2 checked:bg-primary outline-primary"
-		checked={task.isFavourite}
-		aria-label="1 star"
-		onchange={toggleTaskFavorite}
-	/>
-</div>
+<form method="POST" {action} use:enhance>
+	<button type="submit" class="cursor-pointer">
+		<Star size="20" {weight} class={activeClass} />
+	</button>
+</form>

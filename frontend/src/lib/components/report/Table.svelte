@@ -28,7 +28,7 @@
 	let totals = $derived(getTotals(rows));
 </script>
 
-<div class="overflow-x-auto">
+<div class="max-h-[70dvh] overflow-x-auto">
 	<table class="table-pin-rows table-pin-cols table text-center">
 		<thead>
 			<tr>

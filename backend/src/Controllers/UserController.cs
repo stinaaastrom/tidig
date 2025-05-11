@@ -96,23 +96,21 @@ namespace backend.src.Controllers
 			return Ok(user.ToUserView());
 		}
 
-		[HttpPost("favourite")] // TODO: Make sure user is a member of the task before adding a favourite.
+		[HttpPost("favourite")]
 		public async Task<ActionResult> AddFavourite(FavouriteCreation favourite)
 		{
 			if (favourite.TaskId == Guid.Empty)
 			{
-				Console.WriteLine("Invalid favourite data.");
 				return BadRequest();
 			}
 
 			var task = await db
-				.Task.Include(task => task.Favourites)
-				.Where(task => task.Id == favourite.TaskId)
+				.Task.Where(task => task.Id == favourite.TaskId)
 				.SingleOrDefaultAsync();
 
 			if (task == null)
 			{
-				return BadRequest();
+				return BadRequest("Task not found.");
 			}
 
 			var user = await db
@@ -123,22 +121,20 @@ namespace backend.src.Controllers
 			if (user == Guid.Empty)
 			{
 				Console.WriteLine("User not found.");
-				return BadRequest();
+				return BadRequest("User not found.");
 			}
 
-			foreach (Favourite fav in task.Favourites)
+			// Check if the favorite already exists
+			var existingFavorite = await db.Set<Favourite>().FindAsync(user, favourite.TaskId);
+
+			if (existingFavorite != null)
 			{
-				Console.WriteLine(fav.UserId);
+				// Favorite already exists, no need to add it again
+				return Ok();
 			}
 
-			// Make sure we dont add double.
-			if (task.Favourites.Any(fav => fav.UserId == user))
-			{
-				return BadRequest();
-			}
-			Console.WriteLine("Adding favourite");
-
-			task.Favourites.Add(new Favourite { TaskId = task.Id, UserId = user });
+			// Add the new favorite directly to the Favourites DbSet
+			db.Set<Favourite>().Add(new Favourite { TaskId = task.Id, UserId = user });
 
 			await db.SaveChangesAsync();
 

@@ -3,6 +3,7 @@
 	import { today } from '@internationalized/date';
 	import { WarningCircle } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
+	import { toast } from 'svelte-sonner';
 
 	let { data } = $props();
 
@@ -18,7 +19,18 @@
 	};
 
 	const { form, errors, message, enhance } = superForm(data.form, {
-		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
+		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?',
+		onResult: async ({ result }) => {
+			if (result.type === 'success' || result.type === 'redirect') {
+				const text = data.existingTask
+					? 'Uppgiften har uppdaterats i systemet'
+					: 'Uppgiften har skapats i systemet';
+
+				toast.success(text);
+			} else {
+				toast.error('Något gick fel när uppgiften skulle sparas');
+			}
+		}
 	});
 </script>
 
@@ -100,7 +112,7 @@
 			/>
 			{#if data.existingTask}
 				{#if $form.endDate === ''}
-					<button {disabled} onclick={confirmArchive} type="button" class="btn btn-secondary">
+					<button {disabled} onclick={confirmArchive} type="button" class="btn btn-warning">
 						Arkivera
 					</button>
 				{:else}
@@ -108,7 +120,7 @@
 						{disabled}
 						onclick={() => ($form.endDate = '')}
 						type="button"
-						class="btn btn-secondary"
+						class="btn btn-warning"
 					>
 						Avarkivera
 					</button>

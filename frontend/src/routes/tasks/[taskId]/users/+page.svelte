@@ -42,7 +42,7 @@
 <div class="flex flex-col sm:flex-col sm:justify-between">
 	<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
 	{#if admin}
-		<SearchBox onselect={(user) => addUser(user)} />
+		<SearchBox onselect={(user) => addUser(user)} taskId={data.taskId} />
 	{/if}
 </div>
 <ul class="list bg-base-100 rounded-box mt-6 w-full">

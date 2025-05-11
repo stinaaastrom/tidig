@@ -16,10 +16,10 @@
 	const ending = $derived(sort.endsWith('Desc') ? 'Asc' : 'Desc');
 
 	const sortTypes = [
-		{ value: 'Favorite', label: 'Favorit', class: 'w-16 max-w-16, p-0' },
+		{ value: 'Favorite', label: 'Favorit', class: 'w-16 max-w-16, p-0 text-center' },
 		{ value: 'Name', label: 'Namn' },
 		{ value: 'Activity', label: 'Aktivitet' },
-		{ value: 'Users', label: 'Användare', class: 'w-40' },
+		{ value: 'Users', label: 'Användare', class: 'w-40 text-center' },
 		{ value: 'StartDate', label: 'Startdatum', class: 'w-32' },
 		{ value: 'EndDate', label: 'Slutdatum', class: 'w-32' },
 		{ value: 'Status', label: 'Status', class: 'w-32' }
@@ -31,6 +31,8 @@
 				return 'Aktiv';
 			case 'Archived':
 				return 'Arkiverad';
+			default:
+				return 'Okänd';
 		}
 	};
 </script>
@@ -66,7 +68,9 @@
 			{#each tasks as task (task.id)}
 				<tr class="h-12">
 					<td class="w-12">
-						<FavoriteStar {task} />
+						<div class="flex h-full w-full items-center justify-center">
+							<FavoriteStar {task} />
+						</div>
 					</td>
 					<td class="text-start font-bold" title={task.name}>
 						<a href="/tasks/{task.id}" class="hover:link block h-full w-full">
