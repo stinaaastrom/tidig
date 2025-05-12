@@ -3,14 +3,9 @@
     "extensions.ignoreRecommendations": true,
     "terminal.integrated.defaultProfile.windows": "Git Bash",
     "github.copilot.enable": {
-        "*": true,
+        "*": false,
         "plaintext": false,
         "markdown": false,
-        "scminput": false,
-        "yaml": true,
-        "cpp": true,
-        "c": true,
-        "typescript": true,
-        "svelte": true
+        "scminput": false
     },
 }
