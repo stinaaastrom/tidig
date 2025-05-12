@@ -45,13 +45,13 @@ export type TaskView = {
     isFavourite: boolean;
 };
 export type TaskStatus = "Active" | "Archived";
-export type UserTaskReport = {
-    user: UserView;
-    taskReports: Array<ReportRowOfTaskView>;
+export type EntityReportOfUserViewAndTaskView = {
+    entity: UserView;
+    rows: Array<ReportRowOfTaskView>;
 };
-export type TaskUserReport = {
-    task: TaskView;
-    userReports: Array<ReportRowOfUserView>;
+export type EntityReportOfTaskViewAndUserView = {
+    entity: TaskView;
+    rows: Array<ReportRowOfUserView>;
 };
 export type PaginatedOfTaskView = {
     items: Array<TaskView>;
@@ -87,8 +87,8 @@ const sortedBy = TaskSortedBy.optional().default("StartDateDesc");
 const TaskStatus = z.enum(["Active", "Archived"]);
 const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), endDate: z.string(), status: TaskStatus, isFavourite: z.boolean() });
 const ReportRowOfTaskView: z.ZodType<ReportRowOfTaskView> = z.object({ item: TaskView, name: z.string().min(1), values: z.array(MonthValue) });
-const UserTaskReport: z.ZodType<UserTaskReport> = z.object({ user: UserView, taskReports: z.array(ReportRowOfTaskView) });
-const TaskUserReport: z.ZodType<TaskUserReport> = z.object({ task: TaskView, userReports: z.array(ReportRowOfUserView) });
+const EntityReportOfUserViewAndTaskView: z.ZodType<EntityReportOfUserViewAndTaskView> = z.object({ entity: UserView, rows: z.array(ReportRowOfTaskView) });
+const EntityReportOfTaskViewAndUserView: z.ZodType<EntityReportOfTaskViewAndUserView> = z.object({ entity: TaskView, rows: z.array(ReportRowOfUserView) });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
 const TaskCreation = z.object({ activity: z.string(), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
 const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() });
@@ -118,8 +118,8 @@ export const schemas = {
 	TaskStatus,
 	TaskView,
 	ReportRowOfTaskView,
-	UserTaskReport,
-	TaskUserReport,
+	EntityReportOfUserViewAndTaskView,
+	EntityReportOfTaskViewAndUserView,
 	TaskEdit,
 	TaskCreation,
 	TaskMemberCreation,
@@ -243,6 +243,16 @@ const endpoints = makeApi([
 				type: "Query",
 				schema: sortedBy
 			},
+			{
+				name: "search",
+				type: "Query",
+				schema: z.string().optional().default("")
+			},
+			{
+				name: "excludeEmpty",
+				type: "Query",
+				schema: z.boolean().nullish().default(false)
+			},
 		],
 		response: z.array(ReportRowOfTaskView),
 	},
@@ -281,8 +291,13 @@ const endpoints = makeApi([
 				type: "Query",
 				schema: z.number().int().nullish()
 			},
+			{
+				name: "excludeEmpty",
+				type: "Query",
+				schema: z.boolean().nullish().default(false)
+			},
 		],
-		response: z.array(TaskUserReport),
+		response: z.array(EntityReportOfTaskViewAndUserView),
 	},
 	{
 		method: "get",
@@ -314,6 +329,11 @@ const endpoints = makeApi([
 				type: "Query",
 				schema: z.number().int().nullish()
 			},
+			{
+				name: "excludeEmpty",
+				type: "Query",
+				schema: z.boolean().nullish().default(false)
+			},
 		],
 		response: z.array(ReportRowOfUserView),
 	},
@@ -333,8 +353,13 @@ const endpoints = makeApi([
 				type: "Query",
 				schema: z.number().int().nullish()
 			},
+			{
+				name: "excludeEmpty",
+				type: "Query",
+				schema: z.boolean().nullish().default(false)
+			},
 		],
-		response: z.array(UserTaskReport),
+		response: z.array(EntityReportOfUserViewAndTaskView),
 	},
 	{
 		method: "get",

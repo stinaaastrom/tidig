@@ -5,11 +5,13 @@ import { today } from '@internationalized/date';
 
 export const load = async ({ locals, url }) => {
 	const year = Number(url.searchParams.get('year')) || today(TIMEZONE).year;
+	const excludeEmpty = (url.searchParams.get('excludeEmpty') ?? 'true') === 'true';
 
 	try {
 		const rows = await locals.client.Report_GetTasksReport({
 			queries: {
-				year
+				year,
+				excludeEmpty
 			}
 		});
 		return {

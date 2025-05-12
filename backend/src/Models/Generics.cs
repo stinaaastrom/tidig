@@ -48,4 +48,13 @@ namespace backend.src.Models
 		[Required]
 		public required List<MonthValue> Values { get; set; }
 	}
+
+	public class EntityReport<TItem, TEntity>
+	{
+		[Required]
+		public required TItem Entity { get; set; }
+
+		[Required]
+		public required List<ReportRow<TEntity>> Rows { get; set; }
+	}
 }

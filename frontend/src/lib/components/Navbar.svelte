@@ -81,7 +81,7 @@
 			<span class="hidden flex-col sm:flex"> {session.user.name} </span>
 		</div>
 		<div
-			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content z-1 top-11 flex w-64 flex-col justify-start gap-4 p-4 font-light shadow-sm"
+			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content top-11 z-1 flex w-64 flex-col justify-start gap-4 p-4 font-light shadow-sm"
 			tabindex="-1"
 		>
 			<div class="flex items-center gap-4">
@@ -131,7 +131,7 @@
 	{#if open}
 		<div
 			transition:slide={{ axis: 'y', easing: cubicInOut, duration: 150 }}
-			class="bg-neutral absolute left-0 top-12 z-50 flex w-full flex-col sm:hidden"
+			class="bg-neutral absolute top-12 left-0 z-50 flex w-full flex-col sm:hidden"
 		>
 			{#each buttons as item (item.name)}
 				{@const isActive =

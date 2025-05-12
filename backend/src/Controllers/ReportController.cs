@@ -12,10 +12,32 @@ namespace backend.src.Controllers
 	[ApiController]
 	public class ReportController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
+		public static List<ReportRow<T>> FilterEmptyReportRows<T>(List<ReportRow<T>> report)
+		{
+			return [.. report.Where(row => row.Values.Any(v => v.Minutes != 0))];
+		}
+
+		public static List<EntityReport<T, U>> FilterEmptyEntityReport<T, U>(
+			List<EntityReport<T, U>> report
+		)
+		{
+			return
+			[
+				.. report
+					.Where(row => row.Rows.Any(r => r.Values.Any(v => v.Minutes != 0)))
+					.Select(row => new EntityReport<T, U>
+					{
+						Entity = row.Entity,
+						Rows = FilterEmptyReportRows(row.Rows),
+					}),
+			];
+		}
+
 		//-----------------Users/month view-----------------//
 		[HttpGet("report/users")]
 		public async Task<ActionResult<List<ReportRow<UserView>>>> GetUsersReport(
-			[FromQuery] int? year
+			[FromQuery] int? year,
+			[FromQuery] bool? excludeEmpty = false
 		)
 		{
 			// Default to the current year
@@ -46,6 +68,12 @@ namespace backend.src.Controllers
 				})
 				.ToList();
 
+			// Filter out empty report rows if requested
+			if (excludeEmpty == true)
+			{
+				reportRows = FilterEmptyReportRows(reportRows);
+			}
+
 			return Ok(reportRows);
 		}
 
@@ -56,7 +84,8 @@ namespace backend.src.Controllers
 		public async Task<ActionResult<List<ReportRow<TaskView>>>> GetTasksReport(
 			[FromQuery] int? year,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
-			[FromQuery] string search = ""
+			[FromQuery] string search = "",
+			[FromQuery] bool? excludeEmpty = false
 		)
 		{
 			// Default to the current year
@@ -137,14 +166,22 @@ namespace backend.src.Controllers
 				})
 				.ToList();
 
+			// Filter out empty report rows if requested
+			if (excludeEmpty == true)
+			{
+				reportRows = FilterEmptyReportRows(reportRows);
+			}
+
 			return Ok(reportRows);
 		}
 
 		//-----------------Users/task [multiple] view-----------------//
 		[HttpPost("report/users-task")]
-		public async Task<ActionResult<List<UserTaskReport>>> GetUsersTaskReport(
+		// public async Task<ActionResult<List<UserTaskReport>>> GetUsersTaskReport(
+		public async Task<ActionResult<List<EntityReport<UserView, TaskView>>>> GetUsersTaskReport(
 			[FromQuery] int? year,
-			[FromBody] List<Guid> userIds
+			[FromBody] List<Guid> userIds,
+			[FromQuery] bool? excludeEmpty = false
 		)
 		{
 			// Default to the current year
@@ -160,10 +197,12 @@ namespace backend.src.Controllers
 				return NotFound("No users found with the provided IDs");
 			}
 
+			var userIdsFromUsers = users.Select(u => u.Id).ToList();
+
 			// Query 2: Get all task memberships for these users
 			var taskMemberships = await db
-				.Task.Where(t => t.TaskMembers.Any(tm => userIds.Contains(tm.UserId)))
-				.SelectMany(t => t.TaskMembers.Where(tm => userIds.Contains(tm.UserId)))
+				.Task.Where(t => t.TaskMembers.Any(tm => userIdsFromUsers.Contains(tm.UserId)))
+				.SelectMany(t => t.TaskMembers.Where(tm => userIdsFromUsers.Contains(tm.UserId)))
 				.Select(tm => new { tm.TaskId, tm.UserId })
 				.ToListAsync();
 
@@ -176,14 +215,15 @@ namespace backend.src.Controllers
 			// Query 4: Get all time entries for these users and tasks in this year
 			var allTimeEntries = await db
 				.Time.Where(time =>
-					userIds.Contains(time.UserId)
+					userIdsFromUsers.Contains(time.UserId)
 					&& allTaskIds.Contains(time.TaskId)
 					&& time.Date.Year == year
 				)
 				.ToListAsync();
 
 			var allMonths = Enum.GetValues<Month>().Cast<Month>().ToList();
-			var userReports = new List<UserTaskReport>();
+			// var userReports = new List<UserTaskReport>();
+			var userReports = new List<EntityReport<UserView, TaskView>>();
 
 			foreach (var user in users)
 			{
@@ -230,8 +270,17 @@ namespace backend.src.Controllers
 				}
 
 				userReports.Add(
-					new UserTaskReport { User = user.ToUserView(), TaskReports = taskReports }
+					new EntityReport<UserView, TaskView>
+					{
+						Entity = user.ToUserView(),
+						Rows = taskReports,
+					}
 				);
+			}
+
+			if (excludeEmpty == true)
+			{
+				userReports = FilterEmptyEntityReport(userReports);
 			}
 
 			return Ok(userReports);
@@ -239,9 +288,10 @@ namespace backend.src.Controllers
 
 		//-----------------Task/User [multiple] view-----------------//
 		[HttpPost("report/tasks-user")]
-		public async Task<ActionResult<List<TaskUserReport>>> GetTasksUserReport(
+		public async Task<ActionResult<List<EntityReport<TaskView, UserView>>>> GetTasksUserReport(
 			[FromQuery] int? year,
-			[FromBody] List<Guid> taskIds
+			[FromBody] List<Guid> taskIds,
+			[FromQuery] bool? excludeEmpty = false
 		)
 		{
 			// Default to the current year
@@ -257,9 +307,11 @@ namespace backend.src.Controllers
 				return NotFound("No tasks found with the provided IDs");
 			}
 
+			var taskIdsFromTasks = tasks.Select(t => t.Id).ToList();
+
 			// Query 2: Get all task members for these tasks
 			var taskMemberships = await db
-				.Task.Where(t => taskIds.Contains(t.Id))
+				.Task.Where(t => taskIdsFromTasks.Contains(t.Id))
 				.SelectMany(t => t.TaskMembers)
 				.Select(tm => new { tm.TaskId, tm.UserId })
 				.ToListAsync();
@@ -272,11 +324,13 @@ namespace backend.src.Controllers
 
 			// Query 4: Get all time entries for these tasks in this year
 			var allTimeEntries = await db
-				.Time.Where(time => taskIds.Contains(time.TaskId) && time.Date.Year == year)
+				.Time.Where(time =>
+					taskIdsFromTasks.Contains(time.TaskId) && time.Date.Year == year
+				)
 				.ToListAsync();
 
 			var allMonths = Enum.GetValues<Month>().Cast<Month>().ToList();
-			var taskReports = new List<TaskUserReport>();
+			var taskReports = new List<EntityReport<TaskView, UserView>>();
 
 			foreach (var task in tasks)
 			{
@@ -323,8 +377,17 @@ namespace backend.src.Controllers
 				}
 
 				taskReports.Add(
-					new TaskUserReport { Task = task.ToTaskView(), UserReports = userReports }
+					new EntityReport<TaskView, UserView>
+					{
+						Entity = task.ToTaskView(),
+						Rows = userReports,
+					}
 				);
+			}
+
+			if (excludeEmpty == true)
+			{
+				taskReports = FilterEmptyEntityReport(taskReports);
 			}
 
 			return Ok(taskReports);

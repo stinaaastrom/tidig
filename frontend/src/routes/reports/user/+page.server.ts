@@ -4,24 +4,22 @@ import { error } from '@sveltejs/kit';
 export const load = async ({ locals, parent, url }) => {
 	const { year } = await parent();
 	// const taskId = getParam('taskId');
-	const user = url.searchParams.get('user') ?? '';
-
 	// taskid is a list of task ids, so we need to split it
-	// remove empty strings
-	const userIds = user.split(',').filter(Boolean);
+	const userIds = (url.searchParams.get('user') ?? '').split(',').filter(Boolean);
+	const excludeEmpty = (url.searchParams.get('excludeEmpty') ?? 'true') === 'true';
 
 	try {
 		const reports = await locals.client.Report_GetUsersTaskReport(userIds, {
 			queries: {
-				year
+				year,
+				excludeEmpty
 			}
 		});
 
 		return {
 			year,
 			reports,
-			userIds,
-			users: reports.map((report) => report.user)
+			users: reports.map((report) => report.entity)
 		};
 	} catch (e) {
 		console.error('Error fetching tasks:', e);

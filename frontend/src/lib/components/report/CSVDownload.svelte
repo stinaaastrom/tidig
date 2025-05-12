@@ -20,30 +20,31 @@
 	type Props = {
 		rows: Row[];
 		btnClass?: string;
+		rowName?: (row: Row) => string;
+		title?: string;
 	};
 
-	let { rows, btnClass }: Props = $props();
+	let { rows, btnClass, rowName = (row: Row) => row.name, title = 'Namn' }: Props = $props();
 
 	let headers = $derived(getHeaders(MONTHS));
 	let totals = $derived(getTotals(rows));
 
 	const formatCSV = () => {
 		const csvRows = rows.map((row, index) => {
-			const values = row.values.map((value) => value.minutes);
-			const total = totals[index];
-			const formattedValues = values.map((value) => format(value));
+			const values = row.values.map((value) => value.minutes).map((value) => format(value));
 			const quarterValues = QUARTERS.map((quarter) => format(getQuarter(row, quarter)));
-			const totalValue = format(total);
-			return [`"${row.name}"`, ...formattedValues, ...quarterValues, totalValue].join(',');
+			const total = format(totals[index]);
+			return [`"${rowName(row)}"`, ...values, ...quarterValues, total].join(',');
 		});
 
 		const footer = [
+			'Totalt',
 			...totals.map((total) => format(total)),
 			...QUARTERS.map((quarter) => format(getQuarterTotal(quarter, rows))),
 			format(totals.reduce((acc, total) => acc + total, 0))
 		].join(',');
 
-		return [['Uppgift', ...headers].join(','), ...csvRows, footer].join('\n');
+		return [[title, ...headers].join(','), ...csvRows, footer].join('\n');
 	};
 
 	const download = () => {

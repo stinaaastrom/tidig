@@ -22,7 +22,11 @@ namespace backend.src.Controllers
 
 			var userQuery = db
 				.User.Include(user => user.TaskMembers)
-				.Where(user => EF.Functions.Like(user.LiuId, search));
+				.Where(user =>
+					EF.Functions.Like(user.LiuId, search)
+					|| EF.Functions.Like(user.Name, search)
+					|| EF.Functions.Like(user.Email, search)
+				);
 
 			if (taskId != null)
 			{

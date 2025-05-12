@@ -22,20 +22,22 @@
 	type Props = {
 		rows: Row[];
 		title?: Snippet<[T]>;
+		csvRowName?: (row: Row) => string;
+		csvTitle?: string;
 	};
 
-	let { rows, title }: Props = $props();
+	let { rows, title, csvRowName, csvTitle }: Props = $props();
 
 	let headers = $derived(getHeaders(MONTHS));
 	let totals = $derived(getTotals(rows));
 </script>
 
-<div class="max-h-[70dvh] overflow-x-auto">
+<div class="max-h-[70dvh] overflow-x-auto overflow-y-scroll">
 	<table class="table-pin-rows table-pin-cols table text-center">
 		<thead>
 			<tr>
 				<th class="z-10">
-					<CsvDownload {rows} />
+					<CsvDownload {rows} rowName={csvRowName} title={csvTitle} />
 				</th>
 				{#each headers as header, index (index)}
 					<th>{header}</th>
@@ -67,7 +69,9 @@
 		</tbody>
 		<tfoot>
 			<tr class="font-mono">
-				<th class="font-primary text-left">Total</th>
+				<th class="font-primary text-left">
+					<div class="pl-2">Total</div>
+				</th>
 				{#each MONTHS as month, index (index)}
 					<td>
 						{format(getMonthTotal(month, rows))}
