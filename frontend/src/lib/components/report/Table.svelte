@@ -11,6 +11,7 @@
 	} from './utils.svelte';
 	import CsvDownload from './CSVDownload.svelte';
 	import { MONTHS } from '$lib';
+	import type { Snippet } from 'svelte';
 
 	type Row = {
 		item: T;
@@ -20,9 +21,10 @@
 
 	type Props = {
 		rows: Row[];
+		title?: Snippet<[T]>;
 	};
 
-	let { rows }: Props = $props();
+	let { rows, title }: Props = $props();
 
 	let headers = $derived(getHeaders(MONTHS));
 	let totals = $derived(getTotals(rows));
@@ -43,7 +45,13 @@
 		<tbody>
 			{#each rows as row, index (index)}
 				<tr class="hover:bg-base-200 group font-mono">
-					<th class="group-hover:bg-base-200 font-primary !min-w-32 text-left">{row.name}</th>
+					<th class="group-hover:bg-base-200 font-primary !min-w-32 text-left">
+						{#if title}
+							{@render title(row.item)}
+						{:else}
+							{row.name}
+						{/if}
+					</th>
 					{#each row.values as value, index (index)}
 						<td>{format(value.minutes)}</td>
 					{/each}

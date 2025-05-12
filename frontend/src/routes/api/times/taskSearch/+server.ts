@@ -8,7 +8,7 @@ export const GET = async ({ locals, url }) => {
 	const search = url.searchParams.get('search') ?? '';
 	const year = Number(url.searchParams.get('year') ?? today(TIMEZONE).year);
 	const month = Number(url.searchParams.get('month') ?? today(TIMEZONE).month);
-	const limit = 5;
+	const limit = 10;
 
 	try {
 		const users = await locals.client.Time_TimesTaskSearch({

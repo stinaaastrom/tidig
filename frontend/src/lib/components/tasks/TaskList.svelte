@@ -66,14 +66,14 @@
 		</thead>
 		<tbody>
 			{#each tasks as task (task.id)}
-				<tr class="h-12">
+				<tr class="h-10">
 					<td class="w-12">
 						<div class="flex h-full w-full items-center justify-center">
 							<FavoriteStar {task} />
 						</div>
 					</td>
 					<td class="text-start font-bold" title={task.name}>
-						<a href="/tasks/{task.id}" class="hover:link block h-full w-full">
+						<a href="/tasks/{task.id}" class="link block h-full w-full">
 							{task.name}
 						</a>
 					</td>

@@ -11,11 +11,18 @@
 
 	let archiveDialog = $state() as HTMLDialogElement;
 
-	let submitButton = $state() as HTMLButtonElement;
-
-	const confirmArchive = (event: Event) => {
+	const openArchiveDialog = (event: Event) => {
 		event.preventDefault();
 		archiveDialog.showModal();
+	};
+
+	const archive = () => {
+		$form.endDate = today(TIMEZONE).toString();
+		archiveDialog.close();
+	};
+
+	const unarchive = () => {
+		$form.endDate = '';
 	};
 
 	const { form, errors, message, enhance } = superForm(data.form, {
@@ -56,6 +63,8 @@
 			bind:value={$form.name}
 			{disabled}
 			name="name"
+			minlength={1}
+			required
 			type="text"
 			class="input w-full"
 			placeholder="Uppgift"
@@ -73,20 +82,14 @@
 		<input
 			bind:value={$form.activity}
 			{disabled}
+			required
 			name="activity"
 			type="text"
 			class="input w-full"
 			placeholder="123 456 789"
-			min={1}
+			minlength={1}
 		/>
-		<p class="fieldset-label">Valfri</p>
 	</fieldset>
-
-	<!-- End date -->
-	<!-- <fieldset class="fieldset">
-		<legend class="fieldset-legend">Slutdatum</legend>
-		<input bind:value={$form.endDate} name="created" type="date" class="input w-full" />
-	</fieldset> -->
 
 	<!-- Start date -->
 	<fieldset class="fieldset">
@@ -100,6 +103,7 @@
 		/>
 	</fieldset>
 
+	<!-- End date -->
 	<fieldset class="fieldset mt-4">
 		<legend class="fieldset-legend">Slutdatum</legend>
 		<div class="flex items-center gap-2">
@@ -111,46 +115,32 @@
 				class="input flex-1"
 			/>
 			{#if data.existingTask}
-				{#if $form.endDate === ''}
-					<button {disabled} onclick={confirmArchive} type="button" class="btn btn-warning">
-						Arkivera
-					</button>
-				{:else}
-					<button
-						{disabled}
-						onclick={() => ($form.endDate = '')}
-						type="button"
-						class="btn btn-warning"
-					>
-						Avarkivera
-					</button>
-				{/if}
+				<!-- If a endDate exists, it has been archived and thus we should unarchive next -->
+				<button
+					{disabled}
+					onclick={$form.endDate ? unarchive : openArchiveDialog}
+					type="button"
+					class="btn btn-warning"
+				>
+					{$form.endDate ? 'Avarkivera' : 'Arkivera idag'}
+				</button>
 			{/if}
 		</div>
 	</fieldset>
 
-	<!-- Archive dialog -->
-	<dialog bind:this={archiveDialog} class="modal">
-		<div class="modal-box">
-			<h3 class="text-lg font-bold">Bekräfta arkivering</h3>
-			<p class="py-4">Vill du verkligen arkivera uppgiften?</p>
-			<div class="modal-action flex gap-2">
-				<button type="button" class="btn" onclick={() => archiveDialog.close()}> Avbryt </button>
-				<button
-					type="button"
-					class="btn btn-error"
-					onclick={async () => {
-						$form.endDate = today(TIMEZONE).toString();
-						archiveDialog.close();
-					}}
-				>
-					Ja, arkivera
-				</button>
-			</div>
-		</div>
-	</dialog>
-
-	<button bind:this={submitButton} class="btn btn-primary w-full" {disabled}>
+	<button {disabled} class="btn btn-primary w-full">
 		{data.existingTask ? 'Spara' : 'Skapa'}
 	</button>
 </form>
+
+<!-- Archive dialog -->
+<dialog bind:this={archiveDialog} class="modal">
+	<div class="modal-box">
+		<h3 class="text-lg font-bold">Bekräfta arkivering</h3>
+		<p class="py-4">Vill du verkligen arkivera uppgiften?</p>
+		<div class="modal-action flex gap-2">
+			<button type="button" class="btn" onclick={() => archiveDialog.close()}> Avbryt </button>
+			<button type="button" class="btn btn-error" onclick={archive}> Ja, arkivera </button>
+		</div>
+	</div>
+</dialog>

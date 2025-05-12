@@ -321,6 +321,8 @@ namespace backend.src.Controllers
 						|| EF.Functions.Like(task.Activity, $"%{search}%")
 					)
 				)
+				.OrderByDescending(task => task.Favourites.Any(f => f.UserId == userId))
+				.ThenBy(task => task.Name)
 				.Take(count)
 				.ToListAsync();
 

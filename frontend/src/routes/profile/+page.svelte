@@ -44,9 +44,9 @@
 
 <div class="flex h-full w-full flex-col items-center gap-8">
 	<!-- Profile details -->
-	<div class="flex w-full flex-col items-center gap-4 p-10 sm:flex-row sm:items-start sm:gap-10">
+	<div class="flex w-full flex-col items-center gap-4 p-8 sm:flex-row sm:items-start sm:gap-10">
 		<div class="flex h-full items-center justify-center">
-			<UserIcon liuId={data.liuId} class="size-30 text-7xl" />
+			<UserIcon user={data.profile} class="size-24 text-4xl" />
 		</div>
 		<div class="flex w-full flex-col gap-5 text-2xl font-bold">
 			<div class="flex gap-4">

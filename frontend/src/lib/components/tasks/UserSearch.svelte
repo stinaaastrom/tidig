@@ -2,17 +2,17 @@
 	import type { UserView } from '$lib/api';
 	import { Combobox } from 'bits-ui';
 	import { MagnifyingGlass } from 'phosphor-svelte';
-	import { tick } from 'svelte';
+	import UserIcon from '../users/UserIcon.svelte';
 
 	const MIN_WAIT = 500;
 
 	type Props = {
 		open?: boolean;
-		onselect?: (member: UserView) => void;
+		onselect?: (member: UserView) => Promise<void>;
 		taskId?: string;
 	};
 
-	let { onselect = () => {}, open = $bindable(false), taskId }: Props = $props();
+	let { onselect = async () => {}, open = $bindable(false), taskId }: Props = $props();
 
 	let searchValue = $state('');
 	let value = $state('');
@@ -20,6 +20,7 @@
 	// Used to hide the loading spinner when the input is empty
 	let fetchCount = $state(0);
 	let ref = $state<HTMLInputElement>(null!);
+	let updating = $state(false);
 
 	let members: UserView[] = [];
 
@@ -43,6 +44,11 @@
 		searchValue = e.currentTarget.value;
 		fetching = fetchUsers();
 	}
+
+	const show = () => {
+		open = true;
+		fetching = fetchUsers();
+	};
 </script>
 
 <Combobox.Root
@@ -55,11 +61,11 @@
 	onValueChange={async (userId) => {
 		const user = members.find((user) => userId === user.id);
 		if (!user) return;
-		onselect(user);
-		await tick();
+		updating = true;
+		await onselect(user);
+		updating = false;
 		ref.value = '';
-		fetching = fetchUsers();
-		open = true;
+		show();
 	}}
 >
 	<div class="relative">
@@ -70,31 +76,42 @@
 			aria-label="Lägg till användare"
 			oninput={handleInput}
 			autocomplete="off"
-			onfocus={() => (open = true)}
+			onfocus={show}
 		/>
-		<Combobox.Trigger onclick={() => (open = true)} class="absolute top-2 left-2 z-10">
-			<MagnifyingGlass size="16" />
-		</Combobox.Trigger>
-		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, MIN_WAIT))])}
-			{#if fetchCount > 1}
-				<span
-					class="loading loading-spinner loading-sm absolute top-1/2 right-2 z-10 -translate-y-1/2"
-				></span>
-			{/if}
-		{/await}
+		{#if updating}
+			<span class="loading loading-spinner loading-xs absolute left-2 top-1/2 z-10 -translate-y-1/2"
+			></span>
+		{:else}
+			{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, MIN_WAIT))])}
+				{#if fetchCount > 1}
+					<span
+						class="loading loading-spinner loading-xs absolute left-2 top-1/2 z-10 -translate-y-1/2"
+					></span>
+				{/if}
+			{:then}
+				<Combobox.Trigger onclick={show} class="absolute left-2 top-2 z-10">
+					<MagnifyingGlass size="16" />
+				</Combobox.Trigger>
+			{/await}
+		{/if}
 	</div>
 	<Combobox.Portal>
 		<Combobox.Content
-			class="card bg-base-100 relative z-20 w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] p-2 text-sm select-none"
+			class="card border-base-300 bg-base-100 relative z-20 w-[var(--bits-combobox-anchor-width)] min-w-[var(--bits-combobox-anchor-width)] select-none border p-2 text-sm"
 		>
 			{#await fetching then users}
 				{#each users as user (user.id)}
 					<Combobox.Item
 						value={String(user.id)}
 						label={user.liuId}
-						class="data-highlighted:bg-base-200 rounded-md p-2"
+						class="data-highlighted:bg-base-200 flex items-center gap-2 rounded-md p-2"
 					>
-						{user.liuId}
+						<!-- {user.liuId} -->
+						<UserIcon {user} />
+						<div class="group-hover:link">
+							<div>{user.name} ({user.liuId})</div>
+							<div class="text-xs font-semibold opacity-60">{user.email}</div>
+						</div>
 					</Combobox.Item>
 				{:else}
 					<span class="rounded-md p-2 bg-base-200"> Inga personer hittades </span>

@@ -9,10 +9,6 @@
 
 	let admin = $derived(data.session.role === 'Admin');
 
-	function getEmail(user: UserView) {
-		return `${user.liuId.split(' ').join('.').toLowerCase()}@liu.se`;
-	}
-
 	async function addUser(user: UserView) {
 		// POST to  /api/task/{taskId}/addUser
 		await fetch(`/api/task/${data.taskId}/addUser`, {
@@ -42,7 +38,12 @@
 <div class="flex flex-col sm:flex-col sm:justify-between">
 	<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
 	{#if admin}
-		<SearchBox onselect={(user) => addUser(user)} taskId={data.taskId} />
+		<SearchBox
+			onselect={async (user) => {
+				await addUser(user);
+			}}
+			taskId={data.taskId}
+		/>
 	{/if}
 </div>
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
@@ -50,10 +51,10 @@
 		<!-- <a href={`/profile?user=${user.liuId}`}> -->
 		<li class="list-row items-center">
 			<a href="/profile?user={user.liuId}" class="list-col-grow group flex items-center gap-2">
-				<UserIcon liuId={user.liuId} />
+				<UserIcon {user} />
 				<div class="group-hover:link">
-					<div>{user.liuId}</div>
-					<div class="text-xs font-semibold opacity-60">{getEmail(user)}</div>
+					<div>{user.name} ({user.liuId})</div>
+					<div class="text-xs font-semibold opacity-60">{user.email}</div>
 				</div>
 			</a>
 			{#if admin}

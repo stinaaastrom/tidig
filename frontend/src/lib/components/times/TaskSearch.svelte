@@ -9,13 +9,13 @@
 
 	type Props = {
 		open?: boolean;
-		onselect?: (task: TaskView) => void;
+		onselect?: (task: TaskView) => Promise<void>;
 		selectedTaskIds?: string[]; // list containing selected tasks
 		currentDate?: CalendarDate;
 	};
 
 	let {
-		onselect = () => {},
+		onselect = async () => {},
 		open = $bindable(false),
 		selectedTaskIds = [],
 		currentDate
@@ -44,7 +44,13 @@
 		});
 
 		tasks = await response.json();
-		tasks = tasks.filter((t) => !selectedTaskIds.includes(t.id)); // reomve tasks that is already visible for user
+		tasks = tasks
+			.filter((t) => !selectedTaskIds.includes(t.id))
+			.sort((a, b) => {
+				if (a.isFavourite && !b.isFavourite) return -1;
+				if (!a.isFavourite && b.isFavourite) return 1;
+				return a.name.localeCompare(b.name);
+			});
 		favoriteCount = tasks.filter((task) => task.isFavourite).length;
 		taskCount = tasks.length;
 		fetchCount++;
@@ -55,6 +61,11 @@
 		searchValue = e.currentTarget.value;
 		fetching = fetchTasks();
 	}
+
+	const show = () => {
+		open = true;
+		fetching = fetchTasks();
+	};
 </script>
 
 <Combobox.Root
@@ -67,11 +78,9 @@
 	onValueChange={async (taskId) => {
 		const task = tasks.find((task) => taskId === task.id);
 		if (!task) return;
-		onselect(task);
-		await tick();
+		await onselect(task);
 		ref.value = '';
-		fetching = fetchTasks();
-		open = true;
+		show();
 	}}
 >
 	<div class="relative">
@@ -82,22 +91,22 @@
 			aria-label="Sök uppgift"
 			oninput={handleInput}
 			autocomplete="off"
-			onfocus={() => (open = true)}
+			onfocus={show}
 		/>
-		<Combobox.Trigger onclick={() => (open = true)} class="absolute top-2 left-2 z-10">
+		<Combobox.Trigger onclick={show} class="absolute left-2 top-2 z-10">
 			<MagnifyingGlass size="16" />
 		</Combobox.Trigger>
 		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, MIN_WAIT_MS))])}
 			{#if fetchCount > 1}
 				<span
-					class="loading loading-spinner loading-sm absolute top-1/2 right-2 z-10 -translate-y-1/2"
+					class="loading loading-spinner loading-sm absolute right-2 top-1/2 z-10 -translate-y-1/2"
 				></span>
 			{/if}
 		{/await}
 	</div>
 	<Combobox.Portal>
 		<Combobox.Content
-			class="card bg-base-100 relative z-40 w-40 min-w-[var(--bits-combobox-anchor-width)] p-2 text-xs shadow-2xl select-none sm:w-[var(--bits-combobox-anchor-width)]"
+			class="card bg-base-100 relative z-40 w-40 min-w-[var(--bits-combobox-anchor-width)] select-none p-2 text-xs shadow-2xl sm:w-[var(--bits-combobox-anchor-width)]"
 		>
 			{#await fetching then tasks}
 				{#if taskCount === 0}
@@ -123,7 +132,7 @@
 								label={task.name}
 								class="data-highlighted:bg-base-200 rounded-md py-4 text-xs sm:p-2 sm:py-2 sm:text-sm"
 							>
-								<div class="flex items-center justify-between pl-2 sm:pl-0">
+								<div class="flex items-center justify-between px-2 sm:px-0 sm:pl-0">
 									<p>{task.name}</p>
 									{#if i < favoriteCount}
 										<div class="mask mask-star-2 bg-base-content/30 h-3 w-3"></div>

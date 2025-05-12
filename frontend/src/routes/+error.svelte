@@ -2,8 +2,8 @@
 	import { page } from '$app/state';
 	import { Bug } from 'phosphor-svelte';
 
+	// Console log the error message to help with debugging
 	$effect(() => {
-		// console.error("Error details: ", page.error?.json);
 		console.error(`Error: '${page.error?.message}'`);
 	});
 </script>

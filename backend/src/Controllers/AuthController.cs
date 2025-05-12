@@ -52,10 +52,9 @@ namespace backend.src.Controllers
 
 			if (loginBypass)
 			{
-				liuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "fakeuser";
-				name = DotNetEnv.Env.GetString("BypassName") ?? "Fake User";
-				email = name + "@liu.se";
-				name = DotNetEnv.Env.GetString("BypassName") ?? "Fake User";
+				liuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "svesv123";
+				name = DotNetEnv.Env.GetString("BypassName") ?? "Sven Svensson";
+				email = liuId + "@liu.se";
 				accountId = liuId;
 				if (!Enum.TryParse(DotNetEnv.Env.GetString("BypassRole"), out role))
 				{
