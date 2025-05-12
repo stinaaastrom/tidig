@@ -196,7 +196,7 @@ namespace backend.src.Controllers
 
 			Guid userGuid;
 
-			if (liuId == null || liuId == "")
+			if (liuId == null)
 			{
 				userGuid = session.UserId;
 			}
@@ -218,11 +218,13 @@ namespace backend.src.Controllers
 					) && task.TaskMembers.Any(user => user.UserId == userGuid)
 				);
 
-			if (tasksQuery == null)
-			{
-				return BadRequest();
-			}
+			// FIXME: "tasksQuery is not null here"
+			// if (tasksQuery == null)
+			// {
+			// 	return BadRequest();
+			// }
 
+			// FIXME: Filters away archivations in the future, is this intended?
 			switch (filteredBy)
 			{
 				case TaskFilteredBy.Active:
@@ -235,7 +237,7 @@ namespace backend.src.Controllers
 					break;
 			}
 
-			Console.WriteLine("sortedBy: " + sortedBy.ToString());
+			// Console.WriteLine("sortedBy: " + sortedBy.ToString());
 			switch (sortedBy)
 			{
 				case TaskSortedBy.NameAsc:
@@ -256,6 +258,7 @@ namespace backend.src.Controllers
 				case TaskSortedBy.StartDateDesc:
 					tasksQuery = tasksQuery.OrderByDescending(task => task.StartDate);
 					break;
+				// FIXME: Try to remove EndDateAsc/Desc since StatusAsc/Desc exists
 				case TaskSortedBy.EndDateAsc:
 					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
 					break;

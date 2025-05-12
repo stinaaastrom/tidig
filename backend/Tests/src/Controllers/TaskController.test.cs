@@ -48,17 +48,17 @@ namespace backend.Tests.src.Controllers
 
 			Assert.NotNull(result);
 
+			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
 			var paginatedResult = okResult.Value as Paginated<TaskView>;
 			Assert.NotNull(paginatedResult);
 
 			Assert.Single(paginatedResult.Items);
-
 			Assert.Equal(1, paginatedResult.TotalPages);
 		}
 
-		// Tests that BadRequest is returned if liuid is not found
+		// Tests that no tasks are returned if liuid has no tasks
 		[Fact]
 		public async System.Threading.Tasks.Task LiuIdEmptyStringSingleTask()
 		{
@@ -97,10 +97,16 @@ namespace backend.Tests.src.Controllers
 			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList(liuId: "notreal");
 
 			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
 
-			Assert.IsType<BadRequestResult>(result);
+			Assert.Empty(paginatedResult.Items);
+			Assert.Equal(0, paginatedResult.TotalPages);
 		}
 
+		// Tests that only the task connected to a liuid is returned
 		[Fact]
 		public async System.Threading.Tasks.Task GoodGetSingleTask()
 		{
@@ -114,6 +120,13 @@ namespace backend.Tests.src.Controllers
 				{
 					Activity = "12345",
 					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+				new()
+				{
+					Activity = "6789",
+					Name = "Cooler Task",
 					StartDate = DateTime.Now,
 					TaskMembers = [],
 				},
@@ -136,9 +149,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList(
-				liuId: user.LiuId
-			);
+			var result = taskController.GetTaskList(liuId: user.LiuId);
 
 			Assert.NotNull(result);
 
@@ -150,6 +161,345 @@ namespace backend.Tests.src.Controllers
 			Assert.Single(paginatedResult.Items);
 
 			Assert.Equal(1, paginatedResult.TotalPages);
+		}
+
+		public async System.Threading.Tasks.Task<backend.src.Controllers.TaskController> GetOrderFilterTaskController(
+			TrsDbContext db
+		)
+		{
+			var users = new List<User>
+			{
+				new() { LiuId = "tester", AccountId = "tester" },
+				new() { LiuId = "tester2", AccountId = "tester2" },
+			};
+
+			DateTime date = DateTime.Parse("2025-05-12");
+
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Activity = "456",
+					Name = "A",
+					StartDate = date,
+					TaskMembers = [],
+				},
+				new()
+				{
+					Activity = "123",
+					Name = "B",
+					StartDate = date.AddDays(-1),
+					EndDate = date.AddDays(1),
+					TaskMembers = [],
+				},
+			];
+
+			await db.Task.AddRangeAsync(newTasks);
+			await db.User.AddRangeAsync(users);
+
+			newTasks[0]
+				.TaskMembers.Add(
+					new TaskMember() { UserId = users[0].Id, TaskId = newTasks[0].Id }
+				);
+			newTasks[1]
+				.TaskMembers.Add(
+					new TaskMember() { UserId = users[0].Id, TaskId = newTasks[1].Id }
+				);
+			newTasks[1]
+				.TaskMembers.Add(
+					new TaskMember() { UserId = users[1].Id, TaskId = newTasks[1].Id }
+				);
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = users[0].LiuId,
+				UserId = users[0].Id,
+				Role = Role.User,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+			return taskController;
+		}
+
+		// Tests that filter active works
+		[Fact]
+		public async System.Threading.Tasks.Task FilterActive()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(filteredBy: TaskFilteredBy.Active);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			var task = Assert.Single(paginatedResult.Items);
+			Assert.Equal("A", task.Name);
+		}
+
+		// Tests that filter archived works
+		[Fact]
+		public async System.Threading.Tasks.Task FilterArchived()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(filteredBy: TaskFilteredBy.Archived);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			var task = Assert.Single(paginatedResult.Items);
+			Assert.Equal("B", task.Name);
+		}
+
+		// Tests that filter archived works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderNameAsc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.NameAsc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("A", paginatedResult.Items[0].Name);
+			Assert.Equal("B", paginatedResult.Items[1].Name);
+		}
+
+		// Tests that order name descending works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderNameDesc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.NameDesc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("B", paginatedResult.Items[0].Name);
+			Assert.Equal("A", paginatedResult.Items[1].Name);
+		}
+
+		// Tests that order activity ascending works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderActivityAsc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.ActivityAsc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("123", paginatedResult.Items[0].Activity);
+			Assert.Equal("456", paginatedResult.Items[1].Activity);
+		}
+
+		// Tests that order activity descending works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderActivityDesc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.ActivityDesc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("456", paginatedResult.Items[0].Activity);
+			Assert.Equal("123", paginatedResult.Items[1].Activity);
+		}
+
+		// Tests that order start date ascending works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderStartDateAsc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.StartDateAsc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("2025-05-11", paginatedResult.Items[0].StartDate);
+			Assert.Equal("2025-05-12", paginatedResult.Items[1].StartDate);
+		}
+
+		// Tests that order start date descending works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderStartDateDesc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.StartDateDesc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("2025-05-12", paginatedResult.Items[0].StartDate);
+			Assert.Equal("2025-05-11", paginatedResult.Items[1].StartDate);
+		}
+
+		// Tests that order end date ascending works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderEndDateAsc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.EndDateAsc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("", paginatedResult.Items[0].EndDate);
+			Assert.Equal("2025-05-13", paginatedResult.Items[1].EndDate);
+		}
+
+		// Tests that order end date descending works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderEndDateDesc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.EndDateDesc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("2025-05-13", paginatedResult.Items[0].EndDate);
+			Assert.Equal("", paginatedResult.Items[1].EndDate);
+		}
+
+		// Tests that order status ascending works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderStatusAsc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.StatusAsc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("", paginatedResult.Items[0].EndDate);
+			Assert.Equal("2025-05-13", paginatedResult.Items[1].EndDate);
+		}
+
+		// Tests that status descending works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderStatusDesc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.StatusDesc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("2025-05-13", paginatedResult.Items[0].EndDate);
+			Assert.Equal("", paginatedResult.Items[1].EndDate);
+		}
+
+		// Tests that order user count ascending works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderUserAsc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.UsersAsc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("A", paginatedResult.Items[0].Name);
+			Assert.Equal("B", paginatedResult.Items[1].Name);
+		}
+
+		// Tests that user count descending works
+		[Fact]
+		public async System.Threading.Tasks.Task OrderUserDesc()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.UsersDesc);
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var paginatedResult = okResult.Value as Paginated<TaskView>;
+			Assert.NotNull(paginatedResult);
+
+			Assert.Equal("B", paginatedResult.Items[0].Name);
+			Assert.Equal("A", paginatedResult.Items[1].Name);
+		}
+
+		// Tests that order not in enum returns bad request
+		[Fact]
+		public async System.Threading.Tasks.Task OrderDefault()
+		{
+			using var db = new TrsDb().Context;
+
+			var taskController = await GetOrderFilterTaskController(db);
+			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.UsersDesc + 1);
+
+			Assert.NotNull(result);
+			Assert.IsType<BadRequestResult>(result.Result);
 		}
 	}
 
