@@ -184,7 +184,7 @@ namespace backend.src.Controllers
 			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
 			[FromQuery] string search = "",
-			[FromQuery] string liuId = ""
+			[FromQuery] string? liuId = null
 		)
 		{
 			List<TaskView> taskViews = [];
