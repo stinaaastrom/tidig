@@ -4,6 +4,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
+	import { toast } from 'svelte-sonner';
 
 	let { data } = $props();
 
@@ -19,6 +20,7 @@
 			}
 		});
 		await invalidateAll();
+		toast.success(`Användare ${user.name} (${user.liuId}) tillagd`);
 	}
 
 	async function removeUser(user: UserView) {
@@ -31,6 +33,7 @@
 			}
 		});
 		await invalidateAll();
+		toast.success(`Användare ${user.name} (${user.liuId}) borttagen`);
 	}
 </script>
 

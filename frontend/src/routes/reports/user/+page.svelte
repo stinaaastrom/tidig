@@ -64,6 +64,11 @@
 		<div class="w-full gap-4 mt-8 flex-col flex justify-center items-center">
 			Ingen data finns
 			<div class="flex gap-4 items-center">
+				{#if getParam('excludeEmpty') === null || getParam('excludeEmpty') === 'true'}
+					<a href={setParam('excludeEmpty', false)} class="btn btn-success">
+						Inkludera tomma rapporter</a
+					>
+				{/if}
 				{#if getParam('user') !== null}
 					<button
 						class="btn btn-primary"
@@ -74,11 +79,6 @@
 						<ArrowCounterClockwise size="16" />
 						Visa alla användare
 					</button>
-				{/if}
-				{#if getParam('excludeEmpty') === null || getParam('excludeEmpty') === 'true'}
-					<a href={setParam('excludeEmpty', false)} class="btn btn-primary">
-						Inkludera tomma rapporter</a
-					>
 				{/if}
 			</div>
 		</div>

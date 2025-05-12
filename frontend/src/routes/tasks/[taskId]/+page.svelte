@@ -42,7 +42,7 @@
 </script>
 
 <form
-	class="flex flex-col gap-4"
+	class="flex flex-col gap-4 pb-3 sm:pb-0"
 	method="POST"
 	action="?/{data.existingTask ? 'update' : 'create'}"
 	use:enhance
@@ -129,7 +129,7 @@
 	</fieldset>
 
 	<button {disabled} class="btn btn-primary w-full">
-		{data.existingTask ? 'Spara' : 'Skapa'}
+		{data.existingTask ? 'Spara' : 'Skapa och lägg till medlemmar'}
 	</button>
 </form>
 

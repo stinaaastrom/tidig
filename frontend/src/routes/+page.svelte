@@ -109,7 +109,8 @@
 		await invalidateAll();
 	};
 
-	const prettyDate = (date: CalendarDate) => `${getMonth(date).slice(0, 3)}`;
+	const MONTH_LENGTH = 3;
+	const prettyDate = (date: CalendarDate) => `${getMonth(date).slice(0, MONTH_LENGTH)}`;
 </script>
 
 <svelte:head>
@@ -352,59 +353,4 @@
 	td {
 		background-color: var(--color-base-100);
 	}
-
-	/* Make all edge cells sticky, so they will always be in the user view */
-	/* thead th:first-child {
-		position: sticky !important;
-		left: 0 !important;
-		top: 0 !important;
-		z-index: 30 !important;
-	}
-
-	thead tr td:last-child {
-		position: sticky !important;
-		right: 0 !important;
-		top: 0 !important;
-		z-index: 30 !important;
-	}
-
-	thead td {
-		position: sticky !important;
-		top: 0 !important;
-		z-index: 20 !important;
-	} */
-	/* Make left column sticky */
-	/* tbody th {
-		position: sticky !important;
-		left: 0 !important;
-		z-index: 10 !important;
-	} */
-
-	/* Make right column sticky */
-	/* tbody td:last-child {
-		position: sticky !important;
-		right: 0 !important;
-		z-index: 10 !important;
-	} */
-
-	/* Make bottom row (summa row) sticky */
-	/* tbody tr:last-child th {
-		position: sticky !important;
-		bottom: 0 !important;
-		left: 0 !important;
-		z-index: 30 !important;
-	}
-
-	tbody tr:last-child td {
-		position: sticky !important;
-		bottom: 0 !important;
-		z-index: 20 !important;
-	}
-
-	tbody tr:last-child td:last-child {
-		position: sticky !important;
-		right: 0 !important;
-		bottom: 0 !important;
-		z-index: 30 !important;
-	} */
 </style>

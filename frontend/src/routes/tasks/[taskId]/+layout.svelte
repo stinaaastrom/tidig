@@ -14,7 +14,7 @@
 			href: `/tasks/${data.taskId}/users`,
 			label: 'Medlemmar',
 			// Disable the user tab before task has been created
-			disabled: page.url.pathname.endsWith('/new')
+			hidden: page.url.pathname.endsWith('/new')
 		}
 	]);
 </script>
