@@ -13,6 +13,7 @@ export const load = async ({ locals, parent }) => {
 				year
 			}
 		});
+		console.log(rows);
 
 		return {
 			rows,

@@ -16,6 +16,7 @@
 	let searchValue = $state('');
 	let value = $state('');
 	let fetching = $state(fetchTasks());
+	let inputRef: HTMLInputElement | undefined;
 	// Used to hide the loading spinner when the input is empty
 	let fetchCount = $state(0);
 	let favoriteCount = $state(0);
@@ -49,21 +50,27 @@
 	bind:open
 	bind:value
 	allowDeselect={true}
-	onOpenChange={() => (searchValue = '')}
+	onOpenChange={() => (
+		searchValue = ''
+	)}
 	onValueChange={(taskId) => {
 		const task = tasks.find((task) => taskId === task.id);
 		if (!task) return;
+		searchValue = '';
+		if (inputRef) inputRef.value = '';
 		onselect(task);
 	}}
 >
 	<div class="relative">
 		<Combobox.Input
+			ref={inputRef}
 			class="input w-full pl-8 text-xs sm:text-sm"
 			placeholder="Sök uppgift"
 			aria-label="Sök uppgift"
 			oninput={handleInput}
 			autocomplete="off"
 			onfocus={() => (open = true)}
+			data-combox-input
 		/>
 		<Combobox.Trigger onclick={() => (open = true)} class="absolute top-2 left-2 z-10">
 			<MagnifyingGlass size="16" />

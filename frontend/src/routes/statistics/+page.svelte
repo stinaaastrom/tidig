@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
-	import { Chart, registerables, type Align } from 'chart.js/auto';
+	import { Chart, registerables } from 'chart.js/auto';
 	import ChartDataLabels, { type Context as DatalabelContext } from 'chartjs-plugin-datalabels';
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
@@ -48,13 +48,17 @@
 	});
 	let year = $derived(getNumberParam('year', today(TIMEZONE).year));
 	let selectedTaskId = $derived(getParam('taskId')); // taskId from URL
+	let selectedUserId = $derived(getParam('userId')); // userId from URL
 
-	let hoursPerMonth: number[] = $derived(data.times_list.map((timeObj) => timeObj.totalTimeHours));
+	let hoursPerMonth: number[] = $derived(data.times_list?.map((timeObj) => timeObj.totalTimeHours) ?? []);
 	let maxHours = $derived(Math.max(...hoursPerMonth));
 	let selectedTask = $derived(data.tasks.find((task) => task.id === selectedTaskId));
+	let selectedUser = $derived(data.users.find((user) => user.id === selectedUserId));
 
-	// Sort list based on the task names
+	// Sort list based on the task names or user liuId
 	let sortedTasks = $derived(data.tasks.slice().sort((a, b) => a.name.localeCompare(b.name)));
+	let sortedUsers = $derived(data.users.slice().sort((a, b) => a.liuId.localeCompare(b.liuId)));
+
 
 	let theme = $derived(data.theme.current);
 
@@ -498,7 +502,7 @@
 	<h1 class="text-2xl font-bold">Min statistik</h1>
 	<div class="relative z-31 flex items-center gap-4">
 		<!-- Uppgifter -->
-		<div class="flex flex-col gap-1">
+		<div class="flex flex-col gap-1 w-[180px]">
 			<p class="font font-light">Uppgifter</p>
 			<select
 				class="select select-primary w-full justify-center"
@@ -521,6 +525,32 @@
 				{/each}
 			</select>
 		</div>
+		<!-- Användare -->
+		 {#if data.session.role === 'Admin'}
+			<div class="flex flex-col gap-1 w-[180px]">
+				<p class="font font-light">Användare</p>
+				<select
+					class="select select-primary w-full justify-center"
+					bind:value={selectedUserId}
+					onchange={() => {
+						goto(setParam('userId', selectedUserId));
+					}}
+				>
+					{#if selectedUser}
+						<option value={selectedUserId} selected>{selectedUser.liuId}</option>
+						<option value={null}>Alla användare</option>
+					{:else}
+						<option value={null} selected>Alla användare</option>
+					{/if}
+					{#each sortedUsers as user (user.id)}
+						<!-- Do not show duplicates when a task has been selected -->
+						{#if user.id !== selectedUserId}
+							<option value={user.id}>{user.liuId}</option>
+						{/if}
+					{/each}
+				</select>
+			</div>
+		{/if}
 		<!-- Sysselsättningsgrad -->
 		<div class="flex flex-col justify-start gap-1">
 			<p class="font font-light">Sysselsättningsgrad</p>
