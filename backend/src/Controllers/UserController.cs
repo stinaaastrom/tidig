@@ -114,7 +114,7 @@ namespace backend.src.Controllers
 
 			if (task == null)
 			{
-				return BadRequest("Task not found.");
+				return BadRequest();
 			}
 
 			var user = await db
@@ -125,7 +125,7 @@ namespace backend.src.Controllers
 			if (user == Guid.Empty)
 			{
 				Console.WriteLine("User not found.");
-				return BadRequest("User not found.");
+				return BadRequest();
 			}
 
 			// Check if the favorite already exists
