@@ -4,10 +4,14 @@
 	import Tabs from '$lib/components/layout/Tabs.svelte';
 	import { getBooleanParam, setParam } from '$lib/params/client';
 	import { today } from '@internationalized/date';
-	import { ArrowCounterClockwise, ArrowLeft, ArrowRight } from 'phosphor-svelte';
+	import { ArrowCounterClockwise, ArrowLeft, ArrowRight, Book } from 'phosphor-svelte';
 	import { cubicInOut } from 'svelte/easing';
 	import { fly } from 'svelte/transition';
 	import type { Route } from '$lib/types';
+	import GuideDialog from '$lib/components/GuideDialog.svelte';
+	import { reportManual } from '$lib/manuals/reportManual.js';
+
+	let guide: { open(): void };
 
 	let { data, children } = $props();
 
@@ -37,7 +41,15 @@
 <!-- <h1 class="text-2xl font-bold">Rapporter</h1> -->
 
 <div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold">Rapporter</h1>
+	<div class="tooltip flex items-center gap-4">
+		<h1 class="text-2xl font-bold">Rapporter</h1>
+		<div
+			class="tooltip tooltip-bottom z-50 flex hidden items-center gap-4 sm:flex"
+			data-tip="Öppna manual."
+		>
+			<Book class="btn btn-sm btn-primary" onclick={() => guide.open()}></Book>
+		</div>
+	</div>
 	<div class="flex flex-col items-end gap-4 sm:flex-row sm:items-center">
 		<label class="label order-2 text-sm sm:order-1">
 			<input
@@ -90,3 +102,6 @@
 <Tabs {routes} replaceState={false}>
 	{@render children()}
 </Tabs>
+
+<!-- GuideDialog dialog -->
+<GuideDialog bind:this={guide} pages={reportManual} />

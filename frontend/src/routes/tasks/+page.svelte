@@ -1,13 +1,17 @@
 <script lang="ts">
 	import TaskList from '$lib/components/tasks/TaskList.svelte';
-	import { Info, Plus } from 'phosphor-svelte';
+	import { Plus, Book } from 'phosphor-svelte';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
 	import FilterBox from '$lib/components/tasks/FilterBox.svelte';
 	import SortSelect from '$lib/components/tasks/SortSelect.svelte';
 	import FilterSelect from '$lib/components/tasks/FilterSelect.svelte';
 	import Pagination from '$lib/components/tasks/Pagination.svelte';
+	import GuideDialog from '$lib/components/GuideDialog.svelte';
+	import { taskManual } from '$lib/manuals/taskManual.js';
 
 	let { data } = $props();
+
+	let guide: { open(): void };
 </script>
 
 <svelte:head>
@@ -19,10 +23,10 @@
 	<div class="flex w-full flex-row items-center gap-2">
 		<h1 class="text-2xl font-bold">Uppgifter</h1>
 		<div
-			class="tooltip tooltip-bottom hidden sm:flex"
-			data-tip="För att sortera uppgifter kan du klicka på kolumnnamnen i tabellen. Klicka på stjärnorna för att favorisera en uppgift."
+			class="tooltip tooltip-bottom z-50 flex hidden items-center gap-4 sm:flex"
+			data-tip="Öppna manual."
 		>
-			<Info size="20" />
+			<Book class="btn btn-sm btn-primary" onclick={() => guide.open()}></Book>
 		</div>
 	</div>
 	{#if data.session.role === 'Admin'}
@@ -72,3 +76,6 @@
 {#if data.totalPages > 1}
 	<Pagination totalPages={data.totalPages} />
 {/if}
+
+<!-- GuideDialog dialog -->
+<GuideDialog bind:this={guide} pages={taskManual} />

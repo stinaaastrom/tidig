@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
+	import { ArrowRight, ArrowLeft, Book } from 'phosphor-svelte';
 	import ChartDataLabels, { type Context as DatalabelContext } from 'chartjs-plugin-datalabels';
 	// import Holidays from 'date-holidays';
 	import Holidays from 'date-holidays';
@@ -18,6 +18,10 @@
 		Tooltip,
 		Legend
 	} from 'chart.js';
+	import GuideDialog from '$lib/components/GuideDialog.svelte';
+	import { statisticsManual } from '$lib/manuals/statisticsManual.js';
+
+	let guide: { open(): void };
 
 	// Register only the components you need
 
@@ -516,7 +520,15 @@
 	<title>Min statistik</title>
 </svelte:head>
 <div class="flex flex-col gap-4">
-	<h1 class="text-2xl font-bold">Min statistik</h1>
+	<div class="tooltip flex items-center gap-4">
+		<h1 class="text-2xl font-bold">Min statistik</h1>
+		<div
+			class="tooltip tooltip-bottom z-50 flex hidden items-center gap-4 sm:flex"
+			data-tip="Öppna manual."
+		>
+			<Book class="btn btn-sm btn-primary" onclick={() => guide.open()}></Book>
+		</div>
+	</div>
 	<div class="relative flex items-center gap-4">
 		<!-- Uppgifter -->
 		<div class="flex flex-col gap-1">
@@ -686,3 +698,6 @@
 		</div>
 	{/if}
 </div>
+
+<!-- GuideDialog dialog -->
+<GuideDialog bind:this={guide} pages={statisticsManual} />

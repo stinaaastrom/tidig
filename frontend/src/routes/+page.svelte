@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { CalendarDate, parseDate, today } from '@internationalized/date';
-	import { ArrowCounterClockwise, ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
+	import { ArrowCounterClockwise, ArrowLeft, ArrowRight, X, Book } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import SearchBox from '$lib/components/times/TaskSearch.svelte';
 	import { invalidateAll } from '$app/navigation';
@@ -26,6 +26,10 @@
 	import { toast } from 'svelte-sonner';
 	import { fly } from 'svelte/transition';
 	import { cubicInOut } from 'svelte/easing';
+	import GuideDialog from '$lib/components/GuideDialog.svelte';
+	import { csvManual } from '$lib/manuals/csvManual.js';
+
+	let guide: { open(): void };
 
 	const MAX_NAME_LENGTH = 25;
 	const MIN_COLS = 2;
@@ -119,7 +123,16 @@
 
 <!-- Header -->
 <div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold">Tidsredovisning</h1>
+	<div class="tooltip flex items-center gap-4">
+		<h1 class="text-2xl font-bold">Tidsredovisning</h1>
+		<div
+			class="tooltip tooltip-bottom z-50 flex hidden items-center gap-4 sm:flex"
+			data-tip="Öppna manual."
+		>
+			<Book class="btn btn-sm btn-primary" onclick={() => guide.open()}></Book>
+		</div>
+	</div>
+
 	<div class="flex flex-row items-end gap-2">
 		<div class="join font-mono">
 			<a
@@ -342,6 +355,9 @@
 
 <!-- Remove task dialog -->
 <RemoveTask {currentDate} />
+
+<!-- GuideDialog dialog -->
+<GuideDialog bind:this={guide} pages={csvManual} />
 
 <style>
 	th:not(:last-child),
