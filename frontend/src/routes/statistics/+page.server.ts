@@ -10,7 +10,7 @@ export const load = async ({ locals, url }) => {
 		const year: string = url.searchParams.get('year') || String(today(TIMEZONE).year);
 		const taskId: string = url.searchParams.get('taskId') ?? '';
 		const userId: string = url.searchParams.get('userId') ?? '';
-		const times_list;
+		let times_list;
 		if (taskId && userId) {
 			const reportList = await locals.client.Report_GetTaskReport({
 				queries: {
