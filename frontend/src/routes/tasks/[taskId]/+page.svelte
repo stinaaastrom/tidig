@@ -78,7 +78,7 @@
 
 	<!-- Activity -->
 	<fieldset class="fieldset">
-		<legend class="fieldset-legend">Aktivtet</legend>
+		<legend class="fieldset-legend">Aktivtet (Kopieras till Excel)</legend>
 		<input
 			bind:value={$form.activity}
 			{disabled}

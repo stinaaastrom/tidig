@@ -12,6 +12,7 @@
 		rows={data.rows}
 		csvRowName={(row) => `${row.item.name} (${row.item.activity})`}
 		csvTitle="Uppgift (Aktivitet)"
+		csvFilename="Rapport-Uppgifter-{data.year} (Skapad {data.today})"
 	>
 		{#snippet title(task)}
 			<div class="flex h-full w-full items-center justify-between">

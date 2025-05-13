@@ -70,7 +70,7 @@
 							class="btn btn-xs btn-primary absolute bottom-7 sm:bottom-8"
 						>
 							<ArrowCounterClockwise size="16" />
-							<span class="font-mono"> Idag </span>
+							<span class="font-mono"> I år </span>
 						</div>
 					{/if}
 				</a>

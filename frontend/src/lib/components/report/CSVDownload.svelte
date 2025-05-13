@@ -22,9 +22,16 @@
 		btnClass?: string;
 		rowName?: (row: Row) => string;
 		title?: string;
+		filename?: string;
 	};
 
-	let { rows, btnClass, rowName = (row: Row) => row.name, title = 'Namn' }: Props = $props();
+	let {
+		rows,
+		btnClass,
+		rowName = (row: Row) => row.name,
+		title = 'Namn',
+		filename = 'report'
+	}: Props = $props();
 
 	let headers = $derived(getHeaders(MONTHS));
 	let totals = $derived(getTotals(rows));
@@ -38,7 +45,7 @@
 		});
 
 		const footer = [
-			'Totalt',
+			'Total',
 			...totals.map((total) => format(total)),
 			...QUARTERS.map((quarter) => format(getQuarterTotal(quarter, rows))),
 			format(totals.reduce((acc, total) => acc + total, 0))
@@ -53,7 +60,7 @@
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement('a');
 		a.setAttribute('href', url);
-		a.setAttribute('download', 'report.csv');
+		a.setAttribute('download', `${filename}.csv`);
 		a.click();
 		URL.revokeObjectURL(url);
 	};

@@ -5,7 +5,9 @@ import { today } from '@internationalized/date';
 export const load = async ({ url }) => {
 	// const year = getNumberParam('year', today(TIMEZONE).year);
 	const year = Number(url.searchParams.get('year')) || today(TIMEZONE).year;
+	const todaysDate = today(TIMEZONE);
 	return {
-		year
+		year,
+		today: todaysDate
 	};
 };

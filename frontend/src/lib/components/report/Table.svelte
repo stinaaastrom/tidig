@@ -24,9 +24,10 @@
 		title?: Snippet<[T]>;
 		csvRowName?: (row: Row) => string;
 		csvTitle?: string;
+		csvFilename?: string;
 	};
 
-	let { rows, title, csvRowName, csvTitle }: Props = $props();
+	let { rows, title, csvRowName, csvTitle, csvFilename }: Props = $props();
 
 	let headers = $derived(getHeaders(MONTHS));
 	let totals = $derived(getTotals(rows));
@@ -37,7 +38,7 @@
 		<thead>
 			<tr>
 				<th class="sticky top-0 left-0 z-10">
-					<CsvDownload {rows} rowName={csvRowName} title={csvTitle} />
+					<CsvDownload {rows} rowName={csvRowName} title={csvTitle} filename={csvFilename} />
 				</th>
 				{#each headers as header, index (index)}
 					<th class={['sticky top-0', index === headers.length - 1 && 'z-10 sm:right-0']}

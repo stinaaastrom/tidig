@@ -13,6 +13,7 @@
 		rows={data.rows}
 		csvRowName={(row) => `${row.item.name} (${row.item.liuId})`}
 		csvTitle="Person (LIUId)"
+		csvFilename="Rapport-Användare-{data.year} (Skapad {data.today})"
 	>
 		{#snippet title(user)}
 			<div class="flex h-full w-full items-center justify-between">

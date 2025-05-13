@@ -48,6 +48,8 @@
 			rows={report.rows}
 			csvRowName={(row) => `${row.item.name} (${row.item.liuId})`}
 			csvTitle="Person (LIUId)"
+			csvFilename="Rapport-{report.entity.name}({report.entity
+				.activity})-{data.year} (Skapad {data.today})"
 		>
 			{#snippet title(user)}
 				<a
@@ -68,24 +70,9 @@
 	{:else}
 		<div class="w-full gap-4 mt-8 flex-col flex justify-center items-center">
 			Ingen data finns
-			<div class="flex gap-4 items-center">
-				{#if getParam('excludeEmpty') === null || getParam('excludeEmpty') === 'true'}
-					<a href={setParam('excludeEmpty', false)} class="btn btn-success">
-						Inkludera tomma rapporter</a
-					>
-				{/if}
-				{#if getParam('task') !== null}
-					<button
-						class="btn btn-primary"
-						onclick={() => {
-							goto(setParam('task', null), { replaceState: true, keepFocus: true });
-						}}
-					>
-						<ArrowCounterClockwise size="16" />
-						Visa alla uppgifter
-					</button>
-				{/if}
-			</div>
+			{#if getParam('excludeEmpty') === null || getParam('excludeEmpty') === 'true'}
+				<a href={setParam('excludeEmpty', false)} class="btn btn-success"> Inkludera tomma rader</a>
+			{/if}
 		</div>
 	{/each}
 </div>
