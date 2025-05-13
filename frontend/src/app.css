@@ -37,8 +37,15 @@
 	src: url('$lib/fonts/KorolevLiU-Bold.woff2') format('woff2');
 }
 
+@font-face {
+	font-family: Inconsolata;
+	font-display: swap;
+	src: url('$lib/fonts/Inconsolata.woff2') format('woff2');
+}
+
 @theme {
 	--font-primary: 'korolev', sans-serif;
+	--font-mono: 'Inconsolata', monospace;
 }
 
 @plugin "daisyui/theme" {
