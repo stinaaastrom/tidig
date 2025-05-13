@@ -2,10 +2,11 @@
 	import { page } from '$app/state';
 	import Tabs from '$lib/components/layout/Tabs.svelte';
 	import { ArrowLeft } from 'phosphor-svelte';
+	import type { Route } from '$lib/types';
 
 	let { data, children } = $props();
 
-	const routes = $derived([
+	const routes: Route[] = $derived([
 		{
 			href: `/tasks/${data.taskId}`,
 			label: 'Information'

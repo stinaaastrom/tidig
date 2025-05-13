@@ -7,6 +7,7 @@
 	import { ArrowCounterClockwise, ArrowLeft, ArrowRight } from 'phosphor-svelte';
 	import { cubicInOut } from 'svelte/easing';
 	import { fly } from 'svelte/transition';
+	import type { Route } from '$lib/types';
 
 	let { data, children } = $props();
 
@@ -14,7 +15,7 @@
 	let todayDate = $derived(today(TIMEZONE));
 
 	const routes = $derived.by(() => {
-		const items = [
+		const items: Route[] = [
 			{
 				href: `/reports`,
 				label: 'Alla uppgifter'
@@ -56,7 +57,7 @@
 					class="btn join-item btn-sm sm:btn-md px-1 font-normal sm:px-3"
 					><ArrowLeft />
 
-					{data.year - 1}
+					{String(data.year - 1).slice(-2)}
 				</a>
 				<a
 					href={setParam('year', null)}
@@ -78,7 +79,7 @@
 					href={setParam('year', data.year + 1)}
 					class="btn join-item btn-sm sm:btn-md px-1 font-normal sm:px-3"
 				>
-					{data.year + 1}
+					{String(data.year + 1).slice(-2)}
 					<ArrowRight /></a
 				>
 			</div>

@@ -21,16 +21,14 @@
 				}}
 			/>
 		</div>
-		<button
-			class="btn btn-primary"
-			disabled={getParam('user') === null}
-			onclick={() => {
-				goto(setParam('user', null), { replaceState: true, keepFocus: true });
-			}}
+		<a
+			class={['btn btn-primary', getParam('user') === null && 'btn-disabled']}
+			href={setParam('user', null)}
+			data-sveltekit-replacestate
 		>
 			<ArrowCounterClockwise size="16" />
 			Visa alla användare
-		</button>
+		</a>
 	</div>
 	<!-- <UserMultiSelect
 		value={data.userIds}
@@ -66,7 +64,13 @@
 		<div class="w-full gap-4 mt-8 flex-col flex justify-center items-center">
 			Ingen data finns
 			{#if getParam('excludeEmpty') === null || getParam('excludeEmpty') === 'true'}
-				<a href={setParam('excludeEmpty', false)} class="btn btn-success"> Inkludera tomma rader</a>
+				<a
+					href={setParam('excludeEmpty', false)}
+					data-sveltekit-replacestate
+					class="btn btn-success"
+				>
+					Inkludera tomma rader</a
+				>
 			{/if}
 		</div>
 	{/each}

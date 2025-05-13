@@ -20,7 +20,7 @@
 			}
 		});
 		await invalidateAll();
-		toast.success(`Användare ${user.name} (${user.liuId}) tillagd`);
+		toast.success(`Användaren ${user.name} (${user.liuId}) har lagts till`);
 	}
 
 	async function removeUser(user: UserView) {
