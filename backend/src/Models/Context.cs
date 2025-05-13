@@ -11,12 +11,13 @@ namespace backend.src.Models
 		public TrsDbContext(DbContextOptions<TrsDbContext> options)
 			: base(options) { }
 
-		public DbSet<Task> Task => Set<Task>();
+		public DbSet<Task> Tasks => Set<Task>();
 
-		public DbSet<User> User => Set<User>();
-		public DbSet<Session> Session => Set<Session>();
+		public DbSet<User> Users => Set<User>();
 
-		public DbSet<Time> Time => Set<Time>();
+		public DbSet<Session> Sessions => Set<Session>();
+
+		public DbSet<Time> Times => Set<Time>();
 
 		public DbSet<TaskMonthMapping> TaskMonthMappings => Set<TaskMonthMapping>();
 
@@ -89,17 +90,21 @@ namespace backend.src.Models
 					t.Month,
 					t.Year,
 				});
-
-			// Composite key for TimeReport
-			modelBuilder
-				.Entity<TimeReport>()
-				.HasKey(tr => new
-				{
-					tr.UserId,
-					tr.TaskId,
-					tr.Date,
-				});
 		}
+	}
+
+	public class Session
+	{
+		[Key]
+		public Guid Id { get; set; }
+
+		[ForeignKey("User")]
+		public required Guid UserId { get; set; }
+		public virtual User User { get; set; } = null!;
+
+		public required Role Role { get; set; }
+
+		public required DateTimeOffset ExpiresOn { get; set; }
 	}
 
 	[Index(nameof(LiuId), IsUnique = true)]
@@ -136,41 +141,196 @@ namespace backend.src.Models
 		}
 	}
 
-	public class UserView
+	public class Time
 	{
 		[Required]
-		public required Guid Id { get; set; }
+		public required Guid UserId { get; set; }
 
 		[Required]
-		public required string LiuId { get; set; }
+		public required Guid TaskId { get; set; }
 
 		[Required]
-		public required string Name { get; set; }
-
-		[Required]
-		public required int EmploymentPercentage { get; set; }
-	}
-
-	public class UserEdit
-	{
-		public required Guid Id { get; set; }
-		public string? LiuId { get; set; }
-		public string? Name { get; set; }
-		public int? EmploymentPercentage { get; set; }
-	}
-
-	public class TimeReport
-	{
-		[Key]
-		public required string UserId { get; set; }
-
-		[Key]
-		public required string TaskId { get; set; }
-
-		[Key]
+		[Column(TypeName = "date")]
 		public required DateTime Date { get; set; }
 
+		[Required]
 		public required int Minutes { get; set; }
+
+		// Navigation properties
+		public User User { get; set; } = null!;
+		public Task Task { get; set; } = null!;
+
+		public TimeView ToView()
+		{
+			return new TimeView
+			{
+				UserId = UserId.ToString(),
+				TaskId = TaskId.ToString(),
+				Date = Date,
+				Minutes = ConvertMinutesToTime(Minutes),
+			};
+		}
+
+		private string ConvertMinutesToTime(int minutes)
+		{
+			if (minutes == 0)
+			{
+				return "";
+			}
+
+			int hours = minutes / 60;
+			int remainingMinutes = minutes % 60;
+			return string.Format("{0:D2}:{1:D2}", hours, remainingMinutes);
+		}
+	}
+
+	public class Task
+	{
+		[Key]
+		public Guid Id { get; set; }
+		public required string Activity { get; set; }
+		public required string Name { get; set; }
+		public DateTime StartDate { get; set; } = DateTime.Now;
+		public DateTime? EndDate { get; set; }
+
+		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
+		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
+
+		public ICollection<Time> Times { get; set; } = [];
+
+		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
+
+		public TaskView ToTaskView()
+		{
+			TaskStatus status;
+			if (EndDate != null)
+			{
+				status = TaskStatus.Archived;
+			}
+			else
+			{
+				status = TaskStatus.Active;
+			}
+			List<UserView> userViews = new List<UserView>();
+
+			TaskMembers
+				?.ToList()
+				.ForEach(user =>
+				{
+					var userView = new UserView
+					{
+						Id = user.UserId,
+						LiuId = user.User.LiuId,
+						Name = user.User.Name,
+						EmploymentPercentage = user.User.EmploymentPercentage,
+					};
+					userViews.Add(userView);
+				});
+
+			var taskView = new TaskView
+			{
+				Id = Id.ToString(),
+				Activity = Activity,
+				Name = Name,
+				Users = userViews,
+				// TODO: Fix placeholder here
+				IsFavourite = true,
+				StartDate = StartDate.ToString("yyyy-MM-dd"),
+				Status = status,
+			};
+
+			return taskView;
+		}
+
+		public TaskView ToTaskView(bool isFavourite)
+		{
+			TaskStatus status;
+			if (EndDate != null)
+			{
+				status = TaskStatus.Archived;
+			}
+			else
+			{
+				status = TaskStatus.Active;
+			}
+			List<UserView> userViews = new List<UserView>();
+
+			TaskMembers
+				?.ToList()
+				.ForEach(user =>
+				{
+					if (user?.User != null)
+					{
+						var userView = new UserView
+						{
+							Id = user.UserId,
+							LiuId = user.User.LiuId,
+							Name = user.User.Name,
+							EmploymentPercentage = user.User.EmploymentPercentage,
+						};
+						userViews.Add(userView);
+					}
+				});
+
+			var taskView = new TaskView
+			{
+				Id = Id.ToString(),
+				Activity = Activity,
+				Name = Name,
+				Users = userViews,
+				StartDate = StartDate.ToString("yyyy-MM-dd"),
+				Status = status,
+				IsFavourite = isFavourite,
+			};
+
+			return taskView;
+		}
+
+		public TaskMonthView ToTaskMonthView(bool isFavourite)
+		{
+			TaskStatus status;
+			if (EndDate != null)
+			{
+				status = TaskStatus.Archived;
+			}
+			else
+			{
+				status = TaskStatus.Active;
+			}
+			List<TimeView> timeViews = new List<TimeView>();
+
+			Times
+				?.ToList()
+				.ForEach(time =>
+				{
+					timeViews.Add(time.ToView());
+				});
+			//List<TimeView> timeViews = Times.Select(t => t.toView()).ToList();
+			//Står att detta ska funka lika bra, kke mer cleant, TODO om jag hinner, test att byta ut.
+
+
+			var taskMonthView = new TaskMonthView
+			{
+				Id = Id.ToString(),
+				Activity = Activity,
+				Name = Name,
+				Times = timeViews,
+				StartDate = StartDate.ToString("yyyy-MM-dd"),
+				Status = status,
+				IsFavourite = isFavourite,
+			};
+
+			return taskMonthView;
+		}
+	}
+
+	public class TaskMember
+	{
+		[Required]
+		public required Guid TaskId { get; set; }
+		public Task Task { get; set; } = null!;
+		public required Guid UserId { get; set; }
+		public User User { get; set; } = null!;
 	}
 
 	public class Favourite
@@ -184,9 +344,18 @@ namespace backend.src.Models
 		public Task Task { get; set; } = null!;
 	}
 
-	public class FavouriteCreation
+	public class TaskMonthMapping
 	{
-		[Key]
+		[Required]
 		public required Guid TaskId { get; set; }
+
+		[Required]
+		public required Guid UserId { get; set; }
+
+		[Required]
+		public required int Month { get; set; }
+
+		[Required]
+		public required int Year { get; set; }
 	}
 }

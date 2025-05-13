@@ -12,6 +12,34 @@ namespace backend.src.Models
 		public required int TotalPages { get; set; }
 	}
 
+	public enum TaskStatus
+	{
+		Active,
+		Archived,
+	}
+
+	public enum TaskFilteredBy
+	{
+		All,
+		Active,
+		Archived,
+	}
+
+	public enum TaskSortedBy
+	{
+		NameAsc,
+		NameDesc,
+		ActivityAsc,
+		ActivityDesc,
+		StartDateAsc,
+		StartDateDesc,
+		StatusAsc,
+		StatusDesc,
+		FavouriteAsc,
+		UsersAsc,
+		UsersDesc,
+	}
+
 	public enum Month
 	{
 		January,
@@ -26,6 +54,12 @@ namespace backend.src.Models
 		October,
 		November,
 		December,
+	}
+
+	public enum Role
+	{
+		User,
+		Admin,
 	}
 
 	public class MonthValue

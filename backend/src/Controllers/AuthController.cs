@@ -92,7 +92,7 @@ namespace backend.src.Controllers
 			}
 
 			User? user = await db
-				.User.Where(user => user.AccountId == accountId)
+				.Users.Where(user => user.AccountId == accountId)
 				.FirstOrDefaultAsync();
 
 			if (user == null)
@@ -103,7 +103,7 @@ namespace backend.src.Controllers
 					AccountId = accountId,
 					Name = name,
 				};
-				await db.User.AddAsync(user);
+				await db.Users.AddAsync(user);
 			}
 			else if (user.Name != name)
 			{
@@ -118,7 +118,7 @@ namespace backend.src.Controllers
 				ExpiresOn = expiresOn,
 			};
 
-			await db.Session.AddAsync(session);
+			await db.Sessions.AddAsync(session);
 			await db.SaveChangesAsync();
 
 			if (loginBypass)
@@ -131,7 +131,7 @@ namespace backend.src.Controllers
 		public async Task<ActionResult<SessionData>> GetSession()
 		{
 			var name = await db
-				.User.Where(u => u.Id == session.UserId)
+				.Users.Where(u => u.Id == session.UserId)
 				.Select(u => u.Name)
 				.FirstOrDefaultAsync();
 
