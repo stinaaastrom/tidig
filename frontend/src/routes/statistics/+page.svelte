@@ -24,12 +24,8 @@
 	const MOBILE_FACTOR = 5;
 	const DEFAULT_RATE = 100;
 
-	type Align = 'start' | 'end' | 'center' | 'left' | 'right';
-
-	let { data } = $props();
-
 	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
-
+	type Align = 'start' | 'end' | 'center' | 'left' | 'right';
 	type Holiday = {
 		date: string;
 		start: Date;
@@ -37,7 +33,11 @@
 		name: string;
 		type: string;
 	};
+
+	let { data } = $props();
+	let theme = $derived(data.theme.current);
 	const profile = data.profile;
+
 	let employmentPercentage: number = $derived.by(() => {
 		const percentage = Number(profile.employmentPercentage);
 		if (isNaN(percentage)) {
@@ -47,10 +47,13 @@
 		return percentage;
 	});
 	let year = $derived(getNumberParam('year', today(TIMEZONE).year));
+
 	let selectedTaskId = $derived(getParam('taskId')); // taskId from URL
 	let selectedUserId = $derived(getParam('userId')); // userId from URL
 
-	let hoursPerMonth: number[] = $derived(data.times_list?.map((timeObj) => timeObj.totalTimeHours) ?? []);
+	let hoursPerMonth: number[] = $derived(
+		data.times_list?.map((timeObj) => timeObj.totalTimeHours) ?? []
+	);
 	let maxHours = $derived(Math.max(...hoursPerMonth));
 	let selectedTask = $derived(data.tasks.find((task) => task.id === selectedTaskId));
 	let selectedUser = $derived(data.users.find((user) => user.id === selectedUserId));
@@ -58,9 +61,6 @@
 	// Sort list based on the task names or user liuId
 	let sortedTasks = $derived(data.tasks.slice().sort((a, b) => a.name.localeCompare(b.name)));
 	let sortedUsers = $derived(data.users.slice().sort((a, b) => a.liuId.localeCompare(b.liuId)));
-
-
-	let theme = $derived(data.theme.current);
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
 	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element
@@ -71,11 +71,11 @@
 	let linePosX = $state(0); //expected work line x-coordinate
 	let linePosY = $state(0); //expected work line y-coordinate
 
-	// Line showing expected work time
-	let showLine = $derived(selectedTaskId === null);
+	let showLine = $derived(selectedTaskId === null); // Line showing expected work time
 
 	let expectedWork: number = $state(0); // total expected work for a year
 	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
+	const workingMonths = $state(Array(MONTHS_IN_YEAR).fill(true)); // if the user have worked anything that month
 
 	// "övertid/mertid" extra work registered by employees
 	let extraTimeMonths: number[] = $derived(diffTimeMonths.map((num) => (num < 0 ? 0 : num))); // only store the extra hours worked
@@ -115,22 +115,27 @@
 		const overTimeTemp = []; // Flex time for each month
 		let expectedTimeTemp = 0; // total expected work time for a year
 		for (let i = 0; i < MONTHS_IN_YEAR; i++) {
-			const currentDate = new Date(year, i, 1); // 1 day of month
-			const endDate = new Date(year, i + 1, 0); // last day of month
-			let expectedTime = 0; //expected working time for a month
-			while (currentDate <= endDate) {
-				if (
-					currentDate.getDay() !== DAYS.SUNDAY &&
-					currentDate.getDay() !== DAYS.SATURDAY &&
-					isNotRedDay(currentDate)
-				) {
-					// if it is not saturday or sunday
-					expectedTime += HOURS_PER_DAY;
+			if (workingMonths[i] === true) {
+				const currentDate = new Date(year, i, 1); // 1 day of month
+				const endDate = new Date(year, i + 1, 0); // last day of month
+				let expectedTime = 0; //expected working time for a month
+				while (currentDate <= endDate) {
+					if (
+						currentDate.getDay() !== DAYS.SUNDAY &&
+						currentDate.getDay() !== DAYS.SATURDAY &&
+						isNotRedDay(currentDate)
+					) {
+						// if it is not saturday or sunday
+						expectedTime += HOURS_PER_DAY;
+					}
+					currentDate.setDate(currentDate.getDate() + 1);
 				}
-				currentDate.setDate(currentDate.getDate() + 1);
+				expectedTimeTemp += expectedTime;
+				overTimeTemp.push(hoursPerMonth[i] - expectedTime); // calculate flex time
+			} else {
+				// The user do not want this month to be used for calculations
+				overTimeTemp.push(0);
 			}
-			expectedTimeTemp += expectedTime;
-			overTimeTemp.push(hoursPerMonth[i] - expectedTime); // calculate flex time
 		}
 		expectedWork = expectedTimeTemp;
 		diffTimeMonths = overTimeTemp;
@@ -502,7 +507,7 @@
 	<h1 class="text-2xl font-bold">Min statistik</h1>
 	<div class="relative z-31 flex items-center gap-4">
 		<!-- Uppgifter -->
-		<div class="flex flex-col gap-1 w-[180px]">
+		<div class="flex w-[180px] flex-col gap-1">
 			<p class="font font-light">Uppgifter</p>
 			<select
 				class="select select-primary w-full justify-center"
@@ -526,8 +531,8 @@
 			</select>
 		</div>
 		<!-- Användare -->
-		 {#if data.session.role === 'Admin'}
-			<div class="flex flex-col gap-1 w-[180px]">
+		{#if data.session.role === 'Admin'}
+			<div class="flex w-[180px] flex-col gap-1">
 				<p class="font font-light">Användare</p>
 				<select
 					class="select select-primary w-full justify-center"
@@ -545,7 +550,9 @@
 					{#each sortedUsers as user (user.id)}
 						<!-- Do not show duplicates when a task has been selected -->
 						{#if user.id !== selectedUserId}
-							<option value={user.id}>{user.liuId}</option>
+							<option value={user.id}>
+								{user.liuId}
+							</option>
 						{/if}
 					{/each}
 				</select>
@@ -611,7 +618,7 @@
 	{#if selectedTaskId === null}
 		<!-- if all tasks are selected -->
 		<div class="border-t pt-10 align-middle text-xl font-bold">
-			<h2>Accumulerad diff-, över- och mertid</h2>
+			<h2>Acumulerad diff-, över- och mertid</h2>
 		</div>
 
 		<!--Table for showing summary of data for desktop-->
@@ -694,4 +701,23 @@
 			</table>
 		</div>
 	{/if}
+
+	<div class="collapse-arrow bg-base-100 border-base-300 collapse border">
+		<input type="checkbox" />
+		<div class="collapse-title font-semibold">Välj vilka månader du har jobbat</div>
+		<div class="collapse-content text-sm">
+			<div class="flex flex-col gap-2 sm:flex-row">
+				{#each months as month, i (month)}
+					<div class="flex flex-row items-center justify-between gap-2 sm:w-1/12 sm:flex-col">
+						{month}
+						<input
+							type="checkbox"
+							bind:checked={workingMonths[i]}
+							class="checkbox checkbox-primary"
+						/>
+					</div>
+				{/each}
+			</div>
+		</div>
+	</div>
 </div>
