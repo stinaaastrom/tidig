@@ -12,27 +12,6 @@ namespace backend.src.Controllers
 	[ApiController]
 	public class ReportController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
-		public static List<ReportRow<T>> FilterEmptyReportRows<T>(List<ReportRow<T>> report)
-		{
-			return [.. report.Where(row => row.Values.Any(v => v.Minutes != 0))];
-		}
-
-		public static List<EntityReport<T, U>> FilterEmptyEntityReport<T, U>(
-			List<EntityReport<T, U>> report
-		)
-		{
-			return
-			[
-				.. report
-					.Where(row => row.Rows.Any(r => r.Values.Any(v => v.Minutes != 0)))
-					.Select(row => new EntityReport<T, U>
-					{
-						Entity = row.Entity,
-						Rows = FilterEmptyReportRows(row.Rows),
-					}),
-			];
-		}
-
 		//-----------------Users/month view-----------------//
 		[HttpGet("report/users")]
 		public async Task<ActionResult<List<ReportRow<UserView>>>> GetUsersReport(
@@ -71,7 +50,7 @@ namespace backend.src.Controllers
 			// Filter out empty report rows if requested
 			if (excludeEmpty == true)
 			{
-				reportRows = FilterEmptyReportRows(reportRows);
+				reportRows = reportRows.FilterEmpty();
 			}
 
 			return Ok(reportRows);
@@ -169,7 +148,7 @@ namespace backend.src.Controllers
 			// Filter out empty report rows if requested
 			if (excludeEmpty == true)
 			{
-				reportRows = FilterEmptyReportRows(reportRows);
+				reportRows = reportRows.FilterEmpty();
 			}
 
 			return Ok(reportRows);
@@ -280,7 +259,7 @@ namespace backend.src.Controllers
 
 			if (excludeEmpty == true)
 			{
-				userReports = FilterEmptyEntityReport(userReports);
+				userReports = userReports.FilterEmpty();
 			}
 
 			return Ok(userReports);
@@ -387,7 +366,7 @@ namespace backend.src.Controllers
 
 			if (excludeEmpty == true)
 			{
-				taskReports = FilterEmptyEntityReport(taskReports);
+				taskReports = taskReports.FilterEmpty();
 			}
 
 			return Ok(taskReports);

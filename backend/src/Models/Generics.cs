@@ -57,4 +57,31 @@ namespace backend.src.Models
 		[Required]
 		public required List<ReportRow<TEntity>> Rows { get; set; }
 	}
+
+	public static class ReportRowExtensions
+	{
+		public static List<ReportRow<T>> FilterEmpty<T>(this List<ReportRow<T>> rows)
+		{
+			return [.. rows.Where(row => row.Values.Any(v => v.Minutes != 0))];
+		}
+	}
+
+	public static class EntityReportExtensions
+	{
+		public static List<EntityReport<TItem, TEntity>> FilterEmpty<TItem, TEntity>(
+			this List<EntityReport<TItem, TEntity>> reports
+		)
+		{
+			return
+			[
+				.. reports
+					.Where(row => row.Rows.Any(r => r.Values.Any(v => v.Minutes != 0)))
+					.Select(row => new EntityReport<TItem, TEntity>
+					{
+						Entity = row.Entity,
+						Rows = row.Rows.FilterEmpty(),
+					}),
+			];
+		}
+	}
 }
