@@ -1,14 +1,15 @@
 import { MINUTES } from '$lib';
 import { parseDateTime, type CalendarDate } from '@internationalized/date';
 
-// Related to time formatting
 const PADDING = 2;
+// From minutes to 'HH:MM'
 export const toStringMinutes = (minutes: number) => {
 	const hours = Math.floor(minutes / MINUTES);
 	const remainingMinutes = minutes % MINUTES;
 	return `${String(hours).padStart(PADDING, '0')}:${String(remainingMinutes).padStart(PADDING, '0')}`;
 };
 
+// From 'HH:MM' to minutes
 export const toNumberMinutes = (time: string) => {
 	const [hours, minutes] = time.split(':').map(Number);
 

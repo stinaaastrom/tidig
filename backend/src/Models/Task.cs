@@ -4,8 +4,8 @@ namespace backend.src.Models
 {
 	public class TaskCreation
 	{
-		[Required]
-		public required string Activity { get; set; }
+		[Required(AllowEmptyStrings = true)]
+		public string? Activity { get; set; }
 
 		[Required]
 		public required string Name { get; set; }
@@ -66,24 +66,6 @@ namespace backend.src.Models
 		FavouriteAsc,
 		UsersAsc,
 		UsersDesc,
-	}
-
-	public class UserTaskReport
-	{
-		[Required]
-		public required UserView User { get; set; }
-
-		[Required]
-		public required List<ReportRow<TaskView>> TaskReports { get; set; }
-	}
-
-	public class TaskUserReport
-	{
-		[Required]
-		public required TaskView Task { get; set; }
-
-		[Required]
-		public required List<ReportRow<UserView>> UserReports { get; set; }
 	}
 
 	public class TaskView

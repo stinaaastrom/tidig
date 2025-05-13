@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { invalidateAll, onNavigate } from '$app/navigation';
 	// import { page } from '$app/state';
 	import type { TaskMonthView, TaskView } from '$lib/api';
 	import type { CalendarDate } from '@internationalized/date';
@@ -30,6 +30,12 @@
 		});
 		await invalidateAll();
 	};
+
+	onNavigate(() => {
+		if (current) {
+			current = undefined;
+		}
+	});
 </script>
 
 <svelte:window

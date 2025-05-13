@@ -2,8 +2,22 @@
 	import { page } from '$app/state';
 	import Tabs from '$lib/components/layout/Tabs.svelte';
 	import { ArrowLeft } from 'phosphor-svelte';
+	import type { Route } from '$lib/types';
 
 	let { data, children } = $props();
+
+	const routes: Route[] = $derived([
+		{
+			href: `/tasks/${data.taskId}`,
+			label: 'Information'
+		},
+		{
+			href: `/tasks/${data.taskId}/users`,
+			label: 'Medlemmar',
+			// Disable the user tab before task has been created
+			hidden: page.url.pathname.endsWith('/new')
+		}
+	]);
 </script>
 
 <a href="/tasks" class="flex cursor-pointer items-center gap-1 hover:underline">
@@ -19,18 +33,6 @@
 	{/if}
 </h1>
 
-<Tabs
-	routes={[
-		{
-			href: `/tasks/${data.taskId}`,
-			label: 'Information'
-		},
-		{
-			href: `/tasks/${data.taskId}/users`,
-			label: 'Medlemmar',
-			// Disable the user tab before task has been created
-			disabled: page.url.pathname.endsWith('/new')
-		}
-	]}
-	{children}
-/>
+<Tabs {routes}>
+	{@render children()}
+</Tabs>

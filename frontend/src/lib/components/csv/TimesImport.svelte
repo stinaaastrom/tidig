@@ -155,7 +155,12 @@
 </script>
 
 <svelte:window
-	ondragover={openDialog}
+	ondragover={(e) => {
+		if (e.dataTransfer?.items?.[0]?.kind === 'file') {
+			e.preventDefault();
+			openDialog();
+		}
+	}}
 	onkeydown={(e) => {
 		if (e.key === 'Escape' && open) {
 			dialog.close();
@@ -181,7 +186,7 @@
 	{open}
 >
 	<div class="modal-box">
-		<h3 class="text-lg font-bold">Importera data från CSV</h3>
+		<h3 class="text-lg font-bold">Importera data från <code>.csv</code> fil</h3>
 		<!-- <p class="py-4">Press ESC key or click the button below to close</p> -->
 		<div
 			tabindex="0"
@@ -226,11 +231,11 @@
 			class:bg-base-200={overDropzone}
 		>
 			{#if overDropzone}
-				<p class="text-primary">Släpp filen här</p>
+				<p class="text-primary">Släpp <code>.csv</code> filen här</p>
 			{:else}
 				<UploadSimple size="32" />
 				<p class="text-center">
-					<span class="font-bold">Klicka här</span> eller dra och släpp fil
+					<span class="font-bold">Klicka här</span> eller dra och släpp en <code>.csv</code> fil
 				</p>
 			{/if}
 		</div>

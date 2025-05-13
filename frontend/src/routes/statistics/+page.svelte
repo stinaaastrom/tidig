@@ -1,13 +1,25 @@
 <script lang="ts">
 	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
-	import { Chart, registerables, type Align } from 'chart.js/auto';
 	import ChartDataLabels, { type Context as DatalabelContext } from 'chartjs-plugin-datalabels';
+	// import Holidays from 'date-holidays';
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import { goto } from '$app/navigation';
 	import { DAYS, TIMEZONE } from '$lib';
 	import { getNumberParam, getParam, setParam } from '$lib/params/client';
 	import { today } from '@internationalized/date';
+
+	import {
+		Chart,
+		BarController,
+		CategoryScale,
+		LinearScale,
+		BarElement,
+		Tooltip,
+		Legend
+	} from 'chart.js';
+
+	// Register only the components you need
 
 	// constants
 	const MONTHS_IN_YEAR: number = 12;
@@ -28,7 +40,16 @@
 
 	let { data } = $props();
 
-	Chart.register(...registerables, ChartAnnotation); // Registrera plugins
+	Chart.register(
+		BarController,
+		CategoryScale,
+		LinearScale,
+		BarElement,
+		Tooltip,
+		Legend,
+		ChartAnnotation,
+		ChartDataLabels
+	); // Registrera plugins
 
 	type Holiday = {
 		date: string;
@@ -494,9 +515,9 @@
 <svelte:head>
 	<title>Min statistik</title>
 </svelte:head>
-<div class="flex flex-col gap-5 pt-10">
+<div class="flex flex-col gap-4">
 	<h1 class="text-2xl font-bold">Min statistik</h1>
-	<div class="relative z-31 flex items-center gap-4">
+	<div class="relative flex items-center gap-4">
 		<!-- Uppgifter -->
 		<div class="flex flex-col gap-1">
 			<p class="font font-light">Uppgifter</p>

@@ -22,9 +22,7 @@
 		>
 			{task.name}
 		</h2>
-		<button type="button" class="p-1" onclick={(event) => event.stopPropagation()}>
-			<FavoriteStar {task} />
-		</button>
+		<FavoriteStar {task} />
 	</div>
 	<div class="gap-2 p-4">
 		<div class="flex items-center justify-between">

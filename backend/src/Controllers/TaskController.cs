@@ -29,6 +29,8 @@ namespace backend.src.Controllers
 				task.StartDate = DateTime.Parse(taskEdit.StartDate);
 			if (taskEdit.EndDate != null)
 				task.EndDate = DateTime.Parse(taskEdit.EndDate);
+			else
+				task.EndDate = null;
 			db.SaveChanges();
 
 			return Ok();
@@ -326,6 +328,7 @@ namespace backend.src.Controllers
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
 				.ThenInclude(taskMember => taskMember.User)
+				.Include(task => task.Favourites.Where(f => f.UserId == session.UserId))
 				.Where(task =>
 					(
 						EF.Functions.Like(task.Name, search)
@@ -625,6 +628,31 @@ namespace backend.src.Controllers
 			}
 			db.SaveChanges();
 			return Ok();
+		}
+
+		[HttpGet("task/userSearch")]
+		public async Task<ActionResult<List<UserView>>> TaskUserSearch(
+			[FromQuery] Guid taskId,
+			[FromQuery] int count = 10,
+			[FromQuery] string search = ""
+		)
+		{
+			// find all users that are not already members of the task
+			var users = await db
+				.User.Include(user => user.TaskMembers)
+				.Where(user =>
+					(
+						EF.Functions.Like(user.Name, $"%{search}%")
+						|| EF.Functions.Like(user.LiuId, $"%{search}%")
+						|| EF.Functions.Like(user.Email, $"%{search}%")
+					) && !user.TaskMembers.Any(tm => tm.TaskId == taskId)
+				)
+				.Take(count)
+				.ToListAsync();
+
+			List<UserView> userViews = users.Select(user => user.ToUserView()).ToList();
+
+			return Ok(userViews);
 		}
 	}
 }
