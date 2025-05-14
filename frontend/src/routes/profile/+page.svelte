@@ -59,36 +59,29 @@
 				</div>
 			</div>
 			<div class="flex items-center gap-10">
-				<div class="flex w-full flex-col gap-2 text-xl font-bold sm:w-auto">
-					<h1>Namn:</h1>
-					<h1 class="text-xl font-light sm:hidden">{data.profile.name}</h1>
-					<h1>LiuId:</h1>
-					<h1 class="text-xl font-light sm:hidden">{data.liuId}</h1>
-					<h1>Sysselsättningsgrad:</h1>
-					<select
-						class="select select-primary w-full justify-center sm:hidden"
-						bind:value={employmentPercentage}
-						onchange={() => updateProfile()}
-					>
-						{#each Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE) as percent (percent)}
-							<option selected={percent === employmentPercentage} value={percent}>{percent}%</option
-							>
-						{/each}
-					</select>
-				</div>
-				<div class="hidden flex-col gap-2 text-xl font-light sm:flex">
-					<h1>{data.profile.name}</h1>
-					<h1>{data.liuId}</h1>
-					<select
-						class="select select-primary w-full justify-center"
-						bind:value={employmentPercentage}
-						onchange={() => updateProfile()}
-					>
-						{#each Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE) as percent (percent)}
-							<option selected={percent === employmentPercentage} value={percent}>{percent}%</option
-							>
-						{/each}
-					</select>
+				<div class="flex w-full flex-col gap-4 text-xl font-bold sm:w-auto">
+					<div class="flex flex-col sm:flex-row sm:gap-2">
+						<h1>Namn:</h1>
+						<h1 class="text-xl font-light">{data.profile.name}</h1>
+					</div>
+					<div class="flex flex-col sm:flex-row sm:gap-2">
+						<h1>LiuId:</h1>
+						<h1 class="text-xl font-light">{data.liuId}</h1>
+					</div>
+					<div class="flex flex-col sm:flex-row gap-2">
+						<h1>Sysselsättningsgrad:</h1>
+						<select
+							class="select select-primary w-full justify-center"
+							bind:value={employmentPercentage}
+							onchange={() => updateProfile()}
+						>
+							{#each Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE) as percent (percent)}
+								<option selected={percent === employmentPercentage} value={percent}
+									>{percent}%</option
+								>
+							{/each}
+						</select>
+					</div>
 				</div>
 			</div>
 		</div>
