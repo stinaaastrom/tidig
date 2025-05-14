@@ -4,6 +4,8 @@
 	import { WarningCircle } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import { toast } from 'svelte-sonner';
+	import type { UserView } from '$lib/api/index.js';
+	import { invalidateAll } from '$app/navigation';
 
 	let { data } = $props();
 
@@ -24,6 +26,19 @@
 	const unarchive = () => {
 		$form.endDate = '';
 	};
+
+	async function addUser(user: UserView) {
+		// POST to  /api/task/{taskId}/addUser
+		await fetch(`/api/task/${data.taskId}/addUser`, {
+			method: 'POST',
+			body: JSON.stringify({ userId: user.liuId }),
+			headers: {
+				'Content-Type': 'application/json'
+			}
+		});
+		await invalidateAll();
+		toast.success(`Användaren ${user.name} (${user.liuId}) har lagts till`);
+	}
 
 	const { form, errors, message, enhance } = superForm(data.form, {
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?',
@@ -47,7 +62,12 @@
 	action="?/{data.existingTask ? 'update' : 'create'}"
 	use:enhance
 >
-	<h1 class="text-2xl">Information</h1>
+	<div class="flex w-full justify-between gap-2">
+		<h1 class="text-2xl">Information</h1>
+		<button class="btn btn-primary btn-md flex" onclick={() => addUser(data.session.user)}>
+			<p>Gå med i uppgift</p>
+		</button>
+	</div>
 	<!-- Display any errors from the form submission -->
 	{#if $message}
 		<div role="alert" class="alert alert-error">
@@ -78,7 +98,7 @@
 
 	<!-- Activity -->
 	<fieldset class="fieldset">
-		<legend class="fieldset-legend">Aktivtet (Kopieras till Excel)</legend>
+		<legend class="fieldset-legend">Aktivitet (Kopieras till Excel)</legend>
 		<input
 			bind:value={$form.activity}
 			{disabled}

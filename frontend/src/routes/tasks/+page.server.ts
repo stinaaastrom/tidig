@@ -10,16 +10,9 @@ export const load = async ({ locals, url }) => {
 	const pageSize = 10;
 	const filteredBy = schemas.TaskFilteredBy.catch('Active').parse(url.searchParams.get('filter'));
 	const sortedBy = schemas.TaskSortedBy.catch('StartDateDesc').parse(url.searchParams.get('sort'));
-	const liuId = url.searchParams.get('user') ?? '';
 
-	// Checks so that you only can see your own tasklist with favourites
-	if (locals.session.role === 'User' && liuId && liuId !== locals.session.user.liuId) {
-		error(HTTP.UNAUTHORIZED, {
-			message: 'Endast administratörer kan se andras användares uppgifter'
-		});
-	}
 	const apiRoute =
-		locals.session.role === 'User' || mytasks === 'true'
+		mytasks === 'true'
 			? locals.client.Task_GetTaskList
 			: locals.client.Task_GetAdminTaskList;
 
@@ -31,7 +24,6 @@ export const load = async ({ locals, url }) => {
 				pageSize,
 				filteredBy,
 				sortedBy,
-				liuId
 			}
 		});
 

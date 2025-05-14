@@ -78,7 +78,7 @@
 		show();
 	}}
 >
-	<div class="relative">
+	<div class="relative w-full">
 		<Combobox.Input
 			bind:ref
 			class="input w-full pl-8 text-xs sm:text-sm"

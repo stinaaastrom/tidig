@@ -39,7 +39,12 @@
 
 <!-- Users assigned to task -->
 <div class="flex flex-col sm:flex-col sm:justify-between">
-	<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
+	<div class="flex w-full justify-between gap-2">
+		<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
+		<button class="btn btn-primary btn-md flex" onclick={() => addUser(data.session.user)}>
+			<p>Gå med i uppgift</p>
+		</button>
+	</div>
 	{#if admin}
 		<SearchBox
 			onselect={async (user) => {
