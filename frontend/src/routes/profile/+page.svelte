@@ -44,7 +44,7 @@
 
 <div class="flex h-full w-full flex-col items-center gap-8">
 	<!-- Profile details -->
-	<div class="flex w-full flex-col items-center gap-4 p-8 sm:flex-row sm:items-start sm:gap-10">
+	<div class="flex w-full flex-col items-center gap-4 sm:p-8 sm:flex-row sm:items-start sm:gap-10">
 		<div class="flex h-full items-center justify-center">
 			<UserIcon user={data.profile} class="size-24 text-4xl" />
 		</div>
@@ -58,13 +58,25 @@
 					<Info size="32" />
 				</div>
 			</div>
-			<div class=" flex items-center gap-10">
-				<div class="flex flex-col gap-2 text-xl font-bold">
+			<div class="flex items-center gap-10">
+				<div class="flex flex-col w-full sm:w-auto gap-2 text-xl font-bold">
 					<h1>Namn:</h1>
+					<h1 class="sm:hidden text-xl font-light">{data.profile.name}</h1>
 					<h1>LiuId:</h1>
+					<h1 class="sm:hidden text-xl font-light">{data.liuId}</h1>
 					<h1>Sysselsättningsgrad:</h1>
+					<select
+						class="sm:hidden select select-primary w-full justify-center"
+						bind:value={employmentPercentage}
+						onchange={() => updateProfile()}
+					>
+						{#each Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE) as percent (percent)}
+							<option selected={percent === employmentPercentage} value={percent}>{percent}%</option
+							>
+						{/each}
+					</select>
 				</div>
-				<div class="flex flex-col gap-2 text-xl font-light">
+				<div class="hidden flex-col gap-2 text-xl font-light sm:flex">
 					<h1>{data.profile.name}</h1>
 					<h1>{data.liuId}</h1>
 					<select
