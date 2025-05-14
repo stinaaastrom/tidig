@@ -17,7 +17,7 @@
 	const filters: { value: FilterType; label: string }[] = [
 		{ value: 'All', label: 'Alla' },
 		{ value: 'Active', label: 'Aktiva' },
-		{ value: 'Archived', label: 'Arkiverade' },
+		{ value: 'Archived', label: 'Arkiverade' }
 	];
 
 	function toggleFilter() {
