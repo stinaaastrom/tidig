@@ -37,7 +37,11 @@
 	let { data } = $props();
 	let theme = $derived(data.theme.current);
 	const profile = data.profile;
-	const startDate:Date = new Date("2025-05-25"); // TODO: get startdate from users profile
+	let startDate:Date = $state(new Date());
+	console.log(profile.startDate);
+	if (profile.startDate !== undefined){
+		startDate = new Date(profile.startDate); // TODO: get startdate from users profile
+	}
 
 	let employmentPercentage: number = $derived.by(() => {
 		const percentage = Number(profile.employmentPercentage);

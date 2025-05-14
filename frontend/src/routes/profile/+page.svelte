@@ -11,7 +11,7 @@
 	const NEXT_RATE = 5;
 	let { data } = $props();
 	const profile = data.profile;
-	let startDate = $state("");//TODO: get startDate from users profile
+	let startDate = $state(profile.startDate?.slice(0,10));//TODO: get startDate from users profile
 	$effect(() => {
 		console.log(startDate);
 	});
@@ -36,6 +36,7 @@
 				liuId: profile.liuId,
 				name: profile.name,
 				email: profile.email,
+				startDate: startDate + "T12:00:00+02:00",
 				employmentPercentage: employmentPercentage
 			})
 		});
@@ -83,7 +84,6 @@
 					<select
 						class="select select-primary w-full justify-center"
 						bind:value={employmentPercentage}
-						onchange={() => updateProfile()}
 					>
 						{#each Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE) as percent (percent)}
 							<option value={percent}>{percent}%</option>
@@ -100,6 +100,11 @@
 					</fieldset>
 				</div>
 			</div>
+			<button
+					type="submit"
+					class="btn btn-primary btn-sm sm:btn-md mt-4 w-fit sm:w-36"
+					onclick={updateProfile}
+				>Spara</button>
 		</div>
 	</div>
 
