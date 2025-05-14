@@ -25,13 +25,13 @@ namespace backend.src.Controllers
 
 			List<User> users =
 			[
-				new User { LiuId = "jakob", AccountId = "jakob" },
-				new User { LiuId = "axebe", AccountId = "axebe" },
-				new User { LiuId = "alial", AccountId = "alial" },
-				new User { LiuId = "samak", AccountId = "samak" },
-				new User { LiuId = "janedoe", AccountId = "janedoe" },
-				new User { LiuId = "johnsmith", AccountId = "johnsmith" },
-				new User { LiuId = "bob", AccountId = "bob" },
+				new User { LiuId = "jakob", AccountId = "jakob", StartDate = DateTime.Parse("2024-05-06")},
+				new User { LiuId = "axebe", AccountId = "axebe", StartDate = DateTime.Parse("2024-05-06") },
+				new User { LiuId = "alial", AccountId = "alial", StartDate = DateTime.Parse("2024-05-06") },
+				new User { LiuId = "samak", AccountId = "samak", StartDate = DateTime.Parse("2024-05-06") },
+				new User { LiuId = "janedoe", AccountId = "janedoe", StartDate = DateTime.Parse("2024-05-06") },
+				new User { LiuId = "johnsmith", AccountId = "johnsmith", StartDate = DateTime.Parse("2024-05-06") },
+				new User { LiuId = "bob", AccountId = "bob", StartDate = DateTime.Parse("2024-05-06") },
 			];
 			await db.User.AddRangeAsync(users);
 
