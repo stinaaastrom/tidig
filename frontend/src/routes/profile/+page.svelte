@@ -68,7 +68,7 @@
 						<h1>LiuId:</h1>
 						<h1 class="text-xl font-light">{data.liuId}</h1>
 					</div>
-					<div class="flex flex-col sm:flex-row gap-2">
+					<div class="flex flex-col gap-2 sm:flex-row">
 						<h1>Sysselsättningsgrad:</h1>
 						<select
 							class="select select-primary w-full justify-center"
