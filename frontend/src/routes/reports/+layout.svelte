@@ -17,16 +17,16 @@
 	const routes = $derived.by(() => {
 		const items: Route[] = [
 			{
-				href: `/reports`,
+				href: '/reports',
 				label: 'Alla uppgifter'
 			}
 		];
 
 		if (data.session.role !== 'User') {
 			items.push(
-				{ href: `/reports/users`, label: 'Alla användare' },
-				{ href: `/reports/user`, label: 'Användare' },
-				{ href: `/reports/task`, label: 'Uppgift' }
+				{ href: '/reports/users', label: 'Alla användare' },
+				{ href: '/reports/user', label: 'Användare' },
+				{ href: '/reports/task', label: 'Uppgift' }
 			);
 		}
 

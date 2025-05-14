@@ -43,9 +43,20 @@
 	src: url('$lib/fonts/Inconsolata.woff2') format('woff2');
 }
 
+@font-face {
+	font-family: JetBrainsMono;
+	font-display: swap;
+	src: url('$lib/fonts/JetBrainsMono.woff2') format('woff2');
+}
+@font-face {
+	font-family: GeistMono;
+	font-display: swap;
+	src: url('$lib/fonts/GeistMono.woff2') format('woff2');
+}
+
 @theme {
 	--font-primary: 'korolev', sans-serif;
-	--font-mono: 'Inconsolata', monospace;
+	/* --font-mono: 'GeistMono', monospace; */
 }
 
 @plugin "daisyui/theme" {

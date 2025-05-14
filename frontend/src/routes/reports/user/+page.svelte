@@ -39,7 +39,7 @@
 	/> -->
 	<!-- <Table rows={data.rows} /> -->
 	{#each data.reports as report, index (index)}
-		<a href="/profile?user={report.entity.liuId}" class="mt-4 flex items-center gap-2">
+		<a href="/user/{report.entity.id}" class="mt-4 flex items-center gap-2">
 			<UserIcon user={report.entity} />
 			<div class="link">
 				<div>{report.entity.name} ({report.entity.liuId})</div>
@@ -48,12 +48,12 @@
 		</a>
 		<Table
 			rows={report.rows}
-			csvRowName={(row) => `${row.item.name} (${row.item.activity})`}
+			rowName={(row) => `${row.item.name} (${row.item.activity})`}
 			csvTitle="Uppgift (Aktivitet)"
 			csvFilename="Rapport-{report.entity.name}({report.entity
 				.liuId})-{data.year} (Skapad {data.today})"
 		>
-			{#snippet title(task)}
+			{#snippet formatRowName(task)}
 				<a href="/tasks/{task.id}" class="link h-full w-full pl-2">
 					{task.name}
 				</a>

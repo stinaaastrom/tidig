@@ -10,11 +10,11 @@
 	<h2 class="text-xl">Arbetad tid för alla uppgifter</h2>
 	<Table
 		rows={data.rows}
-		csvRowName={(row) => `${row.item.name} (${row.item.activity})`}
+		rowName={(row) => `${row.item.name} (${row.item.activity})`}
 		csvTitle="Uppgift (Aktivitet)"
 		csvFilename="Rapport-Uppgifter-{data.year} (Skapad {data.today})"
 	>
-		{#snippet title(task)}
+		{#snippet formatRowName(task)}
 			<div class="flex h-full w-full items-center justify-between">
 				<a href="/tasks/{task.id}" class="link">
 					{task.name}

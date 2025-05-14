@@ -186,7 +186,7 @@ namespace backend.src.Controllers
 			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
 			[FromQuery] string search = "",
-			[FromQuery] string liuId = ""
+			[FromQuery] String? userId = null
 		)
 		{
 			List<TaskView> taskViews = [];
@@ -198,14 +198,14 @@ namespace backend.src.Controllers
 
 			Guid userGuid;
 
-			if (liuId == null || liuId == "")
+			if (userId == null || userId == "")
 			{
 				userGuid = session.UserId;
 			}
 			else
 			{
 				userGuid = db
-					.User.Where(user => user.LiuId == liuId)
+					.User.Where(user => user.Id == Guid.Parse(userId))
 					.Select(user => user.Id)
 					.SingleOrDefault();
 			}
@@ -272,6 +272,11 @@ namespace backend.src.Controllers
 					break;
 				case TaskSortedBy.FavouriteAsc:
 					tasksQuery = tasksQuery.OrderByDescending(task =>
+						task.Favourites.Any(fav => fav.UserId == session.UserId)
+					);
+					break;
+				case TaskSortedBy.FavouriteDesc:
+					tasksQuery = tasksQuery.OrderBy(task =>
 						task.Favourites.Any(fav => fav.UserId == session.UserId)
 					);
 					break;
@@ -388,6 +393,11 @@ namespace backend.src.Controllers
 					break;
 				case TaskSortedBy.FavouriteAsc:
 					tasksQuery = tasksQuery.OrderByDescending(task =>
+						task.Favourites.Any(fav => fav.UserId == session.UserId)
+					);
+					break;
+				case TaskSortedBy.FavouriteDesc:
+					tasksQuery = tasksQuery.OrderBy(task =>
 						task.Favourites.Any(fav => fav.UserId == session.UserId)
 					);
 					break;

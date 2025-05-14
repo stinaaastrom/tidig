@@ -16,13 +16,13 @@
 	const ending = $derived(sort.endsWith('Desc') ? 'Asc' : 'Desc');
 
 	const sortTypes = [
-		{ value: 'Favorite', label: 'Favorit', class: 'w-16 max-w-16, p-0 text-center' },
+		{ value: 'Favourite', label: 'Favorit', class: 'w-16 max-w-16, p-0 text-center' },
 		{ value: 'Name', label: 'Namn' },
 		{ value: 'Activity', label: 'Aktivitet' },
 		{ value: 'Users', label: 'Användare', class: 'w-40 text-center' },
-		{ value: 'StartDate', label: 'Startdatum', class: 'w-32' },
-		{ value: 'EndDate', label: 'Slutdatum', class: 'w-32' },
-		{ value: 'Status', label: 'Status', class: 'w-32' }
+		{ value: 'StartDate', label: 'Startdatum', class: 'w-32 px-0' },
+		{ value: 'EndDate', label: 'Slutdatum', class: 'w-32 px-0' },
+		{ value: 'Status', label: 'Status', class: 'w-20 px-0' }
 	];
 
 	const translateStatus = (status: TaskStatus) => {
@@ -84,9 +84,9 @@
 							<MemberGroup users={task.users} />
 						</a>
 					</td>
-					<td>{task.startDate.split('T')[0]}</td>
-					<td>{task.endDate.split('T')[0]}</td>
-					<td>{translateStatus(task.status)}</td>
+					<td class="px-0">{task.startDate.split('T')[0]}</td>
+					<td class="px-0">{task.endDate.split('T')[0]}</td>
+					<td class="px-0">{translateStatus(task.status)}</td>
 				</tr>
 			{/each}
 		</tbody>

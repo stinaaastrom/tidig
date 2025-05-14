@@ -9,10 +9,12 @@
 	let selected = $derived(getParam('sort') || 'StartDateAsc') as SortType;
 
 	const sortType = [
+		{ value: 'Favourite', label: 'Favorit' },
 		{ value: 'Name', label: 'Namn' },
 		{ value: 'Activity', label: 'Aktivitet' },
 		{ value: 'Status', label: 'Status' },
 		{ value: 'StartDate', label: 'Startdatum' },
+		{ value: 'EndDate', label: 'Slutdatum' },
 		{ value: 'Users', label: 'Medlemmar' }
 	];
 
@@ -28,7 +30,6 @@
 	<legend class="fieldset-legend">Sortera</legend>
 	<select class="select w-full" onchange={sortLink} bind:value={selected}>
 		<option value="" disabled>Välj sortering</option>
-		<option value="FavouriteAsc">Favorit</option>
 		{#each sortType as type (type)}
 			<option value="{type.value}Asc">{type.label} (Stigande)</option>
 			<option value="{type.value}Desc">{type.label} (Avtagande)</option>

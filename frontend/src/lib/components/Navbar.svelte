@@ -73,15 +73,18 @@
 		onkeydown={(e) => e.key === 'Enter' && (open = false)}
 	>
 		<div
-			class="btn btn-neutral flex h-full cursor-pointer items-center gap-4 rounded-none py-2 shadow-none"
+			class="btn btn-neutral flex h-full cursor-pointer items-center gap-2 rounded-none py-2 shadow-none"
 			role="button"
 			tabindex="0"
 		>
 			<UserIcon user={session.user} />
 			<span class="hidden flex-col sm:flex"> {session.user.name} </span>
+			{#if session.role === 'Admin'}
+				<div class="badge badge-sm badge-accent -order-1 sm:order-3">Admin</div>
+			{/if}
 		</div>
 		<div
-			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content top-11 z-1 flex w-64 flex-col justify-start gap-4 p-4 font-light shadow-sm"
+			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content z-1 top-11 flex w-64 flex-col justify-start gap-4 p-4 font-light shadow-sm"
 			tabindex="-1"
 		>
 			<div class="flex items-center gap-4">
@@ -91,6 +94,7 @@
 					<h3>{session.user.email}</h3>
 				</div>
 			</div>
+
 			<div class="join">
 				<input
 					class="join-item checked:bg-primary btn theme-controller w-full shrink checked:!outline-none"
@@ -117,9 +121,7 @@
 					bind:group={theme.selectedTheme}
 				/>
 			</div>
-			<a href={`/profile?user=${session.user.liuId}`} class="btn btn-ghost justify-start font-light"
-				>Profil</a
-			>
+			<a href="/user" class="btn btn-ghost justify-start font-light">Profil</a>
 
 			<!-- <a href="/settings" class="btn btn-ghost justify-start font-light"> Inställningar </a> -->
 			<button class="btn btn-ghost justify-start font-light" onclick={() => goto('/logout')}>
@@ -131,7 +133,7 @@
 	{#if open}
 		<div
 			transition:slide={{ axis: 'y', easing: cubicInOut, duration: 150 }}
-			class="bg-neutral absolute top-12 left-0 z-50 flex w-full flex-col sm:hidden"
+			class="bg-neutral absolute left-0 top-11 z-50 flex w-full flex-col sm:hidden"
 		>
 			{#each buttons as item (item.name)}
 				{@const isActive =

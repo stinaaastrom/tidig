@@ -10,7 +10,7 @@
 	const DEFAULT_RATE = 100;
 	const NEXT_RATE = 5;
 	let { data } = $props();
-	let employmentPercentage: number = $derived(data.profile.employmentPercentage);
+	let employmentPercentage = $derived(data.profile.employmentPercentage);
 
 	/* Update the users profile if employmentPercentage changes*/
 	async function updateProfile() {
@@ -66,7 +66,7 @@
 				</div>
 				<div class="flex flex-col gap-2 text-xl font-light">
 					<h1>{data.profile.name}</h1>
-					<h1>{data.liuId}</h1>
+					<h1>{data.profile.liuId}</h1>
 					<select
 						class="select select-primary w-full justify-center"
 						bind:value={employmentPercentage}
@@ -84,7 +84,7 @@
 
 	<!-- Table description -->
 	<div class="flex w-full flex-col gap-4">
-		<h1 class="text-2xl font-bold">{data.liuId}s uppgifter:</h1>
+		<h1 class="text-2xl font-bold">{data.profile.liuId}s uppgifter:</h1>
 		<!-- Small screen -->
 		<div class="flex w-full flex-col justify-between text-center sm:hidden">
 			<SearchBar />

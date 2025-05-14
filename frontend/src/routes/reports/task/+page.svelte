@@ -44,14 +44,14 @@
 		</h2>
 		<Table
 			rows={report.rows}
-			csvRowName={(row) => `${row.item.name} (${row.item.liuId})`}
+			rowName={(row) => `${row.item.name} (${row.item.liuId})`}
 			csvTitle="Person (LIUId)"
 			csvFilename="Rapport-{report.entity.name}({report.entity
 				.activity})-{data.year} (Skapad {data.today})"
 		>
-			{#snippet title(user)}
+			{#snippet formatRowName(user)}
 				<a
-					href="/users/{user.id}"
+					href="/user/{user.id}"
 					class="flex items-center gap-4 pl-2"
 					title="{user.name} ({user.liuId})"
 				>

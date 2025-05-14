@@ -648,11 +648,11 @@
             "x-position": 5
           },
           {
-            "name": "liuId",
+            "name": "userId",
             "in": "query",
             "schema": {
               "type": "string",
-              "default": ""
+              "nullable": true
             },
             "x-position": 6
           }
@@ -1623,6 +1623,7 @@
           "StatusAsc",
           "StatusDesc",
           "FavouriteAsc",
+          "FavouriteDesc",
           "UsersAsc",
           "UsersDesc"
         ],
@@ -1638,6 +1639,7 @@
           "StatusAsc",
           "StatusDesc",
           "FavouriteAsc",
+          "FavouriteDesc",
           "UsersAsc",
           "UsersDesc"
         ]
