@@ -42,7 +42,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.existingTask ? `Uppgift - ${$form.name}` : 'Skapa uppgift'}</title>
+	<title>{data.task ? `Uppgift - ${data.task.name}` : 'Skapa uppgift'}</title>
 </svelte:head>
 
 <form

@@ -80,6 +80,11 @@ namespace backend.src.Controllers
 						EF.Functions.Like(task.Name, search)
 						|| EF.Functions.Like(task.Activity, search)
 					)
+					// if the current user is not an admin, only include tasks that the user is a member of
+					&& (
+						session.Role == Role.Admin
+						|| task.TaskMembers.Any(tm => tm.UserId == session.UserId)
+					)
 				)
 				.Include(task => task.Times.Where(t => t.Date.Year == year));
 

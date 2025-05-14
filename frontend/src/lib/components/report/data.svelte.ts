@@ -32,21 +32,39 @@ type TableDataProps<T> = {
 	title?: string;
 };
 
+/**
+ * TableData class to handle the data for a table.
+ * It provides methods to format the data, calculate totals, and generate CSV output.
+ * 
+ * Used for creating reports and their corresponding CSV files.
+ * 
+ * @template T - The type of the item in the row.
+ * @property {Row<T>[]} rows - The rows of the table.
+ * @property {function} rowName - A function to get the name of a row, used as the first column in the table for each row.
+ * @property {string} title - The title of the table, used as the first column in the header.
+ */
 export class TableData<T> {
 	#rows = $state() as Row<T>[];
 	#rowName = (row: Row<T>) => row.name;
 	#title = $state('Objekt') as string;
 
-	get dates() {
+	get #dates() {
 		return MONTHS
 	}
 
+	/**
+	 * Get the header of the table.
+	 */
 	get header() {
-		const monthHeaders = this.dates.map((date) => date.slice(0, MONTH_LENGTH));
+		const monthHeaders = this.#dates.map((date) => date.slice(0, MONTH_LENGTH));
 		const quarterHeaders = QUARTERS.map((quarter) => quarter);
 		return [this.#title, ...monthHeaders, ...quarterHeaders, 'Total'];
 	}
 
+	/**
+	 * Get the raw data of the table.
+	 * With the raw minutes as values
+	 */
 	rowsRaw() {
 		return this.#rows.map((row) => {
 			const total = row.values.reduce((acc, value) => acc + value.minutes, 0);
@@ -59,6 +77,10 @@ export class TableData<T> {
 		});
 	}
 	
+	/**
+	 * Get the footer of the table.
+	 * With the raw minutes as values
+	 */
 	footerRaw() {
 		const monthTotals = MONTHS.map((month) => this.#getMonthTotal(month));
 		const querterTotals = QUARTERS.map((quarter) => this.#getQuarterTotal(quarter));
@@ -69,6 +91,10 @@ export class TableData<T> {
 		};
 	}
 
+	/**
+	 * Get the rows of the table.
+	 * With the formatted minutes as values
+	 */
 	get rows() {
 		return this.rowsRaw().map((row) => ({
 			name: row.name,
@@ -77,6 +103,10 @@ export class TableData<T> {
 		}));
 	}
 
+	/**
+	 * Get the footer of the table.
+	 * With the formatted minutes as values
+	 */
 	get footer() {
 		const footerRaw = this.footerRaw();
 		return {
@@ -102,6 +132,11 @@ export class TableData<T> {
 	#getQuarterTotal = (quarter: Quarter) => this.#rows.reduce((acc, row) => acc + this.#getQuarter(row, quarter), 0);
 
 
+	/**
+	 * Get the CSV representation of the table.
+	 * The first row is the header, the last row is the footer.
+	 * Each row is separated by a new line.
+	 */
 	toCSV() {
 		const header = this.header.join(',');
 		const csvRows = this.rows.map((row) => `${row.name},${row.values.join(',')}`);

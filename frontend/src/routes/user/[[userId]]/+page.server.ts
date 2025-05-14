@@ -1,6 +1,8 @@
 import { HTTP, JSON_INDENT } from '$lib';
 import { schemas } from '$lib/api';
 import { error } from '@sveltejs/kit';
+import { fail, superValidate } from 'sveltekit-superforms';
+import { zod } from 'sveltekit-superforms/adapters';
 
 export const load = async ({ locals, url, params }) => {
     try {
@@ -12,6 +14,21 @@ export const load = async ({ locals, url, params }) => {
 
         const userId = params.userId ?? locals.session.user.id;
 
+        // const tasksQuery = locals.client.Task_GetTaskList({
+        //     queries: {
+        //         search,
+        //         page,
+        //         pageSize,
+        //         filteredBy,
+        //         sortedBy,
+        //         userId
+        //     }
+        // });
+        // const userQuery = locals.client.User_GetUser({
+        //     queries: {
+        //         userId
+        //     }
+        // });
         const tasks = await locals.client.Task_GetTaskList({
             queries: {
                 search,
@@ -22,16 +39,20 @@ export const load = async ({ locals, url, params }) => {
                 userId
             }
         });
-        const profile = await locals.client.User_GetUser({
+        const user  = await locals.client.User_GetUser({
             queries: {
                 userId
             }
         });
+        // fetch tasks and user data in parallel
+        // const [tasks, user] = await Promise.all([tasksQuery, userQuery]);
+
+        const form = await superValidate(user, zod(schemas.UserView));
         
         return {
-            tasks: tasks.items || [],
+            tasks: tasks.items,
             totalPages: tasks.totalPages || 1,
-            profile
+            form,
         };
     } catch (e) {
         error(HTTP.INTERNAL_SERVER_ERROR, {
@@ -40,3 +61,28 @@ export const load = async ({ locals, url, params }) => {
         });
     }
 };
+
+
+export const actions = {
+    default: async ({ request, locals }) => {
+        const form = await superValidate(request, zod(schemas.UserEdit));
+
+        if (!form.valid) {
+            console.error('Form is not valid:', form);
+            return fail(HTTP.BAD_REQUEST, { form });
+        }
+
+        try {
+            await locals.client.User_UpdateUser(form.data);
+            return {
+                form
+            };
+        } catch (e) {
+            console.error('Error updating user:', e);
+            return fail(HTTP.INTERNAL_SERVER_ERROR, {
+                message: 'Something went wrong',
+                form
+            });
+        }
+    }
+}

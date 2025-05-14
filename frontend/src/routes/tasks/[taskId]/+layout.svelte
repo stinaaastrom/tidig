@@ -16,6 +16,12 @@
 			label: 'Medlemmar',
 			// Disable the user tab before task has been created
 			hidden: page.url.pathname.endsWith('/new')
+		},
+		{
+			href: `/tasks/${data.taskId}/report`,
+			label: 'Rapporter',
+			// Disable the report tab before task has been created
+			hidden: data.session.role === 'User'
 		}
 	]);
 </script>
@@ -26,8 +32,8 @@
 </a>
 
 <h1 class="text-2xl font-bold">
-	{#if data.existingTask}
-		Uppgift
+	{#if data.task}
+		Uppgift - {data.task.name}
 	{:else}
 		Skapa ny uppgift
 	{/if}

@@ -6,32 +6,32 @@
 	import FilterBox from '$lib/components/tasks/FilterBox.svelte';
 	import SortSelect from '$lib/components/tasks/SortSelect.svelte';
 	import FilterSelect from '$lib/components/tasks/FilterSelect.svelte';
+	import { page } from '$app/state';
+	import { superForm } from 'sveltekit-superforms';
+	import { toast } from 'svelte-sonner';
 
 	const DEFAULT_RATE = 100;
 	const NEXT_RATE = 5;
-	let { data } = $props();
-	let employmentPercentage: number = $derived(data.profile.employmentPercentage);
+	const PERCENTAGES = Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE);
 
-	/* Update the users profile if employmentPercentage changes*/
-	async function updateProfile() {
-		await fetch('/api/profile', {
-			method: 'PUT',
-			headers: {
-				'Content-Type': 'application/json'
-			},
-			body: JSON.stringify({
-				id: data.profile.id,
-				liuId: data.profile.liuId,
-				name: data.profile.name,
-				email: data.profile.email,
-				employmentPercentage: employmentPercentage
-			})
-		});
-	}
+	let { data } = $props();
+
+	const { form, enhance, submit } = superForm(data.form, {
+		dataType: 'json',
+		resetForm: false,
+		onChange: () => submit(),
+		onResult: async ({ result }) => {
+			if (result.type === 'error' || result.type === 'failure') {
+				toast.error('Något gick fel när sysselsättningsgraden skulle uppdateras');
+			} else {
+				toast.success('Sysselsättningsgrad har uppdaterats');
+			}
+		}
+	});
 </script>
 
 <svelte:head>
-	<title>Profil - {data.profile.name}</title>
+	<title>Profil - {$form.name}</title>
 </svelte:head>
 
 <button
@@ -46,7 +46,7 @@
 	<!-- Profile details -->
 	<div class="flex w-full flex-col items-center gap-4 sm:flex-row sm:items-start sm:gap-10 sm:p-8">
 		<div class="flex h-full items-center justify-center">
-			<UserIcon user={data.profile} class="size-24 text-4xl" />
+			<UserIcon user={$form} class="size-24 text-4xl" />
 		</div>
 		<div class="flex w-full flex-col gap-5 text-2xl font-bold">
 			<div class="flex gap-4">
@@ -58,38 +58,30 @@
 					<Info size="32" />
 				</div>
 			</div>
-			<div class="flex items-center gap-10">
-				<div class="flex w-full flex-col gap-4 text-xl font-bold sm:w-auto">
-					<div class="flex flex-col sm:flex-row sm:gap-2">
-						<h1>Namn:</h1>
-						<h1 class="text-xl font-light">{data.profile.name}</h1>
+			<div class="flex flex-col gap-4 text-xl">
+				<div>Namn: <span class="font-light">{$form.name}</span></div>
+				<div>LiuId: <span class="font-light">{$form.liuId}</span></div>
+				{#if page.url.pathname === '/user'}
+					<div class="flex items-center gap-2">
+						Sysselsättningsgrad:
+						<form method="POST" use:enhance>
+							<select class="select select-primary w-24" bind:value={$form.employmentPercentage}>
+								{#each PERCENTAGES as percent (percent)}
+									<option selected={percent === $form.employmentPercentage} value={percent}
+										>{percent}%</option
+									>
+								{/each}
+							</select>
+						</form>
 					</div>
-					<div class="flex flex-col sm:flex-row sm:gap-2">
-						<h1>LiuId:</h1>
-						<h1 class="text-xl font-light">{data.profile.liuId}</h1>
-					</div>
-					<div class="flex flex-col gap-2 sm:flex-row">
-						<h1>Sysselsättningsgrad:</h1>
-						<select
-							class="select select-primary w-full justify-center"
-							bind:value={employmentPercentage}
-							onchange={() => updateProfile()}
-						>
-							{#each Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE) as percent (percent)}
-								<option selected={percent === employmentPercentage} value={percent}
-									>{percent}%</option
-								>
-							{/each}
-						</select>
-					</div>
-				</div>
+				{/if}
 			</div>
 		</div>
 	</div>
 
 	<!-- Table description -->
 	<div class="flex w-full flex-col gap-4">
-		<h1 class="text-2xl font-bold">{data.profile.name}s uppgifter:</h1>
+		<h1 class="text-2xl font-bold">{$form.name}s uppgifter:</h1>
 		<!-- Small screen -->
 		<div class="flex w-full flex-col justify-between text-center sm:hidden">
 			<SearchBar />

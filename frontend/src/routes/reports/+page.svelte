@@ -23,10 +23,11 @@
 				<a href="/tasks/{task.id}" class="link">
 					{task.name}
 				</a>
-
-				<a href={setParam('task', task.id, '/reports/task')} class="btn btn-sm btn-square">
-					<ArrowUpRight size="16" />
-				</a>
+				{#if data.session.role === 'Admin'}
+					<a href={setParam('task', task.id, '/reports/task')} class="btn btn-sm btn-square">
+						<ArrowUpRight size="16" />
+					</a>
+				{/if}
 			</div>
 		{/snippet}
 	</Table>
