@@ -12,7 +12,7 @@
 
 	let selected = $derived(getParam('filter', 'Active')) as FilterType;
 	let ownTasks = $derived(getBooleanParam('mytasks', false));
-	let isProfile = $derived(page.url.pathname.startsWith('/profile'));
+	let isProfile = $derived(page.url.pathname.startsWith('/user'));
 
 	const filters: { value: FilterType; label: string }[] = [
 		{ value: 'Active', label: 'Aktiva' },

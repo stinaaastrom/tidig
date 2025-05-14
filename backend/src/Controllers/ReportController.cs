@@ -53,7 +53,7 @@ namespace backend.src.Controllers
 				reportRows = reportRows.FilterEmpty();
 			}
 
-			return Ok(reportRows);
+			return Ok(reportRows.SortByName());
 		}
 
 		//-----------------Total for task/month view-----------------//
@@ -151,7 +151,7 @@ namespace backend.src.Controllers
 				reportRows = reportRows.FilterEmpty();
 			}
 
-			return Ok(reportRows);
+			return Ok(reportRows.SortByName());
 		}
 
 		//-----------------Users/task [multiple] view-----------------//
@@ -262,7 +262,7 @@ namespace backend.src.Controllers
 				userReports = userReports.FilterEmpty();
 			}
 
-			return Ok(userReports);
+			return Ok(userReports.SortByName((user) => user.Name));
 		}
 
 		//-----------------Task/User [multiple] view-----------------//
@@ -369,79 +369,7 @@ namespace backend.src.Controllers
 				taskReports = taskReports.FilterEmpty();
 			}
 
-			return Ok(taskReports);
-		}
-
-		//-----------------Task/User view OLD VERSION-----------------//
-		[HttpGet("report/task/{taskId}")]
-		public async Task<ActionResult<List<ReportRow<UserView>>>> GetUserReport(
-			[FromRoute] Guid taskId,
-			[FromQuery] int? year
-		)
-		{
-			// Default to the current year
-			year ??= DateTime.Now.Year;
-			// Get all tasks with their time entries for the specified year in a single query
-			var users = await db
-				.User.Include(t => t.Times.Where(t => t.Date.Year == year && t.TaskId == taskId))
-				.ToListAsync();
-			// Process the data in memory to create the report rows
-			var allMonths = Enum.GetValues<Month>().Cast<Month>().ToList();
-			var reportRows = users
-				.Select(user => new ReportRow<UserView>
-				{
-					Item = user.ToUserView(),
-					Name = user.LiuId, // Using LiuId as the display name
-					Values = Enum.GetValues<Month>()
-						.Select(month => new MonthValue
-						{
-							Month = month,
-							Minutes = user
-								.Times.Where(t =>
-									t.Date.Month == (int)month + 1 && t.Date.Year == year
-								)
-								.Sum(t => t.Minutes),
-						})
-						.ToList(),
-				})
-				.ToList();
-			return Ok(reportRows);
-		}
-
-		//-----------------User/task view OLD VERSION -----------------//
-		// make routes that get the report for a specific user and task, it can be a path param
-		[HttpGet("report/user/{userId}")]
-		public async Task<ActionResult<List<ReportRow<TaskView>>>> GetTaskReport(
-			[FromRoute] Guid userId,
-			[FromQuery] int? year
-		)
-		{
-			// Default to the current year
-			year ??= DateTime.Now.Year;
-			// Get all tasks with their time entries for the specified year in a single query
-			var tasks = await db
-				.Task.Include(t => t.Times.Where(t => t.Date.Year == year && t.UserId == userId))
-				.ToListAsync();
-			// Process the data in memory to create the report rows
-			var reportRows = tasks
-				.Select(task => new ReportRow<TaskView>
-				{
-					Item = task.ToTaskView(),
-					Name = task.Name, // Using Task name as the display name
-					Values = Enum.GetValues<Month>()
-						.Select(month => new MonthValue
-						{
-							Month = month,
-							Minutes = task
-								.Times.Where(t =>
-									t.Date.Month == (int)month + 1 && t.Date.Year == year
-								)
-								.Sum(t => t.Minutes),
-						})
-						.ToList(),
-				})
-				.ToList();
-			return Ok(reportRows);
+			return Ok(taskReports.SortByName((task) => task.Name));
 		}
 	}
 }

@@ -31,7 +31,7 @@
 </script>
 
 <svelte:head>
-	<title>Profil</title>
+	<title>Profil - {data.profile.name}</title>
 </svelte:head>
 
 <button

@@ -7,6 +7,10 @@
 	let { data } = $props();
 </script>
 
+<svelte:head>
+	<title>Rapport - användare</title>
+</svelte:head>
+
 <div class="p-4">
 	<h2 class="text-xl">Arbetad tid för alla användare</h2>
 	<Table

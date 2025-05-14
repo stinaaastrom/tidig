@@ -37,6 +37,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Uppgift - {data.task.name} - Användare</title>
+</svelte:head>
+
 <!-- Users assigned to task -->
 <div class="flex flex-col sm:flex-col sm:justify-between">
 	<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
@@ -50,7 +54,7 @@
 	{/if}
 </div>
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
-	{#each data.users as user (user.id)}
+	{#each data.task.users as user (user.id)}
 		<li class="list-row items-center">
 			<a href="/user/{user.id}" class="list-col-grow group flex items-center gap-2">
 				<UserIcon {user} />
@@ -69,7 +73,6 @@
 				</button>
 			{/if}
 		</li>
-		<!-- </a> -->
 	{:else}
 		<!-- If the list contains 0 elements -->
 		<li class="list-row">Inga tillagda användare</li>

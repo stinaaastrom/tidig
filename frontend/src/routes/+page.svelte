@@ -36,24 +36,19 @@
 
 	let { data } = $props();
 
-	const { form, enhance, delayed, isTainted, tainted, submit, capture, restore } = superForm(
-		data.form,
-		{
-			dataType: 'json',
-			delayMs: 200,
-			onResult: async ({ result }) => {
-				if (result.type === 'success' || result.type === 'redirect') {
-					lastSave = new Date();
-					toast.success('Ändringarna har sparats i systemet');
-				} else {
-					toast.error('Något gick fel när ändringarna skulle sparas');
-				}
-			},
-			taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
-		}
-	);
-
-	export const snapshot = { capture, restore };
+	const { form, enhance, delayed, isTainted, tainted, submit, submitting } = superForm(data.form, {
+		dataType: 'json',
+		delayMs: 200,
+		onResult: async ({ result }) => {
+			if (result.type === 'success' || result.type === 'redirect') {
+				lastSave = new Date();
+				toast.success('Ändringarna har sparats i systemet');
+			} else {
+				toast.error('Något gick fel när ändringarna skulle sparas');
+			}
+		},
+		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
+	});
 
 	let todayDate = $derived(today(TIMEZONE));
 	let currentDate = $derived(parseDate(getParam('date', todayDate.toString())));
@@ -179,7 +174,7 @@
 	<div
 		class="rounded-box border-base-content/5 bg-base-100 max-h-[75vh] overflow-x-auto overflow-y-auto border"
 	>
-		<table class=" table">
+		<table class="table">
 			<thead>
 				<tr>
 					<th class="bg-base-100 h-13 sticky left-0 top-0 z-30 py-2 sm:h-16">
@@ -197,6 +192,11 @@
 									if (isTainted()) submit();
 									$form.taskId = task.id;
 									submit(addTaskSubmitter);
+
+									// check until $submitting === false
+									while ($submitting) {
+										await new Promise((resolve) => setTimeout(resolve, 1));
+									}
 								}}
 								selectedTaskIds={$form.tasks.map((task) => task.id)}
 								{currentDate}

@@ -64,6 +64,11 @@ namespace backend.src.Models
 		{
 			return [.. rows.Where(row => row.Values.Any(v => v.Minutes != 0))];
 		}
+
+		public static List<ReportRow<T>> SortByName<T>(this List<ReportRow<T>> rows)
+		{
+			return [.. rows.OrderBy(row => row.Name)];
+		}
 	}
 
 	public static class EntityReportExtensions
@@ -80,6 +85,23 @@ namespace backend.src.Models
 					{
 						Entity = row.Entity,
 						Rows = row.Rows.FilterEmpty(),
+					}),
+			];
+		}
+
+		public static List<EntityReport<TItem, TEntity>> SortByName<TItem, TEntity>(
+			this List<EntityReport<TItem, TEntity>> reports,
+			Func<TItem, string> nameSelector
+		)
+		{
+			return
+			[
+				.. reports
+					.OrderBy(r => nameSelector(r.Entity))
+					.Select(r => new EntityReport<TItem, TEntity>
+					{
+						Entity = r.Entity,
+						Rows = r.Rows.SortByName(),
 					}),
 			];
 		}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { TIMEZONE } from '$lib';
 	import { today } from '@internationalized/date';
-	import { WarningCircle } from 'phosphor-svelte';
+	import { ArrowRight, WarningCircle } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import { toast } from 'svelte-sonner';
 
@@ -40,6 +40,10 @@
 		}
 	});
 </script>
+
+<svelte:head>
+	<title>{data.existingTask ? `Uppgift - ${$form.name}` : 'Skapa uppgift'}</title>
+</svelte:head>
 
 <form
 	class="flex flex-col gap-4 pb-3 sm:pb-0"
@@ -129,7 +133,13 @@
 	</fieldset>
 
 	<button {disabled} class="btn btn-primary w-full">
-		{data.existingTask ? 'Spara' : 'Skapa och lägg till medlemmar'}
+		<!-- {data.existingTask ? 'Spara' : 'Skapa och lägg till medlemmar'} -->
+
+		{#if data.existingTask}
+			Spara
+		{:else}
+			Skapa och lägg till medlemmar <ArrowRight size="16" />
+		{/if}
 	</button>
 </form>
 

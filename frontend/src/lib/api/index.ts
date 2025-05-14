@@ -257,25 +257,6 @@ const endpoints = makeApi([
 		response: z.array(ReportRowOfTaskView),
 	},
 	{
-		method: "get",
-		path: "/report/task/:taskId",
-		alias: "Report_GetUserReport",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "taskId",
-				type: "Path",
-				schema: z.string()
-			},
-			{
-				name: "year",
-				type: "Query",
-				schema: z.number().int().nullish()
-			},
-		],
-		response: z.array(ReportRowOfUserView),
-	},
-	{
 		method: "post",
 		path: "/report/tasks-user",
 		alias: "Report_GetTasksUserReport",
@@ -298,25 +279,6 @@ const endpoints = makeApi([
 			},
 		],
 		response: z.array(EntityReportOfTaskViewAndUserView),
-	},
-	{
-		method: "get",
-		path: "/report/user/:userId",
-		alias: "Report_GetTaskReport",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "userId",
-				type: "Path",
-				schema: z.string()
-			},
-			{
-				name: "year",
-				type: "Query",
-				schema: z.number().int().nullish()
-			},
-		],
-		response: z.array(ReportRowOfTaskView),
 	},
 	{
 		method: "get",

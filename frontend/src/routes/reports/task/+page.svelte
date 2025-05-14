@@ -10,6 +10,14 @@
 	let { data } = $props();
 </script>
 
+<svelte:head>
+	{#if data.reports.length > 0}
+		<title>Rapport - {data.reports[0].entity.name}</title>
+	{:else}
+		<title>Rapport - Uppgifter</title>
+	{/if}
+</svelte:head>
+
 <div class="flex flex-col gap-2 p-4">
 	<div class="flex items-center gap-4">
 		<div class="w-full">
