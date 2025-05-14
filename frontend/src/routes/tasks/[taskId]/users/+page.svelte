@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { X } from 'phosphor-svelte';
+	import { SignIn, X } from 'phosphor-svelte';
 	import SearchBox from '$lib/components/tasks/UserSearch.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
@@ -43,7 +43,12 @@
 		<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
 		<button class="btn btn-primary btn-md flex" onclick={() => addUser(data.session.user)}>
 			<p>Gå med i uppgift</p>
+			<SignIn size="24" />
 		</button>
+		<!-- <button class="btn btn-primary btn-md flex" onclick={() => addRemove(data.session.user)}>
+			<p>Lämna uppgift</p>
+			<SignOut size="24" />
+		</button> -->
 	</div>
 	{#if admin}
 		<SearchBox

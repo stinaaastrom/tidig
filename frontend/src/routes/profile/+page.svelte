@@ -111,7 +111,7 @@
 		<div class="flex h-full flex-col items-center justify-between">
 			<!-- Checking if there are tasks to display -->
 			{#if data.tasks.length > 0}
-				<TaskList tasks={data.tasks} />
+				<TaskList {data} />
 			{:else}
 				<!-- No tasks found -->
 				<div class="text-base-content mt-8 text-center text-lg opacity-60">

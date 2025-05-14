@@ -1,16 +1,21 @@
 <script lang="ts">
 	import TaskCard from './TaskCard.svelte';
-	import type { TaskStatus, TaskView } from '$lib/api';
+	import type { SessionData, TaskStatus, TaskView, UserView } from '$lib/api';
 	import { getParam, setParam } from '$lib/params/client';
-	import { Triangle } from 'phosphor-svelte';
+	import { SignIn, Triangle } from 'phosphor-svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
 	import MemberGroup from '../users/MemberGroup.svelte';
+	import { invalidateAll } from '$app/navigation';
+	import { toast } from 'svelte-sonner';
 
 	interface Props {
-		tasks: TaskView[];
+		data: {
+			tasks: TaskView[];
+			session: SessionData;
+		};
 	}
 
-	let { tasks }: Props = $props();
+	let { data }: Props = $props();
 
 	const sort = $derived(getParam('sort') || 'StartDateDesc');
 	const ending = $derived(sort.endsWith('Desc') ? 'Asc' : 'Desc');
@@ -35,10 +40,36 @@
 				return 'Okänd';
 		}
 	};
+
+	async function addUser(user: UserView, taskId: string) {
+		// POST to  /api/task/{addUser
+		await fetch(`/api/task/${taskId}/addUser`, {
+			method: 'POST',
+			body: JSON.stringify({ userId: user.liuId }),
+			headers: {
+				'Content-Type': 'application/json'
+			}
+		});
+		await invalidateAll();
+		toast.success(`Användaren ${user.name} (${user.liuId}) har lagts till`);
+	}
+
+	// async function removeUser(user: UserView, taskId: string) {
+	// 	// POST to  /api/task/{taskId}/removeUser
+	// 	await fetch(`/api/task/${taskId}/removeUser`, {
+	// 		method: 'POST',
+	// 		body: JSON.stringify({ userId: user.liuId }),
+	// 		headers: {
+	// 			'Content-Type': 'application/json'
+	// 		}
+	// 	});
+	// 	await invalidateAll();
+	// 	toast.success(`Användare ${user.name} (${user.liuId}) borttagen`);
+	// }
 </script>
 
 <div class="flex w-full flex-col gap-4 sm:hidden">
-	{#each tasks as task (task.id)}
+	{#each data.tasks as task (task.id)}
 		<TaskCard {task} />
 	{/each}
 </div>
@@ -62,11 +93,12 @@
 						</a>
 					</th>
 				{/each}
+				<th class="w-12"></th>
 			</tr>
 		</thead>
 		<tbody>
-			{#each tasks as task (task.id)}
-				<tr class="h-10">
+			{#each data.tasks as task (task.id)}
+				<tr class="h-12">
 					<td class="w-12">
 						<div class="flex h-full w-full items-center justify-center">
 							<FavoriteStar {task} />
@@ -87,6 +119,20 @@
 					<td>{task.startDate.split('T')[0]}</td>
 					<td>{task.endDate.split('T')[0]}</td>
 					<td>{translateStatus(task.status)}</td>
+					<td>
+						<button
+							class="btn btn-primary btn-square"
+							onclick={() => addUser(data.session.user, task.id)}
+						>
+							<SignIn size="24" />
+						</button>
+						<!-- <button
+								class="btn btn-error btn-square"
+								onclick={() => addUser(data.session.user, task.id)}
+							>
+								<SignOut size="24" />
+							</button> -->
+					</td>
 				</tr>
 			{/each}
 		</tbody>
