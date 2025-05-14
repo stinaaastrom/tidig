@@ -567,6 +567,7 @@ namespace backend.src.Controllers
 					Name = tm.User.Name,
 					EmploymentPercentage = tm.User.EmploymentPercentage,
 					Email = tm.User.Email,
+					StartDate = tm.User.StartDate
 				})
 				.ToList();
 

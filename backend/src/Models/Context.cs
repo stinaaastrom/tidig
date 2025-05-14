@@ -116,6 +116,8 @@ namespace backend.src.Models
 		public string Email { get; set; } = "no email given";
 		public string Name { get; set; } = "no name given";
 
+		public DateTime StartDate { get; set; }
+
 		[Range(0, 100)]
 		public int EmploymentPercentage { get; set; } = 100;
 
@@ -134,6 +136,7 @@ namespace backend.src.Models
 				Name = Name,
 				EmploymentPercentage = EmploymentPercentage,
 				Email = Email,
+				StartDate = StartDate,
 			};
 		}
 	}
@@ -149,6 +152,8 @@ namespace backend.src.Models
 		[Required]
 		public required string Name { get; set; }
 
+		public required DateTime StartDate { get; set; }
+
 		[Required]
 		public required int EmploymentPercentage { get; set; }
 
@@ -163,6 +168,8 @@ namespace backend.src.Models
 		public string? Name { get; set; }
 		public string? Email { get; set; }
 		public int? EmploymentPercentage { get; set; }
+		public DateTime? StartDate { get; set; }
+
 	}
 
 	public class TimeReport

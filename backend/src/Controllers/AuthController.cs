@@ -107,6 +107,7 @@ namespace backend.src.Controllers
 					AccountId = accountId,
 					Name = name,
 					Email = email,
+					StartDate = DateTime.Today,
 				};
 				await db.User.AddAsync(user);
 			}
