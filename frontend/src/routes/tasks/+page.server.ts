@@ -12,9 +12,7 @@ export const load = async ({ locals, url }) => {
 	const sortedBy = schemas.TaskSortedBy.catch('StartDateDesc').parse(url.searchParams.get('sort'));
 
 	const apiRoute =
-		mytasks === 'true'
-			? locals.client.Task_GetTaskList
-			: locals.client.Task_GetAdminTaskList;
+		mytasks === 'true' ? locals.client.Task_GetTaskList : locals.client.Task_GetAdminTaskList;
 
 	try {
 		const res = await apiRoute({
@@ -23,7 +21,7 @@ export const load = async ({ locals, url }) => {
 				page,
 				pageSize,
 				filteredBy,
-				sortedBy,
+				sortedBy
 			}
 		});
 
