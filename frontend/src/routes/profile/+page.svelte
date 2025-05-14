@@ -11,6 +11,10 @@
 	const NEXT_RATE = 5;
 	let { data } = $props();
 	const profile = data.profile;
+	let startDate = $state("");//TODO: get startDate from users profile
+	$effect(() => {
+		console.log(startDate);
+	});
 	let employmentPercentage: number = $derived.by(() => {
 		const percentage = Number(profile.employmentPercentage);
 		if (isNaN(percentage)) {
@@ -71,6 +75,7 @@
 					<h1>Namn:</h1>
 					<h1>LiuId:</h1>
 					<h1>Sysselsättningsgrad:</h1>
+					<h1>Startdatum:</h1>
 				</div>
 				<div class="flex flex-col gap-2 text-xl font-light">
 					<h1>{profile.name}</h1>
@@ -84,6 +89,15 @@
 							<option value={percent}>{percent}%</option>
 						{/each}
 					</select>
+					<!-- Start date -->
+					<fieldset class="fieldset">
+						<input
+							bind:value={startDate}
+							name="startDate"
+							type={"date"}
+							class="input w-full pr-4 border-primary select-primary"
+						/>
+					</fieldset>
 				</div>
 			</div>
 		</div>

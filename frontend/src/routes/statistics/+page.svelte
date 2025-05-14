@@ -37,6 +37,7 @@
 	let { data } = $props();
 	let theme = $derived(data.theme.current);
 	const profile = data.profile;
+	const startDate:Date = new Date("2025-05-25"); // TODO: get startdate from users profile
 
 	let employmentPercentage: number = $derived.by(() => {
 		const percentage = Number(profile.employmentPercentage);
@@ -123,7 +124,8 @@
 					if (
 						currentDate.getDay() !== DAYS.SUNDAY &&
 						currentDate.getDay() !== DAYS.SATURDAY &&
-						isNotRedDay(currentDate)
+						isNotRedDay(currentDate) && 
+						currentDate >= startDate // the user have started working
 					) {
 						// if it is not saturday or sunday
 						expectedTime += HOURS_PER_DAY;
@@ -562,6 +564,10 @@
 		<div class="flex flex-col justify-start gap-1">
 			<p class="font font-light">Sysselsättningsgrad</p>
 			<p>{employmentPercentage} %</p>
+		</div>
+		<div class="flex flex-col justify-start gap-1">
+			<p class="font font-light">Startdatum</p>
+			<p>{startDate.toISOString().slice(0, 10) ?? "Välj startdatum i profilen"}</p>
 		</div>
 	</div>
 	<div class="relative z-21 flex items-center gap-2">
