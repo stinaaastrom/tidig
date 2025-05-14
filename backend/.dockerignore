@@ -1,0 +1,14 @@
+*.md
+
+.git
+.gitignore
+
+bin/
+obj/
+data/
+
+.env
+
+Dockerfile
+.dockerignore
+.vscode
