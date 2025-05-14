@@ -28,7 +28,7 @@
 
 <fieldset class="fieldset w-full">
 	<legend class="fieldset-legend">Sortera</legend>
-	<select class="select w-full" onchange={sortLink} bind:value={selected}>
+	<select class="select select-primary w-full" onchange={sortLink} bind:value={selected}>
 		<option value="" disabled>Välj sortering</option>
 		{#each sortType as type (type)}
 			<option value="{type.value}Asc">{type.label} (Stigande)</option>
