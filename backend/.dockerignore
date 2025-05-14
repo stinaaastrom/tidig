@@ -7,6 +7,8 @@ bin/
 obj/
 data/
 
+Tests/
+
 .env
 
 Dockerfile
