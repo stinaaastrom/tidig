@@ -36,7 +36,7 @@
 	<select class="select select-primary h-8 w-full" bind:value={selected} onchange={toggleFilter}>
 		<option disabled selected>Välj sortering</option>
 		{#each filters as filter (filter)}
-		<option value={filter.value}>{filter.label}</option>
+			<option value={filter.value}>{filter.label}</option>
 		{/each}
 	</select>
 	{#if page.data.session.role === 'Admin' && isProfile === false}
