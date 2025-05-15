@@ -4,7 +4,7 @@
 	type Props = {
 		user: UserView;
 		selected?: boolean;
-	}
+	};
 
 	let { user, selected = false }: Props = $props();
 </script>

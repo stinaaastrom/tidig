@@ -2,7 +2,7 @@
 	import TaskCard from './TaskCard.svelte';
 	import type { TaskStatus, TaskView, UserView } from '$lib/api';
 	import { getParam, setParam } from '$lib/params/client';
-	import { UserPlus , UserMinus, Triangle } from 'phosphor-svelte';
+	import { UserPlus, UserMinus, Triangle } from 'phosphor-svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
 	import MemberGroup from '../users/MemberGroup.svelte';
 	import { invalidateAll } from '$app/navigation';
@@ -13,7 +13,7 @@
 		data: {
 			tasks: TaskView[];
 		};
-	}
+	};
 
 	let { data }: Props = $props();
 

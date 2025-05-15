@@ -5,7 +5,7 @@
 
 	type Props = {
 		task: TaskView;
-	}
+	};
 
 	let { task }: Props = $props();
 </script>

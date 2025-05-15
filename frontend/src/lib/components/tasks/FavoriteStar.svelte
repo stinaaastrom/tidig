@@ -6,7 +6,7 @@
 
 	type Props = {
 		task: TaskView;
-	}
+	};
 	let { task }: Props = $props();
 
 	let isFavourite = $derived(task.isFavourite);

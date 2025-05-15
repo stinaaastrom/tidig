@@ -4,7 +4,7 @@
 	type Props = {
 		task: TaskView;
 		selected?: boolean;
-	}
+	};
 
 	let { task, selected = false }: Props = $props();
 </script>
