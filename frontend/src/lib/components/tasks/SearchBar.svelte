@@ -18,7 +18,7 @@
 
 <!-- Search bar component -->
 <search>
-	<label class="input sm:w-50 w-full sm:h-8">
+	<label class="input w-full sm:h-8 sm:w-50">
 		<MagnifyingGlass size="16" />
 		<input
 			oninput={updateSearch}

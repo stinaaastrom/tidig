@@ -6,7 +6,6 @@ export type QueryParams = {
 	[key: string]: QueryValue;
 };
 
-
 const getUrl = () => page.url;
 /**
  * Converts a QueryValue to a string representation.
@@ -61,7 +60,7 @@ export const setQuery = (params: QueryParams, pathname?: string) => {
 	}
 
 	return `${pathname ?? page.url.pathname}?${searchParams.toString()}`;
-}
+};
 /**
  * Sets a single query parameter in the URL.
  *
@@ -75,7 +74,8 @@ export const setQuery = (params: QueryParams, pathname?: string) => {
  * setParam('category', 'electronics');
  * // Returns: '/products?category=electronics'
  */
-export const setParam = (key: string, value: QueryValue, pathname?: string): string => setQuery({ [key]: value }, pathname);
+export const setParam = (key: string, value: QueryValue, pathname?: string): string =>
+	setQuery({ [key]: value }, pathname);
 
 /**
  * Get the value of a specific query parameter from the URL.
