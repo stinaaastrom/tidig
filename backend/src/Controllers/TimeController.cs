@@ -5,7 +5,6 @@ namespace backend.src.Controllers
 	using System.Threading.Tasks;
 	using backend.src.Services;
 	using Microsoft.EntityFrameworkCore;
-	using Microsoft.Graph.Models.Security;
 	using Models;
 
 	[ApiController]
