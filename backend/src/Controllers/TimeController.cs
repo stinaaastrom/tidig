@@ -242,7 +242,7 @@ namespace backend.src.Controllers
 		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYearTask(
 			string year,
 			string taskId,
-			[FromQuery] Guid userId
+			[FromQuery] Guid? userId
 		)
 		{
 			// Assign userId based on the provided liuId or session.UserId
