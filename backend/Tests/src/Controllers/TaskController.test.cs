@@ -26,8 +26,8 @@ namespace backend.Tests.src.Controllers
 				},
 			];
 
-			await db.Task.AddRangeAsync(newTasks);
-			await db.User.AddAsync(user);
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
 			await db.SaveChangesAsync();
 
 			newTasks[0]
@@ -81,8 +81,8 @@ namespace backend.Tests.src.Controllers
 				},
 			];
 
-			await db.Task.AddRangeAsync(newTasks);
-			await db.User.AddAsync(user);
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()
