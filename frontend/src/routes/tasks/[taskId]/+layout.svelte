@@ -26,7 +26,9 @@
 </a>
 
 <h1 class="text-2xl font-bold">
-	{#if data.existingTask}
+	{#if data.existingTask && data.session.role === 'Admin'}
+		Redigera uppgift
+	{:else if data.existingTask}
 		Uppgift
 	{:else}
 		Skapa ny uppgift
