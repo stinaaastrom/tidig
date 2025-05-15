@@ -238,6 +238,62 @@ namespace backend.src.Models
 		}
 	}
 
+	[Index(nameof(LiuId), IsUnique = true)]
+	[Index(nameof(AccountId), IsUnique = true)]
+	public class User
+	{
+		[Key]
+		public Guid Id { get; set; }
+
+		public required string AccountId { get; set; }
+
+		public required string LiuId { get; set; }
+
+		public string Email { get; set; } = "no email given";
+		public string Name { get; set; } = "no name given";
+
+		[Range(0, 100)]
+		public int EmploymentPercentage { get; set; } = 100;
+
+		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
+		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
+		public ICollection<Time> Times { get; set; } = [];
+
+		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
+
+		public UserView ToUserView()
+		{
+			return new UserView
+			{
+				Id = Id,
+				LiuId = LiuId,
+				Name = Name,
+				EmploymentPercentage = EmploymentPercentage,
+				Email = Email,
+			};
+		}
+	}
+
+	public class TaskMember
+	{
+		[Required]
+		public required Guid TaskId { get; set; }
+		public Task Task { get; set; } = null!;
+		public required Guid UserId { get; set; }
+		public User User { get; set; } = null!;
+	}
+
+	public class Favourite
+	{
+		[Key]
+		public required Guid UserId { get; set; }
+		public User User { get; set; } = null!;
+
+		[Key]
+		public required Guid TaskId { get; set; }
+		public Task Task { get; set; } = null!;
+	}
+
 	public class Time
 	{
 		[Required]
@@ -280,53 +336,6 @@ namespace backend.src.Models
 			int remainingMinutes = minutes % 60;
 			return string.Format("{0:D2}:{1:D2}", hours, remainingMinutes);
 		}
-	}
-
-	[Index(nameof(LiuId), IsUnique = true)]
-	[Index(nameof(AccountId), IsUnique = true)]
-	public class User
-	{
-		[Key]
-		public Guid Id { get; set; }
-
-		public required string AccountId { get; set; }
-
-		public required string LiuId { get; set; }
-
-		public string Email { get; set; } = "no email given";
-		public string Name { get; set; } = "no name given";
-
-		[Range(0, 100)]
-		public int EmploymentPercentage { get; set; } = 100;
-
-		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
-		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
-		public ICollection<Time> Times { get; set; } = [];
-
-		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
-
-		public UserView ToUserView()
-		{
-			return new UserView
-			{
-				Id = Id,
-				LiuId = LiuId,
-				Name = Name,
-				EmploymentPercentage = EmploymentPercentage,
-				Email = Email,
-			};
-		}
-	}
-
-	public class Favourite
-	{
-		[Key]
-		public required Guid UserId { get; set; }
-		public User User { get; set; } = null!;
-
-		[Key]
-		public required Guid TaskId { get; set; }
-		public Task Task { get; set; } = null!;
 	}
 
 	public class TaskMonthMapping

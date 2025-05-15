@@ -29,15 +29,6 @@ namespace backend.src.Models
 		public required string LiuId { get; set; }
 	}
 
-	public class TaskMember
-	{
-		[Required]
-		public required Guid TaskId { get; set; }
-		public Task Task { get; set; } = null!;
-		public required Guid UserId { get; set; }
-		public User User { get; set; } = null!;
-	}
-
 	public enum TaskStatus
 	{
 		Active,
