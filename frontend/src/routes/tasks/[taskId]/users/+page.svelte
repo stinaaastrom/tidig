@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SignIn, SignOut, X } from 'phosphor-svelte';
+	import { UserPlus, UserMinus, X } from 'phosphor-svelte';
 	import SearchBox from '$lib/components/tasks/UserSearch.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
@@ -42,14 +42,14 @@
 	<div class="flex w-full justify-between gap-2">
 		<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
 		{#if data.task.isMember}
-			<button class="btn btn-primary btn-md flex" onclick={() => removeUser(data.session.user)}>
+			<button class="btn btn-error btn-md flex" onclick={() => removeUser(data.session.user)}>
 				<p>Lämna uppgift</p>
-				<SignOut size="24" />
+				<UserMinus size="24" />
 			</button>
 		{:else}
 			<button class="btn btn-primary btn-md flex" onclick={() => addUser(data.session.user)}>
 				<p>Gå med i uppgift</p>
-				<SignIn size="24" />
+				<UserPlus size="24" />
 			</button>
 		{/if}
 	</div>

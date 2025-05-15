@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { UserView } from '$lib/api';
 
-	interface Props {
+	type Props = {
 		user: UserView;
 		selected?: boolean;
 	}

@@ -1,17 +1,17 @@
 <script lang="ts">
 	import TaskCard from './TaskCard.svelte';
-	import type { SessionData, TaskStatus, TaskView, UserView } from '$lib/api';
+	import type { TaskStatus, TaskView, UserView } from '$lib/api';
 	import { getParam, setParam } from '$lib/params/client';
-	import { SignIn, SignOut, Triangle } from 'phosphor-svelte';
+	import { UserPlus , UserMinus, Triangle } from 'phosphor-svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
 	import MemberGroup from '../users/MemberGroup.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
+	import { page } from '$app/state';
 
-	interface Props {
+	type Props = {
 		data: {
 			tasks: TaskView[];
-			session: SessionData;
 		};
 	}
 
@@ -123,16 +123,16 @@
 						{#if task.isMember}
 							<button
 								class="btn btn-error btn-square"
-								onclick={() => removeUser(data.session.user, task.id)}
+								onclick={() => removeUser(page.data.session.user, task.id)}
 							>
-								<SignOut size="24" />
+								<UserMinus size="24" />
 							</button>
 						{:else}
 							<button
 								class="btn btn-primary btn-square"
-								onclick={() => addUser(data.session.user, task.id)}
+								onclick={() => addUser(page.data.session.user, task.id)}
 							>
-								<SignIn size="24" />
+								<UserPlus size="24" />
 							</button>
 						{/if}
 					</td>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { TaskView } from '$lib/api';
 
-	interface Props {
+	type Props = {
 		task: TaskView;
 		selected?: boolean;
 	}

@@ -3,7 +3,7 @@
 	import MemberGroup from '../users/MemberGroup.svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
 
-	interface Props {
+	type Props = {
 		task: TaskView;
 	}
 
