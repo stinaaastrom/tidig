@@ -13,7 +13,8 @@ namespace backend.src.Controllers
 		[HttpGet("times")]
 		public ActionResult<List<TaskMonthView>> GetMonthTimes(
 			[FromQuery] int year = 0,
-			[FromQuery] int month = 0
+			[FromQuery] int month = 0,
+			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All
 		)
 		{
 			var userId = session.UserId;
@@ -63,9 +64,23 @@ namespace backend.src.Controllers
 			allTasks.ForEach(task =>
 			{
 				bool isFavourite = task.Favourites.Any(f => f.UserId == userId);
-				taskViews.Add(task.ToTaskMonthView(isFavourite));
+				switch (filteredBy)
+				{
+					case TaskFilteredBy.Active:
+						if (task.EndDate == null)
+							taskViews.Add(task.ToTaskMonthView(isFavourite));
+						break;
+					case TaskFilteredBy.Archived:
+						if (task.EndDate != null)
+							taskViews.Add(task.ToTaskMonthView(isFavourite));
+						break;
+					default:
+						taskViews.Add(task.ToTaskMonthView(isFavourite));
+						break;
+				}
 			});
 
+			// Add empty timeviews where no times are reported.
 			foreach (var taskView in taskViews)
 			{
 				var existingDates = taskView.Times.Select(t => t.Date.Day).ToHashSet();
@@ -226,10 +241,21 @@ namespace backend.src.Controllers
 		[HttpGet("times/{year}/{taskId}")]
 		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYearTask(
 			string year,
-			string taskId
+			string taskId,
+			[FromQuery] Guid? userId
 		)
 		{
-			var userId = session.UserId;
+			// Assign userId based on the provided liuId or session.UserId
+			if (userId == null)
+			{
+				Console.WriteLine($"LiuId: {userId}");
+				userId = session.UserId;
+			}
+			//If the user is not admin, return unauthorized
+			else if (session.Role != Role.Admin)
+			{
+				return Unauthorized("Is not admin!");
+			}
 
 			if (!int.TryParse(year, out int parsedYear))
 			{
