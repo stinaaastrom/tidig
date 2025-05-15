@@ -205,7 +205,7 @@ namespace backend.src.Controllers
 			else
 			{
 				userGuid = db
-					.User.Where(user => user.Id == Guid.Parse(userId))
+					.Users.Where(user => user.Id == Guid.Parse(userId))
 					.Select(user => user.Id)
 					.SingleOrDefault();
 			}
