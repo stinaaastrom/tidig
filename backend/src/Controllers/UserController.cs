@@ -16,7 +16,10 @@ namespace backend.src.Controllers
 			[FromQuery] string search = ""
 		)
 		{
-			List<UserView> userViews = [];
+			// if (session.Role != Role.Admin)
+			// {
+			// 	return Unauthorized();
+			// }
 
 			search = $"%{search}%";
 
@@ -38,12 +41,7 @@ namespace backend.src.Controllers
 
 			var users = await userQuery.Take(count).ToListAsync();
 
-			users.ForEach(user =>
-			{
-				userViews.Add(user.ToUserView());
-			});
-
-			return Ok(userViews);
+			return Ok(users.Select(user => user.ToUserView()).ToList());
 		}
 
 		[HttpGet("user")]

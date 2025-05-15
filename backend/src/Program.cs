@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using backend.src.Models;
 using backend.src.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using NSwag;
 
 DotNetEnv.Env.Load();
@@ -33,6 +34,7 @@ if (builder.Environment.IsDevelopment())
 
 	builder.Services.AddDbContext<TrsDbContext>(options =>
 		options.UseSqlite("Data Source=data/logs.db")
+	// .ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))
 	);
 }
 

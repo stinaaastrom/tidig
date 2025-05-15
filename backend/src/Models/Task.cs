@@ -232,26 +232,13 @@ namespace backend.src.Models
 
 		public TaskMonthView ToTaskMonthView(bool isFavourite)
 		{
-			TaskStatus status;
+			TaskStatus status = TaskStatus.Active;
 			if (EndDate != null)
 			{
 				status = TaskStatus.Archived;
 			}
-			else
-			{
-				status = TaskStatus.Active;
-			}
-			List<TimeView> timeViews = new List<TimeView>();
 
-			Times
-				?.ToList()
-				.ForEach(time =>
-				{
-					timeViews.Add(time.ToView());
-				});
-			//List<TimeView> timeViews = Times.Select(t => t.toView()).ToList();
-			//Står att detta ska funka lika bra, kke mer cleant, TODO om jag hinner, test att byta ut.
-
+			List<TimeView> timeViews = Times.Select(t => t.ToView()).ToList();
 
 			var taskMonthView = new TaskMonthView
 			{
