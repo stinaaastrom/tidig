@@ -12,6 +12,8 @@
 	let { data } = $props();
 	const profile = data.profile;
 	let startDate = $state(profile.startDate?.slice(0,10));//TODO: get startDate from users profile
+	let unsavedChanges:boolean = $state(false);
+
 	$effect(() => {
 		console.log(startDate);
 	});
@@ -23,6 +25,10 @@
 		}
 		return percentage;
 	});
+
+	function newChanges(){
+		unsavedChanges = true;
+	}
 
 	/* Update the users profile if employmentPercentage changes*/
 	async function updateProfile() {
@@ -84,6 +90,7 @@
 					<select
 						class="select select-primary w-full justify-center"
 						bind:value={employmentPercentage}
+						onchange={newChanges}
 					>
 						{#each Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE) as percent (percent)}
 							<option value={percent}>{percent}%</option>
@@ -95,16 +102,19 @@
 							bind:value={startDate}
 							name="startDate"
 							type={"date"}
+							onchange={newChanges}
 							class="input w-full pr-4 border-primary select-primary"
 						/>
 					</fieldset>
 				</div>
 			</div>
-			<button
-					type="submit"
-					class="btn btn-primary btn-sm sm:btn-md mt-4 w-fit sm:w-36"
-					onclick={updateProfile}
-				>Spara</button>
+			<div class="">
+				<button
+						type="submit"
+						class="btn btn-md w-32 sm:w-36 {unsavedChanges ? 'btn-primary': 'btn-base-content'}"
+						onclick={updateProfile}
+					>Spara</button>
+			</div>
 		</div>
 	</div>
 

@@ -38,7 +38,6 @@
 	let theme = $derived(data.theme.current);
 	const profile = data.profile;
 	let startDate:Date = $state(new Date());
-	console.log(profile.startDate);
 	if (profile.startDate !== undefined){
 		startDate = new Date(profile.startDate); // TODO: get startdate from users profile
 	}
@@ -80,7 +79,16 @@
 
 	let expectedWork: number = $state(0); // total expected work for a year
 	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
-	const workingMonths = $state(Array(MONTHS_IN_YEAR).fill(true)); // if the user have worked anything that month
+	const workingMonths =  $derived.by(() => { // check if the month is before/after the users startDate
+		let monthList:number = 0;
+		for (let i = 0; i < MONTHS_IN_YEAR; i++){
+			const targetMonth = new Date(year, i);
+			if (targetMonth > startDate){ // do not count with the month the user started working
+				monthList ++;
+			}
+		}
+		return monthList;
+	}); 
 
 	// "övertid/mertid" extra work registered by employees
 	let extraTimeMonths: number[] = $derived(diffTimeMonths.map((num) => (num < 0 ? 0 : num))); // only store the extra hours worked
@@ -120,28 +128,30 @@
 		const overTimeTemp = []; // Flex time for each month
 		let expectedTimeTemp = 0; // total expected work time for a year
 		for (let i = 0; i < MONTHS_IN_YEAR; i++) {
-			if (workingMonths[i] === true) {
-				const currentDate = new Date(year, i, 1); // 1 day of month
-				const endDate = new Date(year, i + 1, 0); // last day of month
-				let expectedTime = 0; //expected working time for a month
-				while (currentDate <= endDate) {
-					if (
-						currentDate.getDay() !== DAYS.SUNDAY &&
-						currentDate.getDay() !== DAYS.SATURDAY &&
-						isNotRedDay(currentDate) && 
-						currentDate >= startDate // the user have started working
-					) {
-						// if it is not saturday or sunday
-						expectedTime += HOURS_PER_DAY;
-					}
-					currentDate.setDate(currentDate.getDate() + 1);
+			const currentDate = new Date(year, i, 1); // 1 day of month
+			const endDate = new Date(year, i + 1, 0); // last day of month
+			let expectedTime = 0; //expected working time for a month
+			let workingMonth:boolean = false;
+			while (currentDate <= endDate) {
+				if (
+					currentDate.getDay() !== DAYS.SUNDAY &&
+					currentDate.getDay() !== DAYS.SATURDAY &&
+					isNotRedDay(currentDate) && 
+					currentDate >= startDate // the user have started working
+				) {
+					// if it is not saturday or sunday
+					expectedTime += HOURS_PER_DAY;
+					workingMonth = true;
 				}
-				expectedTimeTemp += expectedTime;
-				overTimeTemp.push(hoursPerMonth[i] - expectedTime); // calculate flex time
-			} else {
-				// The user do not want this month to be used for calculations
-				overTimeTemp.push(0);
+				currentDate.setDate(currentDate.getDate() + 1);
 			}
+			expectedTimeTemp += expectedTime;
+			if (workingMonth){
+				overTimeTemp.push(hoursPerMonth[i] - expectedTime); // calculate flex time
+			}else{
+				overTimeTemp.push(0); // month is before startDate
+			}
+			
 		}
 		expectedWork = expectedTimeTemp;
 		diffTimeMonths = overTimeTemp;
@@ -291,7 +301,11 @@
 	/* Returns some annotations-line settings that is used for both mobile and desktop view*/
 	function defaultLineSettings(isMobile: boolean) {
 		let linePlacement = {};
-		const lineValue = ((employmentPercentage / DEFAULT_RATE) * expectedWork) / MONTHS_IN_YEAR;
+		const maxValue:number = Math.max(...hoursPerMonth) + FLOATING_LABEL_ADJUSTMENT;
+		const lineValue = ((employmentPercentage / DEFAULT_RATE) * expectedWork) / workingMonths;
+		if (lineValue > maxValue){
+			showLine = false; // othervise the text will be displayed outside the chart
+		}
 		if (isMobile) {
 			linePlacement = { xMin: lineValue, xMax: lineValue };
 		} else {
@@ -712,22 +726,4 @@
 		</div>
 	{/if}
 
-	<div class="collapse-arrow bg-base-100 border-base-300 collapse border">
-		<input type="checkbox" />
-		<div class="collapse-title font-semibold">Välj vilka månader du har jobbat</div>
-		<div class="collapse-content text-sm">
-			<div class="flex flex-col gap-2 sm:flex-row">
-				{#each months as month, i (month)}
-					<div class="flex flex-row items-center justify-between gap-2 sm:w-1/12 sm:flex-col">
-						{month}
-						<input
-							type="checkbox"
-							bind:checked={workingMonths[i]}
-							class="checkbox checkbox-primary"
-						/>
-					</div>
-				{/each}
-			</div>
-		</div>
-	</div>
 </div>
