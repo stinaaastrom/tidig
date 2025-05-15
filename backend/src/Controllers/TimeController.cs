@@ -95,6 +95,7 @@ namespace backend.src.Controllers
 						taskView.Times.Add(
 							new TimeView
 							{
+								Id = $"{date:yyyy-MM-dd}-{userId}-{taskView.Id}",
 								UserId = userId.ToString(),
 								TaskId = taskView.Id,
 								Date = date,
@@ -154,7 +155,7 @@ namespace backend.src.Controllers
 						// Update existing time entry
 						existingTime.Minutes = totalMinutes;
 					}
-					else
+					else if (totalMinutes > 0)
 					{
 						// Create new time entry
 						db.Time.Add(
@@ -306,6 +307,49 @@ namespace backend.src.Controllers
 			timeDataMonths = [.. timeDataMonths.OrderBy(td => td.Month)];
 
 			return Ok(timeDataMonths);
+		}
+
+		[HttpGet("times/userSearch")]
+		public async Task<ActionResult<List<TaskView>>> TimesTaskSearch(
+			[FromQuery] int year,
+			[FromQuery] int month,
+			[FromQuery] string search = "",
+			[FromQuery] int count = 10
+		)
+		{
+			// it should find any tasks that the user is a member of but they are not mapped to the month and year
+			// and the task name or activity name contains the search string
+
+			var userId = session.UserId;
+			var tasks = await db
+				.Task.Include(task => task.TaskMembers)
+				.Include(task => task.Favourites.Where(f => f.UserId == userId))
+				.Where(task =>
+					task.TaskMembers.Any(user => user.User.Id == userId)
+					&& !db.TaskMonthMappings.Any(map =>
+						map.TaskId == task.Id
+						&& map.UserId == userId
+						&& map.Month == month
+						&& map.Year == year
+					)
+					&& (
+						EF.Functions.Like(task.Name, $"%{search}%")
+						|| EF.Functions.Like(task.Activity, $"%{search}%")
+					)
+				)
+				.OrderByDescending(task => task.Favourites.Any(f => f.UserId == userId))
+				.ThenBy(task => task.Name)
+				.Take(count)
+				.ToListAsync();
+
+			List<TaskView> taskViews = [];
+			tasks.ForEach(task =>
+			{
+				bool isFavourite = task.Favourites.Any(f => f.UserId == userId);
+				taskViews.Add(task.ToTaskView(isFavourite));
+			});
+
+			return Ok(taskViews);
 		}
 
 		////--------------------------Admin view reported times--------------------------//

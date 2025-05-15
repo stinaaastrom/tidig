@@ -1,12 +1,8 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
-
-	type Route = {
-		href: string;
-		label: string;
-		disabled?: boolean;
-	};
+	import type { Route } from '$lib/types';
 
 	type Props = {
 		routes: Route[];
@@ -15,25 +11,48 @@
 	};
 
 	let { routes, children, replaceState = true }: Props = $props();
+
+	let visibleRoutes = $derived(routes.filter((route) => !route.hidden));
+
+	let selectedRoute = $state() as string;
 </script>
 
+<!-- Mobile select -->
+{#if visibleRoutes.length > 1}
+	<select
+		class="select w-full sm:hidden"
+		bind:value={selectedRoute}
+		onchange={() => goto(selectedRoute, { replaceState })}
+	>
+		{#each visibleRoutes as route, index (index)}
+			<option
+				disabled={route.disabled}
+				value={route.href}
+				selected={route.href === page.url.pathname}
+			>
+				{route.label}
+			</option>
+		{/each}
+	</select>
+{/if}
+
+<!-- Desktop Tabs -->
 <div class="tabs tabs-lift">
-	{#each routes as route, index (index)}
-		<!-- a tag cant be disabled
-		if tab needs to be disabled generate a button element instead -->
-		<svelte:element
-			this={route.disabled ? 'button' : 'a'}
+	{#each visibleRoutes as route, index (index)}
+		<a
 			href={route.href}
-			class:tab-active={route.href === page.url.pathname}
-			class="tab"
+			class={[
+				'tab hidden sm:flex',
+				route.href === page.url.pathname && 'tab-active',
+				route.disabled && 'tab-disabled'
+			]}
 			data-sveltekit-replacestate={replaceState}
 			data-sveltekit-keepfocus
-			{...route.disabled ? { disabled: true } : {}}
 		>
 			{route.label}
-		</svelte:element>
-		<div class="tab-content bg-base-100 border-base-300 p-4 pb-0">
-			{#if route.href === page.url.pathname && children}
+		</a>
+		<div class="tab-content bg-base-100 border-base-300 p-2 pb-0 sm:p-4">
+			{#if route.href === page.url.pathname}
 				{@render children()}
 			{/if}
 		</div>

@@ -1,23 +1,9 @@
 <script lang="ts">
-	import { pushState } from '$app/navigation';
-	import { page } from '$app/state';
 	import { MINUTES } from '$lib';
 	import type { TaskMonthView } from '$lib/api';
+	import type { RowError, TaskRow } from '$lib/types';
 	import { UploadSimple } from 'phosphor-svelte';
 	import { z } from 'zod';
-
-	type TaskRow = {
-		taskId: string;
-		times: {
-			date: string;
-			minutes: string;
-		}[];
-	};
-
-	type RowError = {
-		row: number;
-		message: string;
-	};
 
 	type Props = {
 		tasks: TaskMonthView[];
@@ -25,6 +11,7 @@
 	};
 	let { tasks, onsubmit = () => {} }: Props = $props();
 
+	let open = $state(false);
 	let dialog = $state() as HTMLDialogElement;
 	let dropzone = $state() as HTMLDivElement;
 	let overDropzone = $state(false);
@@ -163,17 +150,19 @@
 	};
 
 	const openDialog = () => {
-		if (!page.state.csvDialogOpen) {
-			errors = [];
-			pushState('', { csvDialogOpen: true });
-		}
+		open = true;
 	};
 </script>
 
 <svelte:window
-	ondragover={openDialog}
+	ondragover={(e) => {
+		if (e.dataTransfer?.items?.[0]?.kind === 'file') {
+			e.preventDefault();
+			openDialog();
+		}
+	}}
 	onkeydown={(e) => {
-		if (e.key === 'Escape' && page.state.csvDialogOpen) {
+		if (e.key === 'Escape' && open) {
 			dialog.close();
 		}
 	}}
@@ -186,18 +175,18 @@
 <dialog
 	bind:this={dialog}
 	onclick={(e) => {
-		if (e.target === dialog && page.state.csvDialogOpen) {
+		if (e.target === dialog && open) {
 			dialog.close();
 		}
 	}}
 	onclose={() => {
-		history.back();
+		open = false;
 	}}
 	class="modal"
-	open={page.state.csvDialogOpen}
+	{open}
 >
 	<div class="modal-box">
-		<h3 class="text-lg font-bold">Importera data från CSV</h3>
+		<h3 class="text-lg font-bold">Importera data från <code>.csv</code> fil</h3>
 		<!-- <p class="py-4">Press ESC key or click the button below to close</p> -->
 		<div
 			tabindex="0"
@@ -242,11 +231,11 @@
 			class:bg-base-200={overDropzone}
 		>
 			{#if overDropzone}
-				<p class="text-primary">Släpp filen här</p>
+				<p class="text-primary">Släpp <code>.csv</code> filen här</p>
 			{:else}
 				<UploadSimple size="32" />
 				<p class="text-center">
-					<span class="font-bold">Klicka här</span> eller dra och släpp fil
+					<span class="font-bold">Klicka här</span> eller dra och släpp en <code>.csv</code> fil
 				</p>
 			{/if}
 		</div>

@@ -1,39 +1,46 @@
 <script lang="ts">
-	import Pagination from './Pagination.svelte';
-	import TaskRow from './TaskRow.svelte';
 	import TaskCard from './TaskCard.svelte';
-	import type { TaskView } from '$lib/api';
-	import { getParam, setParam } from '$lib/state.svelte';
+	import type { TaskStatus, TaskView } from '$lib/api';
+	import { getParam, setParam } from '$lib/params/client';
 	import { Triangle } from 'phosphor-svelte';
+	import FavoriteStar from './FavoriteStar.svelte';
+	import MemberGroup from '../users/MemberGroup.svelte';
 
 	interface Props {
-		liuId: string;
 		tasks: TaskView[];
-		totalPages: number;
 	}
 
-	let { liuId, tasks, totalPages }: Props = $props();
+	let { tasks }: Props = $props();
 
 	const sort = $derived(getParam('sort') || 'StartDateDesc');
 	const ending = $derived(sort.endsWith('Desc') ? 'Asc' : 'Desc');
 
 	const sortTypes = [
-		{ value: 'Favorite', class: 'w-1/10, p-0' },
-		{ value: 'Name', class: 'w-1/4' },
-		{ value: 'Activity', class: 'w-1/4' },
-		{ value: 'Status', class: '' },
-		{ value: 'Users', class: '' },
-		{ value: 'StartDate', class: '' }
+		{ value: 'Favorite', label: 'Favorit', class: 'w-16 max-w-16, p-0 text-center' },
+		{ value: 'Name', label: 'Namn' },
+		{ value: 'Activity', label: 'Aktivitet' },
+		{ value: 'Users', label: 'Användare', class: 'w-40 text-center' },
+		{ value: 'StartDate', label: 'Startdatum', class: 'w-32' },
+		{ value: 'EndDate', label: 'Slutdatum', class: 'w-32' },
+		{ value: 'Status', label: 'Status', class: 'w-32' }
 	];
+
+	const translateStatus = (status: TaskStatus) => {
+		switch (status) {
+			case 'Active':
+				return 'Aktiv';
+			case 'Archived':
+				return 'Arkiverad';
+			default:
+				return 'Okänd';
+		}
+	};
 </script>
 
 <div class="flex w-full flex-col gap-4 sm:hidden">
 	{#each tasks as task (task.id)}
 		<TaskCard {task} />
 	{/each}
-	{#if totalPages > 1}
-		<Pagination {totalPages} />
-	{/if}
 </div>
 
 <div class="hidden h-full justify-between overflow-x-auto text-center sm:flex sm:flex-col">
@@ -42,12 +49,8 @@
 			<tr>
 				{#each sortTypes as type (type.value)}
 					<th class={type.class}>
-						<a
-							href={setParam('sort', `${type.value}${ending}`)}
-							class="justify-left flex w-full gap-2"
-						>
-							<p>{type.value}</p>
-							<!-- Show triangle up when ascending sort-->
+						<a href={setParam('sort', `${type.value}${ending}`)} class="hover:link">
+							{type.label}
 							<button
 								class={{
 									hidden: !sort.startsWith(type.value),
@@ -63,11 +66,37 @@
 		</thead>
 		<tbody>
 			{#each tasks as task (task.id)}
-				<TaskRow {task} {liuId} />
+				<tr class="h-10">
+					<td class="w-12">
+						<div class="flex h-full w-full items-center justify-center">
+							<FavoriteStar {task} />
+						</div>
+					</td>
+					<td class="text-start font-bold" title={task.name}>
+						<a href="/tasks/{task.id}" class="link block h-full w-full">
+							{task.name}
+						</a>
+					</td>
+
+					<td title={task.activity}>{task.activity}</td>
+					<td>
+						<a href="tasks/{task.id}/users">
+							<MemberGroup users={task.users} />
+						</a>
+					</td>
+					<td>{task.startDate.split('T')[0]}</td>
+					<td>{task.endDate.split('T')[0]}</td>
+					<td>{translateStatus(task.status)}</td>
+				</tr>
 			{/each}
 		</tbody>
 	</table>
-	{#if totalPages > 1}
-		<Pagination {totalPages} />
-	{/if}
 </div>
+
+<style>
+	/* make td padding top and bottom 0 */
+	td {
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+</style>

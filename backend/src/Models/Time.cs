@@ -26,6 +26,7 @@ namespace backend.src.Models
 		{
 			return new TimeView
 			{
+				Id = $"{Date:yyyy-MM-dd}-{UserId}-{TaskId}",
 				UserId = UserId.ToString(),
 				TaskId = TaskId.ToString(),
 				Date = Date,
@@ -48,6 +49,9 @@ namespace backend.src.Models
 
 	public class TimeView
 	{
+		[Required]
+		public required string Id { get; set; }
+
 		[Required]
 		public required string UserId { get; set; }
 

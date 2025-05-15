@@ -4,8 +4,8 @@ namespace backend.src.Models
 {
 	public class TaskCreation
 	{
-		[Required]
-		public required string Activity { get; set; }
+		[Required(AllowEmptyStrings = true)]
+		public string? Activity { get; set; }
 
 		[Required]
 		public required string Name { get; set; }
@@ -59,29 +59,13 @@ namespace backend.src.Models
 		ActivityDesc,
 		StartDateAsc,
 		StartDateDesc,
+		EndDateAsc,
+		EndDateDesc,
 		StatusAsc,
 		StatusDesc,
 		FavouriteAsc,
 		UsersAsc,
 		UsersDesc,
-	}
-
-	public class UserTaskReport
-	{
-		[Required]
-		public required UserView User { get; set; }
-
-		[Required]
-		public required List<ReportRow<TaskView>> TaskReports { get; set; }
-	}
-
-	public class TaskUserReport
-	{
-		[Required]
-		public required TaskView Task { get; set; }
-
-		[Required]
-		public required List<ReportRow<UserView>> UserReports { get; set; }
 	}
 
 	public class TaskView
@@ -100,6 +84,9 @@ namespace backend.src.Models
 
 		[Required]
 		public required string StartDate { get; set; }
+
+		[Required(AllowEmptyStrings = true)]
+		public required string EndDate { get; set; }
 
 		[Required]
 		public required TaskStatus Status { get; set; }
@@ -186,14 +173,7 @@ namespace backend.src.Models
 				?.ToList()
 				.ForEach(user =>
 				{
-					var userView = new UserView
-					{
-						Id = user.UserId,
-						LiuId = user.User.LiuId,
-						Name = user.User.Name,
-						EmploymentPercentage = user.User.EmploymentPercentage,
-					};
-					userViews.Add(userView);
+					userViews.Add(user.User.ToUserView());
 				});
 
 			var taskView = new TaskView
@@ -205,6 +185,7 @@ namespace backend.src.Models
 				// TODO: Fix placeholder here
 				IsFavourite = true,
 				StartDate = StartDate.ToString("yyyy-MM-dd"),
+				EndDate = EndDate?.ToString("yyyy-MM-dd") ?? "",
 				Status = status,
 			};
 
@@ -230,14 +211,7 @@ namespace backend.src.Models
 				{
 					if (user?.User != null)
 					{
-						var userView = new UserView
-						{
-							Id = user.UserId,
-							LiuId = user.User.LiuId,
-							Name = user.User.Name,
-							EmploymentPercentage = user.User.EmploymentPercentage,
-						};
-						userViews.Add(userView);
+						userViews.Add(user.User.ToUserView());
 					}
 				});
 
@@ -248,6 +222,7 @@ namespace backend.src.Models
 				Name = Name,
 				Users = userViews,
 				StartDate = StartDate.ToString("yyyy-MM-dd"),
+				EndDate = EndDate?.ToString("yyyy-MM-dd") ?? "",
 				Status = status,
 				IsFavourite = isFavourite,
 			};

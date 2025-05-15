@@ -27,7 +27,10 @@ namespace backend.src.Controllers
 				task.Name = taskEdit.Name;
 			if (taskEdit.StartDate != null)
 				task.StartDate = DateTime.Parse(taskEdit.StartDate);
-
+			if (taskEdit.EndDate != null)
+				task.EndDate = DateTime.Parse(taskEdit.EndDate);
+			else
+				task.EndDate = null;
 			db.SaveChanges();
 
 			return Ok();
@@ -234,6 +237,7 @@ namespace backend.src.Controllers
 					break;
 			}
 
+			Console.WriteLine("sortedBy: " + sortedBy.ToString());
 			switch (sortedBy)
 			{
 				case TaskSortedBy.NameAsc:
@@ -253,6 +257,12 @@ namespace backend.src.Controllers
 					break;
 				case TaskSortedBy.StartDateDesc:
 					tasksQuery = tasksQuery.OrderByDescending(task => task.StartDate);
+					break;
+				case TaskSortedBy.EndDateAsc:
+					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
+					break;
+				case TaskSortedBy.EndDateDesc:
+					tasksQuery = tasksQuery.OrderByDescending(task => task.EndDate);
 					break;
 				case TaskSortedBy.StatusAsc:
 					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
@@ -318,6 +328,7 @@ namespace backend.src.Controllers
 			var tasksQuery = db
 				.Task.Include(task => task.TaskMembers)
 				.ThenInclude(taskMember => taskMember.User)
+				.Include(task => task.Favourites.Where(f => f.UserId == session.UserId))
 				.Where(task =>
 					(
 						EF.Functions.Like(task.Name, search)
@@ -342,6 +353,7 @@ namespace backend.src.Controllers
 					break;
 			}
 
+			Console.WriteLine("sortedBy: " + sortedBy.ToString());
 			switch (sortedBy)
 			{
 				case TaskSortedBy.NameAsc:
@@ -361,6 +373,12 @@ namespace backend.src.Controllers
 					break;
 				case TaskSortedBy.StartDateDesc:
 					tasksQuery = tasksQuery.OrderByDescending(task => task.StartDate);
+					break;
+				case TaskSortedBy.EndDateAsc:
+					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
+					break;
+				case TaskSortedBy.EndDateDesc:
+					tasksQuery = tasksQuery.OrderByDescending(task => task.EndDate);
 					break;
 				case TaskSortedBy.StatusAsc:
 					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
@@ -448,14 +466,7 @@ namespace backend.src.Controllers
 			task.TaskMembers.ToList()
 				.ForEach(member =>
 				{
-					var userView = new UserView
-					{
-						Id = member.User.Id,
-						LiuId = member.User.LiuId,
-						Name = member.User.Name,
-						EmploymentPercentage = member.User.EmploymentPercentage,
-					};
-					userViews.Add(userView);
+					userViews.Add(member.User.ToUserView());
 				});
 
 			Console.WriteLine("UserViews: " + userViews.ToString());
@@ -467,6 +478,7 @@ namespace backend.src.Controllers
 				Name = task.Name,
 				Users = userViews,
 				StartDate = task.StartDate.ToString("yyyy-MM-dd"),
+				EndDate = task.EndDate?.ToString("yyyy-MM-dd") ?? "",
 				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
 				IsFavourite = true,
 			};
@@ -557,6 +569,7 @@ namespace backend.src.Controllers
 					LiuId = tm.User.LiuId,
 					Name = tm.User.Name,
 					EmploymentPercentage = tm.User.EmploymentPercentage,
+					Email = tm.User.Email,
 				})
 				.ToList();
 
@@ -615,6 +628,31 @@ namespace backend.src.Controllers
 			}
 			db.SaveChanges();
 			return Ok();
+		}
+
+		[HttpGet("task/userSearch")]
+		public async Task<ActionResult<List<UserView>>> TaskUserSearch(
+			[FromQuery] Guid taskId,
+			[FromQuery] int count = 10,
+			[FromQuery] string search = ""
+		)
+		{
+			// find all users that are not already members of the task
+			var users = await db
+				.User.Include(user => user.TaskMembers)
+				.Where(user =>
+					(
+						EF.Functions.Like(user.Name, $"%{search}%")
+						|| EF.Functions.Like(user.LiuId, $"%{search}%")
+						|| EF.Functions.Like(user.Email, $"%{search}%")
+					) && !user.TaskMembers.Any(tm => tm.TaskId == taskId)
+				)
+				.Take(count)
+				.ToListAsync();
+
+			List<UserView> userViews = users.Select(user => user.ToUserView()).ToList();
+
+			return Ok(userViews);
 		}
 	}
 }

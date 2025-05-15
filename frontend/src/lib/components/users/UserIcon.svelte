@@ -1,5 +1,8 @@
 <script lang="ts">
-	const MAX_INTIALS = 4;
+	import type { UserView } from '$lib/api';
+	import { twMerge } from 'tailwind-merge';
+
+	const MAX_INITIALS = 2;
 	const HASH_SEED = 31;
 	const COLORS = [
 		'bg-primary text-primary-content',
@@ -12,39 +15,46 @@
 	] as const;
 
 	type Props = {
-		liuId: string;
+		text?: string;
+		user?: UserView;
 		class?: string;
 		color?: string;
 	};
 
-	let { liuId, class: className, color }: Props = $props();
+	let { user, text = '', class: className, color }: Props = $props();
 
-	let initials = $derived.by(() => {
-		if (liuId?.length >= MAX_INTIALS) {
-			return liuId[0].toUpperCase() + liuId[MAX_INTIALS - 1].toUpperCase();
-		}
-		return liuId?.toUpperCase() || '';
-	});
-
-	function hashStringToNumber(str: string) {
+	const hashStringToNumber = (str: string) => {
 		let hash = 0;
 		for (let i = 0; i < str.length; i++) {
 			hash = (hash * HASH_SEED + str.charCodeAt(i)) >>> 0; // Ensure positive number
 		}
 		return hash;
-	}
+	};
 
-	function getColor(liuId: string) {
+	const getColor = (text: string) => {
 		if (color) {
 			return color;
 		}
-		const index = hashStringToNumber(liuId) % COLORS.length;
+		const index = hashStringToNumber(user?.name ?? text) % COLORS.length;
 		return COLORS[index];
-	}
+	};
+
+	const getText = () => {
+		if (user) {
+			// split by space and take the first two initials
+			const initials = user.name
+				.split(' ')
+				.map((name) => name[0])
+				.join('');
+			return initials;
+		}
+
+		return text;
+	};
 </script>
 
 <div class="avatar avatar-placeholder">
-	<div class="size-8 rounded-full {className} {getColor(liuId)}">
-		<span>{initials}</span>
+	<div class={twMerge(['size-7 rounded-full text-sm', getColor(text), className])}>
+		<span class="uppercase">{getText().slice(0, MAX_INITIALS)}</span>
 	</div>
 </div>

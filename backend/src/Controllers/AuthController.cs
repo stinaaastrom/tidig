@@ -44,6 +44,7 @@ namespace backend.src.Controllers
 			string accountId;
 			string liuId;
 			string name;
+			string email;
 			Role role;
 			DateTimeOffset expiresOn;
 
@@ -51,8 +52,9 @@ namespace backend.src.Controllers
 
 			if (loginBypass)
 			{
-				liuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "fakeuser";
-				name = DotNetEnv.Env.GetString("BypassName") ?? "Fake User";
+				liuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "svesv123";
+				name = DotNetEnv.Env.GetString("BypassName") ?? "Sven Svensson";
+				email = liuId + "@liu.se";
 				accountId = liuId;
 				if (!Enum.TryParse(DotNetEnv.Env.GetString("BypassRole"), out role))
 				{
@@ -87,6 +89,7 @@ namespace backend.src.Controllers
 
 				accountId = res.Account.HomeAccountId.Identifier;
 				liuId = res.Account.Username.Split('@')[0];
+				email = res.ClaimsPrincipal.Claims.First(c => c.Type == "email").Value;
 				name = res.ClaimsPrincipal.Claims.First(c => c.Type == "name").Value;
 				expiresOn = res.ExpiresOn;
 			}
@@ -102,6 +105,7 @@ namespace backend.src.Controllers
 					LiuId = liuId,
 					AccountId = accountId,
 					Name = name,
+					Email = email,
 				};
 				await db.User.AddAsync(user);
 			}
@@ -130,22 +134,12 @@ namespace backend.src.Controllers
 		[HttpGet("session")]
 		public async Task<ActionResult<SessionData>> GetSession()
 		{
-			var name = await db
-				.User.Where(u => u.Id == session.UserId)
-				.Select(u => u.Name)
-				.FirstOrDefaultAsync();
+			var user = await db.User.Where(u => u.Id == session.UserId).FirstOrDefaultAsync();
 
-			if (name == null)
+			if (user == null)
 				return BadRequest("Failed to get user");
 
-			return Ok(
-				new SessionData
-				{
-					LiuId = session.LiuId,
-					Role = session.Role,
-					Name = name,
-				}
-			);
+			return Ok(new SessionData { Role = session.Role, User = user.ToUserView() });
 		}
 	}
 }

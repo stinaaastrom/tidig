@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { CaretLeft, CaretRight, DotsThree } from 'phosphor-svelte';
 	import { page } from '$app/state';
-	import { getParam } from '$lib/state.svelte';
+	import { getNumberParam } from '$lib/params/client';
 
 	const PAGE_SIZE = 10;
 
@@ -9,7 +9,7 @@
 		totalPages: number;
 	};
 
-	let currentPage = $derived(Number(getParam('page') || 1));
+	let currentPage = $derived(getNumberParam('page', 1));
 
 	let { totalPages }: Props = $props();
 
@@ -45,7 +45,7 @@
 	}
 </script>
 
-<div class="flex flex-col gap-4 pb-20">
+<div class="flex flex-col gap-4">
 	<div class="join mt-4 items-center justify-center gap-4">
 		<a
 			href={getPageUrl(currentPage - 1)}
@@ -81,6 +81,6 @@
 		</a>
 	</div>
 	<p class="text-muted-foreground text-center text-[13px]">
-		Visar {currentPage * PAGE_SIZE - PAGE_SIZE - 1} till {currentPage * PAGE_SIZE}
+		Visar {currentPage * PAGE_SIZE - PAGE_SIZE + 1} till {currentPage * PAGE_SIZE}
 	</p>
 </div>

@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { getParam, setQuery } from '$lib/state.svelte';
+	import { getParam, setQuery } from '$lib/params/client';
 	import { MagnifyingGlass } from 'phosphor-svelte';
 
 	// Update the search query when the form is submitted
 	// keep the pageSize and sort params in the URL
 
-	let query = $derived(getParam('search') || '');
+	let query = $derived(getParam('search', ''));
 
 	function updateSearch() {
-		goto(setQuery({ search: `${query}`, page: `1` }), {
+		goto(setQuery({ search: `${query}`, page: 1 }), {
 			replaceState: true,
 			keepFocus: true
 		});

@@ -1,42 +1,43 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import type { TaskView } from '$lib/api';
+	import { Star } from 'phosphor-svelte';
+	import { toast } from 'svelte-sonner';
 
 	interface Props {
 		task: TaskView;
 	}
 	let { task }: Props = $props();
 
-	function toggleTaskFavorite() {
-		// Function is called when star is clicked and
-		// determines if the star has been checked or unchecked
-		task.isFavourite = !task.isFavourite;
-		if (task.isFavourite) {
-			favoriteTask();
-		} else {
-			unfavoriteTask();
-		}
-	}
+	let isFavourite = $derived(task.isFavourite);
 
-	async function favoriteTask() {
-		await fetch(`/api/favorite?taskId=${task.id}`, {
-			method: 'POST'
-		});
-	}
-
-	async function unfavoriteTask() {
-		await fetch(`/api/favorite?taskId=${task.id}`, {
-			method: 'DELETE'
-		});
-	}
+	let action = $derived(`/tasks/${task.id}?/${isFavourite ? 'unfavorite' : 'favorite'}`);
+	let weight: 'fill' | 'regular' = $derived(isFavourite ? 'fill' : 'regular');
+	let activeClass = $derived(isFavourite ? 'fill-primary' : '');
 </script>
 
-<div class="rating items-center">
-	<input
-		type="checkbox"
-		name={`rating-${task}`}
-		class="mask mask-star-2 checked:bg-primary"
-		checked={task.isFavourite}
-		aria-label="1 star"
-		onchange={toggleTaskFavorite}
-	/>
-</div>
+<form
+	method="POST"
+	{action}
+	use:enhance={() => {
+		// On submit, eagerly update the UI
+		isFavourite = !isFavourite;
+
+		return async ({ result }) => {
+			// If error or failure, revert the change
+			// and show an error message
+			const text = isFavourite
+				? 'Uppgiften kunde inte markerats som favorit'
+				: 'Uppgiften kunte inte tas bort från favoriter';
+			if (result.type === 'failure' || result.type === 'error') {
+				isFavourite = !isFavourite;
+				toast.error(text);
+				return;
+			}
+		};
+	}}
+>
+	<button type="submit" class="cursor-pointer">
+		<Star size="20" {weight} class={activeClass} />
+	</button>
+</form>

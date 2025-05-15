@@ -4,12 +4,11 @@
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
+	import { toast } from 'svelte-sonner';
 
 	let { data } = $props();
 
-	function getEmail(user: UserView) {
-		return `${user.liuId.split(' ').join('.').toLowerCase()}@liu.se`;
-	}
+	let admin = $derived(data.session.role === 'Admin');
 
 	async function addUser(user: UserView) {
 		// POST to  /api/task/{taskId}/addUser
@@ -21,6 +20,7 @@
 			}
 		});
 		await invalidateAll();
+		toast.success(`Användaren ${user.name} (${user.liuId}) har lagts till`);
 	}
 
 	async function removeUser(user: UserView) {
@@ -33,23 +33,34 @@
 			}
 		});
 		await invalidateAll();
+		toast.success(`Användare ${user.name} (${user.liuId}) borttagen`);
 	}
 </script>
 
 <!-- Users assigned to task -->
 <div class="flex flex-col sm:flex-col sm:justify-between">
 	<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
-	<SearchBox onselect={(user) => addUser(user)} />
+	{#if admin}
+		<SearchBox
+			onselect={async (user) => {
+				await addUser(user);
+			}}
+			taskId={data.taskId}
+		/>
+	{/if}
 </div>
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
 	{#each data.users as user (user.id)}
-		<a href={`/profile?user=${user.liuId}`}>
-			<li class="list-row items-center">
-				<UserIcon liuId={user.liuId} />
-				<div class="list-col-grow">
-					<div>{user.liuId}</div>
-					<div class="text-xs font-semibold opacity-60">{getEmail(user)}</div>
+		<!-- <a href={`/profile?user=${user.liuId}`}> -->
+		<li class="list-row items-center">
+			<a href="/profile?user={user.liuId}" class="list-col-grow group flex items-center gap-2">
+				<UserIcon {user} />
+				<div class="group-hover:link">
+					<div>{user.name} ({user.liuId})</div>
+					<div class="text-xs font-semibold opacity-60">{user.email}</div>
 				</div>
+			</a>
+			{#if admin}
 				<button
 					type="button"
 					class="btn btn-error btn-square btn-sm"
@@ -57,8 +68,9 @@
 				>
 					<X size="16" />
 				</button>
-			</li>
-		</a>
+			{/if}
+		</li>
+		<!-- </a> -->
 	{:else}
 		<!-- If the list contains 0 elements -->
 		<li class="list-row">Inga tillagda användare</li>
