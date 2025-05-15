@@ -16,10 +16,10 @@ namespace backend.src.Controllers
 			[FromQuery] string search = ""
 		)
 		{
-			// if (session.Role != Role.Admin)
-			// {
-			// 	return Unauthorized();
-			// }
+			if (session.Role != Role.Admin)
+			{
+				return Unauthorized();
+			}
 
 			search = $"%{search}%";
 
@@ -48,7 +48,7 @@ namespace backend.src.Controllers
 		public async Task<ActionResult<UserView>> GetUser([FromQuery] Guid userId)
 		{
 			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
-			if (userId == Guid.Empty)
+			if (userId == Guid.Empty || session.Role == Role.User)
 			{
 				userId = session.UserId;
 			}
@@ -67,6 +67,11 @@ namespace backend.src.Controllers
 		[HttpPut("user")]
 		public async Task<ActionResult<UserView>> UpdateUser([FromBody] UserEdit userEdit)
 		{
+			// Non-admin can't edit other users
+			if (session.Role != Role.Admin && userEdit.Id != session.UserId)
+			{
+				return Unauthorized();
+			}
 			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
 			if (userEdit.Id == Guid.Empty)
 			{

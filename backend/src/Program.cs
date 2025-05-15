@@ -33,8 +33,12 @@ if (builder.Environment.IsDevelopment())
 	builder.Services.AddEndpointsApiExplorer();
 
 	builder.Services.AddDbContext<TrsDbContext>(options =>
-		options.UseSqlite("Data Source=data/logs.db")
-	// .ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))
+		options
+			.UseSqlite(
+				"Data Source=data/logs.db",
+				o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery)
+			)
+			.ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))
 	);
 }
 
