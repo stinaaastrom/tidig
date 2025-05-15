@@ -35,9 +35,10 @@ if (builder.Environment.IsDevelopment())
 		options.UseSqlite("Data Source=data/logs.db")
 	);
 }
-else {
+else
+{
 	builder.Services.AddDbContext<TrsDbContext>(options =>
-		options.UseSqlServer(builder.Configuration["SQL_SERVER_CONN"])
+		options.UseSqlServer(builder.Configuration["SqlServerConnectionString"])
 	);
 }
 
