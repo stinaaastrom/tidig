@@ -10,12 +10,10 @@
 	import { page } from '$app/state';
 
 	type Props = {
-		data: {
-			tasks: TaskView[];
-		};
+		tasks: TaskView[];
 	};
 
-	let { data }: Props = $props();
+	let { tasks }: Props = $props();
 
 	const sort = $derived(getParam('sort') || 'StartDateDesc');
 	const ending = $derived(sort.endsWith('Desc') ? 'Asc' : 'Desc');
@@ -69,7 +67,7 @@
 </script>
 
 <div class="flex w-full flex-col gap-4 sm:hidden">
-	{#each data.tasks as task (task.id)}
+	{#each tasks as task (task.id)}
 		<TaskCard {task} />
 	{/each}
 </div>
@@ -97,7 +95,7 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each data.tasks as task (task.id)}
+			{#each tasks as task (task.id)}
 				<tr class="h-12">
 					<td class="w-12">
 						<div class="flex h-full w-full items-center justify-center">
