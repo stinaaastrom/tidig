@@ -1,5 +1,7 @@
 <script lang="ts">
+	import ExcludeEmpty from '$lib/components/report/ExcludeEmpty.svelte';
 	import Table from '$lib/components/report/Table.svelte';
+	import YearSelector from '$lib/components/report/YearSelector.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 
 	let { data } = $props();
@@ -9,12 +11,20 @@
 	<title>Rapport - Alla uppgifter</title>
 </svelte:head>
 
-<div class="p-4">
+<div class="flex flex-col gap-2 p-4">
+	<div class="flex w-full items-center justify-between">
+		<h2>Arbetad tid för <span class="font-bold">{data.task.name}</span></h2>
+		<div class="flex items-center gap-4">
+			<ExcludeEmpty />
+			<YearSelector year={data.year} />
+		</div>
+	</div>
+
 	<Table
 		rows={data.rows}
 		rowName={(row) => `${row.item.name} (${row.item.liuId})`}
 		csvTitle="Person (LIUId)"
-		csvFilename="Rapport-{data.task.name}({data.task.activity})-{data.year} (Skapad )"
+		csvFilename="Rapport-{data.task.name}({data.task.activity})-{data.year} (Skapad {data.today})"
 	>
 		{#snippet formatRowName(user)}
 			<a

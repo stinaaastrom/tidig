@@ -20,6 +20,7 @@
 <div class="join font-mono">
 	<a
 		href={setParam('year', year - 1)}
+		data-sveltekit-replacestate
 		class="btn join-item btn-sm sm:btn-md px-1 font-normal sm:px-3"
 		><ArrowLeft />
 
@@ -27,6 +28,7 @@
 	</a>
 	<a
 		href={setParam('year', null)}
+		data-sveltekit-replacestate
 		class="join-item btn btn-sm sm:btn-md relative w-20 px-1 font-bold sm:px-3"
 	>
 		{year}
@@ -42,6 +44,7 @@
 	</a>
 	<a
 		href={setParam('year', year + 1)}
+		data-sveltekit-replacestate
 		class="btn join-item btn-sm sm:btn-md px-1 font-normal sm:px-3"
 	>
 		{String(year + 1).slice(SHORT_YEAR)}

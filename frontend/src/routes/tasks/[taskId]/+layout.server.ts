@@ -1,4 +1,4 @@
-import { adminRequired } from '$lib/server.js';
+import { adminRequired } from '$lib/server';
 
 export const load = async ({ params, locals }) => {
 	if (params.taskId === 'new') {

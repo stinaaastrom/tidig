@@ -9,7 +9,6 @@
 	type Props = {
 		open?: boolean;
 		onselect?: (task: TaskView) => Promise<void>;
-		selectedTaskIds?: string[]; // list containing selected tasks
 		currentDate?: CalendarDate;
 		placeholder?: string;
 		clearOnSelect?: boolean;
@@ -18,7 +17,6 @@
 	let {
 		onselect = async () => {},
 		open = $bindable(false),
-		selectedTaskIds = [],
 		currentDate,
 		placeholder = 'Sök uppgift',
 		clearOnSelect = true
@@ -32,8 +30,6 @@
 	let favoriteCount = $state(0);
 	let taskCount = $state(0);
 	let ref = $state<HTMLInputElement>(null!);
-
-	let autofocus = $state(false);
 
 	let tasks: TaskView[] = [];
 
@@ -55,13 +51,6 @@
 			tasks = res;
 		}
 
-		tasks = tasks
-			.filter((t) => !selectedTaskIds.includes(t.id))
-			.sort((a, b) => {
-				if (a.isFavourite && !b.isFavourite) return -1;
-				if (!a.isFavourite && b.isFavourite) return 1;
-				return a.name.localeCompare(b.name);
-			});
 		favoriteCount = tasks.filter((task) => task.isFavourite).length;
 		taskCount = tasks.length;
 		fetchCount++;
@@ -89,13 +78,12 @@
 	onValueChange={async (taskId) => {
 		const task = tasks.find((task) => taskId === task.id);
 		if (!task) return;
-		autofocus = true;
 		await onselect(task);
 		if (clearOnSelect) {
 			ref.value = '';
 		}
 		show();
-		autofocus = false;
+		ref.focus();
 	}}
 >
 	<div class="relative">
@@ -107,7 +95,6 @@
 			oninput={handleInput}
 			autocomplete="off"
 			onfocus={show}
-			autofocus={autofocus ?? undefined}
 		/>
 		<Combobox.Trigger onclick={show} class="absolute top-2 left-2 z-10">
 			<MagnifyingGlass size="16" />

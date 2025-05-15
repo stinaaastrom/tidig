@@ -19,17 +19,20 @@
 		},
 		{
 			href: `/tasks/${data.taskId}/report`,
-			label: 'Rapporter',
+			label: 'Rapport',
 			// Disable the report tab before task has been created
-			hidden: data.session.role === 'User'
+			hidden: data.session.role === 'User' || page.url.pathname.endsWith('/new')
 		}
 	]);
 </script>
 
-<a href="/tasks" class="flex cursor-pointer items-center gap-1 hover:underline">
+<button
+	onclick={() => history.back()}
+	class="flex cursor-pointer items-center gap-1 hover:underline"
+>
 	<ArrowLeft size="12" />
 	Tillbaka
-</a>
+</button>
 
 <h1 class="text-2xl font-bold">
 	{#if data.task}

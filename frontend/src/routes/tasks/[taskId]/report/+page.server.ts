@@ -1,25 +1,32 @@
-import { HTTP, JSON_INDENT } from '$lib';
+import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
+import { adminRequired } from '$lib/server.js';
+import { today } from '@internationalized/date';
 import { error } from '@sveltejs/kit';
 
-export const load = async ({ locals, params }) => {
-	// const { year } = await parent();
-	const year = 2025;
+export const load = async ({ locals, params, url }) => {
+	adminRequired();
+
+	const year = Number(url.searchParams.get('year')) || today(TIMEZONE).year;
+	const excludeEmpty = (url.searchParams.get('excludeEmpty') ?? 'true') === 'true';
 	const taskId = params.taskId;
-	// const taskId = getParam('taskId');
-	// taskid is a list of task ids, so we need to split it
-	// const taskIds = (url.searchParams.get('task') ?? '').split(',').filter(Boolean);
-	// const excludeEmpty = (url.searchParams.get('excludeEmpty') ?? 'true') === 'true';
 
 	try {
 		const reports = await locals.client.Report_GetTasksUserReport([taskId], {
 			queries: {
-				year
+				year,
+				excludeEmpty
+			}
+		});
+
+		const task = await locals.client.Task_GetTask({
+			params: {
+				id_string: taskId
 			}
 		});
 
 		return {
-			task: reports[0].entity,
-			rows: reports[0].rows,
+			rows: reports?.[0]?.rows ?? [],
+			task,
 			year
 		};
 	} catch (e) {

@@ -2,6 +2,7 @@
 // for information about these interfaces
 import { api, SessionData } from '$lib/api';
 import type { ThemeController } from '$lib/state.svelte';
+import type { CalendarDate } from '@internationalized/date';
 
 declare global {
 	namespace App {
@@ -18,6 +19,7 @@ declare global {
 		interface PageData {
 			session: SessionData;
 			theme: ThemeController;
+			today: CalendarDate;
 		}
 		// interface Platform {}
 	}

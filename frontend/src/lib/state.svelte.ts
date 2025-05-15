@@ -26,8 +26,14 @@ export class ThemeController {
 	#prefersDark = new MediaQuery('(prefers-color-scheme: dark)');
 	#systemTheme = $derived(this.#prefersDark.current ? themes[0] : themes[1]);
 
-	// Bind the selected theme to this for reactive updates
+	/**
+	 * @description The selected theme, which can be 'dark', 'light', or 'default'.
+	 */
 	selectedTheme = $state() as Theme;
+	/**
+	 * @description The current theme, which is either the selected theme or the system theme.
+	 * It will reactively update when the system theme changes and manually when the user selects a theme.
+	 */
 	current = $derived(this.selectedTheme === 'default' ? this.#systemTheme : this.selectedTheme);
 
 	constructor(theme: string) {

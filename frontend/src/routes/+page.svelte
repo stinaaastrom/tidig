@@ -19,8 +19,8 @@
 		isWeekend,
 		toNumberMinutes,
 		toStringMinutes
-	} from '$lib/components/times/utils.svelte.js';
-	import type { TaskRow } from '$lib/types.js';
+	} from '$lib/components/times/utils.svelte';
+	import type { TaskRow } from '$lib/types';
 	import RemoveTask from '$lib/components/times/RemoveTask.svelte';
 	import { toast } from 'svelte-sonner';
 	import { fly } from 'svelte/transition';
@@ -198,7 +198,6 @@
 										await new Promise((resolve) => setTimeout(resolve, 1));
 									}
 								}}
-								selectedTaskIds={$form.tasks.map((task) => task.id)}
 								{currentDate}
 							/>
 						</div>

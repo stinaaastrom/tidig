@@ -1,5 +1,4 @@
 import { HTTP, JSON_INDENT } from '$lib';
-// import { getParam } from '$lib/params/server.js';
 import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, parent, url }) => {
