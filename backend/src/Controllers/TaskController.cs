@@ -19,7 +19,7 @@ namespace backend.src.Controllers
 				return BadRequest();
 			}
 
-			var task = await db.Task.Where(task => task.Id == taskEditId).SingleAsync();
+			var task = await db.Tasks.Where(task => task.Id == taskEditId).SingleAsync();
 
 			if (taskEdit.Activity != null)
 				task.Activity = taskEdit.Activity;
@@ -47,7 +47,7 @@ namespace backend.src.Controllers
 			}
 
 			var task = db
-				.Task.Include(task => task.TaskMembers)
+				.Tasks.Include(task => task.TaskMembers)
 				.ThenInclude(tm => tm.User)
 				.Where(task => task.Id == taskMember.TaskId)
 				.Single();
@@ -58,7 +58,7 @@ namespace backend.src.Controllers
 			}
 
 			var user = db
-				.User.Where(user => user.LiuId == taskMember.LiuId)
+				.Users.Where(user => user.LiuId == taskMember.LiuId)
 				.Select(user => user.Id)
 				.SingleOrDefault();
 
@@ -92,7 +92,7 @@ namespace backend.src.Controllers
 			}
 
 			var task = db
-				.Task.Include(task => task.TaskMembers)
+				.Tasks.Include(task => task.TaskMembers)
 				.Where(task => task.Id == taskMember.TaskId)
 				.Single();
 
@@ -104,7 +104,7 @@ namespace backend.src.Controllers
 			}
 
 			var user = db
-				.User.Where(user => user.LiuId == taskMember.LiuId)
+				.Users.Where(user => user.LiuId == taskMember.LiuId)
 				.Select(user => user.Id)
 				.SingleOrDefault();
 
@@ -137,7 +137,7 @@ namespace backend.src.Controllers
 		{
 			var liuIds = taskCreation.LiuIds ?? [];
 
-			var matchedUsers = db.User.Where(user => liuIds.Contains(user.LiuId)).ToList();
+			var matchedUsers = db.Users.Where(user => liuIds.Contains(user.LiuId)).ToList();
 
 			DateTime startDate;
 			if (taskCreation.StartDate != null)
@@ -170,7 +170,7 @@ namespace backend.src.Controllers
 				);
 			}
 
-			db.Task.Add(task);
+			db.Tasks.Add(task);
 
 			db.SaveChanges();
 
@@ -205,12 +205,12 @@ namespace backend.src.Controllers
 			else
 			{
 				userGuid = db
-					.User.Where(user => user.LiuId == liuId)
+					.Users.Where(user => user.LiuId == liuId)
 					.Select(user => user.Id)
 					.SingleOrDefault();
 			}
 			var tasksQuery = db
-				.Task.Include(task => task.TaskMembers)
+				.Tasks.Include(task => task.TaskMembers)
 				.ThenInclude(taskMember => taskMember.User)
 				.Include(task => task.Favourites)
 				.Where(task =>
@@ -326,7 +326,7 @@ namespace backend.src.Controllers
 			int take = pageSize;
 
 			var tasksQuery = db
-				.Task.Include(task => task.TaskMembers)
+				.Tasks.Include(task => task.TaskMembers)
 				.ThenInclude(taskMember => taskMember.User)
 				.Include(task => task.Favourites.Where(f => f.UserId == session.UserId))
 				.Where(task =>
@@ -440,7 +440,7 @@ namespace backend.src.Controllers
 			Console.WriteLine("GetTask: " + id.ToString());
 
 			var task = db
-				.Task.Include(task => task.TaskMembers)
+				.Tasks.Include(task => task.TaskMembers)
 				.ThenInclude(taskMember => taskMember.User)
 				.Where(task => task.Id == id)
 				.FirstOrDefault();
@@ -560,7 +560,7 @@ namespace backend.src.Controllers
 
 			// Extract members from the tasks.
 			var members = db
-				.Task.Include(task => task.TaskMembers)
+				.Tasks.Include(task => task.TaskMembers)
 				.Where(task => taskIdList.Contains(task.Id))
 				.SelectMany(task => task.TaskMembers)
 				.Select(tm => new UserView
@@ -639,7 +639,7 @@ namespace backend.src.Controllers
 		{
 			// find all users that are not already members of the task
 			var users = await db
-				.User.Include(user => user.TaskMembers)
+				.Users.Include(user => user.TaskMembers)
 				.Where(user =>
 					(
 						EF.Functions.Like(user.Name, $"%{search}%")

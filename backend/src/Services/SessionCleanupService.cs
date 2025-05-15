@@ -23,9 +23,9 @@ public class SessionCleanupService(IServiceProvider serviceProvider) : Backgroun
 				var db = scope.ServiceProvider.GetRequiredService<Models.TrsDbContext>();
 
 				// TODO: Hack because dates are stored as strings in sqlite, should only select expired sessions.
-				var allSessions = await db.Session.ToListAsync(cancellationToken: stoppingToken);
+				var allSessions = await db.Sessions.ToListAsync(cancellationToken: stoppingToken);
 				var expiredSessions = allSessions.Where(s => s.ExpiresOn <= DateTimeOffset.Now);
-				db.Session.RemoveRange(expiredSessions);
+				db.Sessions.RemoveRange(expiredSessions);
 
 				await db.SaveChangesAsync(stoppingToken);
 			}

@@ -11,12 +11,12 @@ namespace backend.src.Models
 		public TrsDbContext(DbContextOptions<TrsDbContext> options)
 			: base(options) { }
 
-		public DbSet<Task> Task => Set<Task>();
+		public DbSet<Task> Tasks => Set<Task>();
 
-		public DbSet<User> User => Set<User>();
-		public DbSet<Session> Session => Set<Session>();
+		public DbSet<User> Users => Set<User>();
+		public DbSet<Session> Sessions => Set<Session>();
 
-		public DbSet<Time> Time => Set<Time>();
+		public DbSet<Time> Times => Set<Time>();
 
 		public DbSet<TaskMonthMapping> TaskMonthMappings => Set<TaskMonthMapping>();
 
