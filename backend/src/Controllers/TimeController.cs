@@ -241,10 +241,21 @@ namespace backend.src.Controllers
 		[HttpGet("times/{year}/{taskId}")]
 		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYearTask(
 			string year,
-			string taskId
+			string taskId,
+			string liuId
 		)
 		{
-			var userId = session.UserId;
+			Guid userId;
+			// Assign userId based on the provided liuId or session.UserId
+			if (liuId == null || liuId == session.UserId.ToString())
+			{
+				userId = session.UserId;
+			}
+			// TODO: check if the user is admin
+			else
+			{
+				userId = Guid.Parse(liuId);
+			}
 
 			if (!int.TryParse(year, out int parsedYear))
 			{
