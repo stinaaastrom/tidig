@@ -242,19 +242,19 @@ namespace backend.src.Controllers
 		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYearTask(
 			string year,
 			string taskId,
-			string liuId
+			[FromQuery] Guid userId
 		)
 		{
-			Guid userId;
 			// Assign userId based on the provided liuId or session.UserId
-			if (liuId == null || liuId == session.UserId.ToString())
+			if (userId == Guid.Empty)
 			{
+				Console.WriteLine($"LiuId: {userId}");
 				userId = session.UserId;
 			}
-			// TODO: check if the user is admin
-			else
+			//If the user is not admin, return unauthorized
+			else if (session.Role != Role.Admin)
 			{
-				userId = Guid.Parse(liuId);
+				return Unauthorized("Is not admin!");
 			}
 
 			if (!int.TryParse(year, out int parsedYear))
