@@ -2,7 +2,7 @@
 	import TaskCard from './TaskCard.svelte';
 	import type { SessionData, TaskStatus, TaskView, UserView } from '$lib/api';
 	import { getParam, setParam } from '$lib/params/client';
-	import { SignIn, Triangle } from 'phosphor-svelte';
+	import { SignIn, SignOut, Triangle } from 'phosphor-svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
 	import MemberGroup from '../users/MemberGroup.svelte';
 	import { invalidateAll } from '$app/navigation';
@@ -54,18 +54,18 @@
 		toast.success(`Användaren ${user.name} (${user.liuId}) har lagts till`);
 	}
 
-	// async function removeUser(user: UserView, taskId: string) {
-	// 	// POST to  /api/task/{taskId}/removeUser
-	// 	await fetch(`/api/task/${taskId}/removeUser`, {
-	// 		method: 'POST',
-	// 		body: JSON.stringify({ userId: user.liuId }),
-	// 		headers: {
-	// 			'Content-Type': 'application/json'
-	// 		}
-	// 	});
-	// 	await invalidateAll();
-	// 	toast.success(`Användare ${user.name} (${user.liuId}) borttagen`);
-	// }
+	async function removeUser(user: UserView, taskId: string) {
+		// POST to  /api/task/{taskId}/removeUser
+		await fetch(`/api/task/${taskId}/removeUser`, {
+			method: 'POST',
+			body: JSON.stringify({ userId: user.liuId }),
+			headers: {
+				'Content-Type': 'application/json'
+			}
+		});
+		await invalidateAll();
+		toast.success(`Användare ${user.name} (${user.liuId}) borttagen`);
+	}
 </script>
 
 <div class="flex w-full flex-col gap-4 sm:hidden">
@@ -120,18 +120,21 @@
 					<td>{task.endDate.split('T')[0]}</td>
 					<td>{translateStatus(task.status)}</td>
 					<td>
-						<button
-							class="btn btn-primary btn-square"
-							onclick={() => addUser(data.session.user, task.id)}
-						>
-							<SignIn size="24" />
-						</button>
-						<!-- <button
+						{#if task.isMember}
+							<button
 								class="btn btn-error btn-square"
-								onclick={() => addUser(data.session.user, task.id)}
+								onclick={() => removeUser(data.session.user, task.id)}
 							>
 								<SignOut size="24" />
-							</button> -->
+							</button>
+						{:else}
+							<button
+								class="btn btn-primary btn-square"
+								onclick={() => addUser(data.session.user, task.id)}
+							>
+								<SignIn size="24" />
+							</button>
+						{/if}
 					</td>
 				</tr>
 			{/each}

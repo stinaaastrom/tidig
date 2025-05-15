@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SignIn, X } from 'phosphor-svelte';
+	import { SignIn, SignOut, X } from 'phosphor-svelte';
 	import SearchBox from '$lib/components/tasks/UserSearch.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
@@ -41,14 +41,17 @@
 <div class="flex flex-col sm:flex-col sm:justify-between">
 	<div class="flex w-full justify-between gap-2">
 		<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
-		<button class="btn btn-primary btn-md flex" onclick={() => addUser(data.session.user)}>
-			<p>Gå med i uppgift</p>
-			<SignIn size="24" />
-		</button>
-		<!-- <button class="btn btn-primary btn-md flex" onclick={() => addRemove(data.session.user)}>
-			<p>Lämna uppgift</p>
-			<SignOut size="24" />
-		</button> -->
+		{#if data.task.isMember}
+			<button class="btn btn-primary btn-md flex" onclick={() => removeUser(data.session.user)}>
+				<p>Lämna uppgift</p>
+				<SignOut size="24" />
+			</button>
+		{:else}
+			<button class="btn btn-primary btn-md flex" onclick={() => addUser(data.session.user)}>
+				<p>Gå med i uppgift</p>
+				<SignIn size="24" />
+			</button>
+		{/if}
 	</div>
 	{#if admin}
 		<SearchBox
@@ -60,7 +63,7 @@
 	{/if}
 </div>
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
-	{#each data.users as user (user.id)}
+	{#each data.task.users as user (user.id)}
 		<!-- <a href={`/profile?user=${user.liuId}`}> -->
 		<li class="list-row items-center">
 			<a href="/profile?user={user.liuId}" class="list-col-grow group flex items-center gap-2">

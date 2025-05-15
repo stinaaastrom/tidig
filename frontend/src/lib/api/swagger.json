@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:35124"
+      "url": "http://localhost:35123"
     }
   ],
   "paths": {
@@ -748,7 +748,7 @@
         }
       }
     },
-    "/task/{id_string}": {
+    "/task/{id}": {
       "get": {
         "tags": [
           "Task"
@@ -756,11 +756,12 @@
         "operationId": "Task_GetTask",
         "parameters": [
           {
-            "name": "id_string",
+            "name": "id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "guid"
             },
             "x-position": 1
           }
@@ -987,6 +988,19 @@
               "default": 0
             },
             "x-position": 2
+          },
+          {
+            "name": "filteredBy",
+            "in": "query",
+            "schema": {
+              "default": "All",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskFilteredBy"
+                }
+              ]
+            },
+            "x-position": 3
           }
         ],
         "responses": {
@@ -1100,6 +1114,16 @@
               "type": "string"
             },
             "x-position": 2
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 3
           }
         ],
         "responses": {
@@ -1560,7 +1584,8 @@
           "startDate",
           "endDate",
           "status",
-          "isFavourite"
+          "isFavourite",
+          "isMember"
         ],
         "properties": {
           "id": {
@@ -1592,6 +1617,9 @@
             "$ref": "#/components/schemas/TaskStatus"
           },
           "isFavourite": {
+            "type": "boolean"
+          },
+          "isMember": {
             "type": "boolean"
           }
         }
