@@ -31,7 +31,7 @@ namespace backend.Tests.src.Controllers
 
 			var favouriteCreation = new FavouriteCreation { TaskId = Guid.Empty };
 
-			var result = userController.RemoveFavourite(favouriteCreation);
+			var result = await userController.RemoveFavourite(favouriteCreation);
 
 			Assert.NotNull(result);
 			Assert.IsType<BadRequestResult>(result);
@@ -59,7 +59,7 @@ namespace backend.Tests.src.Controllers
 
 			var favouriteCreation = new FavouriteCreation { TaskId = Guid.NewGuid() };
 
-			var result = userController.RemoveFavourite(favouriteCreation);
+			var result = await userController.RemoveFavourite(favouriteCreation);
 
 			Assert.NotNull(result);
 			Assert.IsType<BadRequestResult>(result);
@@ -97,7 +97,7 @@ namespace backend.Tests.src.Controllers
 
 			var favouriteCreation = new FavouriteCreation { TaskId = tasks[0].Id };
 
-			var result = userController.RemoveFavourite(favouriteCreation);
+			var result = await userController.RemoveFavourite(favouriteCreation);
 
 			Assert.NotNull(result);
 			Assert.IsType<BadRequestResult>(result);
@@ -135,7 +135,7 @@ namespace backend.Tests.src.Controllers
 
 			var favouriteCreation = new FavouriteCreation { TaskId = tasks[1].Id };
 
-			var result = userController.RemoveFavourite(favouriteCreation);
+			var result = await userController.RemoveFavourite(favouriteCreation);
 
 			Assert.NotNull(result);
 			Assert.IsType<BadRequestResult>(result);
@@ -175,7 +175,7 @@ namespace backend.Tests.src.Controllers
 
 			var favouriteCreation = new FavouriteCreation { TaskId = tasks[1].Id };
 
-			var result = userController.RemoveFavourite(favouriteCreation);
+			var result = await userController.RemoveFavourite(favouriteCreation);
 
 			Assert.NotNull(result);
 			Assert.IsType<OkResult>(result);
