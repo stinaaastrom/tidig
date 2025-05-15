@@ -356,7 +356,8 @@ namespace backend.src.Controllers
 			tasks.ForEach(task =>
 			{
 				bool isFavourite = task.Favourites.Any(f => f.UserId == userId);
-				taskViews.Add(task.ToTaskView(isFavourite));
+				bool isMember = task.TaskMembers.Any(user => user.User.Id == userId);
+				taskViews.Add(task.ToTaskView(isFavourite, isMember));
 			});
 
 			return Ok(taskViews);
