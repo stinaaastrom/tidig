@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { getParam, setParam } from '$lib/params/client';
+	import { getParam, setParam } from '$lib/params';
 	import { schemas } from '$lib/api';
 	import { z } from 'zod';
 

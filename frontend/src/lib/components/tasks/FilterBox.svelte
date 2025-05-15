@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { getParam, setParam, getBooleanParam } from '$lib/params/client';
+	import { getParam, setParam, getBooleanParam } from '$lib/params';
 	import SearchBar from './SearchBar.svelte';
 	import { schemas } from '$lib/api';
 	import type { z } from 'zod';

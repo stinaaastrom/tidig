@@ -4,7 +4,7 @@
 	import UserSearch from '$lib/components/tasks/UserSearch.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 	// import UserMultiSelect from '$lib/components/report/UserMultiSelect.svelte';
-	import { getParam, setParam } from '$lib/params/client';
+	import { getParam, setParam } from '$lib/params.js';
 	import { ArrowCounterClockwise } from 'phosphor-svelte';
 
 	let { data } = $props();

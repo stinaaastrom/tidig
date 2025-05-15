@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { TIMEZONE } from '$lib';
-	import { setParam } from '$lib/params/client';
+	import { setParam } from '$lib/params';
 	import { today } from '@internationalized/date';
 	import { ArrowCounterClockwise, ArrowLeft, ArrowRight } from 'phosphor-svelte';
 	import { cubicInOut } from 'svelte/easing';

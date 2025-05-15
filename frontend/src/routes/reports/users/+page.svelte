@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Table from '$lib/components/report/Table.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
-	import { setParam } from '$lib/params/client';
+	import { setParam } from '$lib/params.js';
 	import { ArrowUpRight } from 'phosphor-svelte';
 
 	let { data } = $props();

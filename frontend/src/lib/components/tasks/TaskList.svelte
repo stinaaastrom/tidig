@@ -1,7 +1,7 @@
 <script lang="ts">
 	import TaskCard from './TaskCard.svelte';
 	import type { TaskStatus, TaskView } from '$lib/api';
-	import { getParam, setParam } from '$lib/params/client';
+	import { getParam, setParam } from '$lib/params';
 	import { Triangle } from 'phosphor-svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
 	import MemberGroup from '../users/MemberGroup.svelte';

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { getParam, setQuery } from '$lib/params/client';
+	import { getParam, setQuery } from '$lib/params';
 	import { MagnifyingGlass } from 'phosphor-svelte';
 
 	// Update the search query when the form is submitted
@@ -18,7 +18,7 @@
 
 <!-- Search bar component -->
 <search>
-	<label class="input w-full sm:h-8 sm:w-50">
+	<label class="input sm:w-50 w-full sm:h-8">
 		<MagnifyingGlass size="16" />
 		<input
 			oninput={updateSearch}

@@ -4,7 +4,7 @@
 	// import TaskMultiSelect from '$lib/components/report/TaskMultiSelect.svelte';
 	import TaskSearch from '$lib/components/times/TaskSearch.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
-	import { getParam, setParam } from '$lib/params/client';
+	import { getParam, setParam } from '$lib/params.js';
 	import { ArrowCounterClockwise } from 'phosphor-svelte';
 
 	let { data } = $props();

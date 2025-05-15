@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { setParam } from '$lib/params/client';
-	import { getBooleanParam } from '$lib/params/client';
+	import { setParam } from '$lib/params';
+	import { getBooleanParam } from '$lib/params';
 
 	let excludeEmpty = $derived(getBooleanParam('excludeEmpty', true));
 </script>

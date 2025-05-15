@@ -1,4 +1,3 @@
-// import { getParam } from '$lib/params/server';
 import { TIMEZONE } from '$lib';
 import { today } from '@internationalized/date';
 import { json } from '@sveltejs/kit';
