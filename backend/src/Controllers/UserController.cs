@@ -11,7 +11,6 @@ namespace backend.src.Controllers
 	{
 		[HttpGet("users")]
 		public async Task<ActionResult<List<UserView>>> GetUserList(
-			[FromQuery] Guid? taskId = null,
 			[FromQuery] int count = 10,
 			[FromQuery] string search = ""
 		)
@@ -23,23 +22,15 @@ namespace backend.src.Controllers
 
 			search = $"%{search}%";
 
-			var userQuery = db
+			var users = await db
 				.User.Include(user => user.TaskMembers)
 				.Where(user =>
 					EF.Functions.Like(user.LiuId, search)
 					|| EF.Functions.Like(user.Name, search)
 					|| EF.Functions.Like(user.Email, search)
-				);
-
-			// Non-null taskId removes any users that are in that task from the result
-			if (taskId != null)
-			{
-				userQuery = userQuery.Where(user =>
-					!user.TaskMembers.Any(tm => tm.TaskId == taskId)
-				);
-			}
-
-			var users = await userQuery.Take(count).ToListAsync();
+				)
+				.Take(count)
+				.ToListAsync();
 
 			return Ok(users.Select(user => user.ToUserView()).ToList());
 		}
@@ -179,11 +170,6 @@ namespace backend.src.Controllers
 			if (user == Guid.Empty)
 			{
 				return BadRequest();
-			}
-
-			foreach (Favourite fav in task.Favourites)
-			{
-				Console.WriteLine(fav.UserId);
 			}
 
 			var favouriteToRemove = task.Favourites.SingleOrDefault(fav => fav.UserId == user);

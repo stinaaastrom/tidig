@@ -10,8 +10,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		const users = await locals.client.User_GetUserList({
 			queries: {
 				count: limit,
-				search,
-				taskId: '' // users in task are excluded
+				search
 			}
 		});
 		return json(users);

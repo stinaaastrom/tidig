@@ -13,6 +13,11 @@ namespace backend.src.Controllers
 		[HttpPut("task")]
 		public async Task<ActionResult> UpdateTask(TaskEdit taskEdit)
 		{
+			if (session.Role != Role.Admin)
+			{
+				return Unauthorized();
+			}
+
 			Guid taskEditId = Guid.Parse(taskEdit.TaskId);
 			if (taskEditId == Guid.Empty)
 			{
@@ -39,6 +44,11 @@ namespace backend.src.Controllers
 		[HttpPost("task/member")]
 		public ActionResult AddTaskMemebers(TaskMemberCreation taskMember)
 		{
+			if (session.Role != Role.Admin)
+			{
+				return Unauthorized();
+			}
+
 			if (taskMember.TaskId <= Guid.Empty || string.IsNullOrEmpty(taskMember.LiuId))
 			{
 				Console.WriteLine("Invalid task member data.");
@@ -86,6 +96,11 @@ namespace backend.src.Controllers
 		[HttpDelete("task/member")]
 		public ActionResult RemoveTaskMemebers(TaskMemberCreation taskMember)
 		{
+			if (session.Role != Role.Admin)
+			{
+				return Unauthorized();
+			}
+
 			if (taskMember.TaskId == Guid.Empty)
 			{
 				return BadRequest();
@@ -135,6 +150,11 @@ namespace backend.src.Controllers
 		[HttpPost("task")]
 		public ActionResult<TaskView> CreateTask(TaskCreation taskCreation)
 		{
+			if (session.Role != Role.Admin)
+			{
+				return Unauthorized();
+			}
+
 			var liuIds = taskCreation.LiuIds ?? [];
 
 			var matchedUsers = db.User.Where(user => liuIds.Contains(user.LiuId)).ToList();
@@ -186,7 +206,7 @@ namespace backend.src.Controllers
 			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
 			[FromQuery] string search = "",
-			[FromQuery] string? liuId = null
+			[FromQuery] string? liuId = null // FIXME: Should probably disallow getting another users
 		)
 		{
 			List<TaskView> taskViews = [];
@@ -319,11 +339,16 @@ namespace backend.src.Controllers
 			[FromQuery] string search = ""
 		)
 		{
+			if (session.Role != Role.Admin)
+			{
+				return Unauthorized();
+			}
+
 			List<TaskView> taskViews = [];
 
 			search = $"%{search}%";
 
-			Console.WriteLine($"{page}, {pageSize}, {sortedBy}, {search}");
+			// Console.WriteLine($"{page}, {pageSize}, {sortedBy}, {search}");
 
 			int skip = (page - 1) * pageSize;
 			int take = pageSize;
@@ -356,7 +381,7 @@ namespace backend.src.Controllers
 					break;
 			}
 
-			Console.WriteLine("sortedBy: " + sortedBy.ToString());
+			// Console.WriteLine("sortedBy: " + sortedBy.ToString());
 			switch (sortedBy)
 			{
 				case TaskSortedBy.NameAsc:
@@ -424,8 +449,6 @@ namespace backend.src.Controllers
 		[HttpGet("task/{id_string}")]
 		public ActionResult<TaskView> GetTask(string id_string)
 		{
-			Console.WriteLine("GetTask");
-
 			if (string.IsNullOrEmpty(id_string))
 			{
 				return BadRequest();
@@ -440,8 +463,6 @@ namespace backend.src.Controllers
 				return BadRequest();
 			}
 
-			Console.WriteLine("GetTask: " + id.ToString());
-
 			var task = db
 				.Task.Include(task => task.TaskMembers)
 				.ThenInclude(taskMember => taskMember.User)
@@ -450,8 +471,7 @@ namespace backend.src.Controllers
 
 			if (task == null)
 			{
-				Console.WriteLine("Task not found");
-				return NotFound();
+				return NotFound("Task not found");
 			}
 
 			TaskStatus status;
@@ -472,8 +492,6 @@ namespace backend.src.Controllers
 					userViews.Add(member.User.ToUserView());
 				});
 
-			Console.WriteLine("UserViews: " + userViews.ToString());
-
 			TaskView taskView = new TaskView
 			{
 				Id = task.Id.ToString(),
@@ -485,8 +503,6 @@ namespace backend.src.Controllers
 				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
 				IsFavourite = true,
 			};
-
-			Console.WriteLine("TaskView: " + taskView.ToString());
 
 			return Ok(task.ToTaskView(isFavourite: false));
 		}
@@ -541,51 +557,52 @@ namespace backend.src.Controllers
 			return Ok();
 		}
 
+		// FIXME: ENDPOINT NOT USED!!!
 		//curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"
-		[HttpGet("members-of-tasks/{taskIds}")]
-		public IActionResult GetMembersOfTasks(string taskIds)
-		{
-			List<Guid> taskIdList;
-			try
-			{
-				taskIdList = taskIds.Split(',').Select(Guid.Parse).ToList();
-			}
-			catch (FormatException)
-			{
-				Console.WriteLine("Error parsing task IDs: ");
-				return BadRequest();
-			}
+		// [HttpGet("members-of-tasks/{taskIds}")]
+		// public IActionResult GetMembersOfTasks(string taskIds) // FIXME: Probably should change to query params
+		// {
+		// 	List<Guid> taskIdList;
+		// 	try
+		// 	{
+		// 		taskIdList = taskIds.Split(',').Select(Guid.Parse).ToList();
+		// 	}
+		// 	catch (FormatException)
+		// 	{
+		// 		Console.WriteLine("Error parsing task IDs: ");
+		// 		return BadRequest();
+		// 	}
 
-			if (taskIdList == null || taskIdList.Count == 0)
-			{
-				return BadRequest();
-			}
+		// 	if (taskIdList == null || taskIdList.Count == 0)
+		// 	{
+		// 		return BadRequest();
+		// 	}
 
-			// Extract members from the tasks.
-			var members = db
-				.Task.Include(task => task.TaskMembers)
-				.Where(task => taskIdList.Contains(task.Id))
-				.SelectMany(task => task.TaskMembers)
-				.Select(tm => new UserView
-				{
-					Id = tm.UserId,
-					LiuId = tm.User.LiuId,
-					Name = tm.User.Name,
-					EmploymentPercentage = tm.User.EmploymentPercentage,
-					Email = tm.User.Email,
-				})
-				.ToList();
+		// 	// Extract members from the tasks.
+		// 	var members = db
+		// 		.Task.Include(task => task.TaskMembers)
+		// 		.Where(task => taskIdList.Contains(task.Id))
+		// 		.SelectMany(task => task.TaskMembers)
+		// 		.Select(tm => new UserView
+		// 		{
+		// 			Id = tm.UserId,
+		// 			LiuId = tm.User.LiuId,
+		// 			Name = tm.User.Name,
+		// 			EmploymentPercentage = tm.User.EmploymentPercentage,
+		// 			Email = tm.User.Email,
+		// 		})
+		// 		.ToList();
 
-			if (members == null || members.Count == 0)
-			{
-				return BadRequest();
-			}
+		// 	if (members == null || members.Count == 0)
+		// 	{
+		// 		return BadRequest();
+		// 	}
 
-			// Remove potential duplicates.
-			members = members.GroupBy(m => m.Id).Select(g => g.First()).ToList();
+		// 	// Remove potential duplicates.
+		// 	members = members.GroupBy(m => m.Id).Select(g => g.First()).ToList();
 
-			return Ok(members);
-		}
+		// 	return Ok(members);
+		// }
 
 		[HttpPost("task/copyMonths")]
 		public IActionResult CopyTaskMonths([FromBody] CopyMonthRequest CopyMonthRequest)
