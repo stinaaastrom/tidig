@@ -5,7 +5,7 @@ RUN dotnet restore
 RUN dotnet build --no-restore -c Release
 RUN dotnet publish --no-build -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:9.0-noble-chiseled AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 EXPOSE 8080
