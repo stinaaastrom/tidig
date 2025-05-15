@@ -246,7 +246,7 @@ namespace backend.src.Controllers
 		)
 		{
 			// Assign userId based on the provided liuId or session.UserId
-			if (userId == Guid.Empty)
+			if (userId == null)
 			{
 				Console.WriteLine($"LiuId: {userId}");
 				userId = session.UserId;
