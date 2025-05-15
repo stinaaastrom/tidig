@@ -10,15 +10,7 @@
 	const DEFAULT_RATE = 100;
 	const NEXT_RATE = 5;
 	let { data } = $props();
-	const profile = data.profile;
-	let employmentPercentage: number = $derived.by(() => {
-		const percentage = Number(profile.employmentPercentage);
-		if (isNaN(percentage)) {
-			// if the user does not have a employment rate, set default 100
-			return DEFAULT_RATE;
-		}
-		return percentage;
-	});
+	let employmentPercentage: number = $derived(data.profile.employmentPercentage);
 
 	/* Update the users profile if employmentPercentage changes*/
 	async function updateProfile() {
@@ -28,10 +20,10 @@
 				'Content-Type': 'application/json'
 			},
 			body: JSON.stringify({
-				id: profile.id,
-				liuId: profile.liuId,
-				name: profile.name,
-				email: profile.email,
+				id: data.profile.id,
+				liuId: data.profile.liuId,
+				name: data.profile.name,
+				email: data.profile.email,
 				employmentPercentage: employmentPercentage
 			})
 		});
@@ -52,9 +44,9 @@
 
 <div class="flex h-full w-full flex-col items-center gap-8">
 	<!-- Profile details -->
-	<div class="flex w-full flex-col items-center gap-4 p-10 sm:flex-row sm:items-start sm:gap-10">
+	<div class="flex w-full flex-col items-center gap-4 sm:flex-row sm:items-start sm:gap-10 sm:p-8">
 		<div class="flex h-full items-center justify-center">
-			<UserIcon liuId={data.liuId} class="size-30 text-7xl" />
+			<UserIcon user={data.profile} class="size-24 text-4xl" />
 		</div>
 		<div class="flex w-full flex-col gap-5 text-2xl font-bold">
 			<div class="flex gap-4">
@@ -66,24 +58,30 @@
 					<Info size="32" />
 				</div>
 			</div>
-			<div class=" flex items-center gap-10">
-				<div class="flex flex-col gap-2 text-xl font-bold">
-					<h1>Namn:</h1>
-					<h1>LiuId:</h1>
-					<h1>Sysselsättningsgrad:</h1>
-				</div>
-				<div class="flex flex-col gap-2 text-xl font-light">
-					<h1>{profile.name}</h1>
-					<h1>{data.liuId}</h1>
-					<select
-						class="select select-primary w-full justify-center"
-						bind:value={employmentPercentage}
-						onchange={() => updateProfile()}
-					>
-						{#each Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE) as percent (percent)}
-							<option value={percent}>{percent}%</option>
-						{/each}
-					</select>
+			<div class="flex items-center gap-10">
+				<div class="flex w-full flex-col gap-4 text-xl font-bold sm:w-auto">
+					<div class="flex flex-col sm:flex-row sm:gap-2">
+						<h1>Namn:</h1>
+						<h1 class="text-xl font-light">{data.profile.name}</h1>
+					</div>
+					<div class="flex flex-col sm:flex-row sm:gap-2">
+						<h1>LiuId:</h1>
+						<h1 class="text-xl font-light">{data.liuId}</h1>
+					</div>
+					<div class="flex flex-col gap-2 sm:flex-row">
+						<h1>Sysselsättningsgrad:</h1>
+						<select
+							class="select select-primary w-full justify-center"
+							bind:value={employmentPercentage}
+							onchange={() => updateProfile()}
+						>
+							{#each Array.from({ length: 20 }, (_, i) => DEFAULT_RATE - i * NEXT_RATE) as percent (percent)}
+								<option selected={percent === employmentPercentage} value={percent}
+									>{percent}%</option
+								>
+							{/each}
+						</select>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -96,7 +94,7 @@
 		<div class="flex w-full flex-col justify-between text-center sm:hidden">
 			<SearchBar />
 			<div class="">
-				<FilterSelect userRole={data.session.role} isProfile={true} />
+				<FilterSelect />
 				<SortSelect />
 			</div>
 		</div>
@@ -104,7 +102,7 @@
 		<!-- Big screen -->
 		<div class="hidden w-full flex-row items-center justify-between sm:flex">
 			<div class="flex w-full flex-row justify-between">
-				<FilterBox userRole={data.session.role} isProfile={true} />
+				<FilterBox />
 			</div>
 		</div>
 	</div>

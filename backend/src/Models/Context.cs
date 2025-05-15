@@ -63,6 +63,10 @@ namespace backend.src.Models
 					t.Date,
 				});
 
+			modelBuilder.Entity<Time>().HasIndex(t => t.UserId);
+			modelBuilder.Entity<Time>().HasIndex(t => t.TaskId);
+			modelBuilder.Entity<Time>().HasIndex(t => t.Date);
+
 			// Column type for Date
 			modelBuilder.Entity<Time>().Property(t => t.Date).HasColumnType("date");
 

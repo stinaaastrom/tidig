@@ -1,11 +1,9 @@
 <script lang="ts">
 	import { TIMEZONE } from '$lib';
-	import { schemas } from '$lib/api/index.js';
 	import { today } from '@internationalized/date';
 	import { WarningCircle } from 'phosphor-svelte';
-	import { tick } from 'svelte';
 	import { superForm } from 'sveltekit-superforms';
-	import { zod } from 'sveltekit-superforms/adapters';
+	import { toast } from 'svelte-sonner';
 
 	let { data } = $props();
 
@@ -13,24 +11,41 @@
 
 	let archiveDialog = $state() as HTMLDialogElement;
 
-	let submitButton = $state() as HTMLButtonElement;
-
-	const confirmArchive = (event: Event) => {
+	const openArchiveDialog = (event: Event) => {
 		event.preventDefault();
 		archiveDialog.showModal();
 	};
 
-	const { form, errors, message } = superForm(data.form, {
-		customValidity: true,
-		validators: zod(schemas.TaskEdit),
-		onError: 'apply'
+	const archive = () => {
+		$form.endDate = today(TIMEZONE).toString();
+		archiveDialog.close();
+	};
+
+	const unarchive = () => {
+		$form.endDate = '';
+	};
+
+	const { form, errors, message, enhance } = superForm(data.form, {
+		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?',
+		onResult: async ({ result }) => {
+			if (result.type === 'success' || result.type === 'redirect') {
+				const text = data.existingTask
+					? 'Uppgiften har uppdaterats i systemet'
+					: 'Uppgiften har skapats i systemet';
+
+				toast.success(text);
+			} else {
+				toast.error('Något gick fel när uppgiften skulle sparas');
+			}
+		}
 	});
 </script>
 
 <form
-	class="flex flex-col gap-4"
+	class="flex flex-col gap-4 pb-3 sm:pb-0"
 	method="POST"
 	action="?/{data.existingTask ? 'update' : 'create'}"
+	use:enhance
 >
 	<h1 class="text-2xl">Information</h1>
 	<!-- Display any errors from the form submission -->
@@ -48,6 +63,8 @@
 			bind:value={$form.name}
 			{disabled}
 			name="name"
+			minlength={1}
+			required
 			type="text"
 			class="input w-full"
 			placeholder="Uppgift"
@@ -61,24 +78,18 @@
 
 	<!-- Activity -->
 	<fieldset class="fieldset">
-		<legend class="fieldset-legend">Aktivtet</legend>
+		<legend class="fieldset-legend">Aktivtet (Kopieras till Excel)</legend>
 		<input
 			bind:value={$form.activity}
 			{disabled}
+			required
 			name="activity"
 			type="text"
 			class="input w-full"
 			placeholder="123 456 789"
-			min={1}
+			minlength={1}
 		/>
-		<p class="fieldset-label">Valfri</p>
 	</fieldset>
-
-	<!-- End date -->
-	<!-- <fieldset class="fieldset">
-		<legend class="fieldset-legend">Slutdatum</legend>
-		<input bind:value={$form.endDate} name="created" type="date" class="input w-full" />
-	</fieldset> -->
 
 	<!-- Start date -->
 	<fieldset class="fieldset">
@@ -92,6 +103,7 @@
 		/>
 	</fieldset>
 
+	<!-- End date -->
 	<fieldset class="fieldset mt-4">
 		<legend class="fieldset-legend">Slutdatum</legend>
 		<div class="flex items-center gap-2">
@@ -103,36 +115,32 @@
 				class="input flex-1"
 			/>
 			{#if data.existingTask}
-				<button {disabled} onclick={confirmArchive} type="button" class="btn btn-secondary">
-					Arkivera nu
+				<!-- If a endDate exists, it has been archived and thus we should unarchive next -->
+				<button
+					{disabled}
+					onclick={$form.endDate ? unarchive : openArchiveDialog}
+					type="button"
+					class="btn btn-warning"
+				>
+					{$form.endDate ? 'Avarkivera' : 'Arkivera idag'}
 				</button>
 			{/if}
 		</div>
 	</fieldset>
 
-	<!-- Archive dialog -->
-	<dialog bind:this={archiveDialog} class="modal">
-		<div class="modal-box">
-			<h3 class="text-lg font-bold">Bekräfta arkivering</h3>
-			<p class="py-4">Vill du verkligen arkivera uppgiften?</p>
-			<div class="modal-action flex gap-2">
-				<button type="button" class="btn" onclick={() => archiveDialog.close()}> Avbryt </button>
-				<button
-					type="button"
-					class="btn btn-error"
-					onclick={async () => {
-						$form.endDate = today(TIMEZONE).toString();
-						await tick();
-						submitButton.click();
-					}}
-				>
-					Ja, arkivera
-				</button>
-			</div>
-		</div>
-	</dialog>
-
-	<button bind:this={submitButton} class="btn btn-primary w-full" {disabled}>
-		{data.existingTask ? 'Spara' : 'Skapa'}
+	<button {disabled} class="btn btn-primary w-full">
+		{data.existingTask ? 'Spara' : 'Skapa och lägg till medlemmar'}
 	</button>
 </form>
+
+<!-- Archive dialog -->
+<dialog bind:this={archiveDialog} class="modal">
+	<div class="modal-box">
+		<h3 class="text-lg font-bold">Bekräfta arkivering</h3>
+		<p class="py-4">Vill du verkligen arkivera uppgiften?</p>
+		<div class="modal-action flex gap-2">
+			<button type="button" class="btn" onclick={() => archiveDialog.close()}> Avbryt </button>
+			<button type="button" class="btn btn-error" onclick={archive}> Ja, arkivera </button>
+		</div>
+	</div>
+</dialog>
