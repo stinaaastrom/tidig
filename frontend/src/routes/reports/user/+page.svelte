@@ -3,7 +3,6 @@
 	import Table from '$lib/components/report/Table.svelte';
 	import UserSearch from '$lib/components/tasks/UserSearch.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
-	// import UserMultiSelect from '$lib/components/report/UserMultiSelect.svelte';
 	import { getParam, setParam } from '$lib/params.js';
 	import { ArrowCounterClockwise } from 'phosphor-svelte';
 
@@ -38,14 +37,6 @@
 			Visa alla användare
 		</a>
 	</div>
-	<!-- <UserMultiSelect
-		value={data.userIds}
-		selectedUsers={data.users}
-		onselect={(taskIds) => {
-			goto(setParam('task', taskIds), { replaceState: true, keepFocus: true });
-		}}
-	/> -->
-	<!-- <Table rows={data.rows} /> -->
 	{#each data.reports as report, index (index)}
 		<a href="/user/{report.entity.id}" class="mt-4 flex items-center gap-2">
 			<UserIcon user={report.entity} />

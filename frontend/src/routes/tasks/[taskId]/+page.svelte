@@ -25,7 +25,7 @@
 		$form.endDate = '';
 	};
 
-	const { form, errors, message, enhance } = superForm(data.form, {
+	const { form, message, enhance } = superForm(data.form, {
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?',
 		onResult: async ({ result }) => {
 			if (result.type === 'success' || result.type === 'redirect') {
@@ -75,9 +75,6 @@
 			title="Kommatecken är inte tillåtet"
 			pattern="[^,]*"
 		/>
-		{#if $errors.name}
-			<p class="fieldset-label text-error">{$errors.name}</p>
-		{/if}
 	</fieldset>
 
 	<!-- Activity -->

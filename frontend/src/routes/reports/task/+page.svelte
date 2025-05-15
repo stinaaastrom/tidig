@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import Table from '$lib/components/report/Table.svelte';
-	// import TaskMultiSelect from '$lib/components/report/TaskMultiSelect.svelte';
 	import TaskSearch from '$lib/components/times/TaskSearch.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 	import { getParam, setParam } from '$lib/params.js';
@@ -38,14 +37,6 @@
 			Visa alla uppgifter
 		</a>
 	</div>
-	<!-- <TaskMultiSelect
-		value={data.taskIds}
-		selectedTasks={data.tasks}
-		onselect={(taskIds) => {
-			goto(setParam('task', taskIds), { replaceState: true, keepFocus: true });
-		}}
-	/> -->
-	<!-- <Table rows={data.rows} /> -->
 	{#each data.reports as report, index (index)}
 		<h2 class="mt-4">
 			Uppgift: <span class="font-bold"> {report.entity.name} ({report.entity.activity})</span>

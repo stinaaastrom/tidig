@@ -1,7 +1,6 @@
 import { json } from '@sveltejs/kit';
 
 export const GET = async ({ locals, url }) => {
-	// const search = getParam('search', '');
 	const search = url.searchParams.get('search') ?? '';
 	// const limit = 50;
 

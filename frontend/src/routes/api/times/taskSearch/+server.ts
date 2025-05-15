@@ -3,7 +3,6 @@ import { today } from '@internationalized/date';
 import { json } from '@sveltejs/kit';
 
 export const GET = async ({ locals, url }) => {
-	// const search = getParam('search', '');
 	const search = url.searchParams.get('search') ?? '';
 	const year = Number(url.searchParams.get('year') ?? today(TIMEZONE).year);
 	const month = Number(url.searchParams.get('month') ?? today(TIMEZONE).month);
