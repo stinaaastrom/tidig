@@ -4,10 +4,9 @@ export const load = async ({ params, locals }) => {
 	if (params.taskId === 'new') {
 		adminRequired();
 
-
 		return {
 			taskId: params.taskId
-		}
+		};
 	}
 
 	const task = await locals.client.Task_GetTask({
@@ -19,5 +18,5 @@ export const load = async ({ params, locals }) => {
 	return {
 		taskId: params.taskId,
 		task
-	}
+	};
 };

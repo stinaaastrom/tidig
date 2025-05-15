@@ -109,20 +109,20 @@
 			onfocus={show}
 			autofocus={autofocus ?? undefined}
 		/>
-		<Combobox.Trigger onclick={show} class="absolute left-2 top-2 z-10">
+		<Combobox.Trigger onclick={show} class="absolute top-2 left-2 z-10">
 			<MagnifyingGlass size="16" />
 		</Combobox.Trigger>
 		{#await Promise.all([fetching, new Promise((resolve) => setTimeout(resolve, MIN_WAIT_MS))])}
 			{#if fetchCount > 1}
 				<span
-					class="loading loading-spinner loading-sm absolute right-2 top-1/2 z-10 -translate-y-1/2"
+					class="loading loading-spinner loading-sm absolute top-1/2 right-2 z-10 -translate-y-1/2"
 				></span>
 			{/if}
 		{/await}
 	</div>
 	<Combobox.Portal>
 		<Combobox.Content
-			class="card bg-base-100 relative z-40 w-40 min-w-[var(--bits-combobox-anchor-width)] select-none p-2 text-xs shadow-2xl sm:w-[var(--bits-combobox-anchor-width)]"
+			class="card bg-base-100 relative z-40 w-40 min-w-[var(--bits-combobox-anchor-width)] p-2 text-xs shadow-2xl select-none sm:w-[var(--bits-combobox-anchor-width)]"
 		>
 			{#await fetching then tasks}
 				{#if taskCount === 0}

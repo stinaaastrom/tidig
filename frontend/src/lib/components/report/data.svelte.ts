@@ -35,9 +35,9 @@ type TableDataProps<T> = {
 /**
  * TableData class to handle the data for a table.
  * It provides methods to format the data, calculate totals, and generate CSV output.
- * 
+ *
  * Used for creating reports and their corresponding CSV files.
- * 
+ *
  * @template T - The type of the item in the row.
  * @property {Row<T>[]} rows - The rows of the table.
  * @property {function} rowName - A function to get the name of a row, used as the first column in the table for each row.
@@ -49,7 +49,7 @@ export class TableData<T> {
 	#title = $state('Objekt') as string;
 
 	get #dates() {
-		return MONTHS
+		return MONTHS;
 	}
 
 	/**
@@ -72,11 +72,11 @@ export class TableData<T> {
 			return {
 				name: this.#rowName(row),
 				values: [...row.values.map((value) => value.minutes), ...quarterTotals, total],
-				item: row.item,
+				item: row.item
 			};
 		});
 	}
-	
+
 	/**
 	 * Get the footer of the table.
 	 * With the raw minutes as values
@@ -99,7 +99,7 @@ export class TableData<T> {
 		return this.rowsRaw().map((row) => ({
 			name: row.name,
 			values: row.values.map((value) => format(value)),
-			item: row.item,
+			item: row.item
 		}));
 	}
 
@@ -111,7 +111,7 @@ export class TableData<T> {
 		const footerRaw = this.footerRaw();
 		return {
 			name: footerRaw.name,
-			values: footerRaw.values.map((value) => format(value)),
+			values: footerRaw.values.map((value) => format(value))
 		};
 	}
 
@@ -121,7 +121,7 @@ export class TableData<T> {
 				return acc + value.minutes;
 			}
 			return acc;
-	}, 0);
+		}, 0);
 
 	#getMonthTotal = (month: Month) =>
 		this.#rows.reduce((acc, row) => {
@@ -129,8 +129,8 @@ export class TableData<T> {
 			return acc + (monthValue ? monthValue.minutes : 0);
 		}, 0);
 
-	#getQuarterTotal = (quarter: Quarter) => this.#rows.reduce((acc, row) => acc + this.#getQuarter(row, quarter), 0);
-
+	#getQuarterTotal = (quarter: Quarter) =>
+		this.#rows.reduce((acc, row) => acc + this.#getQuarter(row, quarter), 0);
 
 	/**
 	 * Get the CSV representation of the table.

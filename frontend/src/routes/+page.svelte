@@ -150,7 +150,7 @@
 	{@const formatted = formatTime(minutes)}
 	<div
 		class={[
-			'bg-base-100 border-base-content/20 rounded-box absolute left-1/2 top-6 z-40 hidden -translate-x-1/2 whitespace-nowrap border p-2 py-1 peer-focus:block',
+			'bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-40 hidden -translate-x-1/2 border p-2 py-1 whitespace-nowrap peer-focus:block',
 			formatted.value === '' && !formatted.error && '!hidden'
 		]}
 	>
@@ -177,7 +177,7 @@
 		<table class="table">
 			<thead>
 				<tr>
-					<th class="bg-base-100 h-13 sticky left-0 top-0 z-30 py-2 sm:h-16">
+					<th class="bg-base-100 sticky top-0 left-0 z-30 h-13 py-2 sm:h-16">
 						<div class="flex w-32 sm:w-40">
 							<!-- Button with correct form action needed to submit the addTask event -->
 							<button
@@ -214,7 +214,7 @@
 							</div>
 						</td>
 					{/each}
-					<td class="bg-base-100 right-0 top-0 z-30 w-16 sm:sticky"></td>
+					<td class="bg-base-100 top-0 right-0 z-30 w-16 sm:sticky"></td>
 				</tr>
 			</thead>
 
@@ -290,7 +290,7 @@
 								</div>
 							</td>
 						{/each}
-						<td class="bg-base-100 bottom-0 right-0 sm:sticky"></td>
+						<td class="bg-base-100 right-0 bottom-0 sm:sticky"></td>
 					</tr>
 					<!-- If no tasks are currently added -->
 				{:else}

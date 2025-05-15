@@ -897,6 +897,19 @@
               "default": 0
             },
             "x-position": 2
+          },
+          {
+            "name": "filteredBy",
+            "in": "query",
+            "schema": {
+              "default": "All",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskFilteredBy"
+                }
+              ]
+            },
+            "x-position": 3
           }
         ],
         "responses": {
@@ -1010,6 +1023,16 @@
               "type": "string"
             },
             "x-position": 2
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 3
           }
         ],
         "responses": {

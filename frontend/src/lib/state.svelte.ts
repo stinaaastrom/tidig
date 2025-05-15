@@ -28,12 +28,7 @@ export class ThemeController {
 
 	// Bind the selected theme to this for reactive updates
 	selectedTheme = $state() as Theme;
-	current = $derived.by(() => {
-		if (this.selectedTheme === 'default') {
-			return this.#systemTheme;
-		}
-		return this.selectedTheme;
-	});
+	current = $derived(this.selectedTheme === 'default' ? this.#systemTheme : this.selectedTheme);
 
 	constructor(theme: string) {
 		if (themes.includes(theme as Theme)) {

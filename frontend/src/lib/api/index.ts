@@ -549,6 +549,11 @@ const endpoints = makeApi([
 				type: "Query",
 				schema: z.number().int().optional().default(0)
 			},
+			{
+				name: "filteredBy",
+				type: "Query",
+				schema: filteredBy
+			},
 		],
 		response: z.array(TaskMonthView),
 	},
@@ -595,6 +600,11 @@ const endpoints = makeApi([
 				name: "taskId",
 				type: "Path",
 				schema: z.string()
+			},
+			{
+				name: "userId",
+				type: "Query",
+				schema: z.string().nullish()
 			},
 		],
 		response: z.array(TimeDataMonth),

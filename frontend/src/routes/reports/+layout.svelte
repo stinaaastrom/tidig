@@ -1,24 +1,16 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { TIMEZONE } from '$lib';
 	import Tabs from '$lib/components/layout/Tabs.svelte';
 	import { getBooleanParam, setParam } from '$lib/params/client';
-	import { today } from '@internationalized/date';
-	import { ArrowCounterClockwise, ArrowLeft, ArrowRight } from 'phosphor-svelte';
-	import { cubicInOut } from 'svelte/easing';
-	import { fly } from 'svelte/transition';
 	import type { Route } from '$lib/types';
 	import YearSelector from '$lib/components/report/YearSelector.svelte';
-
-	const SHORT_YEAR = -2;
 
 	let { data, children } = $props();
 
 	let excludeEmpty = $derived(getBooleanParam('excludeEmpty', true));
-	let todayDate = $derived(today(TIMEZONE));
 
-	const routes = $derived.by(() => {
-		const items: Route[] = [
+	const routes: Route[] = $derived.by(() => {
+		const items = [
 			{
 				href: '/reports',
 				label: 'Alla uppgifter'

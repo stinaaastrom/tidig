@@ -1,12 +1,11 @@
 import { error, fail } from '@sveltejs/kit';
-import { setError, superValidate } from 'sveltekit-superforms';
+import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
 import { CalendarDate, today as getToday, parseDate } from '@internationalized/date';
 import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
 import { z } from 'zod';
 import { schemas, type TaskMonthView } from '$lib/api';
 import { formatTime } from '$lib/components/times/utils.svelte';
-import { getRequestEvent } from '$app/server';
 
 const taskWithTimes = z.object({
 	tasks: schemas.TaskMonthView.array(),
