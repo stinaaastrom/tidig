@@ -23,7 +23,7 @@ namespace backend.src.Controllers
 
 			search = $"%{search}%";
 
-			var users = await db
+			var userQuery = db
 				.Users.Include(user => user.TaskMembers)
 				.Where(user =>
 					EF.Functions.Like(user.LiuId, search)
