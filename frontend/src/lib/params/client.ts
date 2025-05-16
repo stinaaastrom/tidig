@@ -125,3 +125,17 @@ export function getBooleanParam(key: string, fallback?: boolean): boolean | null
 	}
 	return INTERNAL_getBooleanParam(key, getUrl(), fallback);
 }
+
+export function keepParams(keys: string[], pathname: string) {
+	const url = getUrl();
+	const searchParams = new URLSearchParams(url.search);
+	const newSearchParams = new URLSearchParams();
+
+	for (const key of keys) {
+		if (searchParams.has(key)) {
+			newSearchParams.set(key, searchParams.get(key)!);
+		}
+	}
+
+	return `${pathname}?${newSearchParams.toString()}`;
+}

@@ -98,5 +98,37 @@ export const actions = {
 
 		// Successfully created the task
 		redirect(HTTP.FOUND, `/tasks/${task.id}/users`);
+	},
+	favorite: async ({ locals, params }) => {
+		try {
+			await locals.client.User_AddFavourite({
+				taskId: params.taskId
+			});
+		} catch (error) {
+			console.error('Error adding task to favorites:', error);
+			return fail(HTTP.INTERNAL_SERVER_ERROR, {
+				message: 'Something went wrong'
+			});
+		}
+
+		return {
+			message: `Added task to user favorites. TaskId: ${params.taskId}`
+		};
+	},
+	unfavorite: async ({ params, locals }) => {
+		try {
+			await locals.client.User_RemoveFavourite({
+				taskId: params.taskId
+			});
+		} catch (error) {
+			console.error('Error removing task from favorites:', error);
+			return fail(HTTP.INTERNAL_SERVER_ERROR, {
+				message: 'Something went wrong'
+			});
+		}
+
+		return {
+			message: `Removed task from user favorites. TaskId:${params.taskId}`
+		};
 	}
 };

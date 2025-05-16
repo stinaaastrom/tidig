@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { ArrowRight, List, MagnifyingGlass, Minus, X } from 'phosphor-svelte';
+	import { ArrowRight, List, Minus, X } from 'phosphor-svelte';
 	import { page } from '$app/state';
 	import { goto, onNavigate } from '$app/navigation';
 	import type { ThemeController } from '$lib/state.svelte';
 	import UserIcon from './users/UserIcon.svelte';
 	import type { SessionData } from '$lib/api';
+	import { slide } from 'svelte/transition';
+	import { cubicInOut } from 'svelte/easing';
 
 	type Props = {
 		theme: ThemeController;
@@ -37,22 +39,15 @@
 </script>
 
 <div
-	class="bg-neutral text-neutral-content relative flex items-center justify-between px-2 sm:justify-around"
+	class="bg-neutral text-neutral-content sticky top-0 z-50 flex items-center justify-between px-2 sm:justify-around"
 >
 	<div class="flex gap-4 sm:hidden">
-		<button
-			onclick={() => {
-				open = !open;
-			}}
-			class="cursor-pointer"
-		>
-			{#if open === true}
-				<X size="36" />
-			{:else}
-				<List size="36" />
-			{/if}
-		</button>
-		<MagnifyingGlass size="36" />
+		<label class="swap">
+			<!-- this hidden checkbox controls the state -->
+			<input bind:checked={open} type="checkbox" />
+			<X size="32" class="swap-on" />
+			<List size="32" class="swap-off" />
+		</label>
 	</div>
 
 	<div class="hidden h-full sm:flex">
@@ -82,15 +77,15 @@
 			role="button"
 			tabindex="0"
 		>
-			<UserIcon liuId={session.user.liuId} />
-			<span class="hidden flex-col sm:flex"> {session.user.liuId} </span>
+			<UserIcon user={session.user} />
+			<span class="hidden flex-col sm:flex"> {session.user.name} </span>
 		</div>
 		<div
 			class="card card-border bg-base-100 dropdown-content rounded-box text-base-content top-11 z-1 flex w-64 flex-col justify-start gap-4 p-4 font-light shadow-sm"
 			tabindex="-1"
 		>
 			<div class="flex items-center gap-4">
-				<UserIcon liuId={session.user.liuId} />
+				<UserIcon user={session.user} />
 				<div>
 					<h2 class="font-bold">{session.user.name}</h2>
 					<h3>{session.user.email}</h3>
@@ -132,15 +127,19 @@
 			</button>
 		</div>
 	</div>
+
 	{#if open}
-		<div class="bg-neutral absolute top-12 left-0 z-50 flex w-full flex-col sm:hidden">
+		<div
+			transition:slide={{ axis: 'y', easing: cubicInOut, duration: 150 }}
+			class="bg-neutral absolute top-12 left-0 z-50 flex w-full flex-col sm:hidden"
+		>
 			{#each buttons as item (item.name)}
 				{@const isActive =
 					page.url.pathname.startsWith(item.link) &&
 					(item.link !== '/' || page.url.pathname === '/')}
 				<a
 					href={item.link}
-					class="btn btn-neutral justify-between rounded-none border-x-4 px-4 py-8 text-left text-2xl shadow-none"
+					class="btn btn-neutral justify-between rounded-none border-x-4 px-4 py-8 text-left text-xl shadow-none"
 					class:border-l-primary={isActive}
 				>
 					{item.name}

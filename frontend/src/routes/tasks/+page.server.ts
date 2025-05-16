@@ -8,8 +8,8 @@ export const load = async ({ locals, url }) => {
 	const mytasks = url.searchParams.get('mytasks') ?? '';
 	const page = Number(url.searchParams.get('page')) || 1;
 	const pageSize = 10;
-	const filteredBy = schemas.TaskFilteredBy.catch('All').parse(url.searchParams.get('filter'));
-	const sortedBy = schemas.TaskSortedBy.catch('FavouriteAsc').parse(url.searchParams.get('sort'));
+	const filteredBy = schemas.TaskFilteredBy.catch('Active').parse(url.searchParams.get('filter'));
+	const sortedBy = schemas.TaskSortedBy.catch('StartDateDesc').parse(url.searchParams.get('sort'));
 	const liuId = url.searchParams.get('user') ?? '';
 
 	// Checks so that you only can see your own tasklist with favourites
@@ -18,15 +18,10 @@ export const load = async ({ locals, url }) => {
 			message: 'Endast administratörer kan se andras användares uppgifter'
 		});
 	}
-	let apiRoute = null;
-	if (mytasks === 'true') {
-		apiRoute = locals.client.Task_GetTaskList;
-	} else {
-		apiRoute =
-			locals.session.role === 'Admin'
-				? locals.client.Task_GetAdminTaskList
-				: locals.client.Task_GetTaskList;
-	}
+	const apiRoute =
+		locals.session.role === 'User' || mytasks === 'true'
+			? locals.client.Task_GetTaskList
+			: locals.client.Task_GetAdminTaskList;
 
 	try {
 		const res = await apiRoute({
@@ -42,9 +37,7 @@ export const load = async ({ locals, url }) => {
 
 		return {
 			tasks: res.items,
-			totalPages: res.totalPages,
-			filteredBy,
-			sortedBy
+			totalPages: res.totalPages
 		};
 	} catch (e) {
 		console.error('Error fetching tasks:', e);

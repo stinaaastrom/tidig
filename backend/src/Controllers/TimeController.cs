@@ -13,7 +13,8 @@ namespace backend.src.Controllers
 		[HttpGet("times")]
 		public ActionResult<List<TaskMonthView>> GetMonthTimes(
 			[FromQuery] int year = 0,
-			[FromQuery] int month = 0
+			[FromQuery] int month = 0,
+			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All
 		)
 		{
 			var userId = session.UserId;
@@ -40,7 +41,7 @@ namespace backend.src.Controllers
 			List<TaskMonthView> completeTaskViews = [];
 
 			var allTasks = db
-				.Task.Where(task =>
+				.Tasks.Where(task =>
 					task.TaskMembers.Any(user => user.User.Id == userId)
 					&& db.TaskMonthMappings.Any(map =>
 						map.TaskId == task.Id
@@ -63,9 +64,23 @@ namespace backend.src.Controllers
 			allTasks.ForEach(task =>
 			{
 				bool isFavourite = task.Favourites.Any(f => f.UserId == userId);
-				taskViews.Add(task.ToTaskMonthView(isFavourite));
+				switch (filteredBy)
+				{
+					case TaskFilteredBy.Active:
+						if (task.EndDate == null)
+							taskViews.Add(task.ToTaskMonthView(isFavourite));
+						break;
+					case TaskFilteredBy.Archived:
+						if (task.EndDate != null)
+							taskViews.Add(task.ToTaskMonthView(isFavourite));
+						break;
+					default:
+						taskViews.Add(task.ToTaskMonthView(isFavourite));
+						break;
+				}
 			});
 
+			// Add empty timeviews where no times are reported.
 			foreach (var taskView in taskViews)
 			{
 				var existingDates = taskView.Times.Select(t => t.Date.Day).ToHashSet();
@@ -107,7 +122,7 @@ namespace backend.src.Controllers
 
 			foreach (var taskMonthView in taskMonthViews)
 			{
-				var task = db.Task.FirstOrDefault(t => t.Id == Guid.Parse(taskMonthView.Id));
+				var task = db.Tasks.FirstOrDefault(t => t.Id == Guid.Parse(taskMonthView.Id));
 
 				if (task == null)
 				{
@@ -128,7 +143,7 @@ namespace backend.src.Controllers
 					int totalMinutes = (hours * 60) + minutes;
 
 					// Check if a time entry already exists for this user, task and date
-					var existingTime = db.Time.FirstOrDefault(t =>
+					var existingTime = db.Times.FirstOrDefault(t =>
 						t.UserId == userId
 						&& t.TaskId == Guid.Parse(taskMonthView.Id)
 						&& t.Date.Date == timeView.Date.Date
@@ -139,10 +154,10 @@ namespace backend.src.Controllers
 						// Update existing time entry
 						existingTime.Minutes = totalMinutes;
 					}
-					else
+					else if (totalMinutes > 0)
 					{
 						// Create new time entry
-						db.Time.Add(
+						db.Times.Add(
 							new Time
 							{
 								UserId = userId,
@@ -178,7 +193,7 @@ namespace backend.src.Controllers
 
 			//Return total hours for all task the user is in -for each month that year
 			var times = await db
-				.Time.Where(t => t.UserId == userId && t.Date.Year == parsedYear)
+				.Times.Where(t => t.UserId == userId && t.Date.Year == parsedYear)
 				.ToListAsync();
 
 			var timeDataMonths = times
@@ -226,10 +241,21 @@ namespace backend.src.Controllers
 		[HttpGet("times/{year}/{taskId}")]
 		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYearTask(
 			string year,
-			string taskId
+			string taskId,
+			[FromQuery] Guid? userId
 		)
 		{
-			var userId = session.UserId;
+			// Assign userId based on the provided liuId or session.UserId
+			if (userId == null)
+			{
+				Console.WriteLine($"LiuId: {userId}");
+				userId = session.UserId;
+			}
+			//If the user is not admin, return unauthorized
+			else if (session.Role != Role.Admin)
+			{
+				return Unauthorized("Is not admin!");
+			}
 
 			if (!int.TryParse(year, out int parsedYear))
 			{
@@ -243,7 +269,7 @@ namespace backend.src.Controllers
 			}
 
 			var times = await db
-				.Time.Where(t =>
+				.Times.Where(t =>
 					t.UserId == userId && t.TaskId == parsedTaskId && t.Date.Year == parsedYear
 				)
 				.ToListAsync();
@@ -291,6 +317,49 @@ namespace backend.src.Controllers
 			timeDataMonths = [.. timeDataMonths.OrderBy(td => td.Month)];
 
 			return Ok(timeDataMonths);
+		}
+
+		[HttpGet("times/userSearch")]
+		public async Task<ActionResult<List<TaskView>>> TimesTaskSearch(
+			[FromQuery] int year,
+			[FromQuery] int month,
+			[FromQuery] string search = "",
+			[FromQuery] int count = 10
+		)
+		{
+			// it should find any tasks that the user is a member of but they are not mapped to the month and year
+			// and the task name or activity name contains the search string
+
+			var userId = session.UserId;
+			var tasks = await db
+				.Tasks.Include(task => task.TaskMembers)
+				.Include(task => task.Favourites.Where(f => f.UserId == userId))
+				.Where(task =>
+					task.TaskMembers.Any(user => user.User.Id == userId)
+					&& !db.TaskMonthMappings.Any(map =>
+						map.TaskId == task.Id
+						&& map.UserId == userId
+						&& map.Month == month
+						&& map.Year == year
+					)
+					&& (
+						EF.Functions.Like(task.Name, $"%{search}%")
+						|| EF.Functions.Like(task.Activity, $"%{search}%")
+					)
+				)
+				.OrderByDescending(task => task.Favourites.Any(f => f.UserId == userId))
+				.ThenBy(task => task.Name)
+				.Take(count)
+				.ToListAsync();
+
+			List<TaskView> taskViews = [];
+			tasks.ForEach(task =>
+			{
+				bool isFavourite = task.Favourites.Any(f => f.UserId == userId);
+				taskViews.Add(task.ToTaskView(isFavourite));
+			});
+
+			return Ok(taskViews);
 		}
 
 		////--------------------------Admin view reported times--------------------------//

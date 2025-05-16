@@ -33,7 +33,7 @@ namespace backend.src.Controllers
 				new User { LiuId = "johnsmith", AccountId = "johnsmith", StartDate = DateTime.Parse("2024-05-06T12:00") },
 				new User { LiuId = "bob", AccountId = "bob", StartDate = DateTime.Parse("2024-05-06T12:00") },
 			];
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 
 			var taskIds = Enumerable.Range(1, 50).Select(_ => Guid.NewGuid()).ToList();
 			List<Task> tasks =
@@ -751,7 +751,7 @@ namespace backend.src.Controllers
 				},
 			];
 
-			await db.Task.AddRangeAsync(tasks);
+			await db.Tasks.AddRangeAsync(tasks);
 
 			List<Time> times =
 			[
@@ -819,7 +819,7 @@ namespace backend.src.Controllers
 					UserId = users.First(u => u.LiuId == "samak").Id,
 				},
 			];
-			await db.Time.AddRangeAsync(times);
+			await db.Times.AddRangeAsync(times);
 
 			var uniqueMappings = new HashSet<(Guid UserId, Guid TaskId, int Year, int Month)>();
 

@@ -26,8 +26,6 @@ export const load = async ({ locals, url }) => {
 		return {
 			tasks: tasks.items || [],
 			totalPages: tasks.totalPages || 1,
-			filteredBy,
-			sortedBy,
 			liuId,
 			profile: profile_response
 		};

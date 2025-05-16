@@ -52,10 +52,9 @@ namespace backend.src.Controllers
 
 			if (loginBypass)
 			{
-				liuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "fakeuser";
-				name = DotNetEnv.Env.GetString("BypassName") ?? "Fake User";
-				email = name + "@liu.se";
-				name = DotNetEnv.Env.GetString("BypassName") ?? "Fake User";
+				liuId = DotNetEnv.Env.GetString("BypassLiuId") ?? "svesv123";
+				name = DotNetEnv.Env.GetString("BypassName") ?? "Sven Svensson";
+				email = liuId + "@liu.se";
 				accountId = liuId;
 				if (!Enum.TryParse(DotNetEnv.Env.GetString("BypassRole"), out role))
 				{
@@ -96,7 +95,7 @@ namespace backend.src.Controllers
 			}
 
 			User? user = await db
-				.User.Where(user => user.AccountId == accountId)
+				.Users.Where(user => user.AccountId == accountId)
 				.FirstOrDefaultAsync();
 
 			if (user == null)
@@ -109,7 +108,7 @@ namespace backend.src.Controllers
 					Email = email,
 					StartDate = DateTime.Today,
 				};
-				await db.User.AddAsync(user);
+				await db.Users.AddAsync(user);
 			}
 			else if (user.Name != name)
 			{
@@ -124,7 +123,7 @@ namespace backend.src.Controllers
 				ExpiresOn = expiresOn,
 			};
 
-			await db.Session.AddAsync(session);
+			await db.Sessions.AddAsync(session);
 			await db.SaveChangesAsync();
 
 			if (loginBypass)
@@ -136,7 +135,7 @@ namespace backend.src.Controllers
 		[HttpGet("session")]
 		public async Task<ActionResult<SessionData>> GetSession()
 		{
-			var user = await db.User.Where(u => u.Id == session.UserId).FirstOrDefaultAsync();
+			var user = await db.Users.Where(u => u.Id == session.UserId).FirstOrDefaultAsync();
 
 			if (user == null)
 				return BadRequest("Failed to get user");

@@ -1,8 +1,12 @@
 <script lang="ts">
 	import '../app.css';
 	import Navbar from '$lib/components/Navbar.svelte';
+	import { Toaster } from 'svelte-sonner';
+
 	let { children, data } = $props();
 </script>
+
+<Toaster closeButton />
 
 <div class="flex h-dvh min-h-dvh flex-col sm:overflow-y-scroll">
 	<Navbar {...data} />

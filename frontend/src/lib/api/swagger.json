@@ -150,6 +150,16 @@
               "nullable": true
             },
             "x-position": 1
+          },
+          {
+            "name": "excludeEmpty",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "nullable": true
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -198,6 +208,25 @@
               ]
             },
             "x-position": 2
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            },
+            "x-position": 3
+          },
+          {
+            "name": "excludeEmpty",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "nullable": true
+            },
+            "x-position": 4
           }
         ],
         "responses": {
@@ -218,26 +247,12 @@
       }
     },
     "/report/users-task": {
-      "get": {
+      "post": {
         "tags": [
           "Report"
         ],
         "operationId": "Report_GetUsersTaskReport",
         "parameters": [
-          {
-            "name": "userIds",
-            "in": "query",
-            "style": "form",
-            "explode": true,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "guid"
-              }
-            },
-            "x-position": 1
-          },
           {
             "name": "year",
             "in": "query",
@@ -246,9 +261,35 @@
               "format": "int32",
               "nullable": true
             },
-            "x-position": 2
+            "x-position": 1
+          },
+          {
+            "name": "excludeEmpty",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "nullable": true
+            },
+            "x-position": 3
           }
         ],
+        "requestBody": {
+          "x-name": "userIds",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
         "responses": {
           "200": {
             "description": "",
@@ -257,7 +298,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/UserTaskReport"
+                    "$ref": "#/components/schemas/EntityReportOfUserViewAndTaskView"
                   }
                 }
               }
@@ -267,26 +308,12 @@
       }
     },
     "/report/tasks-user": {
-      "get": {
+      "post": {
         "tags": [
           "Report"
         ],
         "operationId": "Report_GetTasksUserReport",
         "parameters": [
-          {
-            "name": "taskIds",
-            "in": "query",
-            "style": "form",
-            "explode": true,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "format": "guid"
-              }
-            },
-            "x-position": 1
-          },
           {
             "name": "year",
             "in": "query",
@@ -295,9 +322,35 @@
               "format": "int32",
               "nullable": true
             },
-            "x-position": 2
+            "x-position": 1
+          },
+          {
+            "name": "excludeEmpty",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "nullable": true
+            },
+            "x-position": 3
           }
         ],
+        "requestBody": {
+          "x-name": "taskIds",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "guid"
+                }
+              }
+            }
+          },
+          "required": true,
+          "x-position": 2
+        },
         "responses": {
           "200": {
             "description": "",
@@ -306,7 +359,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/TaskUserReport"
+                    "$ref": "#/components/schemas/EntityReportOfTaskViewAndUserView"
                   }
                 }
               }
@@ -855,6 +908,59 @@
         }
       }
     },
+    "/task/userSearch": {
+      "get": {
+        "tags": [
+          "Task"
+        ],
+        "operationId": "Task_TaskUserSearch",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 2
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            },
+            "x-position": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/times": {
       "get": {
         "tags": [
@@ -1013,6 +1119,68 @@
         }
       }
     },
+    "/times/userSearch": {
+      "get": {
+        "tags": [
+          "Time"
+        ],
+        "operationId": "Time_TimesTaskSearch",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 1
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "x-position": 2
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            },
+            "x-position": 3
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            },
+            "x-position": 4
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TaskView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users": {
       "get": {
         "tags": [
@@ -1120,10 +1288,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserView"
-                  }
+                  "$ref": "#/components/schemas/UserView"
                 }
               }
             }
@@ -1477,18 +1642,18 @@
           "UsersDesc"
         ]
       },
-      "UserTaskReport": {
+      "EntityReportOfUserViewAndTaskView": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "user",
-          "taskReports"
+          "entity",
+          "rows"
         ],
         "properties": {
-          "user": {
+          "entity": {
             "$ref": "#/components/schemas/UserView"
           },
-          "taskReports": {
+          "rows": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReportRowOfTaskView"
@@ -1496,18 +1661,18 @@
           }
         }
       },
-      "TaskUserReport": {
+      "EntityReportOfTaskViewAndUserView": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "task",
-          "userReports"
+          "entity",
+          "rows"
         ],
         "properties": {
-          "task": {
+          "entity": {
             "$ref": "#/components/schemas/TaskView"
           },
-          "userReports": {
+          "rows": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReportRowOfUserView"
@@ -1566,8 +1731,7 @@
         ],
         "properties": {
           "activity": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "name": {
             "type": "string",

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import TaskCard from './TaskCard.svelte';
-	import type { TaskView } from '$lib/api';
+	import type { TaskStatus, TaskView } from '$lib/api';
 	import { getParam, setParam } from '$lib/params/client';
 	import { Triangle } from 'phosphor-svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
@@ -16,21 +16,24 @@
 	const ending = $derived(sort.endsWith('Desc') ? 'Asc' : 'Desc');
 
 	const sortTypes = [
-		{ value: 'Favorite', label: 'Favorit', class: 'w-16 max-w-16, p-0' },
-		{ value: 'Name', label: 'Namn', class: 'w-1/4' },
-		{ value: 'Activity', label: 'Aktivitet', class: 'w-1/4' },
-		{ value: 'Users', label: 'Användare' },
-		{ value: 'StartDate', label: 'Startdatum' },
-		{ value: 'EndDate', label: 'Slutdatum' },
-		{ value: 'Status', label: 'Status' }
+		{ value: 'Favorite', label: 'Favorit', class: 'w-16 max-w-16, p-0 text-center' },
+		{ value: 'Name', label: 'Namn' },
+		{ value: 'Activity', label: 'Aktivitet' },
+		{ value: 'Users', label: 'Användare', class: 'w-40 text-center' },
+		{ value: 'StartDate', label: 'Startdatum', class: 'w-32' },
+		{ value: 'EndDate', label: 'Slutdatum', class: 'w-32' },
+		{ value: 'Status', label: 'Status', class: 'w-32' }
 	];
 
-	const translateStatus = (status: string) => {
-		// Archived -> Arkiverad
-		// Active -> Aktiv
-		if (status === 'Archived') return 'Arkiverad';
-		if (status === 'Active') return 'Aktiv';
-		return '';
+	const translateStatus = (status: TaskStatus) => {
+		switch (status) {
+			case 'Active':
+				return 'Aktiv';
+			case 'Archived':
+				return 'Arkiverad';
+			default:
+				return 'Okänd';
+		}
 	};
 </script>
 
@@ -46,7 +49,7 @@
 			<tr>
 				{#each sortTypes as type (type.value)}
 					<th class={type.class}>
-						<a href={setParam('sort', `${type.value}${ending}`)}>
+						<a href={setParam('sort', `${type.value}${ending}`)} class="hover:link">
 							{type.label}
 							<button
 								class={{
@@ -63,12 +66,14 @@
 		</thead>
 		<tbody>
 			{#each tasks as task (task.id)}
-				<tr class="h-[65px]">
-					<td class="w-12 max-w-12 p-0">
-						<FavoriteStar {task} />
+				<tr class="h-10">
+					<td class="w-12">
+						<div class="flex h-full w-full items-center justify-center">
+							<FavoriteStar {task} />
+						</div>
 					</td>
-					<td class=" text-start font-bold" title={task.name}>
-						<a href="/tasks/{task.id}" class="hover:underline">
+					<td class="text-start font-bold" title={task.name}>
+						<a href="/tasks/{task.id}" class="link block h-full w-full">
 							{task.name}
 						</a>
 					</td>
@@ -87,3 +92,11 @@
 		</tbody>
 	</table>
 </div>
+
+<style>
+	/* make td padding top and bottom 0 */
+	td {
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+</style>
