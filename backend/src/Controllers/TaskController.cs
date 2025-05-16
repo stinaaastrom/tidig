@@ -13,13 +13,12 @@ namespace backend.src.Controllers
 		[HttpPut("task")]
 		public async Task<ActionResult> UpdateTask(TaskEdit taskEdit)
 		{
-			Guid taskEditId = Guid.Parse(taskEdit.TaskId);
-			if (taskEditId == Guid.Empty)
+			if (taskEdit.TaskId == Guid.Empty)
 			{
 				return BadRequest();
 			}
 
-			var task = await db.Tasks.Where(task => task.Id == taskEditId).SingleAsync();
+			var task = await db.Tasks.Where(task => task.Id == taskEdit.TaskId).SingleAsync();
 
 			if (taskEdit.Activity != null)
 				task.Activity = taskEdit.Activity;
@@ -32,8 +31,7 @@ namespace backend.src.Controllers
 			else
 				task.EndDate = null;
 			db.SaveChanges();
-
-			return Ok();
+			return Ok(task.ToTaskView());
 		}
 
 		[HttpPost("task/member")]

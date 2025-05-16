@@ -8,6 +8,58 @@ namespace backend.Tests.src.Controllers
 	using TrsTask = backend.src.Models.Task;
 	using TrsTaskStatus = backend.src.Models.TaskStatus;
 
+	public class PutTasksTests
+	{
+		[Fact]
+		public async System.Threading.Tasks.Task GoodTaskEdit()
+		{
+			using var db = new TrsDb().Context;
+
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			Guid taskId = Guid.NewGuid();
+			TrsTask newTask = new()
+			{
+				Id = taskId,
+				Activity = "12345",
+				Name = "Cool Task",
+				StartDate = DateTime.Now,
+				TaskMembers = [],
+			};
+
+			await db.Tasks.AddRangeAsync(newTask);
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			TaskEdit taskEdit = new()
+			{
+				TaskId = taskId,
+				Name = "Cooler Task",
+				StartDate = "2025-04-12",
+				EndDate = "2025-04-13",
+			};
+
+			ActionResult<TaskView> result = await taskController.UpdateTask(taskEdit);
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var taskView = okResult.Value as TaskView;
+			Assert.NotNull(taskView);
+			Assert.Equal(taskEdit.Name, taskView.Name);
+			Assert.Equal(taskEdit.StartDate, taskView.StartDate);
+			Assert.Equal(taskEdit.EndDate, taskView.EndDate);
+		}
+	}
+
 	public class PostTasksTests
 	{
 		[Fact]
