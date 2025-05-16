@@ -39,7 +39,7 @@
 </script>
 
 <div
-	class="bg-neutral text-neutral-content sticky top-0 z-50 flex items-center justify-between px-2 sm:justify-around"
+	class="bg-neutral text-neutral-content sticky top-0 z-50 flex items-center justify-between px-2 xl:px-[10%]"
 >
 	<div class="flex gap-4 sm:hidden">
 		<label class="swap">
@@ -50,7 +50,11 @@
 		</label>
 	</div>
 
+	
 	<div class="hidden h-full sm:flex">
+		<a href="/" class="hidden px-4 content-center lg:block">
+			<img src="/favicon.svg" class="w-8 h-8" alt="TIDIG logo">
+		</a>
 		{#each buttons as item (item.name)}
 			{@const isActive =
 				page.url.pathname.startsWith(item.link) && (item.link !== '/' || page.url.pathname === '/')}
