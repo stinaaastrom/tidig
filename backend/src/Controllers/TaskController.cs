@@ -11,7 +11,7 @@ namespace backend.src.Controllers
 	public class TaskController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpPut("task")]
-		public async Task<ActionResult> UpdateTask(TaskEdit taskEdit)
+		public async Task<ActionResult<TaskView>> UpdateTask(TaskEdit taskEdit)
 		{
 			if (taskEdit.TaskId == Guid.Empty)
 			{
@@ -31,6 +31,7 @@ namespace backend.src.Controllers
 			else
 				task.EndDate = null;
 			db.SaveChanges();
+
 			return Ok(task.ToTaskView());
 		}
 
@@ -342,10 +343,11 @@ namespace backend.src.Controllers
 					)
 				);
 
-			if (tasksQuery == null)
-			{
-				return BadRequest();
-			}
+			//FIXME: "tasksQuery is not null here"
+			//if (tasksQuery == null)
+			//{
+			//		return BadRequest();
+			//		}
 
 			switch (filteredBy)
 			{
