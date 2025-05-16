@@ -1,10 +1,102 @@
 using backend.src.Models;
 using backend.src.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Kiota.Abstractions;
 
 namespace backend.Tests.src.Controllers
 {
 	using TrsTask = backend.src.Models.Task;
+	using TrsTaskStatus = backend.src.Models.TaskStatus;
+
+	public class PostTasksTests
+	{
+		[Fact]
+		public async System.Threading.Tasks.Task GoodTaskCreationSingleFixedDateNoMembers()
+		{
+			using var db = new TrsDb().Context;
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
+
+			TaskCreation taskCreation = new()
+			{
+				Activity = "12345",
+				Name = "Cool Task",
+				StartDate = "2025-04-12",
+			};
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			ActionResult<TaskView> result = taskController.CreateTask(taskCreation);
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var taskView = okResult.Value as TaskView;
+			Assert.NotNull(taskView);
+			Assert.Equal(taskCreation.Activity, taskView.Activity);
+			Assert.Equal(taskCreation.Name, taskView.Name);
+			Assert.Equal(taskCreation.StartDate, taskView.StartDate);
+			Assert.Equal("", taskView.EndDate);
+			Assert.Equal(TrsTaskStatus.Active, taskView.Status);
+		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task GoodTaskCreationSingleTodayWithMembers()
+		{
+			using var db = new TrsDb().Context;
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			await db.Users.AddAsync(user);
+
+			List<string> liuIds = new() { "member1", "member2" };
+			foreach (string liuId in liuIds)
+			{
+				await db.Users.AddAsync(new User() { LiuId = liuId, AccountId = liuId });
+			}
+
+			await db.SaveChangesAsync();
+
+			TaskCreation taskCreation = new()
+			{
+				Activity = "12345",
+				Name = "Cool Task",
+				StartDate = DateTime.Now.ToString("yyyy-MM-dd"),
+				LiuIds = liuIds,
+			};
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			ActionResult<TaskView> result = taskController.CreateTask(taskCreation);
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var taskView = okResult.Value as TaskView;
+			Assert.NotNull(taskView);
+			Assert.Equal(taskCreation.Activity, taskView.Activity);
+			Assert.Equal(taskCreation.Name, taskView.Name);
+			Assert.Equal(taskCreation.StartDate, taskView.StartDate);
+			Assert.Equal("", taskView.EndDate);
+			Assert.Equal(TrsTaskStatus.Active, taskView.Status);
+			Assert.Equal(2, taskView.Users.Count);
+			Assert.Contains(taskView.Users, u => u.LiuId == liuIds[0]);
+			Assert.Contains(taskView.Users, u => u.LiuId == liuIds[1]);
+		}
+	}
 
 	public class GetTasksTests
 	{
@@ -96,7 +188,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList(
-				userId: "notreal"
+				userId: Guid.NewGuid() //Random user id
 			);
 
 			Assert.NotNull(result);
@@ -152,7 +244,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			var result = taskController.GetTaskList(userId: user.Id.ToString());
+			var result = taskController.GetTaskList(userId: user.Id);
 
 			Assert.NotNull(result);
 

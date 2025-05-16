@@ -187,11 +187,7 @@ namespace backend.src.Controllers
 			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
 			[FromQuery] string search = "",
-<<<<<<< HEAD
-			[FromQuery] string? liuId = null
-=======
-			[FromQuery] String? userId = null
->>>>>>> origin/main
+			[FromQuery] Guid? userId = null
 		)
 		{
 			List<TaskView> taskViews = [];
@@ -201,20 +197,14 @@ namespace backend.src.Controllers
 			int skip = (page - 1) * pageSize;
 			int take = pageSize;
 
-			Guid userGuid;
-
-<<<<<<< HEAD
-			if (liuId == null)
-=======
-			if (userId == null || userId == "")
->>>>>>> origin/main
+			if (userId == null || userId == Guid.Empty)
 			{
-				userGuid = session.UserId;
+				userId = session.UserId;
 			}
 			else
 			{
-				userGuid = db
-					.Users.Where(user => user.Id == Guid.Parse(userId))
+				userId = db
+					.Users.Where(user => user.Id == userId)
 					.Select(user => user.Id)
 					.SingleOrDefault();
 			}
@@ -226,7 +216,7 @@ namespace backend.src.Controllers
 					(
 						EF.Functions.Like(task.Name, search)
 						|| EF.Functions.Like(task.Activity, search)
-					) && task.TaskMembers.Any(user => user.UserId == userGuid)
+					) && task.TaskMembers.Any(user => user.UserId == userId)
 				);
 
 			// FIXME: "tasksQuery is not null here"
