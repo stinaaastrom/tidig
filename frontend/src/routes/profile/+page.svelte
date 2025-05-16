@@ -89,7 +89,6 @@
 					</div>
 					<div class="flex flex-col gap-2 sm:flex-row">
 						<h1>Sysselsättningsgrad:</h1>
-					<h1>Startdatum:</h1>
 						<select
 							class="select select-primary w-full justify-center"
 							bind:value={employmentPercentage}
@@ -102,16 +101,19 @@
 							{/each}
 						</select>
 					</div>
-					<!-- Start date -->
-					<fieldset class="fieldset">
-						<input
-							bind:value={startDate}
-							name="startDate"
-							type={"date"}
-							onchange={newChanges}
-							class="input w-full pr-4 border-primary select-primary"
-						/>
-					</fieldset>
+					<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+					<h1>Startdatum:</h1>
+						<!-- Start date -->
+						<fieldset class="fieldset">
+							<input
+								bind:value={startDate}
+								name="startDate"
+								type={"date"}
+								onchange={newChanges}
+								class="input w-full pr-4 border-primary select-primary"
+							/>
+						</fieldset>
+					</div>
 				</div>
 			</div>
 			<div class="">

@@ -8,6 +8,7 @@
 	import { DAYS, TIMEZONE } from '$lib';
 	import { getNumberParam, getParam, setParam } from '$lib/params/client';
 	import { today } from '@internationalized/date';
+	import type {  UserView, TaskView } from '$lib/api/index.js';
 
 	import {
 		Chart,
@@ -18,6 +19,15 @@
 		Tooltip,
 		Legend
 	} from 'chart.js';
+
+	type TaskTime = {
+		userId: string;
+		taskId: string;
+		totalTimeHours: number;
+		totalTimeMinutes: number;
+		year: number;
+		month: number;
+	};
 
 	// Register only the components you need
 
@@ -77,15 +87,15 @@
 	let selectedUserId = $derived(getParam('userId')); // userId from URL
 
 	let hoursPerMonth: number[] = $derived(
-		data.times_list?.map((timeObj) => timeObj.totalTimeHours) ?? []
+		data.times_list?.map((timeObj:TaskTime) => timeObj.totalTimeHours) ?? []
 	);
 	let maxHours = $derived(Math.max(...hoursPerMonth));
-	let selectedTask = $derived(data.tasks.find((task) => task.id === selectedTaskId));
-	let selectedUser = $derived(data.users.find((user) => user.id === selectedUserId));
+	let selectedTask = $derived(data.tasks.find((task: TaskView) => task.id === selectedTaskId));
+	let selectedUser = $derived(data.users.find((user: UserView) => user.id === selectedUserId));
 
 	// Sort list based on the task names or user liuId
-	let sortedTasks = $derived(data.tasks.slice().sort((a, b) => a.name.localeCompare(b.name)));
-	let sortedUsers = $derived(data.users.slice().sort((a, b) => a.liuId.localeCompare(b.liuId)));
+	let sortedTasks = $derived(data.tasks.slice().sort((a:TaskView, b:TaskView) => a.name.localeCompare(b.name)));
+	let sortedUsers = $derived(data.users.slice().sort((a:UserView, b:UserView) => a.liuId.localeCompare(b.liuId)));
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
 	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element

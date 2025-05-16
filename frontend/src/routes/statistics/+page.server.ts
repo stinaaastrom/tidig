@@ -11,31 +11,25 @@ export const load = async ({ locals, url }) => {
 		const taskId: string = url.searchParams.get('taskId') ?? '';
 		const userId: string = url.searchParams.get('userId') ?? '';
 		let times_list;
-		if (taskId && userId) {
-			const reportList = await locals.client.Report_GetTaskReport({
+		if (taskId && userId) { // returns time for a specific task and user
+			times_list = await locals.client.Time_GetTimeDataYearTask({
 				queries: {
-					year: Number(year)
+					userId: userId
 				},
 				params: {
-					userId
+					year: year,
+					taskId: taskId
 				}
 			});
-			let times_list = [];
-			for (const report of reportList) {
-				if (report.item.id === taskId) {
-					for (const monthTime of report.values) {
-						times_list.push({ totalTimeHours: monthTime.minutes / 60 });
-					}
-				}
-			}
-		} else if (taskId) {
+			
+		} else if (taskId) {// returns time for a specific task and user
 			times_list = await locals.client.Time_GetTimeDataYearTask({
 				params: {
 					year: year,
 					taskId: taskId
 				}
 			});
-		} else {
+		} else {// returns time for a specific year
 			// On page load, show statistics for all tasks
 			times_list = await locals.client.Time_GetTimeDataYear({
 				params: {
