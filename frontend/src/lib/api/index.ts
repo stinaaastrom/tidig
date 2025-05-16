@@ -43,6 +43,7 @@ export type TaskView = {
     endDate: string;
     status: TaskStatus;
     isFavourite: boolean;
+    isMember: boolean;
 };
 export type TaskStatus = "Active" | "Archived";
 export type EntityReportOfUserViewAndTaskView = {
@@ -85,7 +86,7 @@ const ReportRowOfUserView: z.ZodType<ReportRowOfUserView> = z.object({ item: Use
 const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "EndDateAsc", "EndDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
 const sortedBy = TaskSortedBy.optional().default("StartDateDesc");
 const TaskStatus = z.enum(["Active", "Archived"]);
-const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), endDate: z.string(), status: TaskStatus, isFavourite: z.boolean() });
+const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), endDate: z.string(), status: TaskStatus, isFavourite: z.boolean(), isMember: z.boolean() });
 const ReportRowOfTaskView: z.ZodType<ReportRowOfTaskView> = z.object({ item: TaskView, name: z.string().min(1), values: z.array(MonthValue) });
 const EntityReportOfUserViewAndTaskView: z.ZodType<EntityReportOfUserViewAndTaskView> = z.object({ entity: UserView, rows: z.array(ReportRowOfTaskView) });
 const EntityReportOfTaskViewAndUserView: z.ZodType<EntityReportOfTaskViewAndUserView> = z.object({ entity: TaskView, rows: z.array(ReportRowOfUserView) });
@@ -426,12 +427,12 @@ const endpoints = makeApi([
 	},
 	{
 		method: "get",
-		path: "/task/:id_string",
+		path: "/task/:id",
 		alias: "Task_GetTask",
 		requestFormat: "json",
 		parameters: [
 			{
-				name: "id_string",
+				name: "id",
 				type: "Path",
 				schema: z.string()
 			},
@@ -587,6 +588,11 @@ const endpoints = makeApi([
 				type: "Query",
 				schema: z.number().int().optional().default(0)
 			},
+			{
+				name: "filteredBy",
+				type: "Query",
+				schema: filteredBy
+			},
 		],
 		response: z.array(TaskMonthView),
 	},
@@ -633,6 +639,11 @@ const endpoints = makeApi([
 				name: "taskId",
 				type: "Path",
 				schema: z.string()
+			},
+			{
+				name: "userId",
+				type: "Query",
+				schema: z.string().nullish()
 			},
 		],
 		response: z.array(TimeDataMonth),

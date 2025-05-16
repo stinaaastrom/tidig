@@ -48,6 +48,7 @@
 	use:enhance
 >
 	<h1 class="text-2xl">Information</h1>
+
 	<!-- Display any errors from the form submission -->
 	{#if $message}
 		<div role="alert" class="alert alert-error">
@@ -78,7 +79,7 @@
 
 	<!-- Activity -->
 	<fieldset class="fieldset">
-		<legend class="fieldset-legend">Aktivtet (Kopieras till Excel)</legend>
+		<legend class="fieldset-legend">Aktivitet (Kopieras till Excel)</legend>
 		<input
 			bind:value={$form.activity}
 			{disabled}
