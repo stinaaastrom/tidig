@@ -19,16 +19,6 @@
 		Tooltip,
 		Legend
 	} from 'chart.js';
-
-	type TaskTime = {
-		userId: string;
-		taskId: string;
-		totalTimeHours: number;
-		totalTimeMinutes: number;
-		year: number;
-		month: number;
-	};
-
 	// Register only the components you need
 
 	// constants
@@ -55,8 +45,11 @@
 		Legend,
 		ChartAnnotation,
 		ChartDataLabels
-	); // Registrera plugins
+	); // Register plugins
+
+	// types of alignments for labels in chart
 	type Align = 'start' | 'end' | 'center' | 'left' | 'right';
+
 	type Holiday = {
 		date: string;
 		start: Date;
@@ -68,10 +61,7 @@
 	let { data } = $props();
 	let theme = $derived(data.theme.current);
 	const profile = data.profile;
-	let startDate:Date = $state(new Date());
-	if (profile.startDate !== undefined){
-		startDate = new Date(profile.startDate); // TODO: get startdate from users profile
-	}
+	let startDate: Date = new Date(profile.startDate ?? Date.now());
 
 	let employmentPercentage: number = $derived.by(() => {
 		const percentage = Number(profile.employmentPercentage);
@@ -86,9 +76,7 @@
 	let selectedTaskId = $derived(getParam('taskId')); // taskId from URL
 	let selectedUserId = $derived(getParam('userId')); // userId from URL
 
-	let hoursPerMonth: number[] = $derived(
-		data.times_list?.map((timeObj:TaskTime) => timeObj.totalTimeHours) ?? []
-	);
+	let hoursPerMonth: number[] = $derived(data.times_list?.map((timeObj) => timeObj.totalTimeHours));
 	let maxHours = $derived(Math.max(...hoursPerMonth));
 	let selectedTask = $derived(data.tasks.find((task: TaskView) => task.id === selectedTaskId));
 	let selectedUser = $derived(data.users.find((user: UserView) => user.id === selectedUserId));
@@ -110,7 +98,7 @@
 
 	let expectedWork: number = $state(0); // total expected work for a year
 	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
-	const workingMonths =  $derived.by(() => { // check if the month is before/after the users startDate
+	const workingMonths:number =  (() => { // check if the month is before/after the users startDate
 		let monthList:number = 0;
 		for (let i = 0; i < MONTHS_IN_YEAR; i++){
 			const targetMonth = new Date(year, i);
@@ -119,7 +107,7 @@
 			}
 		}
 		return monthList;
-	}); 
+	})(); 
 
 	// "övertid/mertid" extra work registered by employees
 	let extraTimeMonths: number[] = $derived(diffTimeMonths.map((num) => (num < 0 ? 0 : num))); // only store the extra hours worked

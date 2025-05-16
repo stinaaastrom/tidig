@@ -621,6 +621,11 @@ const endpoints = makeApi([
 				type: "Path",
 				schema: z.string()
 			},
+			{
+				name: "userId",
+				type: "Query",
+				schema: z.string().nullish()
+			}
 		],
 		response: z.array(TimeDataMonth),
 	},

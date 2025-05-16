@@ -11,12 +11,9 @@
 	const NEXT_RATE = 5;
 	let { data } = $props();
 	const profile = data.profile;
-	let startDate = $state(profile.startDate?.slice(0,10));//TODO: get startDate from users profile
-	let unsavedChanges:boolean = $state(false);
+	let startDate = $state(profile.startDate?.slice(0, 10));
+	let unsavedChanges: boolean = $state(false);
 
-	$effect(() => {
-		console.log(startDate);
-	});
 	let employmentPercentage: number = $derived.by(() => {
 		const percentage = Number(profile.employmentPercentage);
 		if (isNaN(percentage)) {
@@ -26,12 +23,14 @@
 		return percentage;
 	});
 
-	function newChanges(){
+	/*Changes the value of the variable that keeps track of unsaved changes*/
+	function newChanges() {
 		unsavedChanges = true;
 	}
 
 	/* Update the users profile if employmentPercentage changes*/
 	async function updateProfile() {
+		unsavedChanges = false;
 		await fetch('/api/profile', {
 			method: 'PUT',
 			headers: {
@@ -42,7 +41,7 @@
 				liuId: profile.liuId,
 				name: profile.name,
 				email: profile.email,
-				startDate: startDate + "T12:00:00+02:00",
+				startDate: startDate + 'T12:00:00+02:00',
 				employmentPercentage: employmentPercentage
 			})
 		});
@@ -102,15 +101,15 @@
 						</select>
 					</div>
 					<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-					<h1>Startdatum:</h1>
+						<h1>Startdatum:</h1>
 						<!-- Start date -->
 						<fieldset class="fieldset">
 							<input
 								bind:value={startDate}
 								name="startDate"
-								type={"date"}
+								type={'date'}
 								onchange={newChanges}
-								class="input w-full pr-4 border-primary select-primary"
+								class="input border-primary select-primary w-full pr-4"
 							/>
 						</fieldset>
 					</div>
@@ -118,10 +117,10 @@
 			</div>
 			<div class="">
 				<button
-						type="submit"
-						class="btn btn-md w-32 sm:w-36 {unsavedChanges ? 'btn-primary': 'btn-base-content'}"
-						onclick={updateProfile}
-					>Spara</button>
+					type="submit"
+					class="btn btn-md w-32 sm:w-36 {unsavedChanges ? 'btn-primary' : 'btn-base-content'}"
+					onclick={updateProfile}>Spara</button
+				>
 			</div>
 		</div>
 	</div>
