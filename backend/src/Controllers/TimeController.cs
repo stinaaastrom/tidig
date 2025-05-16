@@ -41,7 +41,7 @@ namespace backend.src.Controllers
 			List<TaskMonthView> completeTaskViews = [];
 
 			var allTasks = db
-				.Task.Where(task =>
+				.Tasks.Where(task =>
 					task.TaskMembers.Any(user => user.User.Id == userId)
 					&& db.TaskMonthMappings.Any(map =>
 						map.TaskId == task.Id
@@ -122,7 +122,7 @@ namespace backend.src.Controllers
 
 			foreach (var taskMonthView in taskMonthViews)
 			{
-				var task = db.Task.FirstOrDefault(t => t.Id == Guid.Parse(taskMonthView.Id));
+				var task = db.Tasks.FirstOrDefault(t => t.Id == Guid.Parse(taskMonthView.Id));
 
 				if (task == null)
 				{
@@ -143,7 +143,7 @@ namespace backend.src.Controllers
 					int totalMinutes = (hours * 60) + minutes;
 
 					// Check if a time entry already exists for this user, task and date
-					var existingTime = db.Time.FirstOrDefault(t =>
+					var existingTime = db.Times.FirstOrDefault(t =>
 						t.UserId == userId
 						&& t.TaskId == Guid.Parse(taskMonthView.Id)
 						&& t.Date.Date == timeView.Date.Date
@@ -157,7 +157,7 @@ namespace backend.src.Controllers
 					else if (totalMinutes > 0)
 					{
 						// Create new time entry
-						db.Time.Add(
+						db.Times.Add(
 							new Time
 							{
 								UserId = userId,
@@ -193,7 +193,7 @@ namespace backend.src.Controllers
 
 			//Return total hours for all task the user is in -for each month that year
 			var times = await db
-				.Time.Where(t => t.UserId == userId && t.Date.Year == parsedYear)
+				.Times.Where(t => t.UserId == userId && t.Date.Year == parsedYear)
 				.ToListAsync();
 
 			var timeDataMonths = times
@@ -269,7 +269,7 @@ namespace backend.src.Controllers
 			}
 
 			var times = await db
-				.Time.Where(t =>
+				.Times.Where(t =>
 					t.UserId == userId && t.TaskId == parsedTaskId && t.Date.Year == parsedYear
 				)
 				.ToListAsync();
@@ -332,7 +332,7 @@ namespace backend.src.Controllers
 
 			var userId = session.UserId;
 			var tasks = await db
-				.Task.Include(task => task.TaskMembers)
+				.Tasks.Include(task => task.TaskMembers)
 				.Include(task => task.Favourites.Where(f => f.UserId == userId))
 				.Where(task =>
 					task.TaskMembers.Any(user => user.User.Id == userId)
@@ -356,7 +356,8 @@ namespace backend.src.Controllers
 			tasks.ForEach(task =>
 			{
 				bool isFavourite = task.Favourites.Any(f => f.UserId == userId);
-				taskViews.Add(task.ToTaskView(isFavourite));
+				bool isMember = task.TaskMembers.Any(user => user.User.Id == userId);
+				taskViews.Add(task.ToTaskView(isFavourite, isMember));
 			});
 
 			return Ok(taskViews);

@@ -1,12 +1,22 @@
-import { adminRequired } from '$lib/server.js';
+import { adminRequired } from '$lib/server';
 
-export const load = async ({ params }) => {
+export const load = async ({ params, locals }) => {
 	if (params.taskId === 'new') {
 		adminRequired();
+
+		return {
+			taskId: params.taskId
+		};
 	}
 
+	const task = await locals.client.Task_GetTask({
+		params: {
+			id: params.taskId
+		}
+	});
+
 	return {
-		existingTask: params.taskId !== 'new',
-		taskId: params.taskId
+		taskId: params.taskId,
+		task
 	};
 };

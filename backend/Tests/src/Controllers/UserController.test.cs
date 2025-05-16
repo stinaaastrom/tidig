@@ -18,7 +18,7 @@ namespace backend.Tests.src.Controllers
 
 			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()
@@ -46,7 +46,7 @@ namespace backend.Tests.src.Controllers
 
 			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()
@@ -73,14 +73,14 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
 			[
 				new() { Name = "Task1", Activity = "5982" },
 				new() { Name = "Task2", Activity = "1526" },
 			];
-			await db.Task.AddRangeAsync(tasks);
+			await db.Tasks.AddRangeAsync(tasks);
 
 			tasks[1]
 				.TaskMembers.Add(new TaskMember() { UserId = users[0].Id, TaskId = tasks[0].Id });
@@ -111,14 +111,14 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
 			[
 				new() { Name = "Task1", Activity = "5982" },
 				new() { Name = "Task2", Activity = "1526" },
 			];
-			await db.Task.AddRangeAsync(tasks);
+			await db.Tasks.AddRangeAsync(tasks);
 
 			tasks[1]
 				.TaskMembers.Add(new TaskMember() { UserId = users[0].Id, TaskId = tasks[0].Id });
@@ -149,14 +149,14 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
 			[
 				new() { Name = "Task1", Activity = "5982" },
 				new() { Name = "Task2", Activity = "1526" },
 			];
-			await db.Task.AddRangeAsync(tasks);
+			await db.Tasks.AddRangeAsync(tasks);
 
 			tasks[1]
 				.TaskMembers.Add(new TaskMember() { UserId = users[0].Id, TaskId = tasks[0].Id });
@@ -193,7 +193,7 @@ namespace backend.Tests.src.Controllers
 
 			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
 
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()
@@ -220,14 +220,14 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
 			[
 				new() { Name = "Task1", Activity = "5982" },
 				new() { Name = "Task2", Activity = "1526" },
 			];
-			await db.Task.AddRangeAsync(tasks);
+			await db.Tasks.AddRangeAsync(tasks);
 
 			tasks[1]
 				.TaskMembers.Add(new TaskMember() { UserId = users[0].Id, TaskId = tasks[0].Id });
@@ -255,14 +255,14 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
 			[
 				new() { Name = "Task1", Activity = "5982" },
 				new() { Name = "Task2", Activity = "1526" },
 			];
-			await db.Task.AddRangeAsync(tasks);
+			await db.Tasks.AddRangeAsync(tasks);
 
 			tasks[1]
 				.TaskMembers.Add(new TaskMember() { UserId = users[0].Id, TaskId = tasks[0].Id });
@@ -290,14 +290,14 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			List<User> users = [new() { LiuId = "tester", AccountId = "tester" }];
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 
 			List<TrsTask> tasks =
 			[
 				new() { Name = "Task1", Activity = "5982" },
 				new() { Name = "Task2", Activity = "1526" },
 			];
-			await db.Task.AddRangeAsync(tasks);
+			await db.Tasks.AddRangeAsync(tasks);
 
 			tasks[1]
 				.TaskMembers.Add(new TaskMember() { UserId = users[0].Id, TaskId = tasks[0].Id });
@@ -355,7 +355,7 @@ namespace backend.Tests.src.Controllers
 				new() { LiuId = "tester2", AccountId = "tester2" },
 			];
 
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()
@@ -393,7 +393,7 @@ namespace backend.Tests.src.Controllers
 				new() { LiuId = "tester2", AccountId = "tester2" },
 			];
 
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()
@@ -475,7 +475,7 @@ namespace backend.Tests.src.Controllers
 				new() { LiuId = "tester2", AccountId = "tester2" },
 			];
 
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()
@@ -509,7 +509,7 @@ namespace backend.Tests.src.Controllers
 
 			User user = new() { LiuId = "tester", AccountId = "tester" };
 
-			await db.User.AddAsync(user);
+			await db.Users.AddAsync(user);
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()

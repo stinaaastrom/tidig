@@ -18,9 +18,3 @@
 		Se konsolen för mer information.
 	{/if}
 </div>
-
-<style>
-	:global(.shiki) {
-		overflow-x: scroll;
-	}
-</style>

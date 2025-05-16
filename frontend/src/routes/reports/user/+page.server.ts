@@ -3,7 +3,6 @@ import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, parent, url }) => {
 	const { year } = await parent();
-	// const taskId = getParam('taskId');
 	// taskid is a list of task ids, so we need to split it
 	const userIds = (url.searchParams.get('user') ?? '').split(',').filter(Boolean);
 	const excludeEmpty = (url.searchParams.get('excludeEmpty') ?? 'true') === 'true';

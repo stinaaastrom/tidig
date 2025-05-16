@@ -58,16 +58,28 @@ namespace backend.src.Models
 		public required List<ReportRow<TEntity>> Rows { get; set; }
 	}
 
+	// Add methods to filter and sort List<ReportRow<T>>
+	// (cant add methods to List<ReportRow<T>> directly because it is not a class)
 	public static class ReportRowExtensions
 	{
+		// Filter out empty rows
 		public static List<ReportRow<T>> FilterEmpty<T>(this List<ReportRow<T>> rows)
 		{
 			return [.. rows.Where(row => row.Values.Any(v => v.Minutes != 0))];
 		}
+
+		// Sort rows by name
+		public static List<ReportRow<T>> SortByName<T>(this List<ReportRow<T>> rows)
+		{
+			return [.. rows.OrderBy(row => row.Name)];
+		}
 	}
 
+	// Add methods to filter and sort List<EntityReport<TItem, TEntity>>
+	// (cant add methods to List<EntityReport<TItem, TEntity>> directly because it is not a class)
 	public static class EntityReportExtensions
 	{
+		// Filter out empty rows and empty reports
 		public static List<EntityReport<TItem, TEntity>> FilterEmpty<TItem, TEntity>(
 			this List<EntityReport<TItem, TEntity>> reports
 		)
@@ -80,6 +92,24 @@ namespace backend.src.Models
 					{
 						Entity = row.Entity,
 						Rows = row.Rows.FilterEmpty(),
+					}),
+			];
+		}
+
+		// Sort rows by name
+		public static List<EntityReport<TItem, TEntity>> SortByName<TItem, TEntity>(
+			this List<EntityReport<TItem, TEntity>> reports,
+			Func<TItem, string> nameSelector
+		)
+		{
+			return
+			[
+				.. reports
+					.OrderBy(r => nameSelector(r.Entity))
+					.Select(r => new EntityReport<TItem, TEntity>
+					{
+						Entity = r.Entity,
+						Rows = r.Rows.SortByName(),
 					}),
 			];
 		}

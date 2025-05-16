@@ -27,8 +27,9 @@ namespace backend.Tests.src.Controllers
 				},
 			];
 
-			await db.Task.AddRangeAsync(newTasks);
-			await db.User.AddAsync(user);
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
 
 			newTasks[0]
 				.TaskMembers.Add(new TaskMember() { UserId = user.Id, TaskId = newTasks[0].Id });
@@ -44,7 +45,9 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList();
+			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList(
+				userId: user.Id.ToString()
+			);
 
 			Assert.NotNull(result);
 
@@ -523,8 +526,8 @@ namespace backend.Tests.src.Controllers
 				},
 			];
 
-			await db.Task.AddRangeAsync(newTasks);
-			await db.User.AddAsync(user);
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()

@@ -17,7 +17,7 @@ namespace backend.Tests.src.Models
 				new User() { LiuId = "liuid2", AccountId = "liuid2" },
 			];
 
-			await db.User.AddRangeAsync(users);
+			await db.Users.AddRangeAsync(users);
 
 			var taskName = "Cool Task";
 			var startDate = DateTime.Now.AddDays(-1);
@@ -32,12 +32,12 @@ namespace backend.Tests.src.Models
 			newTask.TaskMembers.Add(new TaskMember { TaskId = newTask.Id, UserId = users[0].Id });
 			newTask.TaskMembers.Add(new TaskMember { TaskId = newTask.Id, UserId = users[1].Id });
 
-			await db.Task.AddAsync(newTask);
+			await db.Tasks.AddAsync(newTask);
 
 			await db.SaveChangesAsync();
 
 			var task = await db
-				.Task.Include(task => task.TaskMembers)
+				.Tasks.Include(task => task.TaskMembers)
 				.ThenInclude(taskMembers => taskMembers.User)
 				.Where(task => task.Activity == "12345")
 				.FirstOrDefaultAsync();

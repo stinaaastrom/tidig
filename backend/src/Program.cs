@@ -121,7 +121,7 @@ app.Use(
 		var db = context.RequestServices.GetRequiredService<TrsDbContext>();
 
 		var session = await db
-			.Session.Include(session => session.User)
+			.Sessions.Include(session => session.User)
 			.FirstOrDefaultAsync(session => session.Id == sessionToken);
 
 		if (session == null)
@@ -134,7 +134,7 @@ app.Use(
 
 		if (session.ExpiresOn < DateTime.Now)
 		{
-			db.Session.Remove(session);
+			db.Sessions.Remove(session);
 			await db.SaveChangesAsync();
 			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
 			context.Response.ContentType = "text/plain";
