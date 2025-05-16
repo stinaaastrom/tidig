@@ -1,3 +1,4 @@
+#if DEBUG
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
@@ -853,3 +854,4 @@ namespace backend.src.Controllers
 		}
 	}
 }
+#endif

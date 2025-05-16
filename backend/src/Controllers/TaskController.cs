@@ -207,9 +207,11 @@ namespace backend.src.Controllers
 			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
 			[FromQuery] string search = "",
-			[FromQuery] String? userId = null // FIXME: Should probably disallow getting another users
+			[FromQuery] string? userId = null
 		)
 		{
+			// FIXME: Should probably disallow getting another users
+
 			List<TaskView> taskViews = [];
 
 			search = $"%{search}%";
@@ -572,7 +574,7 @@ namespace backend.src.Controllers
 		// FIXME: ENDPOINT NOT USED!!!
 		//curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"
 		// [HttpGet("members-of-tasks/{taskIds}")]
-		// public IActionResult GetMembersOfTasks(string taskIds) // FIXME: Probably should change to query params
+		// public IActionResult GetMembersOfTasks(string taskIds) // FIXME: Should probably change to query params
 		// {
 		// 	List<Guid> taskIdList;
 		// 	try
@@ -591,19 +593,19 @@ namespace backend.src.Controllers
 		// 	}
 
 		// Extract members from the tasks.
-		var members = db
-			.Task.Include(task => task.TaskMembers)
-			.Where(task => taskIdList.Contains(task.Id))
-			.SelectMany(task => task.TaskMembers)
-			.Select(tm => new UserView
-			{
-				Id = tm.UserId,
-				LiuId = tm.User.LiuId,
-				Name = tm.User.Name,
-				EmploymentPercentage = tm.User.EmploymentPercentage,
-				Email = tm.User.Email,
-			})
-			.ToList();
+		// var members = db
+		// 	.Tasks.Include(task => task.TaskMembers)
+		// 	.Where(task => taskIdList.Contains(task.Id))
+		// 	.SelectMany(task => task.TaskMembers)
+		// 	.Select(tm => new UserView
+		// 	{
+		// 		Id = tm.UserId,
+		// 		LiuId = tm.User.LiuId,
+		// 		Name = tm.User.Name,
+		// 		EmploymentPercentage = tm.User.EmploymentPercentage,
+		// 		Email = tm.User.Email,
+		// 	})
+		// 	.ToList();
 
 		// 	if (members == null || members.Count == 0)
 		// 	{
