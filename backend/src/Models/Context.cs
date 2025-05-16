@@ -153,7 +153,8 @@ namespace backend.src.Models
 				Name = Name,
 				Users = userViews,
 				// TODO: Fix placeholder here
-				IsFavourite = true,
+				IsFavourite = false,
+				IsMember = false,
 				StartDate = StartDate.ToString("yyyy-MM-dd"),
 				EndDate = EndDate?.ToString("yyyy-MM-dd") ?? "",
 				Status = status,
@@ -162,7 +163,7 @@ namespace backend.src.Models
 			return taskView;
 		}
 
-		public TaskView ToTaskView(bool isFavourite)
+		public TaskView ToTaskView(bool isFavourite, bool isMember)
 		{
 			TaskStatus status;
 			if (EndDate != null)
@@ -195,6 +196,7 @@ namespace backend.src.Models
 				EndDate = EndDate?.ToString("yyyy-MM-dd") ?? "",
 				Status = status,
 				IsFavourite = isFavourite,
+				IsMember = isMember,
 			};
 
 			return taskView;

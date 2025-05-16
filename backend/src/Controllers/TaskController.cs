@@ -175,8 +175,9 @@ namespace backend.src.Controllers
 			db.SaveChanges();
 
 			bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);
+			bool isMember = task.TaskMembers.Any(fav => fav.UserId == session.UserId);
 
-			return Ok(task.ToTaskView(isFavourite));
+			return Ok(task.ToTaskView(isFavourite, isMember));
 		}
 
 		[HttpGet("tasks")]
@@ -298,7 +299,8 @@ namespace backend.src.Controllers
 			allTasks.ForEach(task =>
 			{
 				bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);
-				taskViews.Add(task.ToTaskView(isFavourite));
+				bool isMember = task.TaskMembers.Any(tm => tm.UserId == session.UserId);
+				taskViews.Add(task.ToTaskView(isFavourite, isMember));
 			});
 
 			// Calculate total count of tasks
@@ -419,7 +421,8 @@ namespace backend.src.Controllers
 			allTasks.ForEach(task =>
 			{
 				bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);
-				taskViews.Add(task.ToTaskView(isFavourite));
+				bool isMember = task.TaskMembers.Any(tm => tm.UserId == session.UserId);
+				taskViews.Add(task.ToTaskView(isFavourite, isMember));
 			});
 
 			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
@@ -428,21 +431,12 @@ namespace backend.src.Controllers
 			return Ok(response);
 		}
 
-		[HttpGet("task/{id_string}")]
-		public ActionResult<TaskView> GetTask(string id_string)
+		[HttpGet("task/{id}")]
+		public ActionResult<TaskView> GetTask(Guid id)
 		{
 			Console.WriteLine("GetTask");
 
-			if (string.IsNullOrEmpty(id_string))
-			{
-				return BadRequest();
-			}
-			if (id_string.Length != 36)
-			{
-				return BadRequest();
-			}
-			Guid id = Guid.Parse(id_string);
-			if (id == Guid.Empty)
+			if (Guid.Empty == id)
 			{
 				return BadRequest();
 			}
@@ -452,6 +446,7 @@ namespace backend.src.Controllers
 			var task = db
 				.Tasks.Include(task => task.TaskMembers)
 				.ThenInclude(taskMember => taskMember.User)
+				.ThenInclude(task => task.Favourites)
 				.Where(task => task.Id == id)
 				.FirstOrDefault();
 
@@ -481,6 +476,10 @@ namespace backend.src.Controllers
 
 			Console.WriteLine("UserViews: " + userViews.ToString());
 
+			bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);
+
+			bool isMemeber = task.TaskMembers.Any(tm => tm.UserId == session.UserId);
+
 			TaskView taskView = new TaskView
 			{
 				Id = task.Id.ToString(),
@@ -490,12 +489,13 @@ namespace backend.src.Controllers
 				StartDate = task.StartDate.ToString("yyyy-MM-dd"),
 				EndDate = task.EndDate?.ToString("yyyy-MM-dd") ?? "",
 				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
-				IsFavourite = true,
+				IsFavourite = isFavourite,
+				IsMember = isMemeber,
 			};
 
 			Console.WriteLine("TaskView: " + taskView.ToString());
 
-			return Ok(task.ToTaskView(isFavourite: false));
+			return Ok(task.ToTaskView(isFavourite, isMemeber));
 		}
 
 		[HttpPost("task/month")]

@@ -2,13 +2,14 @@
 	import TaskCard from './TaskCard.svelte';
 	import type { TaskStatus, TaskView } from '$lib/api';
 	import { getParam, setParam } from '$lib/params';
-	import { Triangle } from 'phosphor-svelte';
+	import { UserPlus, UserMinus, Triangle } from 'phosphor-svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
 	import MemberGroup from '../users/MemberGroup.svelte';
+	import { enhance } from '$app/forms';
 
-	interface Props {
+	type Props = {
 		tasks: TaskView[];
-	}
+	};
 
 	let { tasks }: Props = $props();
 
@@ -62,11 +63,12 @@
 						</a>
 					</th>
 				{/each}
+				<th class="w-32 px-0"></th>
 			</tr>
 		</thead>
 		<tbody>
 			{#each tasks as task (task.id)}
-				<tr class="h-10">
+				<tr class="h-12">
 					<td class="w-12">
 						<div class="flex h-full w-full items-center justify-center">
 							<FavoriteStar {task} />
@@ -87,6 +89,23 @@
 					<td class="px-0">{task.startDate.split('T')[0]}</td>
 					<td class="px-0">{task.endDate.split('T')[0]}</td>
 					<td class="px-0">{translateStatus(task.status)}</td>
+					<td class="px-0">
+						{#if task.isMember}
+							<form method="POST" action="/tasks/{task.id}/users?/remove" use:enhance>
+								<button class="btn btn-error btn-md flex" type="submit">
+									<p>Lämna</p>
+									<UserMinus size="24" />
+								</button>
+							</form>
+						{:else}
+							<form method="POST" action="/tasks/{task.id}/users?/add" use:enhance>
+								<button class="btn btn-primary btn-md flex" type="submit">
+									<p>Gå med</p>
+									<UserPlus size="24" />
+								</button>
+							</form>
+						{/if}
+					</td>
 				</tr>
 			{/each}
 		</tbody>

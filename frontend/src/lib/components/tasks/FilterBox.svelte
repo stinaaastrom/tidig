@@ -10,14 +10,14 @@
 
 	const uid = $props.id();
 
-	let selected = $derived(getParam('filter', 'Active')) as FilterType;
+	let selected = $derived(getParam('filter', 'All')) as FilterType;
 	let ownTasks = $derived(getBooleanParam('mytasks', false));
 	let isProfile = $derived(page.url.pathname.startsWith('/user'));
 
 	const filters: { value: FilterType; label: string }[] = [
+		{ value: 'All', label: 'Alla' },
 		{ value: 'Active', label: 'Aktiva' },
-		{ value: 'Archived', label: 'Arkiverade' },
-		{ value: 'All', label: 'Alla' }
+		{ value: 'Archived', label: 'Arkiverade' }
 	];
 
 	function toggleFilter() {

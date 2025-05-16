@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { X } from 'phosphor-svelte';
+	import { UserPlus, UserMinus, X } from 'phosphor-svelte';
 	import SearchBox from '$lib/components/tasks/UserSearch.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 	import { toast } from 'svelte-sonner';
+	import { enhance } from '$app/forms';
 
 	let { data } = $props();
 
@@ -43,7 +44,25 @@
 
 <!-- Users assigned to task -->
 <div class="flex flex-col sm:flex-col sm:justify-between">
-	<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
+	<div class="flex w-full justify-between gap-2">
+		<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
+
+		{#if data.task.isMember}
+			<form method="POST" action="?/remove" use:enhance>
+				<button class="btn btn-error btn-md flex" type="submit">
+					<p>Lämna</p>
+					<UserMinus size="24" />
+				</button>
+			</form>
+		{:else}
+			<form method="POST" action="?/add" use:enhance>
+				<button class="btn btn-primary btn-md flex" type="submit">
+					<p>Gå med</p>
+					<UserPlus size="24" />
+				</button>
+			</form>
+		{/if}
+	</div>
 	{#if admin}
 		<SearchBox
 			onselect={async (user) => {

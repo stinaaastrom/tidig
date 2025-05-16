@@ -39,7 +39,7 @@
 			<option value={filter.value}>{filter.label}</option>
 		{/each}
 	</select>
-	{#if page.data.session.role === 'Admin' && isProfile === false}
+	{#if isProfile === false}
 		<label class="label">
 			<input
 				type="checkbox"

@@ -48,10 +48,7 @@
 >
 	<div class="modal-box flex flex-col gap-2">
 		<h3 class="text-lg font-bold">Ta bort uppgift - {toRemove?.name}</h3>
-		<p>
-			Den här uppgiften har rapporterad tid denna månad. Om du tar bort uppgiften försvinner all
-			rapporterad tid.
-		</p>
+		<p>Om du tar bort uppgiften försvinner all rapporterad tid för månaden.</p>
 		<p class="underline">Är du säker på att du vill ta bort uppgiften?</p>
 
 		<div class="modal-action mt-2 flex justify-between">
