@@ -55,6 +55,7 @@ namespace backend.src.Models
 		StatusAsc,
 		StatusDesc,
 		FavouriteAsc,
+		FavouriteDesc,
 		UsersAsc,
 		UsersDesc,
 	}
@@ -84,6 +85,9 @@ namespace backend.src.Models
 
 		[Required]
 		public required bool IsFavourite { get; set; }
+
+		[Required]
+		public required bool IsMember { get; set; }
 	}
 
 	public class TaskViewAdmin

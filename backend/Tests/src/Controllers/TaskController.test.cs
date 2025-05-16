@@ -95,7 +95,9 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList(liuId: "notreal");
+			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList(
+				userId: "notreal"
+			);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -150,7 +152,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			var result = taskController.GetTaskList(liuId: user.LiuId);
+			var result = taskController.GetTaskList(userId: user.Id.ToString());
 
 			Assert.NotNull(result);
 

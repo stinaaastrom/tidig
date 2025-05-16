@@ -1,24 +1,28 @@
 <script lang="ts">
 	import Table from '$lib/components/report/Table.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
-	import { setParam } from '$lib/params/client.js';
+	import { setParam } from '$lib/params.js';
 	import { ArrowUpRight } from 'phosphor-svelte';
 
 	let { data } = $props();
 </script>
 
+<svelte:head>
+	<title>Rapport - användare</title>
+</svelte:head>
+
 <div class="p-4">
 	<h2 class="text-xl">Arbetad tid för alla användare</h2>
 	<Table
 		rows={data.rows}
-		csvRowName={(row) => `${row.item.name} (${row.item.liuId})`}
+		rowName={(row) => `${row.item.name} (${row.item.liuId})`}
 		csvTitle="Person (LIUId)"
 		csvFilename="Rapport-Användare-{data.year} (Skapad {data.today})"
 	>
-		{#snippet title(user)}
+		{#snippet formatRowName(user)}
 			<div class="flex h-full w-full items-center justify-between">
 				<a
-					href="/users/{user.id}"
+					href="/user/{user.id}"
 					class="flex items-center gap-4 pl-2"
 					title="{user.name} ({user.liuId})"
 				>
