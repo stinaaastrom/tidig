@@ -647,12 +647,10 @@
 		</div>
 
 		<!--Table for showing summary of data for mobile-->
-		<div
-			class="rounded-box border-base-content bg-base-600 h-[75vh] overflow-x-auto border sm:hidden"
-		>
+		<div class="rounded-box border-base-content bg-base-600 overflow-x-auto border sm:hidden">
 			<table class="table-pin-cols table-pin-rows table">
 				<thead>
-					<tr class="z-20">
+					<tr>
 						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tl-lg border-b"></th>
 						<th class="bg-primary/50 text-base-content overflow-hidden border-b">Difftid</th>
 						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tr-lg border-b">
@@ -666,22 +664,23 @@
 				</thead>
 				<tbody>
 					{#each months as month, i (month)}
-						<tr class="h-12">
-							<th>{month}</th>
+						<!-- Alternating background color -->
+						<tr class={i % 2 === 0 ? 'bg-base-200' : ''}>
+							<th class="bg-primary/0">{month}</th>
+							<!-- 0% transparency needed for <tr> color to apply -->
 							<td>{diffTimeMonths[i]}</td>
 							<td>{extraTimeMonths[i]}</td>
 						</tr>
 					{/each}
-					<tr class="h-12">
-						<th class="bg-primary/10">Totalt</th>
-						<td class="bg-primary/10"
-							>{diffTimeMonths.reduce((sum, current) => sum + current, 0)}</td
-						>
-						<td class="bg-primary/10"
-							>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td
-						>
-					</tr>
 				</tbody>
+				<tfoot>
+					<tr class="bg-primary/30 text-accent-content">
+						<th class="bg-primary/0">Totalt</th>
+						<!-- 0% transparency needed for <tr> color to apply -->
+						<td>{diffTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+						<td>{extraTimeMonths.reduce((sum, current) => sum + current, 0)}</td>
+					</tr>
+				</tfoot>
 			</table>
 		</div>
 	{/if}
