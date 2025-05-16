@@ -1,13 +1,11 @@
 <script lang="ts">
 	import TaskCard from './TaskCard.svelte';
-	import type { TaskStatus, TaskView, UserView } from '$lib/api';
+	import type { TaskStatus, TaskView } from '$lib/api';
 	import { getParam, setParam } from '$lib/params/client';
 	import { UserPlus, UserMinus, Triangle } from 'phosphor-svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
 	import MemberGroup from '../users/MemberGroup.svelte';
-	import { invalidateAll } from '$app/navigation';
-	import { toast } from 'svelte-sonner';
-	import { page } from '$app/state';
+	import { enhance } from '$app/forms';
 
 	type Props = {
 		tasks: TaskView[];
@@ -38,32 +36,6 @@
 				return 'Okänd';
 		}
 	};
-
-	async function addUser(user: UserView, taskId: string) {
-		// POST to  /api/task/{addUser
-		await fetch(`/api/task/${taskId}/addUser`, {
-			method: 'POST',
-			body: JSON.stringify({ userId: user.liuId }),
-			headers: {
-				'Content-Type': 'application/json'
-			}
-		});
-		await invalidateAll();
-		toast.success(`Användaren ${user.name} (${user.liuId}) har lagts till`);
-	}
-
-	async function removeUser(user: UserView, taskId: string) {
-		// POST to  /api/task/{taskId}/removeUser
-		await fetch(`/api/task/${taskId}/removeUser`, {
-			method: 'POST',
-			body: JSON.stringify({ userId: user.liuId }),
-			headers: {
-				'Content-Type': 'application/json'
-			}
-		});
-		await invalidateAll();
-		toast.success(`Användare ${user.name} (${user.liuId}) borttagen`);
-	}
 </script>
 
 <div class="flex w-full flex-col gap-4 sm:hidden">
@@ -91,7 +63,7 @@
 						</a>
 					</th>
 				{/each}
-				<th class="w-12"></th>
+				<th class="w-32 px-0"></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -117,21 +89,21 @@
 					<td>{task.startDate.split('T')[0]}</td>
 					<td>{task.endDate.split('T')[0]}</td>
 					<td>{translateStatus(task.status)}</td>
-					<td>
+					<td class="px-0">
 						{#if task.isMember}
-							<button
-								class="btn btn-error btn-square"
-								onclick={() => removeUser(page.data.session.user, task.id)}
-							>
-								<UserMinus size="24" />
-							</button>
+							<form method="POST" action="/tasks/{task.id}/users?/remove" use:enhance>
+								<button class="btn btn-error btn-md flex" type="submit">
+									<p>Lämna</p>
+									<UserMinus size="24" />
+								</button>
+							</form>
 						{:else}
-							<button
-								class="btn btn-primary btn-square"
-								onclick={() => addUser(page.data.session.user, task.id)}
-							>
-								<UserPlus size="24" />
-							</button>
+							<form method="POST" action="/tasks/{task.id}/users?/add" use:enhance>
+								<button class="btn btn-primary btn-md flex" type="submit">
+									<p>Gå med</p>
+									<UserPlus size="24" />
+								</button>
+							</form>
 						{/if}
 					</td>
 				</tr>

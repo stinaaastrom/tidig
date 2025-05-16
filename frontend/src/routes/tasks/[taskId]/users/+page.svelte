@@ -5,6 +5,7 @@
 	import type { UserView } from '$lib/api';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 	import { toast } from 'svelte-sonner';
+	import { enhance } from '$app/forms';
 
 	let { data } = $props();
 
@@ -41,16 +42,21 @@
 <div class="flex flex-col sm:flex-col sm:justify-between">
 	<div class="flex w-full justify-between gap-2">
 		<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
+
 		{#if data.task.isMember}
-			<button class="btn btn-error btn-md flex" onclick={() => removeUser(data.session.user)}>
-				<p>Lämna uppgift</p>
-				<UserMinus size="24" />
-			</button>
+			<form method="POST" action="?/remove" use:enhance>
+				<button class="btn btn-error btn-md flex" type="submit">
+					<p>Lämna</p>
+					<UserMinus size="24" />
+				</button>
+			</form>
 		{:else}
-			<button class="btn btn-primary btn-md flex" onclick={() => addUser(data.session.user)}>
-				<p>Gå med i uppgift</p>
-				<UserPlus size="24" />
-			</button>
+			<form method="POST" action="?/add" use:enhance>
+				<button class="btn btn-primary btn-md flex" type="submit">
+					<p>Gå med</p>
+					<UserPlus size="24" />
+				</button>
+			</form>
 		{/if}
 	</div>
 	{#if admin}
