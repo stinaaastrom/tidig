@@ -24,7 +24,7 @@ namespace backend.src.Controllers
 
 			// Get all users with their time entries for the specified year in a single query
 			var users = await db
-				.User.Include(u => u.Times.Where(t => t.Date.Year == year))
+				.Users.Include(u => u.Times.Where(t => t.Date.Year == year))
 				.ToListAsync();
 
 			// Process the data in memory to create the report rows
@@ -74,7 +74,7 @@ namespace backend.src.Controllers
 
 			// Get all tasks with their time entries for the specified year in a single query
 			IQueryable<Task> tasksQuery = db
-				.Task.Where(task =>
+				.Tasks.Where(task =>
 					(task.StartDate.Year <= year)
 					&& (
 						EF.Functions.Like(task.Name, search)
@@ -168,7 +168,7 @@ namespace backend.src.Controllers
 
 			// Query 1: Get all users with the provided IDs
 			var users = await db
-				.User.Where(user => userIds.Count == 0 || userIds.Contains(user.Id))
+				.Users.Where(user => userIds.Count == 0 || userIds.Contains(user.Id))
 				.ToListAsync();
 
 			if (users.Count == 0)
@@ -180,7 +180,7 @@ namespace backend.src.Controllers
 
 			// Query 2: Get all task memberships for these users
 			var taskMemberships = await db
-				.Task.Where(t => t.TaskMembers.Any(tm => userIdsFromUsers.Contains(tm.UserId)))
+				.Tasks.Where(t => t.TaskMembers.Any(tm => userIdsFromUsers.Contains(tm.UserId)))
 				.SelectMany(t => t.TaskMembers.Where(tm => userIdsFromUsers.Contains(tm.UserId)))
 				.Select(tm => new { tm.TaskId, tm.UserId })
 				.ToListAsync();
@@ -189,11 +189,11 @@ namespace backend.src.Controllers
 			var allTaskIds = taskMemberships.Select(tm => tm.TaskId).Distinct().ToList();
 
 			// Query 3: Get all tasks in a single query
-			var tasks = await db.Task.Where(t => allTaskIds.Contains(t.Id)).ToListAsync();
+			var tasks = await db.Tasks.Where(t => allTaskIds.Contains(t.Id)).ToListAsync();
 
 			// Query 4: Get all time entries for these users and tasks in this year
 			var allTimeEntries = await db
-				.Time.Where(time =>
+				.Times.Where(time =>
 					userIdsFromUsers.Contains(time.UserId)
 					&& allTaskIds.Contains(time.TaskId)
 					&& time.Date.Year == year
@@ -278,7 +278,7 @@ namespace backend.src.Controllers
 
 			// Query 1: Get all tasks with the provided IDs
 			var tasks = await db
-				.Task.Where(task => taskIds.Count == 0 || taskIds.Contains(task.Id))
+				.Tasks.Where(task => taskIds.Count == 0 || taskIds.Contains(task.Id))
 				.ToListAsync();
 
 			if (tasks.Count == 0)
@@ -290,7 +290,7 @@ namespace backend.src.Controllers
 
 			// Query 2: Get all task members for these tasks
 			var taskMemberships = await db
-				.Task.Where(t => taskIdsFromTasks.Contains(t.Id))
+				.Tasks.Where(t => taskIdsFromTasks.Contains(t.Id))
 				.SelectMany(t => t.TaskMembers)
 				.Select(tm => new { tm.TaskId, tm.UserId })
 				.ToListAsync();
@@ -299,11 +299,11 @@ namespace backend.src.Controllers
 			var allUserIds = taskMemberships.Select(tm => tm.UserId).Distinct().ToList();
 
 			// Query 3: Get all users in a single query
-			var users = await db.User.Where(user => allUserIds.Contains(user.Id)).ToListAsync();
+			var users = await db.Users.Where(user => allUserIds.Contains(user.Id)).ToListAsync();
 
 			// Query 4: Get all time entries for these tasks in this year
 			var allTimeEntries = await db
-				.Time.Where(time =>
+				.Times.Where(time =>
 					taskIdsFromTasks.Contains(time.TaskId) && time.Date.Year == year
 				)
 				.ToListAsync();
@@ -383,7 +383,7 @@ namespace backend.src.Controllers
 			year ??= DateTime.Now.Year;
 			// Get all tasks with their time entries for the specified year in a single query
 			var users = await db
-				.User.Include(t => t.Times.Where(t => t.Date.Year == year && t.TaskId == taskId))
+				.Users.Include(t => t.Times.Where(t => t.Date.Year == year && t.TaskId == taskId))
 				.ToListAsync();
 			// Process the data in memory to create the report rows
 			var allMonths = Enum.GetValues<Month>().Cast<Month>().ToList();
@@ -420,7 +420,7 @@ namespace backend.src.Controllers
 			year ??= DateTime.Now.Year;
 			// Get all tasks with their time entries for the specified year in a single query
 			var tasks = await db
-				.Task.Include(t => t.Times.Where(t => t.Date.Year == year && t.UserId == userId))
+				.Tasks.Include(t => t.Times.Where(t => t.Date.Year == year && t.UserId == userId))
 				.ToListAsync();
 			// Process the data in memory to create the report rows
 			var reportRows = tasks

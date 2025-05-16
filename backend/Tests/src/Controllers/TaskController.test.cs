@@ -27,8 +27,9 @@ namespace backend.Tests.src.Controllers
 				},
 			];
 
-			await db.Task.AddRangeAsync(newTasks);
-			await db.User.AddAsync(user);
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
 
 			newTasks[0]
 				.TaskMembers.Add(new TaskMember() { UserId = user.Id, TaskId = newTasks[0].Id });
@@ -77,8 +78,8 @@ namespace backend.Tests.src.Controllers
 				},
 			];
 
-			await db.Task.AddRangeAsync(newTasks);
-			await db.User.AddAsync(user);
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
 
 			newTasks[0]
 				.TaskMembers.Add(new TaskMember() { UserId = user.Id, TaskId = newTasks[0].Id });
@@ -132,8 +133,8 @@ namespace backend.Tests.src.Controllers
 				},
 			];
 
-			await db.Task.AddRangeAsync(newTasks);
-			await db.User.AddAsync(user);
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
 
 			newTasks[0]
 				.TaskMembers.Add(new TaskMember() { UserId = user.Id, TaskId = newTasks[0].Id });
@@ -194,8 +195,8 @@ namespace backend.Tests.src.Controllers
 				},
 			];
 
-			await db.Task.AddRangeAsync(newTasks);
-			await db.User.AddRangeAsync(users);
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddRangeAsync(users);
 
 			newTasks[0]
 				.TaskMembers.Add(
@@ -523,8 +524,8 @@ namespace backend.Tests.src.Controllers
 				},
 			];
 
-			await db.Task.AddRangeAsync(newTasks);
-			await db.User.AddAsync(user);
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
 			await db.SaveChangesAsync();
 
 			var sessionContext = new SessionContext()

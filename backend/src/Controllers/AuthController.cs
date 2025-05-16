@@ -97,7 +97,7 @@ namespace backend.src.Controllers
 			}
 
 			User? user = await db
-				.User.Where(user => user.AccountId == accountId)
+				.Users.Where(user => user.AccountId == accountId)
 				.FirstOrDefaultAsync();
 
 			if (user == null)
@@ -109,7 +109,7 @@ namespace backend.src.Controllers
 					Name = name,
 					Email = email,
 				};
-				await db.User.AddAsync(user);
+				await db.Users.AddAsync(user);
 			}
 			else if (user.Name != name)
 			{
@@ -124,7 +124,7 @@ namespace backend.src.Controllers
 				ExpiresOn = expiresOn,
 			};
 
-			await db.Session.AddAsync(session);
+			await db.Sessions.AddAsync(session);
 			await db.SaveChangesAsync();
 
 			if (loginBypass)
@@ -136,7 +136,7 @@ namespace backend.src.Controllers
 		[HttpGet("session")]
 		public async Task<ActionResult<SessionData>> GetSession()
 		{
-			var user = await db.User.Where(u => u.Id == session.UserId).FirstOrDefaultAsync();
+			var user = await db.Users.Where(u => u.Id == session.UserId).FirstOrDefaultAsync();
 
 			if (user == null)
 				return BadRequest("Failed to get user");
