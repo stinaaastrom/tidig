@@ -1,6 +1,6 @@
 <script lang="ts">
 	import TaskList from '$lib/components/tasks/TaskList.svelte';
-	import { Plus, Book } from 'phosphor-svelte';
+	import { Plus } from 'phosphor-svelte';
 	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
 	import FilterBox from '$lib/components/tasks/FilterBox.svelte';
 	import SortSelect from '$lib/components/tasks/SortSelect.svelte';
@@ -10,8 +10,6 @@
 	import { taskManual } from '$lib/manuals/taskManual.js';
 
 	let { data } = $props();
-
-	let guide: { open(): void };
 </script>
 
 <svelte:head>
@@ -23,11 +21,10 @@
 	<div class="flex w-full flex-row items-center gap-2">
 		<h1 class="text-2xl font-bold">Uppgifter</h1>
 		<div
-			class="tooltip tooltip-bottom z-50 flex hidden items-center gap-4 sm:flex"
+			class="tooltip tooltip-bottom z-50 hidden items-center gap-4 sm:flex"
 			data-tip="Öppna manual."
 		>
-			<!-- GuideDialog dialog -->
-			<GuideDialog bind:this={guide} pages={taskManual} />
+			<GuideDialog pages={taskManual} />
 		</div>
 	</div>
 	{#if data.session.role === 'Admin'}

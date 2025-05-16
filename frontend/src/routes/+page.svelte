@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { CalendarDate, parseDate, today } from '@internationalized/date';
-	import { ArrowCounterClockwise, ArrowLeft, ArrowRight, X, Book } from 'phosphor-svelte';
+	import { ArrowCounterClockwise, ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import SearchBox from '$lib/components/times/TaskSearch.svelte';
 	import type { TaskMonthView } from '$lib/api';
@@ -27,8 +27,6 @@
 	import { cubicInOut } from 'svelte/easing';
 	import GuideDialog from '$lib/components/GuideDialog.svelte';
 	import { csvManual } from '$lib/manuals/csvManual.js';
-
-	let guide: { open(): void };
 
 	const MAX_NAME_LENGTH = 25;
 	const MIN_COLS = 2;
@@ -115,11 +113,10 @@
 	<div class="tooltip flex items-center gap-4">
 		<h1 class="text-2xl font-bold">Tidsredovisning</h1>
 		<div
-			class="tooltip tooltip-bottom z-50 flex hidden items-center gap-4 sm:flex"
+			class="tooltip tooltip-bottom z-50 hidden items-center gap-4 sm:flex"
 			data-tip="Öppna manual."
 		>
-			<!-- GuideDialog dialog -->
-			<GuideDialog bind:this={guide} pages={csvManual} />
+			<GuideDialog pages={csvManual} />
 		</div>
 	</div>
 
@@ -163,14 +160,10 @@
 {#snippet hoverBox(minutes: string)}
 	{@const formatted = formatTime(minutes)}
 	<div
-<<<<<<< HEAD
-		class="bg-base-100 border-base-content/20 rounded-box absolute left-1/2 top-6 z-40 hidden w-fit -translate-x-1/2 whitespace-nowrap border p-2 text-center peer-focus:block"
-=======
 		class={[
 			'bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-40 hidden -translate-x-1/2 border p-2 py-1 whitespace-nowrap peer-focus:block',
 			formatted.value === '' && !formatted.error && '!hidden'
 		]}
->>>>>>> main
 	>
 		{#if formatted.error}
 			Okänt format, skriv HH:MM
@@ -195,7 +188,7 @@
 		<table class="table">
 			<thead>
 				<tr>
-					<th class="bg-base-100 h-13 sticky left-0 top-0 z-30 py-2 sm:h-16">
+					<th class="bg-base-100 sticky top-0 left-0 z-30 h-13 py-2 sm:h-16">
 						<div class="flex w-32 sm:w-40">
 							<!-- Button with correct form action needed to submit the addTask event -->
 							<button
@@ -231,7 +224,7 @@
 							</div>
 						</td>
 					{/each}
-					<td class="bg-base-100 right-0 top-0 z-30 w-16 sm:sticky"></td>
+					<td class="bg-base-100 top-0 right-0 z-30 w-16 sm:sticky"></td>
 				</tr>
 			</thead>
 
@@ -307,7 +300,7 @@
 								</div>
 							</td>
 						{/each}
-						<td class="bg-base-100 bottom-0 right-0 sm:sticky"></td>
+						<td class="bg-base-100 right-0 bottom-0 sm:sticky"></td>
 					</tr>
 					<!-- If no tasks are currently added -->
 				{:else}
