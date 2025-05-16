@@ -45,15 +45,21 @@ namespace backend.src.Controllers
 				return BadRequest("Invalid task member data.");
 			}
 
-			var task = db
-				.Tasks.Include(task => task.TaskMembers)
-				.ThenInclude(tm => tm.User)
-				.Where(task => task.Id == taskMember.TaskId)
-				.Single();
+			Console.WriteLine("AddTaskMemebers: " + taskMember.TaskId.ToString());
 
-			if (task == null)
+			Task? task = null;
+			try
 			{
-				return BadRequest();
+				task = db
+					.Tasks.Include(task => task.TaskMembers)
+					.ThenInclude(tm => tm.User)
+					.Where(task => task.Id == taskMember.TaskId)
+					.Single();
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine("Error fetching task: " + ex.Message);
+				return BadRequest("Task not found.");
 			}
 
 			var user = db
@@ -65,14 +71,10 @@ namespace backend.src.Controllers
 			{
 				return BadRequest("User not found.");
 			}
-			if (task.TaskMembers == null)
-			{
-				return BadRequest();
-			}
 
 			if (task.TaskMembers.Any(tm => tm.UserId == user))
 			{
-				return BadRequest();
+				return BadRequest("User is already a member.");
 			}
 
 			task.TaskMembers.Add(new TaskMember { TaskId = task.Id, UserId = user });

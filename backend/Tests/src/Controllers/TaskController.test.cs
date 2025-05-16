@@ -1431,5 +1431,176 @@ namespace backend.Tests.src.Controllers
 
 			// TODO: Actulally assert result!
 		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task InvalidTaskId()
+		{
+			using var db = new TrsDb().Context;
+
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			ActionResult<Paginated<TaskView>> result = taskController.AddTaskMemebers(
+				new TaskMemberCreation() { TaskId = Guid.NewGuid(), LiuId = user.LiuId }
+			);
+			Assert.NotNull(result);
+			var badRequest = result.Result as BadRequestObjectResult;
+			Assert.NotNull(badRequest);
+			Assert.Equal("Task not found.", badRequest.Value);
+			Assert.IsType<BadRequestObjectResult>(result.Result);
+		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task InvalidLiuId()
+		{
+			using var db = new TrsDb().Context;
+
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			ActionResult<Paginated<TaskView>> result = taskController.AddTaskMemebers(
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = "bad liuid" }
+			);
+			Assert.NotNull(result);
+			var badRequest = result.Result as BadRequestObjectResult;
+			Assert.NotNull(badRequest);
+			Assert.IsType<BadRequestObjectResult>(result.Result);
+		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task EmptyGuidTest()
+		{
+			using var db = new TrsDb().Context;
+
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			ActionResult<Paginated<TaskView>> result = taskController.AddTaskMemebers(
+				new TaskMemberCreation() { TaskId = Guid.Empty, LiuId = user.LiuId }
+			);
+			Assert.NotNull(result);
+			var badRequest = result.Result as BadRequestObjectResult;
+			Assert.NotNull(badRequest);
+			Assert.IsType<BadRequestObjectResult>(result.Result);
+		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task AllreadyMemberTest()
+		{
+			using var db = new TrsDb().Context;
+
+			Guid userId = Guid.NewGuid();
+
+			User user = new()
+			{
+				Id = userId,
+				LiuId = "tester",
+				AccountId = "tester",
+			};
+
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			newTasks[0]
+				.TaskMembers.Add(new TaskMember() { UserId = userId, TaskId = newTasks[0].Id });
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			ActionResult<Paginated<TaskView>> result = taskController.AddTaskMemebers(
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = user.LiuId }
+			);
+			Assert.NotNull(result);
+			var badRequest = result.Result as BadRequestObjectResult;
+			Assert.NotNull(badRequest);
+			Assert.Equal("User is already a member.", badRequest.Value);
+		}
 	}
 }
