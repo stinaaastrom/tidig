@@ -49,7 +49,7 @@ namespace backend.Tests.src.Controllers
 		}
 
 		[Fact]
-		public async System.Threading.Tasks.Task GoodTaskCreationSingleTodayWithMembers()
+		public async System.Threading.Tasks.Task GoodTaskCreationSingleNoDateWithMembers()
 		{
 			using var db = new TrsDb().Context;
 			User user = new() { LiuId = "tester", AccountId = "tester" };
@@ -68,7 +68,6 @@ namespace backend.Tests.src.Controllers
 			{
 				Activity = "12345",
 				Name = "Cool Task",
-				StartDate = DateTime.Now.ToString("yyyy-MM-dd"),
 				LiuIds = liuIds,
 			};
 
@@ -89,7 +88,7 @@ namespace backend.Tests.src.Controllers
 			Assert.NotNull(taskView);
 			Assert.Equal(taskCreation.Activity, taskView.Activity);
 			Assert.Equal(taskCreation.Name, taskView.Name);
-			Assert.Equal(taskCreation.StartDate, taskView.StartDate);
+			Assert.Equal(DateTime.Today.ToString("yyyy-MM-dd"), taskView.StartDate);
 			Assert.Equal("", taskView.EndDate);
 			Assert.Equal(TrsTaskStatus.Active, taskView.Status);
 			Assert.Equal(2, taskView.Users.Count);
