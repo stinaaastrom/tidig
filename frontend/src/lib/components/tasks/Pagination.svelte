@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { CaretLeft, CaretRight, DotsThree } from 'phosphor-svelte';
 	import { page } from '$app/state';
-	import { getNumberParam } from '$lib/params/client';
+	import { getNumberParam } from '$lib/params';
 
 	const PAGE_SIZE = 10;
 

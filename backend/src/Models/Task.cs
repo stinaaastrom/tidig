@@ -55,6 +55,7 @@ namespace backend.src.Models
 		StatusAsc,
 		StatusDesc,
 		FavouriteAsc,
+		FavouriteDesc,
 		UsersAsc,
 		UsersDesc,
 	}

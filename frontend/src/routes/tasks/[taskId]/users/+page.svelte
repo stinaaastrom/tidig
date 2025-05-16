@@ -38,6 +38,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Uppgift - {data.task.name} - Användare</title>
+</svelte:head>
+
 <!-- Users assigned to task -->
 <div class="flex flex-col sm:flex-col sm:justify-between">
 	<div class="flex w-full justify-between gap-2">
@@ -70,9 +74,8 @@
 </div>
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
 	{#each data.task.users as user (user.id)}
-		<!-- <a href={`/profile?user=${user.liuId}`}> -->
 		<li class="list-row items-center">
-			<a href="/profile?user={user.liuId}" class="list-col-grow group flex items-center gap-2">
+			<a href="/user/{user.id}" class="list-col-grow group flex items-center gap-2">
 				<UserIcon {user} />
 				<div class="group-hover:link">
 					<div>{user.name} ({user.liuId})</div>
@@ -89,7 +92,6 @@
 				</button>
 			{/if}
 		</li>
-		<!-- </a> -->
 	{:else}
 		<!-- If the list contains 0 elements -->
 		<li class="list-row">Inga tillagda användare</li>

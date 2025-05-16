@@ -1,6 +1,5 @@
 import { HTTP, JSON_INDENT } from '$lib';
 import { schemas } from '$lib/api';
-// import { getNumberParam, getParam } from '$lib/params/server';
 import { error } from '@sveltejs/kit';
 
 export const load = async ({ locals, url }) => {
@@ -10,7 +9,7 @@ export const load = async ({ locals, url }) => {
 	const pageSize = 10;
 	const filteredBy = schemas.TaskFilteredBy.catch('Active').parse(url.searchParams.get('filter'));
 	const sortedBy = schemas.TaskSortedBy.catch('StartDateDesc').parse(url.searchParams.get('sort'));
-
+	const userId = url.searchParams.get('user') ?? '';
 	const apiRoute =
 		mytasks === 'true' ? locals.client.Task_GetTaskList : locals.client.Task_GetAdminTaskList;
 
@@ -21,7 +20,8 @@ export const load = async ({ locals, url }) => {
 				page,
 				pageSize,
 				filteredBy,
-				sortedBy
+				sortedBy,
+				userId
 			}
 		});
 

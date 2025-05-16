@@ -11,7 +11,7 @@ export const load = async ({ params, locals }) => {
 			}
 		});
 		return {
-			task: task
+			task
 		};
 	} catch (e) {
 		console.error('Error fetching task:', error);

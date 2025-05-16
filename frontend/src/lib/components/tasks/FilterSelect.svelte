@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { getParam, setParam, getBooleanParam } from '$lib/params/client';
+	import { getParam, setParam, getBooleanParam } from '$lib/params';
 	import { schemas } from '$lib/api';
 	import type { z } from 'zod';
 
@@ -9,7 +9,7 @@
 
 	let selected = $derived(getParam('filter', 'Active')) as FilterType;
 	let ownTasks = $derived(getBooleanParam('mytasks'));
-	let isProfile = $derived(page.url.pathname.startsWith('/profile'));
+	let isProfile = $derived(page.url.pathname.startsWith('/user'));
 
 	const filters: { value: FilterType; label: string }[] = [
 		{ value: 'Active', label: 'Aktiva' },

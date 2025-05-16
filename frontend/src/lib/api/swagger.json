@@ -368,96 +368,6 @@
         }
       }
     },
-    "/report/task/{taskId}": {
-      "get": {
-        "tags": [
-          "Report"
-        ],
-        "operationId": "Report_GetUserReport",
-        "parameters": [
-          {
-            "name": "taskId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          },
-          {
-            "name": "year",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "nullable": true
-            },
-            "x-position": 2
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReportRowOfUserView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/report/user/{userId}": {
-      "get": {
-        "tags": [
-          "Report"
-        ],
-        "operationId": "Report_GetTaskReport",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          },
-          {
-            "name": "year",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "nullable": true
-            },
-            "x-position": 2
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReportRowOfTaskView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/task": {
       "put": {
         "tags": [
@@ -648,11 +558,11 @@
             "x-position": 5
           },
           {
-            "name": "liuId",
+            "name": "userId",
             "in": "query",
             "schema": {
               "type": "string",
-              "default": ""
+              "nullable": true
             },
             "x-position": 6
           }
@@ -1651,6 +1561,7 @@
           "StatusAsc",
           "StatusDesc",
           "FavouriteAsc",
+          "FavouriteDesc",
           "UsersAsc",
           "UsersDesc"
         ],
@@ -1666,6 +1577,7 @@
           "StatusAsc",
           "StatusDesc",
           "FavouriteAsc",
+          "FavouriteDesc",
           "UsersAsc",
           "UsersDesc"
         ]

@@ -6,7 +6,7 @@
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import { goto } from '$app/navigation';
 	import { DAYS, TIMEZONE } from '$lib';
-	import { getNumberParam, getParam, setParam } from '$lib/params/client';
+	import { getNumberParam, getParam, setParam } from '$lib/params.js';
 	import { today } from '@internationalized/date';
 
 	import {

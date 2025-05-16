@@ -1,77 +1,68 @@
-<script module lang="ts">
-	let current: TaskView | TaskMonthView | undefined = $state();
-
-	export const setRemoveTask = (task: TaskView | TaskMonthView) => {
-		current = task;
-	};
-</script>
-
 <script lang="ts">
-	import { invalidateAll, onNavigate } from '$app/navigation';
-	// import { page } from '$app/state';
-	import type { TaskMonthView, TaskView } from '$lib/api';
-	import type { CalendarDate } from '@internationalized/date';
+	import { onNavigate } from '$app/navigation';
+	import type { TaskMonthView } from '$lib/api';
 
 	type Props = {
-		currentDate: CalendarDate;
+		onRemove?: (task: TaskMonthView) => void;
 	};
-	let { currentDate }: Props = $props();
+	let { onRemove = () => {} }: Props = $props();
 
-	let removeTaskDialog = $state() as HTMLDialogElement;
+	let dialog = $state() as HTMLDialogElement;
+	let toRemove: TaskMonthView | undefined = $state();
 
-	const removeTask = async (taskId: string) => {
-		// POST to /api/task/{taskId}/removeMonth
-		await fetch(`/api/task/${taskId}/removeMonth`, {
-			method: 'POST',
-			body: JSON.stringify({ year: currentDate.year, month: currentDate.month }),
-			headers: {
-				'Content-Type': 'application/json'
-			}
-		});
-		await invalidateAll();
+	export const queryRemove = (task: TaskMonthView) => {
+		// check if all tasks are 00:00 or ''
+		const filledTimes = task.times.filter((t) => t.minutes !== '00:00' && t.minutes !== '');
+		if (filledTimes.length === 0) {
+			onRemove(task);
+			return;
+		}
+
+		toRemove = task;
+		dialog.showModal();
 	};
 
 	onNavigate(() => {
-		if (current) {
-			current = undefined;
+		if (toRemove) {
+			toRemove = undefined;
 		}
 	});
 </script>
 
 <svelte:window
 	onkeydown={(e) => {
-		if (e.key === 'Escape' && removeTaskDialog.open) {
-			removeTaskDialog.close();
+		if (e.key === 'Escape' && dialog.open) {
+			dialog.close();
 		}
 	}}
 />
 
 <dialog
-	bind:this={removeTaskDialog}
-	open={current !== undefined}
+	bind:this={dialog}
 	onclick={(e) => {
-		if (e.target === removeTaskDialog) {
-			removeTaskDialog.close();
+		if (e.target === dialog) {
+			dialog.close();
 		}
 	}}
 	class="modal"
 >
 	<div class="modal-box flex flex-col gap-2">
-		<h3 class="text-lg font-bold">Ta bort uppgift - {current?.name}</h3>
+		<h3 class="text-lg font-bold">Ta bort uppgift - {toRemove?.name}</h3>
 		<p>Om du tar bort uppgiften försvinner all rapporterad tid för månaden.</p>
 		<p class="underline">Är du säker på att du vill ta bort uppgiften?</p>
 
 		<div class="modal-action mt-2 flex justify-between">
 			<button
-				onclick={async () => {
-					if (!current?.id) return;
-					await removeTask(current?.id);
-					removeTaskDialog.close();
+				onclick={() => {
+					if (!toRemove?.id) return;
+					dialog.close();
+					onRemove(toRemove);
 				}}
 				class="btn btn-error"
 			>
 				Ta bort uppgift</button
 			>
+
 			<form method="dialog">
 				<button class="btn">Stäng</button>
 			</form>

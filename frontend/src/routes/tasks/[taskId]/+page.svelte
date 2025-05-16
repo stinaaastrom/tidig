@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { TIMEZONE } from '$lib';
 	import { today } from '@internationalized/date';
-	import { WarningCircle } from 'phosphor-svelte';
+	import { ArrowRight, WarningCircle } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import { toast } from 'svelte-sonner';
 
@@ -25,7 +25,7 @@
 		$form.endDate = '';
 	};
 
-	const { form, errors, message, enhance } = superForm(data.form, {
+	const { form, message, enhance } = superForm(data.form, {
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?',
 		onResult: async ({ result }) => {
 			if (result.type === 'success' || result.type === 'redirect') {
@@ -40,6 +40,10 @@
 		}
 	});
 </script>
+
+<svelte:head>
+	<title>{data.task ? `Uppgift - ${data.task.name}` : 'Skapa uppgift'}</title>
+</svelte:head>
 
 <form
 	class="flex flex-col gap-4 pb-3 sm:pb-0"
@@ -72,9 +76,6 @@
 			title="Kommatecken är inte tillåtet"
 			pattern="[^,]*"
 		/>
-		{#if $errors.name}
-			<p class="fieldset-label text-error">{$errors.name}</p>
-		{/if}
 	</fieldset>
 
 	<!-- Activity -->
@@ -130,7 +131,13 @@
 	</fieldset>
 
 	<button {disabled} class="btn btn-primary w-full">
-		{data.existingTask ? 'Spara' : 'Skapa och lägg till medlemmar'}
+		<!-- {data.existingTask ? 'Spara' : 'Skapa och lägg till medlemmar'} -->
+
+		{#if data.existingTask}
+			Spara
+		{:else}
+			Skapa och lägg till medlemmar <ArrowRight size="16" />
+		{/if}
 	</button>
 </form>
 

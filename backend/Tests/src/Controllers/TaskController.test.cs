@@ -45,7 +45,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList(
-				liuId: user.LiuId
+				userId: user.Id.ToString()
 			);
 
 			Assert.NotNull(result);

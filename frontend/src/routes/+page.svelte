@@ -3,13 +3,12 @@
 	import { ArrowCounterClockwise, ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
 	import { superForm } from 'sveltekit-superforms';
 	import SearchBox from '$lib/components/times/TaskSearch.svelte';
-	import { invalidateAll } from '$app/navigation';
-	import type { TaskMonthView, TaskView } from '$lib/api';
+	import type { TaskMonthView } from '$lib/api';
 	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 	import { TIMEZONE } from '$lib';
 	import DateAnimate from '$lib/components/times/DateAnimate.svelte';
-	import { getParam, setParam } from '$lib/params/client';
+	import { getParam, setParam } from '$lib/params.js';
 	import { twMerge } from 'tailwind-merge';
 	import RandomQuote from '$lib/components/times/RandomQuote.svelte';
 	import {
@@ -20,9 +19,9 @@
 		isWeekend,
 		toNumberMinutes,
 		toStringMinutes
-	} from '$lib/components/times/utils.svelte.js';
-	import type { TaskRow } from '$lib/types.js';
-	import RemoveTask, { setRemoveTask } from '$lib/components/times/RemoveTask.svelte';
+	} from '$lib/components/times/utils.svelte';
+	import type { TaskRow } from '$lib/types';
+	import RemoveTask from '$lib/components/times/RemoveTask.svelte';
 	import { toast } from 'svelte-sonner';
 	import { fly } from 'svelte/transition';
 	import { cubicInOut } from 'svelte/easing';
@@ -31,21 +30,23 @@
 	const MIN_COLS = 2;
 
 	let lastSave = $state(new Date());
+	let taskRemover = $state() as RemoveTask;
+	let addTaskSubmitter = $state() as HTMLButtonElement;
+	let removeTaskSubmitter = $state() as HTMLButtonElement;
 
 	let { data } = $props();
 
-	const { form, enhance, delayed, isTainted, tainted } = superForm(data.form, {
+	const { form, enhance, delayed, isTainted, tainted, submit, submitting } = superForm(data.form, {
 		dataType: 'json',
 		delayMs: 200,
 		onResult: async ({ result }) => {
-			lastSave = new Date();
 			if (result.type === 'success' || result.type === 'redirect') {
+				lastSave = new Date();
 				toast.success('Ändringarna har sparats i systemet');
 			} else {
-				toast.error('Något gick fel när tiderna skulle sparas');
+				toast.error('Något gick fel när ändringarna skulle sparas');
 			}
 		},
-
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
 	});
 
@@ -97,18 +98,6 @@
 		});
 	};
 
-	const addTask = async (task: TaskView) => {
-		// POST to /api/task/{taskId}/addMonth
-		await fetch(`/api/task/${task.id}/addMonth`, {
-			method: 'POST',
-			body: JSON.stringify({ year: currentDate.year, month: currentDate.month }),
-			headers: {
-				'Content-Type': 'application/json'
-			}
-		});
-		await invalidateAll();
-	};
-
 	const MONTH_LENGTH = 3;
 	const prettyDate = (date: CalendarDate) => `${getMonth(date).slice(0, MONTH_LENGTH)}`;
 </script>
@@ -141,11 +130,7 @@
 						class="btn btn-xs btn-primary absolute bottom-7 sm:bottom-8"
 					>
 						<ArrowCounterClockwise size="16" />
-						<span class="font-mono">
-							Idag
-							<!-- {getMonth(todayDate)}
-						{todayDate.year} -->
-						</span>
+						<span class="font-mono"> Idag </span>
 					</div>
 				{/if}
 			</a>
@@ -161,14 +146,18 @@
 </div>
 
 <!-- Hovers under inputs -->
-{#snippet hoverBox(taskIndex: number, timeIndex: number)}
+{#snippet hoverBox(minutes: string)}
+	{@const formatted = formatTime(minutes)}
 	<div
-		class="bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-40 hidden w-fit -translate-x-1/2 border p-2 text-center whitespace-nowrap peer-focus:block"
+		class={[
+			'bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-40 hidden -translate-x-1/2 border p-2 py-1 whitespace-nowrap peer-focus:block',
+			formatted.value === '' && !formatted.error && '!hidden'
+		]}
 	>
-		{#if formatTime($form.tasks[taskIndex].times[timeIndex].minutes).error}
+		{#if formatted.error}
 			Okänt format, skriv HH:MM
 		{:else}
-			{formatTime($form.tasks[taskIndex].times[timeIndex].minutes).value ?? '00:00'}
+			{formatted.value ?? '00:00'}
 		{/if}
 	</div>
 {/snippet}
@@ -179,22 +168,36 @@
 	use:enhance
 	action="?/registerTimes"
 	onkeydown={(e) => {
-		if (e.key === 'Enter') {
-			e.preventDefault();
-		}
+		if (e.key === 'Enter') e.preventDefault();
 	}}
 >
 	<div
 		class="rounded-box border-base-content/5 bg-base-100 max-h-[75vh] overflow-x-auto overflow-y-auto border"
 	>
-		<table class=" table">
+		<table class="table">
 			<thead>
 				<tr>
 					<th class="bg-base-100 sticky top-0 left-0 z-30 h-13 py-2 sm:h-16">
 						<div class="flex w-32 sm:w-40">
+							<!-- Button with correct form action needed to submit the addTask event -->
+							<button
+								bind:this={addTaskSubmitter}
+								aria-label="Add task"
+								type="submit"
+								formaction="?/addTask"
+								class="hidden"
+							></button>
 							<SearchBox
-								onselect={addTask}
-								selectedTaskIds={$form.tasks.map((task) => task.id)}
+								onselect={async (task) => {
+									if (isTainted()) submit();
+									$form.taskId = task.id;
+									submit(addTaskSubmitter);
+
+									// check until $submitting === false
+									while ($submitting) {
+										await new Promise((resolve) => setTimeout(resolve, 1));
+									}
+								}}
 								{currentDate}
 							/>
 						</div>
@@ -246,7 +249,9 @@
 											class="peer w-full rounded-none text-center outline-0"
 											autocomplete="off"
 											bind:value={$form.tasks[taskIndex].times[timeIndex].minutes}
-											onblur={() => formatFormTime(taskIndex, timeIndex)}
+											onblur={() => {
+												formatFormTime(taskIndex, timeIndex);
+											}}
 											onkeydown={(e) => {
 												if (e.key === 'Enter') {
 													e.preventDefault();
@@ -255,16 +260,14 @@
 											}}
 										/>
 
-										{@render hoverBox(taskIndex, timeIndex)}
+										{@render hoverBox($form.tasks[taskIndex].times[timeIndex].minutes)}
 									</div>
 								</td>
 							{/each}
 
 							<td class="group-hover:bg-base-200 bg-base-100 right-0 z-20 w-16 py-1 sm:sticky">
 								<button
-									onclick={() => {
-										setRemoveTask(task);
-									}}
+									onclick={() => taskRemover.queryRemove(task)}
 									type="button"
 									class="btn btn-ghost btn-sm btn-square"
 								>
@@ -338,10 +341,25 @@
 	<div class="text-base-content/50 flex items-center gap-1 text-sm sm:hidden">
 		Senast sparad: <DateAnimate date={lastSave} />
 	</div>
-</form>
 
+	<!-- Remove task button, needed to submit the removeTask event, belongs to RemoveTask below -->
+	<button
+		bind:this={removeTaskSubmitter}
+		aria-label="Remove task"
+		type="submit"
+		formaction="?/deleteTask"
+		class="hidden"
+	></button>
+</form>
 <!-- Remove task dialog -->
-<RemoveTask {currentDate} />
+<RemoveTask
+	bind:this={taskRemover}
+	onRemove={(task) => {
+		if (isTainted()) submit();
+		$form.taskId = task.id;
+		submit(removeTaskSubmitter);
+	}}
+/>
 
 <style>
 	th:not(:last-child),

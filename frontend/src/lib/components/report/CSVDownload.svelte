@@ -1,26 +1,11 @@
 <script lang="ts" generics="T">
-	import type { MonthValue } from '$lib/api';
 	import { FileCsv } from 'phosphor-svelte';
-	import {
-		format,
-		getHeaders,
-		getQuarter,
-		getQuarterTotal,
-		getTotals,
-		QUARTERS
-	} from './utils.svelte';
-	import { MONTHS } from '$lib';
-
-	type Row = {
-		item: T;
-		name: string;
-		values: Array<MonthValue>;
-	};
+	import { TableData, type Row } from './data.svelte';
 
 	type Props = {
-		rows: Row[];
+		rows: Row<T>[];
 		btnClass?: string;
-		rowName?: (row: Row) => string;
+		rowName?: (row: Row<T>) => string;
 		title?: string;
 		filename?: string;
 	};
@@ -28,35 +13,15 @@
 	let {
 		rows,
 		btnClass,
-		rowName = (row: Row) => row.name,
+		rowName = (row: Row<T>) => row.name,
 		title = 'Namn',
-		filename = 'report'
+		filename = 'Report'
 	}: Props = $props();
 
-	let headers = $derived(getHeaders(MONTHS));
-	let totals = $derived(getTotals(rows));
-
-	const formatCSV = () => {
-		const csvRows = rows.map((row, index) => {
-			const values = row.values.map((value) => value.minutes).map((value) => format(value));
-			const quarterValues = QUARTERS.map((quarter) => format(getQuarter(row, quarter)));
-			const total = format(totals[index]);
-			return [`"${rowName(row)}"`, ...values, ...quarterValues, total].join(',');
-		});
-
-		const footer = [
-			'Total',
-			...totals.map((total) => format(total)),
-			...QUARTERS.map((quarter) => format(getQuarterTotal(quarter, rows))),
-			format(totals.reduce((acc, total) => acc + total, 0))
-		].join(',');
-
-		return [[title, ...headers].join(','), ...csvRows, footer].join('\n');
-	};
+	const tableData = $derived(new TableData({ rows, title, rowName }));
 
 	const download = () => {
-		const csvContent = formatCSV();
-		const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+		const blob = new Blob([tableData.toCSV()], { type: 'text/csv;charset=utf-8;' });
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement('a');
 		a.setAttribute('href', url);

@@ -1,14 +1,21 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import Table from '$lib/components/report/Table.svelte';
-	// import TaskMultiSelect from '$lib/components/report/TaskMultiSelect.svelte';
 	import TaskSearch from '$lib/components/times/TaskSearch.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
-	import { getParam, setParam } from '$lib/params/client';
+	import { getParam, setParam } from '$lib/params.js';
 	import { ArrowCounterClockwise } from 'phosphor-svelte';
 
 	let { data } = $props();
 </script>
+
+<svelte:head>
+	{#if data.reports.length > 0}
+		<title>Rapport - {data.reports[0].entity.name}</title>
+	{:else}
+		<title>Rapport - Uppgifter</title>
+	{/if}
+</svelte:head>
 
 <div class="flex flex-col gap-2 p-4">
 	<div class="flex items-center gap-4">
@@ -30,28 +37,20 @@
 			Visa alla uppgifter
 		</a>
 	</div>
-	<!-- <TaskMultiSelect
-		value={data.taskIds}
-		selectedTasks={data.tasks}
-		onselect={(taskIds) => {
-			goto(setParam('task', taskIds), { replaceState: true, keepFocus: true });
-		}}
-	/> -->
-	<!-- <Table rows={data.rows} /> -->
 	{#each data.reports as report, index (index)}
 		<h2 class="mt-4">
 			Uppgift: <span class="font-bold"> {report.entity.name} ({report.entity.activity})</span>
 		</h2>
 		<Table
 			rows={report.rows}
-			csvRowName={(row) => `${row.item.name} (${row.item.liuId})`}
+			rowName={(row) => `${row.item.name} (${row.item.liuId})`}
 			csvTitle="Person (LIUId)"
 			csvFilename="Rapport-{report.entity.name}({report.entity
 				.activity})-{data.year} (Skapad {data.today})"
 		>
-			{#snippet title(user)}
+			{#snippet formatRowName(user)}
 				<a
-					href="/users/{user.id}"
+					href="/user/{user.id}"
 					class="flex items-center gap-4 pl-2"
 					title="{user.name} ({user.liuId})"
 				>
