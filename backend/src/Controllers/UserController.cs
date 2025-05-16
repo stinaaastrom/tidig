@@ -21,7 +21,7 @@ namespace backend.src.Controllers
 			search = $"%{search}%";
 
 			var userQuery = db
-				.User.Include(user => user.TaskMembers)
+				.Users.Include(user => user.TaskMembers)
 				.Where(user =>
 					EF.Functions.Like(user.LiuId, search)
 					|| EF.Functions.Like(user.Name, search)
@@ -54,7 +54,7 @@ namespace backend.src.Controllers
 				userId = session.UserId;
 			}
 
-			var user = await db.User.Where(user => user.Id == userId).SingleOrDefaultAsync();
+			var user = await db.Users.Where(user => user.Id == userId).SingleOrDefaultAsync();
 
 			if (user == null)
 			{
@@ -74,7 +74,7 @@ namespace backend.src.Controllers
 				return BadRequest();
 			}
 
-			var user = await db.User.Where(user => user.Id == userEdit.Id).SingleOrDefaultAsync();
+			var user = await db.Users.Where(user => user.Id == userEdit.Id).SingleOrDefaultAsync();
 
 			if (user == null)
 			{
@@ -109,7 +109,7 @@ namespace backend.src.Controllers
 			}
 
 			var task = await db
-				.Task.Where(task => task.Id == favourite.TaskId)
+				.Tasks.Where(task => task.Id == favourite.TaskId)
 				.SingleOrDefaultAsync();
 
 			if (task == null)
@@ -118,7 +118,7 @@ namespace backend.src.Controllers
 			}
 
 			var user = await db
-				.User.Where(user => user.Id == session.UserId)
+				.Users.Where(user => user.Id == session.UserId)
 				.Select(user => user.Id)
 				.SingleOrDefaultAsync();
 
@@ -154,7 +154,7 @@ namespace backend.src.Controllers
 			}
 
 			var task = await db
-				.Task.Include(task => task.Favourites)
+				.Tasks.Include(task => task.Favourites)
 				.Where(task => task.Id == favourite.TaskId)
 				.SingleOrDefaultAsync();
 
@@ -164,7 +164,7 @@ namespace backend.src.Controllers
 			}
 
 			var user = await db
-				.User.Where(user => user.Id == session.UserId)
+				.Users.Where(user => user.Id == session.UserId)
 				.Select(user => user.Id)
 				.SingleOrDefaultAsync();
 
