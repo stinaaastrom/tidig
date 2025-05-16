@@ -20,7 +20,7 @@ export const load = async ({ locals, params, url }) => {
 
 		const task = await locals.client.Task_GetTask({
 			params: {
-				id_string: taskId
+				id: taskId
 			}
 		});
 
