@@ -1,10 +1,7 @@
 import { HTTP } from '$lib';
-// import { getParam } from '$lib/params/server';
 import { error, redirect } from '@sveltejs/kit';
 
 export const GET = async ({ cookies, locals, url }) => {
-	// const code = getParam('code');
-	// const path = getParam('state', '/');
 	const code = url.searchParams.get('code');
 	const path = url.searchParams.get('state') ?? '/';
 

@@ -4,9 +4,9 @@
 	import { Star } from 'phosphor-svelte';
 	import { toast } from 'svelte-sonner';
 
-	interface Props {
+	type Props = {
 		task: TaskView;
-	}
+	};
 	let { task }: Props = $props();
 
 	let isFavourite = $derived(task.isFavourite);
@@ -26,14 +26,19 @@
 		return async ({ result }) => {
 			// If error or failure, revert the change
 			// and show an error message
-			const text = isFavourite
-				? 'Uppgiften kunde inte markerats som favorit'
-				: 'Uppgiften kunte inte tas bort från favoriter';
 			if (result.type === 'failure' || result.type === 'error') {
+				const text = isFavourite
+					? 'Uppgiften kunde inte markerats som favorit'
+					: 'Uppgiften kunte inte tas bort från favoriter';
 				isFavourite = !isFavourite;
 				toast.error(text);
 				return;
 			}
+			// If success, show a success message
+			const text = isFavourite
+				? 'Uppgiften har markerats som favorit'
+				: 'Uppgiften har tagits bort från favoriter';
+			toast.success(text);
 		};
 	}}
 >

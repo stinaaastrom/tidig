@@ -1,15 +1,26 @@
 import { page } from '$app/state';
-import {
-	INTERNAL_setQuery,
-	INTERNAL_setParam,
-	INTERNAL_getParam,
-	INTERNAL_getNumberParam,
-	INTERNAL_getBooleanParam,
-	type QueryParams,
-	type QueryValue
-} from '.';
+
+export type QueryValue = string | number | string[] | number[] | boolean | null | undefined;
+
+export type QueryParams = {
+	[key: string]: QueryValue;
+};
 
 const getUrl = () => page.url;
+/**
+ * Converts a QueryValue to a string representation.
+ * If the value is an array, it joins the elements with commas.
+ * Otherwise, it converts the value to a string.
+ *
+ * @param {QueryValue} value - The value to convert.
+ * @returns {string} The string representation of the value.
+ */
+const stringifyValue = (value: QueryValue): string => {
+	if (Array.isArray(value)) {
+		return value.map((v) => String(v)).join(',');
+	}
+	return String(value);
+};
 
 /**
  * Generates a new URL based on the current page URL, updating query parameters.
@@ -32,8 +43,24 @@ const getUrl = () => page.url;
  * // Returns: '/search?search=laptop&category=computer'
  */
 
-export const setQuery = (params: QueryParams, pathname?: string) =>
-	INTERNAL_setQuery(params, getUrl(), pathname);
+export const setQuery = (params: QueryParams, pathname?: string) => {
+	const searchParams = new URLSearchParams(page.url.search);
+
+	for (const [key, value] of Object.entries(params)) {
+		if (value === null || value === undefined) {
+			searchParams.delete(key);
+		} else {
+			searchParams.set(key, stringifyValue(value));
+		}
+	}
+
+	const paramString = searchParams.toString();
+	if (!paramString) {
+		return pathname ?? page.url.pathname;
+	}
+
+	return `${pathname ?? page.url.pathname}?${searchParams.toString()}`;
+};
 /**
  * Sets a single query parameter in the URL.
  *
@@ -47,8 +74,8 @@ export const setQuery = (params: QueryParams, pathname?: string) =>
  * setParam('category', 'electronics');
  * // Returns: '/products?category=electronics'
  */
-export const setParam = (key: string, value: QueryValue, pathname?: string) =>
-	INTERNAL_setParam(key, value, getUrl(), pathname);
+export const setParam = (key: string, value: QueryValue, pathname?: string): string =>
+	setQuery({ [key]: value }, pathname);
 
 /**
  * Get the value of a specific query parameter from the URL.
@@ -69,10 +96,8 @@ export const setParam = (key: string, value: QueryValue, pathname?: string) =>
 export function getParam(key: string): string | null;
 export function getParam(key: string, fallback: string): string;
 export function getParam(key: string, fallback?: string): string | null {
-	if (fallback === undefined) {
-		return INTERNAL_getParam(key, getUrl());
-	}
-	return INTERNAL_getParam(key, getUrl(), fallback);
+	const urlParams = new URLSearchParams(page.url.search);
+	return urlParams.get(key) ?? fallback ?? null;
 }
 
 /**
@@ -94,10 +119,11 @@ export function getParam(key: string, fallback?: string): string | null {
 export function getNumberParam(key: string): number | null;
 export function getNumberParam(key: string, fallback: number): number;
 export function getNumberParam(key: string, fallback?: number): number | null {
-	if (fallback === undefined) {
-		return INTERNAL_getNumberParam(key, getUrl());
-	}
-	return INTERNAL_getNumberParam(key, getUrl(), fallback);
+	const value = getParam(key);
+	if (value === null) return fallback ?? null;
+
+	const parsedValue = Number(value);
+	return isNaN(parsedValue) ? (fallback ?? null) : parsedValue;
 }
 
 /**
@@ -120,10 +146,14 @@ export function getNumberParam(key: string, fallback?: number): number | null {
 export function getBooleanParam(key: string): boolean | null;
 export function getBooleanParam(key: string, fallback: boolean): boolean;
 export function getBooleanParam(key: string, fallback?: boolean): boolean | null {
-	if (fallback === undefined) {
-		return INTERNAL_getBooleanParam(key, getUrl());
-	}
-	return INTERNAL_getBooleanParam(key, getUrl(), fallback);
+	const value = getParam(key);
+	if (value === null) return fallback ?? null;
+
+	const lowerValue = value.toLowerCase();
+	if (lowerValue === 'true') return true;
+	if (lowerValue === 'false') return false;
+
+	return fallback ?? null;
 }
 
 export function keepParams(keys: string[], pathname: string) {

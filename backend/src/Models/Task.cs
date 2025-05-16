@@ -29,15 +29,6 @@ namespace backend.src.Models
 		public required string LiuId { get; set; }
 	}
 
-	public class TaskMember
-	{
-		[Required]
-		public required Guid TaskId { get; set; }
-		public Task Task { get; set; } = null!;
-		public required Guid UserId { get; set; }
-		public User User { get; set; } = null!;
-	}
-
 	public enum TaskStatus
 	{
 		Active,
@@ -64,6 +55,7 @@ namespace backend.src.Models
 		StatusAsc,
 		StatusDesc,
 		FavouriteAsc,
+		FavouriteDesc,
 		UsersAsc,
 		UsersDesc,
 	}
@@ -93,6 +85,9 @@ namespace backend.src.Models
 
 		[Required]
 		public required bool IsFavourite { get; set; }
+
+		[Required]
+		public required bool IsMember { get; set; }
 	}
 
 	public class TaskViewAdmin
@@ -138,149 +133,6 @@ namespace backend.src.Models
 
 		[Required]
 		public required bool IsFavourite { get; set; }
-	}
-
-	public class Task
-	{
-		[Key]
-		public Guid Id { get; set; }
-		public required string Activity { get; set; }
-		public required string Name { get; set; }
-		public DateTime StartDate { get; set; } = DateTime.Now;
-		public DateTime? EndDate { get; set; }
-
-		public ICollection<TaskMember> TaskMembers { get; set; } = new List<TaskMember>();
-		public ICollection<Favourite> Favourites { get; set; } = new List<Favourite>();
-
-		public ICollection<Time> Times { get; set; } = [];
-
-		public ICollection<TaskMonthMapping> TaskMonthMappings { get; set; } = [];
-
-		public TaskView ToTaskView()
-		{
-			TaskStatus status;
-			if (EndDate != null)
-			{
-				status = TaskStatus.Archived;
-			}
-			else
-			{
-				status = TaskStatus.Active;
-			}
-			List<UserView> userViews = new List<UserView>();
-
-			TaskMembers
-				?.ToList()
-				.ForEach(user =>
-				{
-					userViews.Add(user.User.ToUserView());
-				});
-
-			var taskView = new TaskView
-			{
-				Id = Id.ToString(),
-				Activity = Activity,
-				Name = Name,
-				Users = userViews,
-				// TODO: Fix placeholder here
-				IsFavourite = true,
-				StartDate = StartDate.ToString("yyyy-MM-dd"),
-				EndDate = EndDate?.ToString("yyyy-MM-dd") ?? "",
-				Status = status,
-			};
-
-			return taskView;
-		}
-
-		public TaskView ToTaskView(bool isFavourite)
-		{
-			TaskStatus status;
-			if (EndDate != null)
-			{
-				status = TaskStatus.Archived;
-			}
-			else
-			{
-				status = TaskStatus.Active;
-			}
-			List<UserView> userViews = new List<UserView>();
-
-			TaskMembers
-				?.ToList()
-				.ForEach(user =>
-				{
-					if (user?.User != null)
-					{
-						userViews.Add(user.User.ToUserView());
-					}
-				});
-
-			var taskView = new TaskView
-			{
-				Id = Id.ToString(),
-				Activity = Activity,
-				Name = Name,
-				Users = userViews,
-				StartDate = StartDate.ToString("yyyy-MM-dd"),
-				EndDate = EndDate?.ToString("yyyy-MM-dd") ?? "",
-				Status = status,
-				IsFavourite = isFavourite,
-			};
-
-			return taskView;
-		}
-
-		public TaskMonthView ToTaskMonthView(bool isFavourite)
-		{
-			TaskStatus status;
-			if (EndDate != null)
-			{
-				status = TaskStatus.Archived;
-			}
-			else
-			{
-				status = TaskStatus.Active;
-			}
-			List<TimeView> timeViews = new List<TimeView>();
-
-			Times
-				?.ToList()
-				.ForEach(time =>
-				{
-					timeViews.Add(time.ToView());
-				});
-			//List<TimeView> timeViews = Times.Select(t => t.toView()).ToList();
-			//Står att detta ska funka lika bra, kke mer cleant, TODO om jag hinner, test att byta ut.
-
-
-			var taskMonthView = new TaskMonthView
-			{
-				Id = Id.ToString(),
-				Activity = Activity,
-				Name = Name,
-				Times = timeViews,
-				StartDate = StartDate.ToString("yyyy-MM-dd"),
-				Status = status,
-				IsFavourite = isFavourite,
-			};
-
-			return taskMonthView;
-		}
-	}
-
-	public class TaskMonthMapping
-	{
-		[Required]
-		public required Guid TaskId { get; set; }
-
-		[Required]
-		public required Guid UserId { get; set; }
-
-		[Required]
-		public required int Month { get; set; }
-
-		[Required]
-		public required int Year { get; set; }
 	}
 
 	public class TaskMonthRequest

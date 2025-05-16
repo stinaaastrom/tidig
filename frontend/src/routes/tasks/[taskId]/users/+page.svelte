@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { X } from 'phosphor-svelte';
+	import { UserPlus, UserMinus, X } from 'phosphor-svelte';
 	import SearchBox from '$lib/components/tasks/UserSearch.svelte';
 	import { invalidateAll } from '$app/navigation';
 	import type { UserView } from '$lib/api';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 	import { toast } from 'svelte-sonner';
+	import { enhance } from '$app/forms';
 
 	let { data } = $props();
 
@@ -37,9 +38,31 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Uppgift - {data.task.name} - Användare</title>
+</svelte:head>
+
 <!-- Users assigned to task -->
 <div class="flex flex-col sm:flex-col sm:justify-between">
-	<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
+	<div class="flex w-full justify-between gap-2">
+		<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
+
+		{#if data.task.isMember}
+			<form method="POST" action="?/remove" use:enhance>
+				<button class="btn btn-error btn-md flex" type="submit">
+					<p>Lämna</p>
+					<UserMinus size="24" />
+				</button>
+			</form>
+		{:else}
+			<form method="POST" action="?/add" use:enhance>
+				<button class="btn btn-primary btn-md flex" type="submit">
+					<p>Gå med</p>
+					<UserPlus size="24" />
+				</button>
+			</form>
+		{/if}
+	</div>
 	{#if admin}
 		<SearchBox
 			onselect={async (user) => {
@@ -50,10 +73,9 @@
 	{/if}
 </div>
 <ul class="list bg-base-100 rounded-box mt-6 w-full">
-	{#each data.users as user (user.id)}
-		<!-- <a href={`/profile?user=${user.liuId}`}> -->
+	{#each data.task.users as user (user.id)}
 		<li class="list-row items-center">
-			<a href="/profile?user={user.liuId}" class="list-col-grow group flex items-center gap-2">
+			<a href="/user/{user.id}" class="list-col-grow group flex items-center gap-2">
 				<UserIcon {user} />
 				<div class="group-hover:link">
 					<div>{user.name} ({user.liuId})</div>
@@ -70,7 +92,6 @@
 				</button>
 			{/if}
 		</li>
-		<!-- </a> -->
 	{:else}
 		<!-- If the list contains 0 elements -->
 		<li class="list-row">Inga tillagda användare</li>

@@ -1,11 +1,11 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { superValidate } from 'sveltekit-superforms';
 import { zod } from 'sveltekit-superforms/adapters';
-import { schemas, type TaskView } from '$lib/api/index.js';
+import { schemas, type TaskView } from '$lib/api/index';
 import { today } from '@internationalized/date';
 import { HTTP, JSON_INDENT, TIMEZONE } from '$lib';
 import { error } from '@sveltejs/kit';
-import { adminRequired } from '$lib/server.js';
+import { adminRequired } from '$lib/server';
 
 const schema = zod(schemas.TaskEdit.omit({ taskId: true }));
 export const load = async ({ params, locals }) => {
@@ -25,7 +25,7 @@ export const load = async ({ params, locals }) => {
 	try {
 		const task = await locals.client.Task_GetTask({
 			params: {
-				id_string: params.taskId
+				id: params.taskId
 			}
 		});
 

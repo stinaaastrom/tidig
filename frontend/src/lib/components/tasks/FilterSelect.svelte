@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { getParam, setParam, getBooleanParam } from '$lib/params/client';
+	import { getParam, setParam, getBooleanParam } from '$lib/params';
 	import { schemas } from '$lib/api';
 	import type { z } from 'zod';
 
@@ -9,7 +9,7 @@
 
 	let selected = $derived(getParam('filter', 'Active')) as FilterType;
 	let ownTasks = $derived(getBooleanParam('mytasks'));
-	let isProfile = $derived(page.url.pathname.startsWith('/profile'));
+	let isProfile = $derived(page.url.pathname.startsWith('/user'));
 
 	const filters: { value: FilterType; label: string }[] = [
 		{ value: 'Active', label: 'Aktiva' },
@@ -33,7 +33,13 @@
 
 <fieldset class="fieldset w-full">
 	<legend class="fieldset-legend">Filtrera</legend>
-	{#if page.data.session.role === 'Admin' && isProfile === false}
+	<select class="select select-primary h-8 w-full" bind:value={selected} onchange={toggleFilter}>
+		<option disabled selected>Välj sortering</option>
+		{#each filters as filter (filter)}
+			<option value={filter.value}>{filter.label}</option>
+		{/each}
+	</select>
+	{#if isProfile === false}
 		<label class="label">
 			<input
 				type="checkbox"
@@ -44,10 +50,4 @@
 			Visa endast egna uppgifter
 		</label>
 	{/if}
-	<select class="select h-8 w-full" bind:value={selected} onchange={toggleFilter}>
-		<option disabled selected>Välj sortering</option>
-		{#each filters as filter (filter)}
-			<option value={filter.value}>{filter.label}</option>
-		{/each}
-	</select>
 </fieldset>

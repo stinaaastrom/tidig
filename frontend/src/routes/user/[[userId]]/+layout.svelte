@@ -1,0 +1,49 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import Tabs from '$lib/components/layout/Tabs.svelte';
+	import type { Route } from '$lib/types';
+	import { ArrowLeft } from 'phosphor-svelte';
+
+	let { data, children } = $props();
+
+	const getPath = () => {
+		if (page.params.userId) return `/user/${page.params.userId}`;
+		return '/user';
+	};
+
+	const routes: Route[] = $derived.by(() => {
+		const items = [
+			{
+				href: `${getPath()}`,
+				label: 'Profil'
+			},
+			{
+				href: `${getPath()}/tasks`,
+				label: 'Uppgifter'
+			}
+		];
+
+		if (data.session.role === 'Admin') {
+			items.push({
+				href: `${getPath()}/report`,
+				label: 'Rapport'
+			});
+		}
+
+		return items;
+	});
+</script>
+
+<button
+	onclick={() => history.back()}
+	class="flex cursor-pointer items-center gap-1 hover:underline"
+>
+	<ArrowLeft size="12" />
+	Tillbaka
+</button>
+
+<h1 class="text-2xl font-bold">Profil - {data.user.name}</h1>
+
+<Tabs {routes} replaceState={true}>
+	{@render children()}
+</Tabs>
