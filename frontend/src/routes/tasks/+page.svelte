@@ -26,7 +26,8 @@
 			class="tooltip tooltip-bottom z-50 flex hidden items-center gap-4 sm:flex"
 			data-tip="Öppna manual."
 		>
-			<Book class="btn btn-sm btn-primary" onclick={() => guide.open()}></Book>
+			<!-- GuideDialog dialog -->
+			<GuideDialog bind:this={guide} pages={taskManual} />
 		</div>
 	</div>
 	{#if data.session.role === 'Admin'}
@@ -76,6 +77,3 @@
 {#if data.totalPages > 1}
 	<Pagination totalPages={data.totalPages} />
 {/if}
-
-<!-- GuideDialog dialog -->
-<GuideDialog bind:this={guide} pages={taskManual} />

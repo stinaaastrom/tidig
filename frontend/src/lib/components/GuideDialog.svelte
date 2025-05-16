@@ -1,6 +1,6 @@
 <script lang="ts">
 	import GuidePage from './GuidePage.svelte';
-	import { ArrowRight, ArrowLeft, X } from 'phosphor-svelte';
+	import { ArrowRight, ArrowLeft, X, Book } from 'phosphor-svelte';
 
 	type Page = {
 		label: string;
@@ -36,10 +36,16 @@
 	};
 </script>
 
+<div class="tooltip tooltip-bottom z-50 hidden sm:flex" data-tip="Öppna manual">
+	<button class="btn btn-sm btn-primary" onclick={open}>
+		<Book size="20" />
+	</button>
+</div>
+
 <dialog bind:this={dialog} class="modal select-none">
 	<div class="modal-box relative max-w-5xl">
 		<!-- Close button (top-right) -->
-		<button onclick={close} type="button" class="btn btn-sm btn-ghost absolute top-2 right-2">
+		<button onclick={close} type="button" class="btn btn-sm btn-ghost absolute right-2 top-2">
 			<X size="20" />
 		</button>
 
@@ -50,7 +56,7 @@
 		<button
 			onclick={prev}
 			type="button"
-			class="btn btn-circle btn-outline absolute top-1/2 left-4"
+			class="btn btn-circle btn-outline absolute left-4 top-1/2"
 			disabled={current === 0}
 		>
 			<ArrowLeft size="20" />
@@ -60,7 +66,7 @@
 		<button
 			onclick={next}
 			type="button"
-			class="btn btn-circle btn-outline absolute top-1/2 right-4"
+			class="btn btn-circle btn-outline absolute right-4 top-1/2"
 			disabled={current === pages.length - 1}
 		>
 			<ArrowRight size="20" />

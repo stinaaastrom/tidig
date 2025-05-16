@@ -47,7 +47,8 @@
 			class="tooltip tooltip-bottom z-50 flex hidden items-center gap-4 sm:flex"
 			data-tip="Öppna manual."
 		>
-			<Book class="btn btn-sm btn-primary" onclick={() => guide.open()}></Book>
+			<!-- GuideDialog dialog -->
+			<GuideDialog bind:this={guide} pages={reportManual} />
 		</div>
 	</div>
 	<div class="flex flex-col items-end gap-4 sm:flex-row sm:items-center">
@@ -102,6 +103,3 @@
 <Tabs {routes} replaceState={false}>
 	{@render children()}
 </Tabs>
-
-<!-- GuideDialog dialog -->
-<GuideDialog bind:this={guide} pages={reportManual} />
