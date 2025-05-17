@@ -1,6 +1,6 @@
 namespace backend.Tests.src.Controllers
 {
-	using System.Runtime.CompilerServices;
+	using backend.src.Controllers;
 	using backend.src.Models;
 	using backend.src.Services;
 	using Microsoft.AspNetCore.Mvc;
@@ -91,7 +91,7 @@ namespace backend.Tests.src.Controllers
 				LiuId = users[0].LiuId,
 				Role = Role.Admin,
 			};
-			var timeController = new backend.src.Controllers.TimeController(db, sessionContext);
+			var timeController = new TimeController(db, sessionContext);
 
 			var okResult =
 				timeController.GetMonthTimes(year: 2025, month: 5).Result as OkObjectResult;
@@ -195,7 +195,7 @@ namespace backend.Tests.src.Controllers
 				LiuId = users[0].LiuId,
 				Role = Role.Admin,
 			};
-			var timeController = new backend.src.Controllers.TimeController(db, sessionContext);
+			var timeController = new TimeController(db, sessionContext);
 
 			var okResult = timeController.GetMonthTimes().Result as OkObjectResult;
 			// If BadRequest was returned, this will be null.
@@ -207,6 +207,60 @@ namespace backend.Tests.src.Controllers
 
 			// TODO: THIS IS TERRIBLE, PLEASE CHANGE Task.Id to Guid.
 			Assert.Equal(tasks[0].Id.ToString(), taskMonthViews[0].Id);
+		}
+	}
+
+	public class SaveMonthTimesTest
+	{
+		/// <summary>
+		/// Test that SaveMonthTimes saves a single time entry on a single task.
+		/// </summary>
+		[Fact]
+		public async System.Threading.Tasks.Task SingleSimple()
+		{
+			using var db = new TrsDb().Context;
+			var user = new User { LiuId = "tester1", AccountId = "tester1" };
+			await db.Users.AddAsync(user);
+
+			var timeController = new TimeController(
+				db,
+				new SessionContext()
+				{
+					UserId = user.Id,
+					LiuId = user.LiuId,
+					Role = Role.User,
+				}
+			);
+
+			var task = new Task { Name = "Task1", Activity = "5982" };
+			await db.Tasks.AddAsync(task);
+			await db.SaveChangesAsync();
+
+			var timeView = new TimeView
+			{
+				Date = DateTime.Parse("2025-05-10T12:00"),
+				Id = Guid.NewGuid().ToString(),
+				Minutes = "7:30",
+				TaskId = task.Id.ToString(),
+				UserId = user.Id.ToString(),
+			};
+
+			timeController.SaveMonthTimes(
+				[
+					new TaskMonthView
+					{
+						Id = task.Id.ToString(),
+						Activity = task.Activity,
+						IsFavourite = false,
+						Name = task.Name,
+						StartDate = task.StartDate.ToString(),
+						Status = TaskStatus.Active,
+						Times = [timeView],
+					},
+				]
+			);
+
+			Assert.Equal(7 * 60 + 30, db.Times.First().Minutes);
 		}
 	}
 }
