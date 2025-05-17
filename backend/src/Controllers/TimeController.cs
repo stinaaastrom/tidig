@@ -11,7 +11,7 @@ namespace backend.src.Controllers
 	public class TimeController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpGet("times")]
-		public ActionResult<List<TaskMonthView>> GetMonthTimes(
+		public async Task<ActionResult<List<TaskMonthView>>> GetMonthTimes(
 			[FromQuery] int year = 0,
 			[FromQuery] int month = 0,
 			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All
@@ -24,14 +24,9 @@ namespace backend.src.Controllers
 
 			// If year or month are not provided, use the current year and month.
 			if (year == 0)
-			{
 				year = now.Year;
-			}
-
 			if (month == 0)
-			{
 				month = now.Month;
-			}
 
 			DateTime firstDayOfMonth = new(year, month, 1);
 			DateTime lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
@@ -40,7 +35,7 @@ namespace backend.src.Controllers
 			List<TaskMonthView> taskViews = [];
 			List<TaskMonthView> completeTaskViews = [];
 
-			var allTasks = db
+			var allTasks = await db
 				.Tasks.Where(task =>
 					task.TaskMembers.Any(user => user.User.Id == userId)
 					&& db.TaskMonthMappings.Any(map =>
@@ -59,7 +54,7 @@ namespace backend.src.Controllers
 					)
 				)
 				.Include(task => task.Favourites.Where(f => f.UserId == userId))
-				.ToList();
+				.ToListAsync();
 
 			allTasks.ForEach(task =>
 			{
@@ -88,20 +83,20 @@ namespace backend.src.Controllers
 				// Add entries with 0 minutes for all missing days in the month
 				for (int day = 1; day <= lastDayOfMonth.Day; day++)
 				{
-					if (!existingDates.Contains(day))
-					{
-						var date = new DateTime(year, month, day);
-						taskView.Times.Add(
-							new TimeView
-							{
-								Id = $"{date:yyyy-MM-dd}-{userId}-{taskView.Id}",
-								UserId = userId.ToString(),
-								TaskId = taskView.Id,
-								Date = date,
-								Minutes = "",
-							}
-						);
-					}
+					if (existingDates.Contains(day))
+						continue;
+
+					var date = new DateTime(year, month, day);
+					taskView.Times.Add(
+						new TimeView
+						{
+							Id = $"{date:yyyy-MM-dd}-{userId}-{taskView.Id}",
+							UserId = userId.ToString(),
+							TaskId = taskView.Id,
+							Date = date,
+							Minutes = "",
+						}
+					);
 				}
 
 				// Sort by date
@@ -110,11 +105,11 @@ namespace backend.src.Controllers
 				completeTaskViews.Add(taskView);
 			}
 
-			return Ok(completeTaskViews);
+			return completeTaskViews;
 		}
 
 		[HttpPost("times")]
-		public ActionResult<List<TaskMonthView>> SaveMonthTimes(
+		public async Task<ActionResult<List<TaskMonthView>>> SaveMonthTimes(
 			[FromBody] List<TaskMonthView> taskMonthViews
 		)
 		{
@@ -122,12 +117,12 @@ namespace backend.src.Controllers
 
 			foreach (var taskMonthView in taskMonthViews)
 			{
-				var task = db.Tasks.FirstOrDefault(t => t.Id == Guid.Parse(taskMonthView.Id));
+				var task = await db.Tasks.FirstOrDefaultAsync(t =>
+					t.Id == Guid.Parse(taskMonthView.Id)
+				);
 
 				if (task == null)
-				{
 					return BadRequest($"Task with id {taskMonthView.Id} not found");
-				}
 
 				foreach (var timeView in taskMonthView.Times)
 				{
@@ -143,7 +138,7 @@ namespace backend.src.Controllers
 					int totalMinutes = (hours * 60) + minutes;
 
 					// Check if a time entry already exists for this user, task and date
-					var existingTime = db.Times.FirstOrDefault(t =>
+					var existingTime = await db.Times.FirstOrDefaultAsync(t =>
 						t.UserId == userId
 						&& t.TaskId == Guid.Parse(taskMonthView.Id)
 						&& t.Date.Date == timeView.Date.Date
@@ -153,11 +148,13 @@ namespace backend.src.Controllers
 					{
 						// Update existing time entry
 						existingTime.Minutes = totalMinutes;
+						continue;
 					}
-					else if (totalMinutes > 0)
+
+					if (totalMinutes > 0)
 					{
 						// Create new time entry
-						db.Times.Add(
+						await db.Times.AddAsync(
 							new Time
 							{
 								UserId = userId,
@@ -173,7 +170,7 @@ namespace backend.src.Controllers
 			db.SaveChanges();
 
 			// Return the updated data
-			return GetMonthTimes(
+			return await GetMonthTimes(
 				taskMonthViews.First().Times.First().Date.Year,
 				taskMonthViews.First().Times.First().Date.Month
 			);
@@ -362,41 +359,5 @@ namespace backend.src.Controllers
 
 			return Ok(taskViews);
 		}
-
-		////--------------------------Admin view reported times--------------------------//
-		/*[HttpGet("admin/times/{year}")]
-		// För varje task (som har med all info om task), visa total
-		// arbetad tid som alla arbetare redovisat detta år
-		// och total tid per månad detta år.
-		//retur en lista av task, som för varje task har en lista med total tid och tid varje månad.
-		public async Task<ActionResult<List<TaskMonthAdminData>>> GetMonthTimesAdmin(string year)
-		{
-			if (session.Role == Role.User)
-			{
-				return BadRequest("Unauthorized user");
-			}
-			if (!int.TryParse(year, out int parsedYear))
-			{
-				return BadRequest("Invalid year format.");
-			}
-
-			//Get all the reported time for this year
-			var allTime = await db
-				.Time.Where(t => t.Date.Year == parsedYear)
-				.GroupBy(t => new
-				{
-					t.TaskId,
-					Year = t.Date.Year,
-					Month = t.Date.Month,
-				})
-				.Select(g => new
-				{
-					TaskId = g.Key.TaskId,
-					Year = g.Key.Year,
-					Month = g.Key.Month,
-					TotalMins = g.Sum(t => t.Minutes),
-				})
-				.ToListAsync();
-		}*/
 	}
 }
