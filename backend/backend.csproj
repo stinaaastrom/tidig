@@ -6,12 +6,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
 
     <!-- FIXME: might be a bad idea to suppress these... -->
-    <NoWarn>$(NoWarn);CS8981;CS7022</NoWarn>
+    <NoWarn>$(NoWarn);CS8981;CS7022;CS1591</NoWarn>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo> 
     <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
-    
-    
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+
 
   <ItemGroup>
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
@@ -36,6 +36,9 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference> -->
+
+
+
 
     <Watch Remove="data/**/*" />
     <Watch Include=".env" />

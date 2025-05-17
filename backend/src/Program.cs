@@ -26,7 +26,7 @@ if (builder.Environment.IsDevelopment())
 	{
 		options.PostProcess = document =>
 		{
-			document.Info = new OpenApiInfo { Version = "v1", Title = "TRS API" };
+			document.Info = new OpenApiInfo { Version = "v1", Title = "TIDIG API" };
 		};
 	});
 

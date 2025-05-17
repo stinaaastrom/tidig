@@ -17,6 +17,12 @@ namespace backend.src.Controllers
 		IConfiguration config
 	) : ControllerBase
 	{
+		/// <remarks>
+		/// Generates a SSO-Login URI using LiU Entra ID
+		/// </remarks>
+		/// <param name="path">The users is redirected to this path after auth</param>
+		/// <returns>Returns the SSO-login URI</returns>
+		/// <exception cref="Exception"></exception>
 		[HttpGet("sso-uri")]
 		public async Task<ActionResult<AuthRequest>> GetSSOUri([FromQuery] string path = "/")
 		{
@@ -38,6 +44,12 @@ namespace backend.src.Controllers
 			return Ok(new AuthRequest { LoginUri = res.AbsoluteUri });
 		}
 
+		/// <remarks>
+		///	Gets the authorization code from after the user after logging in, verifies the code and returns the session id
+		/// </remarks>
+		/// <param name="code">The OAuth authorization code</param>
+		/// <returns>Returns the session token</returns>
+		/// <exception cref="Exception"></exception>
 		[HttpGet("auth")]
 		public async Task<ActionResult<AuthResponse>> CreateSession(
 			[Required] [FromQuery] string code
@@ -133,6 +145,10 @@ namespace backend.src.Controllers
 			return Ok(new AuthResponse { SessionId = session.Id });
 		}
 
+		/// <remarks>
+		///	Gets the session data of the current user
+		/// </remarks>
+		/// <returns>Returns session data</returns>
 		[HttpGet("session")]
 		public async Task<ActionResult<SessionData>> GetSession()
 		{
