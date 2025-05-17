@@ -212,9 +212,7 @@ namespace backend.Tests.src.Controllers
 
 	public class SaveMonthTimesTest
 	{
-		/// <summary>
-		/// Test that SaveMonthTimes saves a single time entry on a single task.
-		/// </summary>
+		/// Test that we can give it a TimeView, and it correctly saves the time.
 		[Fact]
 		public async System.Threading.Tasks.Task SingleSimple()
 		{
@@ -261,6 +259,56 @@ namespace backend.Tests.src.Controllers
 			);
 
 			Assert.Equal(7 * 60 + 30, db.Times.First().Minutes);
+		}
+	}
+
+	public class GetTimeDataYearTest
+	{
+		// Getting total hours for user in a month
+		[Fact]
+		public async System.Threading.Tasks.Task TotalHoursForUser()
+		{
+			using var db = new TrsDb().Context;
+			var user = new User { LiuId = "tester1", AccountId = "tester1" };
+			await db.Users.AddAsync(user);
+
+			var task = new Task { Name = "Task1", Activity = "5982" };
+			await db.Tasks.AddAsync(task);
+
+			await db.Times.AddAsync(
+				new Time
+				{
+					UserId = user.Id,
+					TaskId = task.Id,
+					Minutes = 2 * 60 + 12,
+					Date = DateTime.Parse("2025-05-10T12:00"),
+				}
+			);
+
+			await db.SaveChangesAsync();
+
+			var timeController = new TimeController(
+				db,
+				new SessionContext()
+				{
+					UserId = user.Id,
+					LiuId = user.LiuId,
+					Role = Role.User,
+				}
+			);
+
+			var result = await timeController.GetTimeDataYear("2025");
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var timeDataMonths = okResult.Value as List<TimeDataMonth>;
+			Assert.NotNull(timeDataMonths);
+
+			Assert.Equal(12, timeDataMonths.Count);
+
+			var timeDataMay = timeDataMonths[4];
+			Assert.Equal(2, timeDataMay.TotalTimeHours);
+			Assert.Equal(12, timeDataMay.TotalTimeMinutes);
 		}
 	}
 }
