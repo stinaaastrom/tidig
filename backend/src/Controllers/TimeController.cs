@@ -248,7 +248,7 @@ namespace backend.src.Controllers
 			// Assign userId based on the provided liuId or session.UserId
 			if (userId == null)
 			{
-				Console.WriteLine($"LiuId: {userId}");
+				// Console.WriteLine($"LiuId: {userId}");
 				userId = session.UserId;
 			}
 			//If the user is not admin, return unauthorized

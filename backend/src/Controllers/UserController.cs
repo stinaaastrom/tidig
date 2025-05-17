@@ -47,7 +47,7 @@ namespace backend.src.Controllers
 		public async Task<ActionResult<UserView>> GetUser([FromQuery] Guid userId)
 		{
 			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
-			if (userId == Guid.Empty || session.Role == Role.User)
+			if (userId == Guid.Empty)
 			{
 				userId = session.UserId;
 			}

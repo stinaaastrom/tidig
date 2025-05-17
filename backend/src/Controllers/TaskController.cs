@@ -44,7 +44,7 @@ namespace backend.src.Controllers
 		[HttpPost("task/member")]
 		public ActionResult AddTaskMemebers(TaskMemberCreation taskMember)
 		{
-			if (session.Role != Role.Admin)
+			if (session.Role == Role.User && taskMember.LiuId != session.LiuId)
 			{
 				return Unauthorized();
 			}
@@ -96,7 +96,7 @@ namespace backend.src.Controllers
 		[HttpDelete("task/member")]
 		public ActionResult RemoveTaskMemebers(TaskMemberCreation taskMember)
 		{
-			if (session.Role != Role.Admin)
+			if (session.Role == Role.User && taskMember.LiuId != session.LiuId)
 			{
 				return Unauthorized();
 			}
@@ -110,8 +110,6 @@ namespace backend.src.Controllers
 				.Tasks.Include(task => task.TaskMembers)
 				.Where(task => task.Id == taskMember.TaskId)
 				.Single();
-
-			Console.WriteLine(task.TaskMembers.ToString());
 
 			if (task == null)
 			{
@@ -210,8 +208,6 @@ namespace backend.src.Controllers
 			[FromQuery] string? userId = null
 		)
 		{
-			// FIXME: Should probably disallow getting another users
-
 			List<TaskView> taskViews = [];
 
 			search = $"%{search}%";
@@ -283,7 +279,7 @@ namespace backend.src.Controllers
 				case TaskSortedBy.StartDateDesc:
 					tasksQuery = tasksQuery.OrderByDescending(task => task.StartDate);
 					break;
-				// FIXME: Try to remove EndDateAsc/Desc since StatusAsc/Desc exists
+				// FIXME: Maybe remove EndDateAsc/Desc since StatusAsc/Desc exists
 				case TaskSortedBy.EndDateAsc:
 					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
 					break;
@@ -348,10 +344,10 @@ namespace backend.src.Controllers
 			[FromQuery] string search = ""
 		)
 		{
-			if (session.Role != Role.Admin)
-			{
-				return Unauthorized();
-			}
+			// if (session.Role != Role.Admin)
+			// {
+			// 	return Unauthorized();
+			// }
 
 			List<TaskView> taskViews = [];
 
@@ -464,8 +460,6 @@ namespace backend.src.Controllers
 		[HttpGet("task/{id}")]
 		public ActionResult<TaskView> GetTask(Guid id)
 		{
-			Console.WriteLine("GetTask");
-
 			if (id == Guid.Empty)
 			{
 				return BadRequest();
