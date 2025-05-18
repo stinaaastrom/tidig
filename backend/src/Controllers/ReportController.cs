@@ -86,6 +86,7 @@ namespace backend.src.Controllers
 					&& (
 						session.Role == Role.Admin
 						|| task.Times.Any(tm => tm.UserId == session.UserId && tm.Date.Year == year)
+						|| task.TaskMembers.Any(tm => tm.UserId == session.UserId)
 					)
 				)
 				.Include(task => task.Times.Where(t => t.Date.Year == year));
