@@ -371,7 +371,7 @@ const endpoints = makeApi([
 				schema: TaskEdit
 			},
 		],
-		response: z.void(),
+		response: TaskView,
 	},
 	{
 		method: "post",

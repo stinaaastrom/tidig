@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend.src.Controllers
 {
 	using System.Data.Common;
+	using System.Diagnostics.CodeAnalysis;
 	using Microsoft.EntityFrameworkCore.Migrations.Operations;
 	using Models;
 
 	[ApiController]
+	[ExcludeFromCodeCoverage]
 	public class DebugController(TrsDbContext db) : ControllerBase
 	{
 		[HttpGet("reset")]

@@ -11,15 +11,14 @@ namespace backend.src.Controllers
 	public class TaskController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpPut("task")]
-		public async Task<ActionResult> UpdateTask(TaskEdit taskEdit)
+		public async Task<ActionResult<TaskView>> UpdateTask(TaskEdit taskEdit)
 		{
-			Guid taskEditId = Guid.Parse(taskEdit.TaskId);
-			if (taskEditId == Guid.Empty)
+			if (taskEdit.TaskId == Guid.Empty)
 			{
 				return BadRequest();
 			}
 
-			var task = await db.Tasks.Where(task => task.Id == taskEditId).SingleAsync();
+			var task = await db.Tasks.Where(task => task.Id == taskEdit.TaskId).SingleAsync();
 
 			if (taskEdit.Activity != null)
 				task.Activity = taskEdit.Activity;
@@ -33,7 +32,7 @@ namespace backend.src.Controllers
 				task.EndDate = null;
 			db.SaveChanges();
 
-			return Ok();
+			return Ok(task.ToTaskView());
 		}
 
 		[HttpPost("task/member")]
@@ -46,15 +45,21 @@ namespace backend.src.Controllers
 				return BadRequest("Invalid task member data.");
 			}
 
-			var task = db
-				.Tasks.Include(task => task.TaskMembers)
-				.ThenInclude(tm => tm.User)
-				.Where(task => task.Id == taskMember.TaskId)
-				.Single();
+			Console.WriteLine("AddTaskMemebers: " + taskMember.TaskId.ToString());
 
-			if (task == null)
+			Task? task = null;
+			try
 			{
-				return BadRequest();
+				task = db
+					.Tasks.Include(task => task.TaskMembers)
+					.ThenInclude(tm => tm.User)
+					.Where(task => task.Id == taskMember.TaskId)
+					.Single();
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine("Error fetching task: " + ex.Message);
+				return BadRequest("Task not found.");
 			}
 
 			var user = db
@@ -66,14 +71,10 @@ namespace backend.src.Controllers
 			{
 				return BadRequest("User not found.");
 			}
-			if (task.TaskMembers == null)
-			{
-				return BadRequest();
-			}
 
 			if (task.TaskMembers.Any(tm => tm.UserId == user))
 			{
-				return BadRequest();
+				return BadRequest("User is already a member.");
 			}
 
 			task.TaskMembers.Add(new TaskMember { TaskId = task.Id, UserId = user });
@@ -187,7 +188,7 @@ namespace backend.src.Controllers
 			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
 			[FromQuery] string search = "",
-			[FromQuery] String? userId = null
+			[FromQuery] Guid? userId = null
 		)
 		{
 			List<TaskView> taskViews = [];
@@ -197,16 +198,14 @@ namespace backend.src.Controllers
 			int skip = (page - 1) * pageSize;
 			int take = pageSize;
 
-			Guid userGuid;
-
-			if (userId == null || userId == "")
+			if (userId == null || userId == Guid.Empty)
 			{
-				userGuid = session.UserId;
+				userId = session.UserId;
 			}
 			else
 			{
-				userGuid = db
-					.Users.Where(user => user.Id == Guid.Parse(userId))
+				userId = db
+					.Users.Where(user => user.Id == userId)
 					.Select(user => user.Id)
 					.SingleOrDefault();
 			}
@@ -218,14 +217,16 @@ namespace backend.src.Controllers
 					(
 						EF.Functions.Like(task.Name, search)
 						|| EF.Functions.Like(task.Activity, search)
-					) && task.TaskMembers.Any(user => user.UserId == userGuid)
+					) && task.TaskMembers.Any(user => user.UserId == userId)
 				);
 
-			if (tasksQuery == null)
-			{
-				return BadRequest();
-			}
+			// FIXME: "tasksQuery is not null here"
+			// if (tasksQuery == null)
+			// {
+			// 	return BadRequest();
+			// }
 
+			// FIXME: Filters away archivations in the future, is this intended?
 			switch (filteredBy)
 			{
 				case TaskFilteredBy.Active:
@@ -238,7 +239,7 @@ namespace backend.src.Controllers
 					break;
 			}
 
-			Console.WriteLine("sortedBy: " + sortedBy.ToString());
+			// Console.WriteLine("sortedBy: " + sortedBy.ToString());
 			switch (sortedBy)
 			{
 				case TaskSortedBy.NameAsc:
@@ -259,6 +260,7 @@ namespace backend.src.Controllers
 				case TaskSortedBy.StartDateDesc:
 					tasksQuery = tasksQuery.OrderByDescending(task => task.StartDate);
 					break;
+				// FIXME: Try to remove EndDateAsc/Desc since StatusAsc/Desc exists
 				case TaskSortedBy.EndDateAsc:
 					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
 					break;
@@ -343,10 +345,11 @@ namespace backend.src.Controllers
 					)
 				);
 
-			if (tasksQuery == null)
-			{
-				return BadRequest();
-			}
+			//FIXME: "tasksQuery is not null here"
+			//if (tasksQuery == null)
+			//{
+			//		return BadRequest();
+			//		}
 
 			switch (filteredBy)
 			{

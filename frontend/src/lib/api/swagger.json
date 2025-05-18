@@ -390,10 +390,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/TaskView"
                 }
               }
             }
@@ -562,6 +561,7 @@
             "in": "query",
             "schema": {
               "type": "string",
+              "format": "guid",
               "nullable": true
             },
             "x-position": 6
@@ -1629,6 +1629,7 @@
         "properties": {
           "taskId": {
             "type": "string",
+            "format": "guid",
             "minLength": 1
           },
           "activity": {
