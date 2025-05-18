@@ -20,6 +20,8 @@ namespace backend.src.Models
 
 		public DbSet<TaskMonthMapping> TaskMonthMappings => Set<TaskMonthMapping>();
 
+		public DbSet<TaskMember> TaskMembers => Set<TaskMember>();
+
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
 			// Configure UserTask relationship
