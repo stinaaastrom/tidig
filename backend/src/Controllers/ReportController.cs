@@ -33,17 +33,19 @@ namespace backend.src.Controllers
 				{
 					Item = user.ToUserView(),
 					Name = user.LiuId, // Using LiuId as the display name
-					Values = Enum.GetValues<Month>()
-						.Select(month => new MonthValue
-						{
-							Month = month,
-							Minutes = user
-								.Times.Where(t =>
-									t.Date.Month == (int)month + 1 && t.Date.Year == year
-								)
-								.Sum(t => t.Minutes),
-						})
-						.ToList(),
+					Values =
+					[
+						.. Enum.GetValues<Month>()
+							.Select(month => new MonthValue
+							{
+								Month = month,
+								Minutes = user
+									.Times.Where(t =>
+										t.Date.Month == (int)month + 1 && t.Date.Year == year
+									)
+									.Sum(t => t.Minutes),
+							}),
+					],
 				})
 				.ToList();
 
@@ -83,7 +85,7 @@ namespace backend.src.Controllers
 					// if the current user is not an admin, only include tasks that the user is a member of
 					&& (
 						session.Role == Role.Admin
-						|| task.TaskMembers.Any(tm => tm.UserId == session.UserId)
+						|| task.Times.Any(tm => tm.UserId == session.UserId && tm.Date.Year == year)
 					)
 				)
 				.Include(task => task.Times.Where(t => t.Date.Year == year));
@@ -136,17 +138,19 @@ namespace backend.src.Controllers
 				{
 					Item = task.ToTaskView(),
 					Name = task.Name, // Using Task name as the display name
-					Values = Enum.GetValues<Month>()
-						.Select(month => new MonthValue
-						{
-							Month = month,
-							Minutes = task
-								.Times.Where(t =>
-									t.Date.Month == (int)month + 1 && t.Date.Year == year
-								)
-								.Sum(t => t.Minutes),
-						})
-						.ToList(),
+					Values =
+					[
+						.. Enum.GetValues<Month>()
+							.Select(month => new MonthValue
+							{
+								Month = month,
+								Minutes = task
+									.Times.Where(t =>
+										t.Date.Month == (int)month + 1 && t.Date.Year == year
+									)
+									.Sum(t => t.Minutes),
+							}),
+					],
 				})
 				.ToList();
 
@@ -181,61 +185,52 @@ namespace backend.src.Controllers
 				return NotFound("No users found with the provided IDs");
 			}
 
-			var userIdsFromUsers = users.Select(u => u.Id).ToList();
+			var foundUserIds = users.Select(u => u.Id).ToList();
 
-			// Query 2: Get all task memberships for these users
-			var taskMemberships = await db
-				.Tasks.Where(t => t.TaskMembers.Any(tm => userIdsFromUsers.Contains(tm.UserId)))
-				.SelectMany(t => t.TaskMembers.Where(tm => userIdsFromUsers.Contains(tm.UserId)))
-				.Select(tm => new { tm.TaskId, tm.UserId })
+			// Query 2: Get all time entries for these users and tasks in this year
+			var times = await db
+				.Times.Where(time => foundUserIds.Contains(time.UserId) && time.Date.Year == year)
+				.Include(time => time.Task)
+				.Include(time => time.User)
 				.ToListAsync();
 
-			// Get all task IDs that any of these users are members of
-			var allTaskIds = taskMemberships.Select(tm => tm.TaskId).Distinct().ToList();
-
-			// Query 3: Get all tasks in a single query
-			var tasks = await db.Tasks.Where(t => allTaskIds.Contains(t.Id)).ToListAsync();
-
-			// Query 4: Get all time entries for these users and tasks in this year
-			var allTimeEntries = await db
-				.Times.Where(time =>
-					userIdsFromUsers.Contains(time.UserId)
-					&& allTaskIds.Contains(time.TaskId)
-					&& time.Date.Year == year
-				)
+			// Query 3: Get all task memberships for these users
+			var taskMembers = await db
+				.TaskMembers.Where(tm => foundUserIds.Contains(tm.UserId))
+				.Include(tm => tm.Task)
+				.Include(tm => tm.User)
 				.ToListAsync();
+
+			var tasksFromMembership = taskMembers.Select(tm => tm.Task).Distinct().ToList();
+
+			// Combine tasks from time entries and task memberships. To get report for tasks the user has reported time for and/or is a member of.
+			var tasks = times.Select(t => t.Task).Concat(tasksFromMembership).Distinct().ToList();
 
 			var allMonths = Enum.GetValues<Month>().Cast<Month>().ToList();
-			// var userReports = new List<UserTaskReport>();
 			var userReports = new List<EntityReport<UserView, TaskView>>();
 
 			foreach (var user in users)
 			{
-				// Get tasks this user is a member of
-				var userTaskIds = taskMemberships
-					.Where(tm => tm.UserId == user.Id)
-					.Select(tm => tm.TaskId)
+				var userTasks = tasks
+					.Where(task =>
+						taskMembers.Any(tm => tm.UserId == user.Id && tm.TaskId == task.Id)
+						|| times.Any(t => t.UserId == user.Id && t.TaskId == task.Id)
+					)
 					.ToList();
-
-				var userTasks = tasks.Where(t => userTaskIds.Contains(t.Id)).ToList();
-
-				// Get time entries for this user
-				var userTimeEntries = allTimeEntries.Where(time => time.UserId == user.Id).ToList();
 
 				var taskReports = new List<ReportRow<TaskView>>();
 
 				foreach (var task in userTasks)
 				{
-					// Filter time entries for this specific task
-					var taskTimeEntries = userTimeEntries
-						.Where(time => time.TaskId == task.Id)
+					var taskTimes = times
+						.Where(time => time.TaskId == task.Id && time.UserId == user.Id)
 						.ToList();
 
 					var monthValues = allMonths
 						.Select(month =>
 						{
 							int monthNumber = (int)month + 1;
-							int totalMins = taskTimeEntries
+							int totalMins = taskTimes
 								.Where(time => time.Date.Month == monthNumber)
 								.Sum(time => time.Minutes);
 
@@ -278,7 +273,6 @@ namespace backend.src.Controllers
 			[FromQuery] bool? excludeEmpty = false
 		)
 		{
-			// Default to the current year
 			year ??= DateTime.Now.Year;
 
 			// Query 1: Get all tasks with the provided IDs
@@ -291,51 +285,43 @@ namespace backend.src.Controllers
 				return NotFound("No tasks found with the provided IDs");
 			}
 
-			var taskIdsFromTasks = tasks.Select(t => t.Id).ToList();
+			var foundTaskIds = tasks.Select(t => t.Id).ToList();
 
-			// Query 2: Get all task members for these tasks
-			var taskMemberships = await db
-				.Tasks.Where(t => taskIdsFromTasks.Contains(t.Id))
-				.SelectMany(t => t.TaskMembers)
-				.Select(tm => new { tm.TaskId, tm.UserId })
+			// Query 2: Get all time entries for these tasks in this year, including User
+			var times = await db
+				.Times.Where(time => foundTaskIds.Contains(time.TaskId) && time.Date.Year == year)
+				.Include(time => time.User)
 				.ToListAsync();
 
-			// Get all user IDs that are members of any of these tasks
-			var allUserIds = taskMemberships.Select(tm => tm.UserId).Distinct().ToList();
-
-			// Query 3: Get all users in a single query
-			var users = await db.Users.Where(user => allUserIds.Contains(user.Id)).ToListAsync();
-
-			// Query 4: Get all time entries for these tasks in this year
-			var allTimeEntries = await db
-				.Times.Where(time =>
-					taskIdsFromTasks.Contains(time.TaskId) && time.Date.Year == year
-				)
+			// Query 3: Get user-task memberships
+			var taskMembers = await db
+				.TaskMembers.Where(tm => foundTaskIds.Contains(tm.TaskId))
 				.ToListAsync();
+
+			// Query 4: Get users involved (from times or task memberships)
+			var usersFromMembership = taskMembers.Select(tm => tm.User).Distinct().ToList();
+
+			// Combine users from time entries and task memberships. To get report for users who reported time for and/or are members of the task.
+			var users = times.Select(t => t.User).Concat(usersFromMembership).Distinct().ToList();
 
 			var allMonths = Enum.GetValues<Month>().Cast<Month>().ToList();
 			var taskReports = new List<EntityReport<TaskView, UserView>>();
 
 			foreach (var task in tasks)
 			{
-				// Get users for this task
-				var taskUserIds = taskMemberships
-					.Where(tm => tm.TaskId == task.Id)
-					.Select(tm => tm.UserId)
+				var taskUsers = users
+					.Where(user =>
+						taskMembers.Any(tm => tm.UserId == user.Id && tm.TaskId == task.Id)
+						|| times.Any(t => t.UserId == user.Id && t.TaskId == task.Id)
+					)
 					.ToList();
-
-				var taskUsers = users.Where(u => taskUserIds.Contains(u.Id)).ToList();
-
-				// Get time entries for this task
-				var taskTimeEntries = allTimeEntries.Where(time => time.TaskId == task.Id).ToList();
 
 				var userReports = new List<ReportRow<UserView>>();
 
 				foreach (var user in taskUsers)
 				{
-					// Filter time entries for this specific user
-					var userTimeEntries = taskTimeEntries
-						.Where(time => time.UserId == user.Id)
+					var userTimeEntries = times
+						.Where(time => time.TaskId == task.Id && time.UserId == user.Id)
 						.ToList();
 
 					var monthValues = allMonths
@@ -354,7 +340,7 @@ namespace backend.src.Controllers
 						new ReportRow<UserView>
 						{
 							Item = user.ToUserView(),
-							Name = user.LiuId, // Using LiuId as the name as in your original code
+							Name = user.LiuId,
 							Values = monthValues,
 						}
 					);
@@ -374,7 +360,7 @@ namespace backend.src.Controllers
 				taskReports = taskReports.FilterEmpty();
 			}
 
-			return Ok(taskReports.SortByName((task) => task.Name));
+			return Ok(taskReports.SortByName(task => task.Name));
 		}
 	}
 }
