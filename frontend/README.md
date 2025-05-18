@@ -54,3 +54,9 @@ npm run dev
 ## Bekräfta koppling till backend
 
 Se till att backend kör på port 5142 enligt backend-instruktionerna. Nu kan du öppna din frontend i webbläsaren och kontrollera att allt fungerar.
+
+## För att generera om fronends api schema:
+
+```sh
+npm run autogenerate:types
+```

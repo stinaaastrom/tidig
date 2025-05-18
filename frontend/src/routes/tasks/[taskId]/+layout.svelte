@@ -16,18 +16,29 @@
 			label: 'Medlemmar',
 			// Disable the user tab before task has been created
 			hidden: page.url.pathname.endsWith('/new')
+		},
+		{
+			href: `/tasks/${data.taskId}/report`,
+			label: 'Rapport',
+			// Disable the report tab before task has been created
+			hidden: data.session.role === 'User' || page.url.pathname.endsWith('/new')
 		}
 	]);
 </script>
 
-<a href="/tasks" class="flex cursor-pointer items-center gap-1 hover:underline">
+<button
+	onclick={() => history.back()}
+	class="flex cursor-pointer items-center gap-1 hover:underline"
+>
 	<ArrowLeft size="12" />
 	Tillbaka
-</a>
+</button>
 
 <h1 class="text-2xl font-bold">
-	{#if data.existingTask}
-		Uppgift
+	{#if data.task && data.session.role === 'Admin'}
+		Redigera uppgift - {data.task.name}
+	{:else if data.task}
+		Uppgift - {data.task.name}
 	{:else}
 		Skapa ny uppgift
 	{/if}

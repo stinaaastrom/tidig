@@ -44,6 +44,7 @@ export type TaskView = {
     endDate: string;
     status: TaskStatus;
     isFavourite: boolean;
+    isMember: boolean;
 };
 export type TaskStatus = "Active" | "Archived";
 export type EntityReportOfUserViewAndTaskView = {
@@ -83,10 +84,10 @@ const SessionData: z.ZodType<SessionData> = z.object({ role: Role, user: UserVie
 const Month = z.enum(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
 const MonthValue: z.ZodType<MonthValue> = z.object({ month: Month, minutes: z.number().int() });
 const ReportRowOfUserView: z.ZodType<ReportRowOfUserView> = z.object({ item: UserView, name: z.string().min(1), values: z.array(MonthValue) });
-const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "EndDateAsc", "EndDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "UsersAsc", "UsersDesc"]);
+const TaskSortedBy = z.enum(["NameAsc", "NameDesc", "ActivityAsc", "ActivityDesc", "StartDateAsc", "StartDateDesc", "EndDateAsc", "EndDateDesc", "StatusAsc", "StatusDesc", "FavouriteAsc", "FavouriteDesc", "UsersAsc", "UsersDesc"]);
 const sortedBy = TaskSortedBy.optional().default("StartDateDesc");
 const TaskStatus = z.enum(["Active", "Archived"]);
-const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), endDate: z.string(), status: TaskStatus, isFavourite: z.boolean() });
+const TaskView: z.ZodType<TaskView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), users: z.array(UserView), startDate: z.string().min(1), endDate: z.string(), status: TaskStatus, isFavourite: z.boolean(), isMember: z.boolean() });
 const ReportRowOfTaskView: z.ZodType<ReportRowOfTaskView> = z.object({ item: TaskView, name: z.string().min(1), values: z.array(MonthValue) });
 const EntityReportOfUserViewAndTaskView: z.ZodType<EntityReportOfUserViewAndTaskView> = z.object({ entity: UserView, rows: z.array(ReportRowOfTaskView) });
 const EntityReportOfTaskViewAndUserView: z.ZodType<EntityReportOfTaskViewAndUserView> = z.object({ entity: TaskView, rows: z.array(ReportRowOfUserView) });
@@ -258,25 +259,6 @@ const endpoints = makeApi([
 		response: z.array(ReportRowOfTaskView),
 	},
 	{
-		method: "get",
-		path: "/report/task/:taskId",
-		alias: "Report_GetUserReport",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "taskId",
-				type: "Path",
-				schema: z.string()
-			},
-			{
-				name: "year",
-				type: "Query",
-				schema: z.number().int().nullish()
-			},
-		],
-		response: z.array(ReportRowOfUserView),
-	},
-	{
 		method: "post",
 		path: "/report/tasks-user",
 		alias: "Report_GetTasksUserReport",
@@ -299,25 +281,6 @@ const endpoints = makeApi([
 			},
 		],
 		response: z.array(EntityReportOfTaskViewAndUserView),
-	},
-	{
-		method: "get",
-		path: "/report/user/:userId",
-		alias: "Report_GetTaskReport",
-		requestFormat: "json",
-		parameters: [
-			{
-				name: "userId",
-				type: "Path",
-				schema: z.string()
-			},
-			{
-				name: "year",
-				type: "Query",
-				schema: z.number().int().nullish()
-			},
-		],
-		response: z.array(ReportRowOfTaskView),
 	},
 	{
 		method: "get",
@@ -409,7 +372,7 @@ const endpoints = makeApi([
 				schema: TaskEdit
 			},
 		],
-		response: z.void(),
+		response: TaskView,
 	},
 	{
 		method: "post",
@@ -427,12 +390,12 @@ const endpoints = makeApi([
 	},
 	{
 		method: "get",
-		path: "/task/:id_string",
+		path: "/task/:id",
 		alias: "Task_GetTask",
 		requestFormat: "json",
 		parameters: [
 			{
-				name: "id_string",
+				name: "id",
 				type: "Path",
 				schema: z.string()
 			},
@@ -565,9 +528,9 @@ const endpoints = makeApi([
 				schema: z.string().optional().default("")
 			},
 			{
-				name: "liuId",
+				name: "userId",
 				type: "Query",
-				schema: z.string().optional().default("")
+				schema: z.string().nullish()
 			},
 		],
 		response: PaginatedOfTaskView,
@@ -625,7 +588,7 @@ const endpoints = makeApi([
 				name: "userId",
 				type: "Query",
 				schema: z.string().nullish()
-			}
+			},
 		],
 		response: z.array(TimeDataMonth),
 	},

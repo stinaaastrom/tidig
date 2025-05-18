@@ -21,7 +21,6 @@ namespace backend.src.Models
 		public required string Name { get; set; }
 		public required DateTime StartDate { get; set; }
 
-
 		[Required]
 		public required int EmploymentPercentage { get; set; }
 

@@ -9,7 +9,6 @@
 	type Props = {
 		open?: boolean;
 		onselect?: (task: TaskView) => Promise<void>;
-		selectedTaskIds?: string[]; // list containing selected tasks
 		currentDate?: CalendarDate;
 		placeholder?: string;
 		clearOnSelect?: boolean;
@@ -18,7 +17,6 @@
 	let {
 		onselect = async () => {},
 		open = $bindable(false),
-		selectedTaskIds = [],
 		currentDate,
 		placeholder = 'Sök uppgift',
 		clearOnSelect = true
@@ -53,13 +51,6 @@
 			tasks = res;
 		}
 
-		tasks = tasks
-			.filter((t) => !selectedTaskIds.includes(t.id))
-			.sort((a, b) => {
-				if (a.isFavourite && !b.isFavourite) return -1;
-				if (!a.isFavourite && b.isFavourite) return 1;
-				return a.name.localeCompare(b.name);
-			});
 		favoriteCount = tasks.filter((task) => task.isFavourite).length;
 		taskCount = tasks.length;
 		fetchCount++;
@@ -92,6 +83,7 @@
 			ref.value = '';
 		}
 		show();
+		ref.focus();
 	}}
 >
 	<div class="relative">

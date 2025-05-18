@@ -23,9 +23,14 @@ steps:
 
   - script: |
       tar -C coverage -cf coverage.tar .
-      curl -F "file=@coverage.tar" http://milou.lysator.liu.se:49003/upload/$BRANCH/$(git rev-parse HEAD)
+      UPLOAD_BRANCH="$BRANCH"
+      if [ "$BRANCH" = "merge" ]; then
+        UPLOAD_BRANCH="${PR_SOURCE_BRANCH#refs/heads}"
+      fi
+      curl -F "file=@coverage.tar" http://milou.lysator.liu.se:49003/upload/$UPLOAD_BRANCH/$(git rev-parse HEAD)
       echo -e "\nSuccessfully synced to server"
     displayName: 'Sync coverage to remote server'
     workingDirectory: backend/Tests
     env:
       BRANCH: $(Build.SourceBranchName)
+      PR_SOURCE_BRANCH: $(System.PullRequest.SourceBranch)

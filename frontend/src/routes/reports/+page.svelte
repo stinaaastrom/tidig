@@ -1,28 +1,33 @@
 <script lang="ts">
 	import Table from '$lib/components/report/Table.svelte';
-	import { setParam } from '$lib/params/client';
+	import { setParam } from '$lib/params.js';
 	import { ArrowUpRight } from 'phosphor-svelte';
 
 	let { data } = $props();
 </script>
 
+<svelte:head>
+	<title>Rapport - Alla uppgifter</title>
+</svelte:head>
+
 <div class="p-4">
 	<h2 class="text-xl">Arbetad tid för alla uppgifter</h2>
 	<Table
 		rows={data.rows}
-		csvRowName={(row) => `${row.item.name} (${row.item.activity})`}
+		rowName={(row) => `${row.item.name} (${row.item.activity})`}
 		csvTitle="Uppgift (Aktivitet)"
 		csvFilename="Rapport-Uppgifter-{data.year} (Skapad {data.today})"
 	>
-		{#snippet title(task)}
-			<div class="flex h-full w-full items-center justify-between">
+		{#snippet formatRowName(task)}
+			<div class="flex h-full w-full items-center justify-between pl-2">
 				<a href="/tasks/{task.id}" class="link">
 					{task.name}
 				</a>
-
-				<a href={setParam('task', task.id, '/reports/task')} class="btn btn-sm btn-square">
-					<ArrowUpRight size="16" />
-				</a>
+				{#if data.session.role === 'Admin'}
+					<a href={setParam('task', task.id, '/reports/task')} class="btn btn-sm btn-square">
+						<ArrowUpRight size="16" />
+					</a>
+				{/if}
 			</div>
 		{/snippet}
 	</Table>

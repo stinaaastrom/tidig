@@ -28,10 +28,11 @@ namespace backend.src.Controllers
 					|| EF.Functions.Like(user.Email, search)
 				);
 
+			// Non-null taskId removes any users that are in that task from the result
 			if (taskId != null)
 			{
 				userQuery = userQuery.Where(user =>
-					user.TaskMembers.Any(tm => tm.TaskId == taskId)
+					!user.TaskMembers.Any(tm => tm.TaskId == taskId)
 				);
 			}
 
@@ -69,7 +70,7 @@ namespace backend.src.Controllers
 		public async Task<ActionResult<UserView>> UpdateUser([FromBody] UserEdit userEdit)
 		{
 			// Check if the recieved userId is empty or not a valid Guid. If so, use the session userId.
-			if (userEdit == null || userEdit.Id == Guid.Empty)
+			if (userEdit.Id == Guid.Empty)
 			{
 				return BadRequest();
 			}
@@ -89,6 +90,10 @@ namespace backend.src.Controllers
 			if (userEdit.EmploymentPercentage != null)
 			{
 				user.EmploymentPercentage = userEdit.EmploymentPercentage.Value;
+			}
+			if (userEdit.Email != null)
+			{
+				user.Email = userEdit.Email;
 			}
 			if (userEdit.Name != null)
 			{

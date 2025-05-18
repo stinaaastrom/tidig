@@ -368,96 +368,6 @@
         }
       }
     },
-    "/report/task/{taskId}": {
-      "get": {
-        "tags": [
-          "Report"
-        ],
-        "operationId": "Report_GetUserReport",
-        "parameters": [
-          {
-            "name": "taskId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          },
-          {
-            "name": "year",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "nullable": true
-            },
-            "x-position": 2
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReportRowOfUserView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/report/user/{userId}": {
-      "get": {
-        "tags": [
-          "Report"
-        ],
-        "operationId": "Report_GetTaskReport",
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "guid"
-            },
-            "x-position": 1
-          },
-          {
-            "name": "year",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "nullable": true
-            },
-            "x-position": 2
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ReportRowOfTaskView"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/task": {
       "put": {
         "tags": [
@@ -480,10 +390,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/TaskView"
                 }
               }
             }
@@ -648,11 +557,12 @@
             "x-position": 5
           },
           {
-            "name": "liuId",
+            "name": "userId",
             "in": "query",
             "schema": {
               "type": "string",
-              "default": ""
+              "format": "guid",
+              "nullable": true
             },
             "x-position": 6
           }
@@ -748,7 +658,7 @@
         }
       }
     },
-    "/task/{id_string}": {
+    "/task/{id}": {
       "get": {
         "tags": [
           "Task"
@@ -756,11 +666,12 @@
         "operationId": "Task_GetTask",
         "parameters": [
           {
-            "name": "id_string",
+            "name": "id",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "guid"
             },
             "x-position": 1
           }
@@ -987,6 +898,19 @@
               "default": 0
             },
             "x-position": 2
+          },
+          {
+            "name": "filteredBy",
+            "in": "query",
+            "schema": {
+              "default": "All",
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskFilteredBy"
+                }
+              ]
+            },
+            "x-position": 3
           }
         ],
         "responses": {
@@ -1057,6 +981,16 @@
               "type": "string"
             },
             "x-position": 1
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -1100,6 +1034,16 @@
               "type": "string"
             },
             "x-position": 2
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 3
           }
         ],
         "responses": {
@@ -1442,6 +1386,10 @@
             "type": "string",
             "minLength": 1
           },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
           "employmentPercentage": {
             "type": "integer",
             "format": "int32"
@@ -1560,7 +1508,8 @@
           "startDate",
           "endDate",
           "status",
-          "isFavourite"
+          "isFavourite",
+          "isMember"
         ],
         "properties": {
           "id": {
@@ -1593,6 +1542,9 @@
           },
           "isFavourite": {
             "type": "boolean"
+          },
+          "isMember": {
+            "type": "boolean"
           }
         }
       },
@@ -1623,6 +1575,7 @@
           "StatusAsc",
           "StatusDesc",
           "FavouriteAsc",
+          "FavouriteDesc",
           "UsersAsc",
           "UsersDesc"
         ],
@@ -1638,6 +1591,7 @@
           "StatusAsc",
           "StatusDesc",
           "FavouriteAsc",
+          "FavouriteDesc",
           "UsersAsc",
           "UsersDesc"
         ]
@@ -1689,6 +1643,7 @@
         "properties": {
           "taskId": {
             "type": "string",
+            "format": "guid",
             "minLength": 1
           },
           "activity": {
@@ -1961,6 +1916,11 @@
           "employmentPercentage": {
             "type": "integer",
             "format": "int32",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time",
             "nullable": true
           }
         }

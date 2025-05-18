@@ -11,15 +11,14 @@ namespace backend.src.Controllers
 	public class TaskController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		[HttpPut("task")]
-		public async Task<ActionResult> UpdateTask(TaskEdit taskEdit)
+		public async Task<ActionResult<TaskView>> UpdateTask(TaskEdit taskEdit)
 		{
-			Guid taskEditId = Guid.Parse(taskEdit.TaskId);
-			if (taskEditId == Guid.Empty)
+			if (taskEdit.TaskId == Guid.Empty)
 			{
 				return BadRequest();
 			}
 
-			var task = await db.Tasks.Where(task => task.Id == taskEditId).SingleAsync();
+			var task = await db.Tasks.Where(task => task.Id == taskEdit.TaskId).SingleAsync();
 
 			if (taskEdit.Activity != null)
 				task.Activity = taskEdit.Activity;
@@ -33,7 +32,7 @@ namespace backend.src.Controllers
 				task.EndDate = null;
 			db.SaveChanges();
 
-			return Ok();
+			return Ok(task.ToTaskView());
 		}
 
 		[HttpPost("task/member")]
@@ -46,15 +45,21 @@ namespace backend.src.Controllers
 				return BadRequest("Invalid task member data.");
 			}
 
-			var task = db
-				.Tasks.Include(task => task.TaskMembers)
-				.ThenInclude(tm => tm.User)
-				.Where(task => task.Id == taskMember.TaskId)
-				.Single();
+			Console.WriteLine("AddTaskMemebers: " + taskMember.TaskId.ToString());
 
-			if (task == null)
+			Task? task = null;
+			try
 			{
-				return BadRequest();
+				task = db
+					.Tasks.Include(task => task.TaskMembers)
+					.ThenInclude(tm => tm.User)
+					.Where(task => task.Id == taskMember.TaskId)
+					.Single();
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine("Error fetching task: " + ex.Message);
+				return BadRequest("Task not found.");
 			}
 
 			var user = db
@@ -66,14 +71,10 @@ namespace backend.src.Controllers
 			{
 				return BadRequest("User not found.");
 			}
-			if (task.TaskMembers == null)
-			{
-				return BadRequest();
-			}
 
 			if (task.TaskMembers.Any(tm => tm.UserId == user))
 			{
-				return BadRequest();
+				return BadRequest("User is already a member.");
 			}
 
 			task.TaskMembers.Add(new TaskMember { TaskId = task.Id, UserId = user });
@@ -175,8 +176,9 @@ namespace backend.src.Controllers
 			db.SaveChanges();
 
 			bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);
+			bool isMember = task.TaskMembers.Any(fav => fav.UserId == session.UserId);
 
-			return Ok(task.ToTaskView(isFavourite));
+			return Ok(task.ToTaskView(isFavourite, isMember));
 		}
 
 		[HttpGet("tasks")]
@@ -186,7 +188,7 @@ namespace backend.src.Controllers
 			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All,
 			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.FavouriteAsc,
 			[FromQuery] string search = "",
-			[FromQuery] string liuId = ""
+			[FromQuery] Guid? userId = null
 		)
 		{
 			List<TaskView> taskViews = [];
@@ -196,16 +198,14 @@ namespace backend.src.Controllers
 			int skip = (page - 1) * pageSize;
 			int take = pageSize;
 
-			Guid userGuid;
-
-			if (liuId == null || liuId == "")
+			if (userId == null || userId == Guid.Empty)
 			{
-				userGuid = session.UserId;
+				userId = session.UserId;
 			}
 			else
 			{
-				userGuid = db
-					.Users.Where(user => user.LiuId == liuId)
+				userId = db
+					.Users.Where(user => user.Id == userId)
 					.Select(user => user.Id)
 					.SingleOrDefault();
 			}
@@ -217,14 +217,16 @@ namespace backend.src.Controllers
 					(
 						EF.Functions.Like(task.Name, search)
 						|| EF.Functions.Like(task.Activity, search)
-					) && task.TaskMembers.Any(user => user.UserId == userGuid)
+					) && task.TaskMembers.Any(user => user.UserId == userId)
 				);
 
-			if (tasksQuery == null)
-			{
-				return BadRequest();
-			}
+			// FIXME: "tasksQuery is not null here"
+			// if (tasksQuery == null)
+			// {
+			// 	return BadRequest();
+			// }
 
+			// FIXME: Filters away archivations in the future, is this intended?
 			switch (filteredBy)
 			{
 				case TaskFilteredBy.Active:
@@ -237,7 +239,7 @@ namespace backend.src.Controllers
 					break;
 			}
 
-			Console.WriteLine("sortedBy: " + sortedBy.ToString());
+			// Console.WriteLine("sortedBy: " + sortedBy.ToString());
 			switch (sortedBy)
 			{
 				case TaskSortedBy.NameAsc:
@@ -258,6 +260,7 @@ namespace backend.src.Controllers
 				case TaskSortedBy.StartDateDesc:
 					tasksQuery = tasksQuery.OrderByDescending(task => task.StartDate);
 					break;
+				// FIXME: Try to remove EndDateAsc/Desc since StatusAsc/Desc exists
 				case TaskSortedBy.EndDateAsc:
 					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
 					break;
@@ -272,6 +275,11 @@ namespace backend.src.Controllers
 					break;
 				case TaskSortedBy.FavouriteAsc:
 					tasksQuery = tasksQuery.OrderByDescending(task =>
+						task.Favourites.Any(fav => fav.UserId == session.UserId)
+					);
+					break;
+				case TaskSortedBy.FavouriteDesc:
+					tasksQuery = tasksQuery.OrderBy(task =>
 						task.Favourites.Any(fav => fav.UserId == session.UserId)
 					);
 					break;
@@ -293,7 +301,8 @@ namespace backend.src.Controllers
 			allTasks.ForEach(task =>
 			{
 				bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);
-				taskViews.Add(task.ToTaskView(isFavourite));
+				bool isMember = task.TaskMembers.Any(tm => tm.UserId == session.UserId);
+				taskViews.Add(task.ToTaskView(isFavourite, isMember));
 			});
 
 			// Calculate total count of tasks
@@ -336,10 +345,11 @@ namespace backend.src.Controllers
 					)
 				);
 
-			if (tasksQuery == null)
-			{
-				return BadRequest();
-			}
+			//FIXME: "tasksQuery is not null here"
+			//if (tasksQuery == null)
+			//{
+			//		return BadRequest();
+			//		}
 
 			switch (filteredBy)
 			{
@@ -391,6 +401,11 @@ namespace backend.src.Controllers
 						task.Favourites.Any(fav => fav.UserId == session.UserId)
 					);
 					break;
+				case TaskSortedBy.FavouriteDesc:
+					tasksQuery = tasksQuery.OrderBy(task =>
+						task.Favourites.Any(fav => fav.UserId == session.UserId)
+					);
+					break;
 				case TaskSortedBy.UsersAsc:
 					tasksQuery = tasksQuery.OrderBy(task => task.TaskMembers.Count());
 					break;
@@ -409,7 +424,8 @@ namespace backend.src.Controllers
 			allTasks.ForEach(task =>
 			{
 				bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);
-				taskViews.Add(task.ToTaskView(isFavourite));
+				bool isMember = task.TaskMembers.Any(tm => tm.UserId == session.UserId);
+				taskViews.Add(task.ToTaskView(isFavourite, isMember));
 			});
 
 			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
@@ -418,21 +434,12 @@ namespace backend.src.Controllers
 			return Ok(response);
 		}
 
-		[HttpGet("task/{id_string}")]
-		public ActionResult<TaskView> GetTask(string id_string)
+		[HttpGet("task/{id}")]
+		public ActionResult<TaskView> GetTask(Guid id)
 		{
 			Console.WriteLine("GetTask");
 
-			if (string.IsNullOrEmpty(id_string))
-			{
-				return BadRequest();
-			}
-			if (id_string.Length != 36)
-			{
-				return BadRequest();
-			}
-			Guid id = Guid.Parse(id_string);
-			if (id == Guid.Empty)
+			if (Guid.Empty == id)
 			{
 				return BadRequest();
 			}
@@ -442,6 +449,7 @@ namespace backend.src.Controllers
 			var task = db
 				.Tasks.Include(task => task.TaskMembers)
 				.ThenInclude(taskMember => taskMember.User)
+				.ThenInclude(task => task.Favourites)
 				.Where(task => task.Id == id)
 				.FirstOrDefault();
 
@@ -471,6 +479,10 @@ namespace backend.src.Controllers
 
 			Console.WriteLine("UserViews: " + userViews.ToString());
 
+			bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);
+
+			bool isMemeber = task.TaskMembers.Any(tm => tm.UserId == session.UserId);
+
 			TaskView taskView = new TaskView
 			{
 				Id = task.Id.ToString(),
@@ -480,12 +492,13 @@ namespace backend.src.Controllers
 				StartDate = task.StartDate.ToString("yyyy-MM-dd"),
 				EndDate = task.EndDate?.ToString("yyyy-MM-dd") ?? "",
 				Status = status, // TODO: This results in a 0 or 1 being sent. Maybe ugly. Status == 0: active, status == 1: archived.
-				IsFavourite = true,
+				IsFavourite = isFavourite,
+				IsMember = isMemeber,
 			};
 
 			Console.WriteLine("TaskView: " + taskView.ToString());
 
-			return Ok(task.ToTaskView(isFavourite: false));
+			return Ok(task.ToTaskView(isFavourite, isMemeber));
 		}
 
 		[HttpPost("task/month")]
