@@ -8,7 +8,7 @@
 	import { DAYS, TIMEZONE } from '$lib';
 	import { getNumberParam, getParam, setParam } from '$lib/params.js';
 	import { today } from '@internationalized/date';
-	import type {  UserView, TaskView } from '$lib/api/index.js';
+	import type { UserView, TaskView } from '$lib/api/index.js';
 
 	import {
 		Chart,
@@ -82,8 +82,12 @@
 	let selectedUser = $derived(data.users.find((user: UserView) => user.id === selectedUserId));
 
 	// Sort list based on the task names or user liuId
-	let sortedTasks = $derived(data.tasks.slice().sort((a:TaskView, b:TaskView) => a.name.localeCompare(b.name)));
-	let sortedUsers = $derived(data.users.slice().sort((a:UserView, b:UserView) => a.liuId.localeCompare(b.liuId)));
+	let sortedTasks = $derived(
+		data.tasks.slice().sort((a: TaskView, b: TaskView) => a.name.localeCompare(b.name))
+	);
+	let sortedUsers = $derived(
+		data.users.slice().sort((a: UserView, b: UserView) => a.liuId.localeCompare(b.liuId))
+	);
 
 	let canvasVertical = $state() as HTMLCanvasElement; // HTML element
 	let canvasHorizontal = $state() as HTMLCanvasElement; // HTML element
@@ -98,16 +102,18 @@
 
 	let expectedWork: number = $state(0); // total expected work for a year
 	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
-	const workingMonths:number =  (() => { // check if the month is before/after the users startDate
-		let monthList:number = 0;
-		for (let i = 0; i < MONTHS_IN_YEAR; i++){
+	const workingMonths: number = (() => {
+		// check if the month is before/after the users startDate
+		let monthList: number = 0;
+		for (let i = 0; i < MONTHS_IN_YEAR; i++) {
 			const targetMonth = new Date(year, i);
-			if (targetMonth > startDate){ // do not count with the month the user started working
-				monthList ++;
+			if (targetMonth > startDate) {
+				// do not count with the month the user started working
+				monthList++;
 			}
 		}
 		return monthList;
-	})(); 
+	})();
 
 	// "övertid/mertid" extra work registered by employees
 	let extraTimeMonths: number[] = $derived(diffTimeMonths.map((num) => (num < 0 ? 0 : num))); // only store the extra hours worked
@@ -150,12 +156,12 @@
 			const currentDate = new Date(year, i, 1); // 1 day of month
 			const endDate = new Date(year, i + 1, 0); // last day of month
 			let expectedTime = 0; //expected working time for a month
-			let workingMonth:boolean = false;
+			let workingMonth: boolean = false;
 			while (currentDate <= endDate) {
 				if (
 					currentDate.getDay() !== DAYS.SUNDAY &&
 					currentDate.getDay() !== DAYS.SATURDAY &&
-					isNotRedDay(currentDate) && 
+					isNotRedDay(currentDate) &&
 					currentDate >= startDate // the user have started working
 				) {
 					// if it is not saturday or sunday
@@ -165,12 +171,11 @@
 				currentDate.setDate(currentDate.getDate() + 1);
 			}
 			expectedTimeTemp += expectedTime;
-			if (workingMonth){
+			if (workingMonth) {
 				overTimeTemp.push(hoursPerMonth[i] - expectedTime); // calculate flex time
-			}else{
+			} else {
 				overTimeTemp.push(0); // month is before startDate
 			}
-			
 		}
 		expectedWork = expectedTimeTemp;
 		diffTimeMonths = overTimeTemp;
@@ -320,9 +325,9 @@
 	/* Returns some annotations-line settings that is used for both mobile and desktop view*/
 	function defaultLineSettings(isMobile: boolean) {
 		let linePlacement = {};
-		const maxValue:number = Math.max(...hoursPerMonth) + FLOATING_LABEL_ADJUSTMENT;
+		const maxValue: number = Math.max(...hoursPerMonth) + FLOATING_LABEL_ADJUSTMENT;
 		const lineValue = ((employmentPercentage / DEFAULT_RATE) * expectedWork) / workingMonths;
-		if (lineValue > maxValue){
+		if (lineValue > maxValue) {
 			showLine = false; // othervise the text will be displayed outside the chart
 		}
 		if (isMobile) {
@@ -604,7 +609,7 @@
 		</div>
 		<div class="flex flex-col justify-start gap-1">
 			<p class="font font-light">Startdatum</p>
-			<p>{startDate.toISOString().slice(0, 10) ?? "Välj startdatum i profilen"}</p>
+			<p>{startDate.toISOString().slice(0, 10) ?? 'Välj startdatum i profilen'}</p>
 		</div>
 	</div>
 	<div class="relative z-21 flex items-center gap-2">
@@ -743,5 +748,4 @@
 			</table>
 		</div>
 	{/if}
-
 </div>
