@@ -61,7 +61,7 @@
 	let { data } = $props();
 	let theme = $derived(data.theme.current);
 	const profile = data.profile;
-	let startDate: Date = new Date(profile.startDate ?? Date.now());
+	const startDate: Date = new Date(profile.startDate ?? Date.now());
 
 	let employmentPercentage: number = $derived.by(() => {
 		const percentage = Number(profile.employmentPercentage);
@@ -609,7 +609,7 @@
 		</div>
 		<div class="flex flex-col justify-start gap-1">
 			<p class="font font-light">Startdatum</p>
-			<p>{startDate.toISOString().slice(0, 10) ?? 'Välj startdatum i profilen'}</p>
+			<p>{startDate.toISOString().split('T')[0] ?? 'Välj startdatum i profilen'}</p>
 		</div>
 	</div>
 	<div class="relative z-21 flex items-center gap-2">
@@ -712,7 +712,7 @@
 
 		<!--Table for showing summary of data for mobile-->
 		<div class="rounded-box border-base-content bg-base-600 overflow-x-auto border sm:hidden">
-			<table class="table-pin-cols table-pin-rows table">
+			<table class="table-pin-cols table-pin-rows table-zebra table">
 				<thead>
 					<tr>
 						<th class="bg-primary/50 text-base-content overflow-hidden rounded-tl-lg border-b"></th>
@@ -728,10 +728,9 @@
 				</thead>
 				<tbody>
 					{#each months as month, i (month)}
-						<!-- Alternating background color -->
-						<tr class={i % 2 === 0 ? 'bg-base-200' : ''}>
-							<th class="bg-primary/0">{month}</th>
+						<tr>
 							<!-- 0% transparency needed for <tr> color to apply -->
+							<th>{month}</th>
 							<td>{diffTimeMonths[i]}</td>
 							<td>{extraTimeMonths[i]}</td>
 						</tr>
