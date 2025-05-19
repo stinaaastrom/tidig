@@ -25,7 +25,7 @@ steps:
       tar -C coverage -cf coverage.tar .
       UPLOAD_BRANCH="$BRANCH"
       if [ "$BRANCH" = "merge" ]; then
-        UPLOAD_BRANCH="${PR_SOURCE_BRANCH#refs/heads}"
+        UPLOAD_BRANCH="${PR_SOURCE_BRANCH#refs/heads/}"
       fi
       curl -F "file=@coverage.tar" http://milou.lysator.liu.se:49003/upload/$UPLOAD_BRANCH/$(git rev-parse HEAD)
       echo -e "\nSuccessfully synced to server"
