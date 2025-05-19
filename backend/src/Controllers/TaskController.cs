@@ -10,6 +10,11 @@ namespace backend.src.Controllers
 	[ApiController]
 	public class TaskController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
+		/// <summary>
+		/// Update a task.
+		/// </summary>
+		/// <param name="taskEdit"></param>
+		/// <returns></returns>
 		[HttpPut("task")]
 		public async Task<ActionResult<TaskView>> UpdateTask(TaskEdit taskEdit)
 		{
@@ -35,6 +40,11 @@ namespace backend.src.Controllers
 			return Ok(task.ToTaskView());
 		}
 
+		/// <summary>
+		/// Connect a task to a user.
+		/// </summary>
+		/// <param name="taskMember"></param>
+		/// <returns></returns>
 		[HttpPost("task/member")]
 		public async Task<ActionResult> AddTaskMemebers(TaskMemberCreation taskMember)
 		{
@@ -83,6 +93,12 @@ namespace backend.src.Controllers
 
 			return Ok();
 		}
+
+		/// <summary>
+		/// Disconnect a task from a user.
+		/// </summary>
+		/// <param name="taskMember"></param>
+		/// <returns></returns>
 
 		[HttpDelete("task/member")]
 		public async Task<ActionResult> RemoveTaskMemebers(TaskMemberCreation taskMember)
@@ -133,6 +149,12 @@ namespace backend.src.Controllers
 			return Ok();
 		}
 
+		/// <summary>
+		/// Create a task.
+		/// </summary>
+		/// <param name="taskCreation"></param>
+		/// <returns></returns>
+
 		[HttpPost("task")]
 		public async Task<ActionResult<TaskView>> CreateTask(TaskCreation taskCreation)
 		{
@@ -182,6 +204,17 @@ namespace backend.src.Controllers
 
 			return Ok(task.ToTaskView(isFavourite, isMember));
 		}
+
+		/// <summary>
+		/// Get a list of tasks connected to a user
+		/// </summary>
+		/// <param name="page"></param>
+		/// <param name="pageSize"></param>
+		/// <param name="filteredBy"></param>
+		/// <param name="sortedBy"></param>
+		/// <param name="search"></param>
+		/// <param name="userId"></param>
+		/// <returns></returns>
 
 		[HttpGet("tasks")]
 		public async Task<ActionResult<Paginated<TaskView>>> GetTaskList(
@@ -318,6 +351,16 @@ namespace backend.src.Controllers
 			return Ok(response);
 		}
 
+		/// <summary>
+		/// Get a list of all tasks
+		/// </summary>
+		/// <param name="page"></param>
+		/// <param name="pageSize"></param>
+		/// <param name="filteredBy"></param>
+		/// <param name="sortedBy"></param>
+		/// <param name="search"></param>
+		/// <returns></returns>
+
 		[HttpGet("admin/tasks")]
 		public async Task<ActionResult<Paginated<TaskView>>> GetAdminTaskList(
 			[FromQuery] int page = 1,
@@ -436,6 +479,12 @@ namespace backend.src.Controllers
 			return Ok(response);
 		}
 
+		/// <summary>
+		/// Get a task by ID
+		/// </summary>
+		/// <param name="id"></param>
+		/// <returns></returns>
+
 		[HttpGet("task/{id}")]
 		public async Task<ActionResult<TaskView>> GetTask(Guid id)
 		{
@@ -503,6 +552,12 @@ namespace backend.src.Controllers
 			return Ok(task.ToTaskView(isFavourite, isMemeber));
 		}
 
+		/// <summary>
+		/// Add a task month mapping for a user.
+		/// </summary>
+		/// <param name="taskMonthRequest"></param>
+		/// <returns></returns>
+
 		[HttpPost("task/month")]
 		public async Task<IActionResult> AddTaskMonth([FromBody] TaskMonthRequest taskMonthRequest)
 		{
@@ -530,6 +585,12 @@ namespace backend.src.Controllers
 			}
 		}
 
+		/// <summary>
+		/// Delete a task month mapping for a user.
+		/// </summary>
+		/// <param name="taskMonthRequest"></param>
+		/// <returns></returns>
+
 		[HttpDelete("task/month")]
 		public async Task<IActionResult> DeleteTaskMonth(
 			[FromBody] TaskMonthRequest taskMonthRequest
@@ -554,6 +615,12 @@ namespace backend.src.Controllers
 
 			return Ok();
 		}
+
+		/// <summary>
+		/// Get all members of a task.
+		/// </summary>
+		/// <param name="taskIds"></param>
+		/// <returns></returns>
 
 		//curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"
 		[HttpGet("members-of-tasks/{taskIds}")]
@@ -602,6 +669,12 @@ namespace backend.src.Controllers
 			return Ok(members);
 		}
 
+		/// <summary>
+		/// Copy task months from the latest month and year to a new month and year.
+		/// </summary>
+		/// <param name="CopyMonthRequest"></param>
+		/// <returns></returns>
+
 		[HttpPost("task/copyMonths")]
 		public async Task<IActionResult> CopyTaskMonths(
 			[FromBody] CopyMonthRequest CopyMonthRequest
@@ -649,6 +722,14 @@ namespace backend.src.Controllers
 			await db.SaveChangesAsync();
 			return Ok();
 		}
+
+		/// <summary>
+		/// Search for users that are not already members of a task.
+		/// </summary>
+		/// <param name="taskId"></param>
+		/// <param name="count"></param>
+		/// <param name="search"></param>
+		/// <returns></returns>
 
 		[HttpGet("task/userSearch")]
 		public async Task<ActionResult<List<UserView>>> TaskUserSearch(
