@@ -16,6 +16,7 @@ export type UserView = {
     id: string;
     liuId: string;
     name: string;
+    startDate?: string | undefined;
     employmentPercentage: number;
     email: string;
 };
@@ -78,7 +79,7 @@ export type TimeView = {
 const AuthRequest = z.object({ loginUri: z.string().min(1) });
 const AuthResponse = z.object({ sessionId: z.string().min(1) });
 const Role = z.enum(["User", "Admin"]);
-const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), employmentPercentage: z.number().int(), email: z.string().min(1) });
+const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), startDate: z.string().datetime({ offset: true }).optional(), employmentPercentage: z.number().int(), email: z.string().min(1) });
 const SessionData: z.ZodType<SessionData> = z.object({ role: Role, user: UserView });
 const Month = z.enum(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
 const MonthValue: z.ZodType<MonthValue> = z.object({ month: Month, minutes: z.number().int() });
@@ -102,7 +103,7 @@ const CopyMonthRequest = z.object({ year: z.number().int(), month: z.number().in
 const TimeView: z.ZodType<TimeView> = z.object({ id: z.string().min(1), userId: z.string().min(1), taskId: z.string().min(1), date: z.string().min(1).datetime({ offset: true }), minutes: z.string() });
 const TaskMonthView: z.ZodType<TaskMonthView> = z.object({ id: z.string().min(1), activity: z.string().min(1), name: z.string().min(1), times: z.array(TimeView), startDate: z.string().min(1), status: TaskStatus, isFavourite: z.boolean() });
 const TimeDataMonth = z.object({ userId: z.string().min(1), taskId: z.string().nullish(), totalTimeHours: z.number().int(), totalTimeMinutes: z.number().int(), year: z.number().int(), month: z.number().int() });
-const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), email: z.string().nullable(), employmentPercentage: z.number().int().nullable() });
+const UserEdit = z.object({ id: z.string(), liuId: z.string().nullable(), name: z.string().nullable(), email: z.string().nullable(), employmentPercentage: z.number().int().nullable(), startDate: z.string().datetime({ offset: true }).nullable() });
 const FavouriteCreation = z.object({ taskId: z.string() });
 
 export const schemas = {
@@ -582,6 +583,11 @@ const endpoints = makeApi([
 				name: "year",
 				type: "Path",
 				schema: z.string()
+			},
+			{
+				name: "userId",
+				type: "Query",
+				schema: z.string().nullish()
 			},
 		],
 		response: z.array(TimeDataMonth),

@@ -182,13 +182,19 @@ namespace backend.src.Controllers
 		//--------------------------Statistic frontend view--------------------------//
 
 		[HttpGet("times/{year}")]
-		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYear(string year)
+		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYear(string year, [FromQuery] Guid? userId = null)
 		{
-			var userId = session.UserId;
+			
 
 			if (!int.TryParse(year, out int parsedYear))
 			{
 				return BadRequest("Invalid year format.");
+			}
+			// Assign userId based on the provided liuId or session.UserId
+			if (userId == null)
+			{
+				Console.WriteLine($"LiuId: {userId}");
+				userId = session.UserId;
 			}
 
 			//Return total hours for all task the user is in -for each month that year

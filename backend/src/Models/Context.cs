@@ -256,6 +256,8 @@ namespace backend.src.Models
 		public string Email { get; set; } = "no email given";
 		public string Name { get; set; } = "no name given";
 
+		public DateTime StartDate { get; set; }
+
 		[Range(0, 100)]
 		public int EmploymentPercentage { get; set; } = 100;
 
@@ -274,6 +276,7 @@ namespace backend.src.Models
 				Name = Name,
 				EmploymentPercentage = EmploymentPercentage,
 				Email = Email,
+				StartDate = StartDate,
 			};
 		}
 	}
