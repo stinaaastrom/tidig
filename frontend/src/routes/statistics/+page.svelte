@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
 	import ChartDataLabels, { type Context as DatalabelContext } from 'chartjs-plugin-datalabels';
-	// import Holidays from 'date-holidays';
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import { goto } from '$app/navigation';
@@ -21,7 +20,6 @@
 	} from 'chart.js';
 	import GuideDialog from '$lib/components/GuideDialog.svelte';
 	import { statisticsManual } from '$lib/manuals/statisticsManual.js';
-	// Register only the components you need
 
 	// constants
 	const MONTHS_IN_YEAR: number = 12;
