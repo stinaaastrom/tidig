@@ -183,6 +183,7 @@ app.Use(
 			session.User.Email = res.ClaimsPrincipal.Claims.First(c => c.Type == "email").Value;
 			session.User.Name = res.ClaimsPrincipal.Claims.First(c => c.Type == "name").Value;
 			session.ExpiresOn = res.ExpiresOn;
+			await db.SaveChangesAsync();
 		}
 
 		sessionContext.UserId = session.UserId;
