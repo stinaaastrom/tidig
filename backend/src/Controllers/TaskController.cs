@@ -10,6 +10,11 @@ namespace backend.src.Controllers
 	[ApiController]
 	public class TaskController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
+		/// <summary>
+		/// Update a task.
+		/// </summary>
+		/// <param name="taskEdit"></param>
+		/// <returns></returns>
 		[HttpPut("task")]
 		public async Task<ActionResult<TaskView>> UpdateTask(TaskEdit taskEdit)
 		{
@@ -30,13 +35,18 @@ namespace backend.src.Controllers
 				task.EndDate = DateTime.Parse(taskEdit.EndDate);
 			else
 				task.EndDate = null;
-			db.SaveChanges();
+			await db.SaveChangesAsync();
 
 			return Ok(task.ToTaskView());
 		}
 
+		/// <summary>
+		/// Connect a task to a user.
+		/// </summary>
+		/// <param name="taskMember"></param>
+		/// <returns></returns>
 		[HttpPost("task/member")]
-		public ActionResult AddTaskMemebers(TaskMemberCreation taskMember)
+		public async Task<ActionResult> AddTaskMemebers(TaskMemberCreation taskMember)
 		{
 			if (taskMember.TaskId <= Guid.Empty || string.IsNullOrEmpty(taskMember.LiuId))
 			{
@@ -50,11 +60,11 @@ namespace backend.src.Controllers
 			Task? task = null;
 			try
 			{
-				task = db
+				task = await db
 					.Tasks.Include(task => task.TaskMembers)
 					.ThenInclude(tm => tm.User)
 					.Where(task => task.Id == taskMember.TaskId)
-					.Single();
+					.SingleAsync();
 			}
 			catch (Exception ex)
 			{
@@ -62,10 +72,10 @@ namespace backend.src.Controllers
 				return BadRequest("Task not found.");
 			}
 
-			var user = db
+			var user = await db
 				.Users.Where(user => user.LiuId == taskMember.LiuId)
 				.Select(user => user.Id)
-				.SingleOrDefault();
+				.SingleOrDefaultAsync();
 
 			if (user == Guid.Empty)
 			{
@@ -79,23 +89,29 @@ namespace backend.src.Controllers
 
 			task.TaskMembers.Add(new TaskMember { TaskId = task.Id, UserId = user });
 
-			db.SaveChanges();
+			await db.SaveChangesAsync();
 
 			return Ok();
 		}
 
+		/// <summary>
+		/// Disconnect a task from a user.
+		/// </summary>
+		/// <param name="taskMember"></param>
+		/// <returns></returns>
+
 		[HttpDelete("task/member")]
-		public ActionResult RemoveTaskMemebers(TaskMemberCreation taskMember)
+		public async Task<ActionResult> RemoveTaskMemebers(TaskMemberCreation taskMember)
 		{
 			if (taskMember.TaskId == Guid.Empty)
 			{
 				return BadRequest();
 			}
 
-			var task = db
+			var task = await db
 				.Tasks.Include(task => task.TaskMembers)
 				.Where(task => task.Id == taskMember.TaskId)
-				.Single();
+				.SingleAsync();
 
 			Console.WriteLine(task.TaskMembers.ToString());
 
@@ -104,10 +120,10 @@ namespace backend.src.Controllers
 				return BadRequest();
 			}
 
-			var user = db
+			var user = await db
 				.Users.Where(user => user.LiuId == taskMember.LiuId)
 				.Select(user => user.Id)
-				.SingleOrDefault();
+				.SingleOrDefaultAsync();
 
 			if (user == Guid.Empty)
 			{
@@ -128,17 +144,25 @@ namespace backend.src.Controllers
 
 			task.TaskMembers.Remove(taskMemberToRemove);
 
-			db.SaveChanges();
+			await db.SaveChangesAsync();
 
 			return Ok();
 		}
 
+		/// <summary>
+		/// Create a task.
+		/// </summary>
+		/// <param name="taskCreation"></param>
+		/// <returns></returns>
+
 		[HttpPost("task")]
-		public ActionResult<TaskView> CreateTask(TaskCreation taskCreation)
+		public async Task<ActionResult<TaskView>> CreateTask(TaskCreation taskCreation)
 		{
 			var liuIds = taskCreation.LiuIds ?? [];
 
-			var matchedUsers = db.Users.Where(user => liuIds.Contains(user.LiuId)).ToList();
+			var matchedUsers = await db
+				.Users.Where(user => liuIds.Contains(user.LiuId))
+				.ToListAsync();
 
 			DateTime startDate;
 			if (taskCreation.StartDate != null)
@@ -171,9 +195,9 @@ namespace backend.src.Controllers
 				);
 			}
 
-			db.Tasks.Add(task);
+			await db.Tasks.AddAsync(task);
 
-			db.SaveChanges();
+			await db.SaveChangesAsync();
 
 			bool isFavourite = task.Favourites.Any(fav => fav.UserId == session.UserId);
 			bool isMember = task.TaskMembers.Any(fav => fav.UserId == session.UserId);
@@ -181,8 +205,19 @@ namespace backend.src.Controllers
 			return Ok(task.ToTaskView(isFavourite, isMember));
 		}
 
+		/// <summary>
+		/// Get a list of tasks connected to a user
+		/// </summary>
+		/// <param name="page"></param>
+		/// <param name="pageSize"></param>
+		/// <param name="filteredBy"></param>
+		/// <param name="sortedBy"></param>
+		/// <param name="search"></param>
+		/// <param name="userId"></param>
+		/// <returns></returns>
+
 		[HttpGet("tasks")]
-		public ActionResult<Paginated<TaskView>> GetTaskList(
+		public async Task<ActionResult<Paginated<TaskView>>> GetTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All,
@@ -204,10 +239,10 @@ namespace backend.src.Controllers
 			}
 			else
 			{
-				userId = db
+				userId = await db
 					.Users.Where(user => user.Id == userId)
 					.Select(user => user.Id)
-					.SingleOrDefault();
+					.SingleOrDefaultAsync();
 			}
 			var tasksQuery = db
 				.Tasks.Include(task => task.TaskMembers)
@@ -293,10 +328,10 @@ namespace backend.src.Controllers
 					return BadRequest();
 			}
 
-			int totalCount = tasksQuery.Count();
+			int totalCount = await tasksQuery.CountAsync();
 
 			tasksQuery = tasksQuery.Skip(skip).Take(take);
-			var allTasks = tasksQuery.ToList();
+			var allTasks = await tasksQuery.ToListAsync();
 
 			allTasks.ForEach(task =>
 			{
@@ -316,8 +351,18 @@ namespace backend.src.Controllers
 			return Ok(response);
 		}
 
+		/// <summary>
+		/// Get a list of all tasks
+		/// </summary>
+		/// <param name="page"></param>
+		/// <param name="pageSize"></param>
+		/// <param name="filteredBy"></param>
+		/// <param name="sortedBy"></param>
+		/// <param name="search"></param>
+		/// <returns></returns>
+
 		[HttpGet("admin/tasks")]
-		public ActionResult<Paginated<TaskView>> GetAdminTaskList(
+		public async Task<ActionResult<Paginated<TaskView>>> GetAdminTaskList(
 			[FromQuery] int page = 1,
 			[FromQuery] int pageSize = 10,
 			[FromQuery] TaskFilteredBy filteredBy = TaskFilteredBy.All,
@@ -416,10 +461,10 @@ namespace backend.src.Controllers
 					return BadRequest();
 			}
 
-			int totalCount = tasksQuery.Count();
+			int totalCount = await tasksQuery.CountAsync();
 
 			tasksQuery = tasksQuery.Skip(skip).Take(take);
-			var allTasks = tasksQuery.ToList();
+			var allTasks = await tasksQuery.ToListAsync();
 
 			allTasks.ForEach(task =>
 			{
@@ -434,8 +479,14 @@ namespace backend.src.Controllers
 			return Ok(response);
 		}
 
+		/// <summary>
+		/// Get a task by ID
+		/// </summary>
+		/// <param name="id"></param>
+		/// <returns></returns>
+
 		[HttpGet("task/{id}")]
-		public ActionResult<TaskView> GetTask(Guid id)
+		public async Task<ActionResult<TaskView>> GetTask(Guid id)
 		{
 			Console.WriteLine("GetTask");
 
@@ -446,12 +497,12 @@ namespace backend.src.Controllers
 
 			Console.WriteLine("GetTask: " + id.ToString());
 
-			var task = db
+			var task = await db
 				.Tasks.Include(task => task.TaskMembers)
 				.ThenInclude(taskMember => taskMember.User)
 				.ThenInclude(task => task.Favourites)
 				.Where(task => task.Id == id)
-				.FirstOrDefault();
+				.FirstOrDefaultAsync();
 
 			if (task == null)
 			{
@@ -501,13 +552,19 @@ namespace backend.src.Controllers
 			return Ok(task.ToTaskView(isFavourite, isMemeber));
 		}
 
+		/// <summary>
+		/// Add a task month mapping for a user.
+		/// </summary>
+		/// <param name="taskMonthRequest"></param>
+		/// <returns></returns>
+
 		[HttpPost("task/month")]
-		public IActionResult AddTaskMonth([FromBody] TaskMonthRequest taskMonthRequest)
+		public async Task<IActionResult> AddTaskMonth([FromBody] TaskMonthRequest taskMonthRequest)
 		{
 			var userId = session.UserId;
 			try
 			{
-				db.TaskMonthMappings.Add(
+				await db.TaskMonthMappings.AddAsync(
 					new TaskMonthMapping
 					{
 						TaskId = Guid.Parse(taskMonthRequest.TaskId),
@@ -516,7 +573,7 @@ namespace backend.src.Controllers
 						UserId = userId,
 					}
 				);
-				db.SaveChanges();
+				await db.SaveChangesAsync();
 
 				Console.WriteLine("TaskMonthMapping added");
 				return Ok();
@@ -528,32 +585,46 @@ namespace backend.src.Controllers
 			}
 		}
 
+		/// <summary>
+		/// Delete a task month mapping for a user.
+		/// </summary>
+		/// <param name="taskMonthRequest"></param>
+		/// <returns></returns>
+
 		[HttpDelete("task/month")]
-		public IActionResult DeleteTaskMonth([FromBody] TaskMonthRequest taskMonthRequest)
+		public async Task<IActionResult> DeleteTaskMonth(
+			[FromBody] TaskMonthRequest taskMonthRequest
+		)
 		{
 			var userId = session.UserId;
 
-			var taskMonthMappingToDelete = db
+			var taskMonthMappingToDelete = await db
 				.TaskMonthMappings.Where(t =>
 					t.TaskId == Guid.Parse(taskMonthRequest.TaskId)
 					&& t.Year == taskMonthRequest.Year
 					&& t.Month == taskMonthRequest.Month
 					&& t.UserId == userId
 				)
-				.FirstOrDefault();
+				.FirstOrDefaultAsync();
 
 			if (taskMonthMappingToDelete != null)
 			{
 				db.TaskMonthMappings.Remove(taskMonthMappingToDelete);
-				db.SaveChanges();
+				await db.SaveChangesAsync();
 			}
 
 			return Ok();
 		}
 
+		/// <summary>
+		/// Get all members of a task.
+		/// </summary>
+		/// <param name="taskIds"></param>
+		/// <returns></returns>
+
 		//curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"
 		[HttpGet("members-of-tasks/{taskIds}")]
-		public IActionResult GetMembersOfTasks(string taskIds)
+		public async Task<IActionResult> GetMembersOfTasks(string taskIds)
 		{
 			List<Guid> taskIdList;
 			try
@@ -572,7 +643,7 @@ namespace backend.src.Controllers
 			}
 
 			// Extract members from the tasks.
-			var members = db
+			var members = await db
 				.Tasks.Include(task => task.TaskMembers)
 				.Where(task => taskIdList.Contains(task.Id))
 				.SelectMany(task => task.TaskMembers)
@@ -583,9 +654,9 @@ namespace backend.src.Controllers
 					Name = tm.User.Name,
 					EmploymentPercentage = tm.User.EmploymentPercentage,
 					Email = tm.User.Email,
-					StartDate = tm.User.StartDate
+					StartDate = tm.User.StartDate,
 				})
-				.ToList();
+				.ToListAsync();
 
 			if (members == null || members.Count == 0)
 			{
@@ -598,30 +669,38 @@ namespace backend.src.Controllers
 			return Ok(members);
 		}
 
+		/// <summary>
+		/// Copy task months from the latest month and year to a new month and year.
+		/// </summary>
+		/// <param name="CopyMonthRequest"></param>
+		/// <returns></returns>
+
 		[HttpPost("task/copyMonths")]
-		public IActionResult CopyTaskMonths([FromBody] CopyMonthRequest CopyMonthRequest)
+		public async Task<IActionResult> CopyTaskMonths(
+			[FromBody] CopyMonthRequest CopyMonthRequest
+		)
 		{
 			var userId = session.UserId;
 
 			// find the latest task month and year a user has
-			var latestTaskMonthMapping = db
+			var latestTaskMonthMapping = await db
 				.TaskMonthMappings.Where(t => t.UserId == userId)
 				.OrderByDescending(t => t.Year)
 				.ThenByDescending(t => t.Month)
-				.FirstOrDefault();
+				.FirstOrDefaultAsync();
 			if (latestTaskMonthMapping == null)
 			{
 				return NotFound("No task month mapping found");
 			}
 
 			// 	find all task month mappings for the latest month and year
-			var taskMonthMappingsToCopy = db
+			var taskMonthMappingsToCopy = await db
 				.TaskMonthMappings.Where(t =>
 					t.UserId == userId
 					&& t.Year == latestTaskMonthMapping.Year
 					&& t.Month == latestTaskMonthMapping.Month
 				)
-				.ToList();
+				.ToListAsync();
 			if (taskMonthMappingsToCopy == null)
 			{
 				return NotFound("No task month mapping found");
@@ -630,7 +709,7 @@ namespace backend.src.Controllers
 			// copy the task month mappings to the new month and year
 			foreach (var taskMonthMapping in taskMonthMappingsToCopy)
 			{
-				db.TaskMonthMappings.Add(
+				await db.TaskMonthMappings.AddAsync(
 					new TaskMonthMapping
 					{
 						TaskId = taskMonthMapping.TaskId,
@@ -640,9 +719,17 @@ namespace backend.src.Controllers
 					}
 				);
 			}
-			db.SaveChanges();
+			await db.SaveChangesAsync();
 			return Ok();
 		}
+
+		/// <summary>
+		/// Search for users that are not already members of a task.
+		/// </summary>
+		/// <param name="taskId"></param>
+		/// <param name="count"></param>
+		/// <param name="search"></param>
+		/// <returns></returns>
 
 		[HttpGet("task/userSearch")]
 		public async Task<ActionResult<List<UserView>>> TaskUserSearch(

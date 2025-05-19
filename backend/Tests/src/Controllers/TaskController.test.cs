@@ -180,7 +180,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<TaskView> result = taskController.CreateTask(taskCreation);
+			ActionResult<TaskView> result = await taskController.CreateTask(taskCreation);
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
@@ -225,7 +225,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<TaskView> result = taskController.CreateTask(taskCreation);
+			ActionResult<TaskView> result = await taskController.CreateTask(taskCreation);
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
@@ -274,7 +274,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<TaskView> result = taskController.GetTask(taskId);
+			ActionResult<TaskView> result = await taskController.GetTask(taskId);
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
@@ -328,7 +328,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<TaskView> result = taskController.GetTask(taskId);
+			ActionResult<TaskView> result = await taskController.GetTask(taskId);
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
@@ -371,7 +371,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<TaskView> result = taskController.GetTask(Guid.Empty);
+			ActionResult<TaskView> result = await taskController.GetTask(Guid.Empty);
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
 			Assert.Null(okResult);
@@ -407,7 +407,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<TaskView> result = taskController.GetTask(Guid.NewGuid());
+			ActionResult<TaskView> result = await taskController.GetTask(Guid.NewGuid());
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
 			Assert.Null(okResult);
@@ -453,7 +453,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList();
+			ActionResult<Paginated<TaskView>> result = await taskController.GetTaskList();
 
 			Assert.NotNull(result);
 
@@ -503,7 +503,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList(
+			ActionResult<Paginated<TaskView>> result = await taskController.GetTaskList(
 				userId: Guid.NewGuid() //Random user id
 			);
 
@@ -560,7 +560,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			var result = taskController.GetTaskList(userId: user.Id);
+			var result = await taskController.GetTaskList(userId: user.Id);
 
 			Assert.NotNull(result);
 
@@ -643,7 +643,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(filteredBy: TaskFilteredBy.Active);
+			var result = await taskController.GetTaskList(filteredBy: TaskFilteredBy.Active);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -662,7 +662,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(filteredBy: TaskFilteredBy.Archived);
+			var result = await taskController.GetTaskList(filteredBy: TaskFilteredBy.Archived);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -681,7 +681,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.NameAsc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.NameAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -700,7 +700,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.NameDesc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.NameDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -719,7 +719,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.ActivityAsc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.ActivityAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -738,7 +738,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.ActivityDesc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.ActivityDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -757,7 +757,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.StartDateAsc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.StartDateAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -776,7 +776,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.StartDateDesc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.StartDateDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -795,7 +795,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.EndDateAsc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.EndDateAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -814,7 +814,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.EndDateDesc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.EndDateDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -833,7 +833,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.StatusAsc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.StatusAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -852,7 +852,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.StatusDesc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.StatusDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -872,7 +872,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = await GetOrderFilterTaskController(db);
 
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.FavouriteAsc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.FavouriteAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -892,7 +892,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = await GetOrderFilterTaskController(db);
 
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.FavouriteDesc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.FavouriteDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -911,7 +911,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.UsersAsc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.UsersAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -930,7 +930,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.UsersDesc);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.UsersDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -949,7 +949,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetTaskList(sortedBy: TaskSortedBy.UsersDesc + 1);
+			var result = await taskController.GetTaskList(sortedBy: TaskSortedBy.UsersDesc + 1);
 
 			Assert.NotNull(result);
 			Assert.IsType<BadRequestResult>(result.Result);
@@ -1056,7 +1056,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<Paginated<TaskView>> result = taskController.GetTaskList(
+			ActionResult<Paginated<TaskView>> result = await taskController.GetTaskList(
 				userId: Guid.NewGuid() //Random user id
 			);
 
@@ -1077,7 +1077,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(filteredBy: TaskFilteredBy.Active);
+			var result = await taskController.GetAdminTaskList(filteredBy: TaskFilteredBy.Active);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1096,7 +1096,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(filteredBy: TaskFilteredBy.Archived);
+			var result = await taskController.GetAdminTaskList(filteredBy: TaskFilteredBy.Archived);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1115,7 +1115,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.NameAsc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.NameAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1134,7 +1134,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.NameDesc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.NameDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1153,7 +1153,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.ActivityAsc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.ActivityAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1172,7 +1172,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.ActivityDesc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.ActivityDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1191,7 +1191,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.StartDateAsc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.StartDateAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1210,7 +1210,9 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.StartDateDesc);
+			var result = await taskController.GetAdminTaskList(
+				sortedBy: TaskSortedBy.StartDateDesc
+			);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1229,7 +1231,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.EndDateAsc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.EndDateAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1248,7 +1250,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.EndDateDesc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.EndDateDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1267,7 +1269,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.StatusAsc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.StatusAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1286,7 +1288,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.StatusDesc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.StatusDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1306,7 +1308,7 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = await GetOrderFilterTaskController(db);
 
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.FavouriteAsc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.FavouriteAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1326,7 +1328,9 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = await GetOrderFilterTaskController(db);
 
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.FavouriteDesc);
+			var result = await taskController.GetAdminTaskList(
+				sortedBy: TaskSortedBy.FavouriteDesc
+			);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1345,7 +1349,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.UsersAsc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.UsersAsc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1364,7 +1368,7 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.UsersDesc);
+			var result = await taskController.GetAdminTaskList(sortedBy: TaskSortedBy.UsersDesc);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -1383,7 +1387,9 @@ namespace backend.Tests.src.Controllers
 			using var db = new TrsDb().Context;
 
 			var taskController = await GetOrderFilterTaskController(db);
-			var result = taskController.GetAdminTaskList(sortedBy: TaskSortedBy.UsersDesc + 1);
+			var result = await taskController.GetAdminTaskList(
+				sortedBy: TaskSortedBy.UsersDesc + 1
+			);
 
 			Assert.NotNull(result);
 			Assert.IsType<BadRequestResult>(result.Result);
@@ -1423,11 +1429,11 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<Paginated<TaskView>> result = taskController.AddTaskMemebers(
+			var result = await taskController.AddTaskMemebers(
 				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = user.LiuId }
 			);
 
-			Assert.IsType<OkResult>(result.Result);
+			Assert.IsType<OkResult>(result);
 
 			// TODO: Actulally assert result!
 		}
@@ -1463,14 +1469,14 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<Paginated<TaskView>> result = taskController.AddTaskMemebers(
+			var result = await taskController.AddTaskMemebers(
 				new TaskMemberCreation() { TaskId = Guid.NewGuid(), LiuId = user.LiuId }
 			);
 			Assert.NotNull(result);
-			var badRequest = result.Result as BadRequestObjectResult;
+			var badRequest = result as BadRequestObjectResult;
 			Assert.NotNull(badRequest);
 			Assert.Equal("Task not found.", badRequest.Value);
-			Assert.IsType<BadRequestObjectResult>(result.Result);
+			Assert.IsType<BadRequestObjectResult>(result);
 		}
 
 		[Fact]
@@ -1504,13 +1510,13 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<Paginated<TaskView>> result = taskController.AddTaskMemebers(
+			var result = await taskController.AddTaskMemebers(
 				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = "bad liuid" }
 			);
 			Assert.NotNull(result);
-			var badRequest = result.Result as BadRequestObjectResult;
+			var badRequest = result as BadRequestObjectResult;
 			Assert.NotNull(badRequest);
-			Assert.IsType<BadRequestObjectResult>(result.Result);
+			Assert.IsType<BadRequestObjectResult>(result);
 		}
 
 		[Fact]
@@ -1544,13 +1550,13 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<Paginated<TaskView>> result = taskController.AddTaskMemebers(
+			var result = await taskController.AddTaskMemebers(
 				new TaskMemberCreation() { TaskId = Guid.Empty, LiuId = user.LiuId }
 			);
 			Assert.NotNull(result);
-			var badRequest = result.Result as BadRequestObjectResult;
+			var badRequest = result as BadRequestObjectResult;
 			Assert.NotNull(badRequest);
-			Assert.IsType<BadRequestObjectResult>(result.Result);
+			Assert.IsType<BadRequestObjectResult>(result);
 		}
 
 		[Fact]
@@ -1594,11 +1600,11 @@ namespace backend.Tests.src.Controllers
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
-			ActionResult<Paginated<TaskView>> result = taskController.AddTaskMemebers(
+			var result = await taskController.AddTaskMemebers(
 				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = user.LiuId }
 			);
 			Assert.NotNull(result);
-			var badRequest = result.Result as BadRequestObjectResult;
+			var badRequest = result as BadRequestObjectResult;
 			Assert.NotNull(badRequest);
 			Assert.Equal("User is already a member.", badRequest.Value);
 		}
