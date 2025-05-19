@@ -25,6 +25,8 @@
 	import { toast } from 'svelte-sonner';
 	import { fly } from 'svelte/transition';
 	import { cubicInOut } from 'svelte/easing';
+	import GuideDialog from '$lib/components/GuideDialog.svelte';
+	import { csvManual } from '$lib/manuals/csvManual.js';
 
 	const MAX_NAME_LENGTH = 25;
 	const MIN_COLS = 2;
@@ -108,7 +110,16 @@
 
 <!-- Header -->
 <div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold">Tidsredovisning</h1>
+	<div class="tooltip flex items-center gap-4">
+		<h1 class="text-2xl font-bold">Tidsredovisning</h1>
+		<div
+			class="tooltip tooltip-bottom z-50 hidden items-center gap-4 sm:flex"
+			data-tip="Öppna manual."
+		>
+			<GuideDialog pages={csvManual} />
+		</div>
+	</div>
+
 	<div class="flex flex-row items-end gap-2">
 		<div class="join font-mono">
 			<a

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
 	import ChartDataLabels, { type Context as DatalabelContext } from 'chartjs-plugin-datalabels';
-	// import Holidays from 'date-holidays';
 	import Holidays from 'date-holidays';
 	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import { goto } from '$app/navigation';
@@ -19,7 +18,8 @@
 		Tooltip,
 		Legend
 	} from 'chart.js';
-	// Register only the components you need
+	import GuideDialog from '$lib/components/GuideDialog.svelte';
+	import { statisticsManual } from '$lib/manuals/statisticsManual.js';
 
 	// constants
 	const MONTHS_IN_YEAR: number = 12;
@@ -548,7 +548,15 @@
 	<title>Min statistik</title>
 </svelte:head>
 <div class="flex flex-col gap-4">
-	<h1 class="text-2xl font-bold">Min statistik</h1>
+	<div class="tooltip flex items-center gap-4">
+		<h1 class="text-2xl font-bold">Min statistik</h1>
+		<div
+			class="tooltip tooltip-bottom z-50 hidden items-center gap-4 sm:flex"
+			data-tip="Öppna manual."
+		>
+			<GuideDialog pages={statisticsManual} />
+		</div>
+	</div>
 	<div class="relative flex items-center gap-4">
 		<!-- Uppgifter -->
 		<div class="flex w-[180px] flex-col gap-1">

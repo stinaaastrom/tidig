@@ -1,6 +1,8 @@
 <script lang="ts">
 	import Tabs from '$lib/components/layout/Tabs.svelte';
 	import type { Route } from '$lib/types';
+	import GuideDialog from '$lib/components/GuideDialog.svelte';
+	import { reportManual } from '$lib/manuals/reportManual.js';
 	import YearSelector from '$lib/components/report/YearSelector.svelte';
 	import ExcludeEmpty from '$lib/components/report/ExcludeEmpty.svelte';
 
@@ -27,7 +29,15 @@
 </script>
 
 <div class="flex items-center justify-between">
-	<h1 class="text-2xl font-bold">Rapporter</h1>
+	<div class="tooltip flex items-center gap-4">
+		<h1 class="text-2xl font-bold">Rapporter</h1>
+		<div
+			class="tooltip tooltip-bottom z-50 hidden items-center gap-4 sm:flex"
+			data-tip="Öppna manual."
+		>
+			<GuideDialog pages={reportManual} />
+		</div>
+	</div>
 	<div class="flex flex-col items-end gap-4 sm:flex-row sm:items-center">
 		<div class="order-2 sm:order-1">
 			<ExcludeEmpty />
