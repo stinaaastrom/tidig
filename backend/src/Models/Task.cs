@@ -16,7 +16,7 @@ namespace backend.src.Models
 	public class TaskEdit
 	{
 		[Required]
-		public required string TaskId { get; set; }
+		public required Guid TaskId { get; set; }
 		public string? Activity { get; set; }
 		public string? Name { get; set; }
 		public string? StartDate { get; set; }

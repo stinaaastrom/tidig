@@ -1,6 +1,7 @@
 using System.Runtime.ConstrainedExecution;
 using backend.src.Models;
 using backend.src.Services;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Tests.src.Controllers
@@ -337,7 +338,7 @@ namespace backend.Tests.src.Controllers
 		}
 	}
 
-	public class GetUsersTest
+	public class GetUserListTest
 	{
 		[Fact]
 		// Tests if getting users with empty search works
@@ -405,6 +406,51 @@ namespace backend.Tests.src.Controllers
 			var userController = new backend.src.Controllers.UserController(db, sessionContext);
 
 			var result = await userController.GetUserList(count: 10, search: "cool");
+
+			Assert.NotNull(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var userViews = okResult.Value as List<UserView>;
+			Assert.NotNull(userViews);
+
+			Assert.Equal(3, userViews.Count);
+		}
+
+		[Fact]
+		// Tests if setting the taskId removes users in that task
+		public async System.Threading.Tasks.Task TaskIdSet()
+		{
+			using var db = new TrsDb().Context;
+
+			List<User> users =
+			[
+				new() { LiuId = "tester", AccountId = "tester" },
+				new() { LiuId = "tester2", AccountId = "tester2" },
+				new() { LiuId = "cool", AccountId = "cool" },
+				new() { LiuId = "cool2", AccountId = "cool2" },
+				new() { LiuId = "cool3", AccountId = "cool3" },
+			];
+
+			TrsTask task = new() { Name = "Real Work", Activity = "1234" };
+
+			await db.Tasks.AddAsync(task);
+			await db.Users.AddRangeAsync(users);
+
+			task.TaskMembers.Add(new() { UserId = users[0].Id, TaskId = task.Id });
+			task.TaskMembers.Add(new() { UserId = users[1].Id, TaskId = task.Id });
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				UserId = users[0].Id,
+				LiuId = users[0].LiuId,
+				Role = Role.Admin,
+			};
+
+			var userController = new backend.src.Controllers.UserController(db, sessionContext);
+
+			var result = await userController.GetUserList(count: 10, search: "", taskId: task.Id);
 
 			Assert.NotNull(result);
 			var okResult = result.Result as OkObjectResult;
@@ -510,6 +556,128 @@ namespace backend.Tests.src.Controllers
 
 			var okResult = result.Result as BadRequestResult;
 			Assert.NotNull(okResult);
+		}
+	}
+
+	public class UpdateUserTest
+	{
+		[Fact]
+		// Tests if editing a user works
+		public async System.Threading.Tasks.Task GoodEdit()
+		{
+			using var db = new TrsDb().Context;
+			List<User> users =
+			[
+				new() { LiuId = "tester", AccountId = "tester" },
+				new()
+				{
+					LiuId = "tester2",
+					AccountId = "tester2",
+					EmploymentPercentage = 100,
+					Email = "two@tester.com",
+					Name = "Tester Guy",
+				},
+			];
+
+			await db.Users.AddRangeAsync(users);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				UserId = users[0].Id,
+				LiuId = users[0].LiuId,
+				Role = Role.Admin,
+			};
+
+			var userController = new backend.src.Controllers.UserController(db, sessionContext);
+
+			var liuid = "othertester";
+			var email = "other@tester.com";
+			var employmentPercentage = 90;
+			var name = "Test Testsson";
+
+			var result = await userController.UpdateUser(
+				new()
+				{
+					Id = users[1].Id,
+					LiuId = liuid,
+					Email = email,
+					EmploymentPercentage = employmentPercentage,
+					Name = name,
+				}
+			);
+
+			Assert.NotNull(result);
+
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+
+			var userView = okResult.Value as UserView;
+			Assert.NotNull(userView);
+
+			Assert.Equal(users[1].Id, userView.Id);
+			Assert.Equal(liuid, userView.LiuId);
+			Assert.Equal(email, userView.Email);
+			Assert.Equal(employmentPercentage, userView.EmploymentPercentage);
+			Assert.Equal(name, userView.Name);
+		}
+
+		[Fact]
+		// Tests if specifying a user returns the user
+		public async System.Threading.Tasks.Task UserIdEmpty()
+		{
+			using var db = new TrsDb().Context;
+			List<User> users =
+			[
+				new() { LiuId = "tester", AccountId = "tester" },
+				new() { LiuId = "tester2", AccountId = "tester2" },
+			];
+
+			await db.Users.AddRangeAsync(users);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				UserId = users[0].Id,
+				LiuId = users[0].LiuId,
+				Role = Role.Admin,
+			};
+
+			var userController = new backend.src.Controllers.UserController(db, sessionContext);
+
+			var result = await userController.UpdateUser(new() { Id = Guid.Empty });
+
+			Assert.NotNull(result);
+			Assert.IsType<BadRequestResult>(result.Result);
+		}
+
+		[Fact]
+		// Tests if specifying a user returns the user
+		public async System.Threading.Tasks.Task UserNull()
+		{
+			using var db = new TrsDb().Context;
+			List<User> users =
+			[
+				new() { LiuId = "tester", AccountId = "tester" },
+				new() { LiuId = "tester2", AccountId = "tester2" },
+			];
+
+			await db.Users.AddRangeAsync(users);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				UserId = users[0].Id,
+				LiuId = users[0].LiuId,
+				Role = Role.Admin,
+			};
+
+			var userController = new backend.src.Controllers.UserController(db, sessionContext);
+
+			var result = await userController.UpdateUser(new() { Id = Guid.NewGuid() });
+
+			Assert.NotNull(result);
+			Assert.IsType<BadRequestResult>(result.Result);
 		}
 	}
 }

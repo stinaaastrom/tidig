@@ -20,11 +20,11 @@
 	let errors = $state<RowError[]>([]);
 
 	// Matches: HH:MM
-	const timeColonSchema = z.string().regex(/^\d{1,2}:\d{2}$/);
+	const timeColonSchema = z.string().regex(/^\d+:\d{2}$/);
 	// Matches: H:MM
-	const timeHourOnlySchema = z.string().regex(/^\d{1,2}$/);
+	const timeHourOnlySchema = z.string().regex(/^\d+$/);
 	// Matches: H.M
-	const timeDecimalSchema = z.string().regex(/^\d{1,2}\.\d$/);
+	const timeDecimalSchema = z.string().regex(/^\d+\.\d$/);
 
 	const PAD_TIME = 2;
 	export const formatTime = (time: string): string => {

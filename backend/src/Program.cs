@@ -128,12 +128,62 @@ app.Use(
 
 		if (session.ExpiresOn < DateTime.Now)
 		{
-			db.Sessions.Remove(session);
+			// TODO: Many copy paste same code, move to funciton
+			var clientApp = context.RequestServices.GetRequiredService<ClientApplicationService>();
+			if (clientApp.app == null)
+			{
+				db.Sessions.Remove(session);
+				await db.SaveChangesAsync();
+				context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+				context.Response.ContentType = "text/plain";
+				await context.Response.WriteAsync("Session expired");
+				return;
+			}
+
+			var account = await clientApp.app.GetAccountAsync(session.User.AccountId);
+
+			if (account == null)
+			{
+				db.Sessions.Remove(session);
+				await db.SaveChangesAsync();
+				context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+				context.Response.ContentType = "text/plain";
+				await context.Response.WriteAsync("Session expired");
+				return;
+			}
+
+			var res = await clientApp
+				.app.AcquireTokenSilent(clientApp.scopes, account)
+				.ExecuteAsync();
+
+			bool isAdmin = res.ClaimsPrincipal.Claims.Any(c =>
+				c.Type == "roles" && c.Value == "trsAdmin"
+			);
+			bool isUser = res.ClaimsPrincipal.Claims.Any(c =>
+				c.Type == "roles" && c.Value == "trsUser"
+			);
+
+			Role role;
+			if (isAdmin)
+				role = Role.Admin;
+			else if (isUser)
+				role = Role.User;
+			else
+			{
+				db.Sessions.Remove(session);
+				await db.SaveChangesAsync();
+				context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+				context.Response.ContentType = "text/plain";
+				await context.Response.WriteAsync("Session expired");
+				return;
+			}
+
+			session.Role = role;
+			session.User.LiuId = res.Account.Username.Split('@')[0];
+			session.User.Email = res.ClaimsPrincipal.Claims.First(c => c.Type == "email").Value;
+			session.User.Name = res.ClaimsPrincipal.Claims.First(c => c.Type == "name").Value;
+			session.ExpiresOn = res.ExpiresOn;
 			await db.SaveChangesAsync();
-			context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-			context.Response.ContentType = "text/plain";
-			await context.Response.WriteAsync("Session expired");
-			return;
 		}
 
 		sessionContext.UserId = session.UserId;

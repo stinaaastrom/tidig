@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend.src.Controllers
 {
 	using System.ComponentModel.DataAnnotations;
+	using System.Diagnostics.CodeAnalysis;
 	using backend.src.Services;
 	using Microsoft.EntityFrameworkCore;
 	using Models;
 
 	[ApiController]
+	[ExcludeFromCodeCoverage]
 	public class AuthController(
 		TrsDbContext db,
 		SessionContext session,
@@ -106,6 +108,7 @@ namespace backend.src.Controllers
 					AccountId = accountId,
 					Name = name,
 					Email = email,
+					StartDate = DateTime.Today,
 				};
 				await db.Users.AddAsync(user);
 			}

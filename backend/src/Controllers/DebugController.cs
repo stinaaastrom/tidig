@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 namespace backend.src.Controllers
 {
 	using System.Data.Common;
+	using System.Diagnostics.CodeAnalysis;
 	using Microsoft.EntityFrameworkCore.Migrations.Operations;
 	using Models;
 
 	[ApiController]
+	[ExcludeFromCodeCoverage]
 	public class DebugController(TrsDbContext db) : ControllerBase
 	{
 		[HttpGet("reset")]
@@ -25,13 +27,13 @@ namespace backend.src.Controllers
 
 			List<User> users =
 			[
-				new User { LiuId = "jakob", AccountId = "jakob" },
-				new User { LiuId = "axebe", AccountId = "axebe" },
-				new User { LiuId = "alial", AccountId = "alial" },
-				new User { LiuId = "samak", AccountId = "samak" },
-				new User { LiuId = "janedoe", AccountId = "janedoe" },
-				new User { LiuId = "johnsmith", AccountId = "johnsmith" },
-				new User { LiuId = "bob", AccountId = "bob" },
+				new User { LiuId = "jakob", AccountId = "jakob", StartDate = DateTime.Parse("2024-05-06T12:00")},
+				new User { LiuId = "axebe", AccountId = "axebe", StartDate = DateTime.Parse("2024-05-06T12:00") },
+				new User { LiuId = "alial", AccountId = "alial", StartDate = DateTime.Parse("2024-05-06T12:00") },
+				new User { LiuId = "samak", AccountId = "samak", StartDate = DateTime.Parse("2024-05-06T12:00") },
+				new User { LiuId = "janedoe", AccountId = "janedoe", StartDate = DateTime.Parse("2024-05-06T12:00") },
+				new User { LiuId = "johnsmith", AccountId = "johnsmith", StartDate = DateTime.Parse("2024-05-06T12:00") },
+				new User { LiuId = "bob", AccountId = "bob", StartDate = DateTime.Parse("2024-05-06T12:00") },
 			];
 			await db.Users.AddRangeAsync(users);
 
