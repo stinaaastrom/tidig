@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowRight, ArrowLeft, Book } from 'phosphor-svelte';
+	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
 	import ChartDataLabels, { type Context as DatalabelContext } from 'chartjs-plugin-datalabels';
 	// import Holidays from 'date-holidays';
 	import Holidays from 'date-holidays';
@@ -558,7 +558,7 @@
 			<p>{employmentPercentage} %</p>
 		</div>
 	</div>
-	<div class="relative z-21 flex items-center gap-2">
+	<div class="z-21 relative flex items-center gap-2">
 		<h1 class="text-2xl">{year}</h1>
 		<div class="tooltip tooltip-bottom z-22" data-tip="Föregående år">
 			<a class="btn btn-square" href={setParam('year', year - 1)}>
@@ -575,13 +575,13 @@
 	<!-- Vertical barchart for desktop, horizontal for mobile -->
 	<div class="flex w-full flex-col items-center justify-between overflow-visible">
 		<div
-			class="chart-container relative z-11 flex h-176 w-full items-center justify-center sm:hidden"
+			class="chart-container z-11 h-176 relative flex w-full items-center justify-center sm:hidden"
 		>
 			<!-- Desktop -->
 			<canvas bind:this={canvasVertical} bind:this={canvasVertical}></canvas>
 		</div>
 		<div
-			class="chart-container content-box relative z-11 hidden h-146 w-full items-center justify-center pb-10 sm:flex"
+			class="chart-container content-box z-11 h-146 relative hidden w-full items-center justify-center pb-10 sm:flex"
 		>
 			<!-- Mobile -->
 			<canvas bind:this={canvasHorizontal} bind:this={canvasHorizontal}></canvas>
