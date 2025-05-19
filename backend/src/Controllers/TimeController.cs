@@ -182,10 +182,11 @@ namespace backend.src.Controllers
 		//--------------------------Statistic frontend view--------------------------//
 
 		[HttpGet("times/{year}")]
-		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYear(string year, [FromQuery] Guid? userId = null)
+		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYear(
+			string year,
+			[FromQuery] Guid? userId = null
+		)
 		{
-			
-
 			if (!int.TryParse(year, out int parsedYear))
 			{
 				return BadRequest("Invalid year format.");
