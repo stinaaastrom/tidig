@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import Table from '$lib/components/report/Table.svelte';
+	import ReportTable from '$lib/components/report/ReportTable.svelte';
 	import UserSearch from '$lib/components/tasks/UserSearch.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 	import { getParam, setParam } from '$lib/params.js';
@@ -45,7 +45,7 @@
 				<div class="text-xs font-semibold opacity-60">{report.entity.email}</div>
 			</div>
 		</a>
-		<Table
+		<ReportTable
 			rows={report.rows}
 			rowName={(row) => `${row.item.name} (${row.item.activity})`}
 			csvTitle="Uppgift (Aktivitet)"
@@ -57,7 +57,7 @@
 					{task.name}
 				</a>
 			{/snippet}
-		</Table>
+		</ReportTable>
 		<div class="divider"></div>
 	{:else}
 		<div class="w-full gap-4 mt-8 flex-col flex justify-center items-center">

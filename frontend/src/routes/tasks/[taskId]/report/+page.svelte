@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ExcludeEmpty from '$lib/components/report/ExcludeEmpty.svelte';
-	import Table from '$lib/components/report/Table.svelte';
+	import ReportTable from '$lib/components/report/ReportTable.svelte';
 	import YearSelector from '$lib/components/report/YearSelector.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 
@@ -20,7 +20,7 @@
 		</div>
 	</div>
 
-	<Table
+	<ReportTable
 		rows={data.rows}
 		rowName={(row) => `${row.item.name} (${row.item.liuId})`}
 		csvTitle="Person (LIUId)"
@@ -39,5 +39,5 @@
 				</div>
 			</a>
 		{/snippet}
-	</Table>
+	</ReportTable>
 </div>
