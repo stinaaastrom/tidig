@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ExcludeEmpty from '$lib/components/report/ExcludeEmpty.svelte';
-	import Table from '$lib/components/report/Table.svelte';
+	import ReportTable from '$lib/components/report/ReportTable.svelte';
 	import YearSelector from '$lib/components/report/YearSelector.svelte';
 
 	let { data } = $props();
@@ -19,7 +19,7 @@
 		</div>
 	</div>
 
-	<Table
+	<ReportTable
 		rows={data.rows}
 		rowName={(row) => `${row.item.name} (${row.item.activity})`}
 		csvTitle="Uppgift (Aktivitet)"
@@ -30,5 +30,5 @@
 				{task.name}
 			</a>
 		{/snippet}
-	</Table>
+	</ReportTable>
 </div>

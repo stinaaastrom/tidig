@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
 	import { FileCsv } from 'phosphor-svelte';
-	import { TableData, type Row } from './data.svelte';
+	import { ReportData, type Row } from './data.svelte';
 
 	type Props = {
 		rows: Row<T>[];
@@ -18,7 +18,7 @@
 		filename = 'Report'
 	}: Props = $props();
 
-	const tableData = $derived(new TableData({ rows, title, rowName }));
+	const tableData = $derived(new ReportData({ rows, title, rowName }));
 
 	const download = () => {
 		const blob = new Blob([tableData.toCSV()], { type: 'text/csv;charset=utf-8;' });

@@ -43,7 +43,7 @@ type TableDataProps<T> = {
  * @property {function} rowName - A function to get the name of a row, used as the first column in the table for each row.
  * @property {string} title - The title of the table, used as the first column in the header.
  */
-export class TableData<T> {
+export class ReportData<T> {
 	#rows = $state() as Row<T>[];
 	#rowName = (row: Row<T>) => row.name;
 	#title = $state('Objekt') as string;
