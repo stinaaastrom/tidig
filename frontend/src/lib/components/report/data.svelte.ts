@@ -84,7 +84,7 @@ export class TableData<T> {
 	footerRaw() {
 		const monthTotals = MONTHS.map((month) => this.#getMonthTotal(month));
 		const querterTotals = QUARTERS.map((quarter) => this.#getQuarterTotal(quarter));
-		const totalSum = [...monthTotals, ...querterTotals].reduce((acc, total) => acc + total, 0);
+		const totalSum = monthTotals.reduce((acc, total) => acc + total, 0);
 		return {
 			name: 'Total',
 			values: [...monthTotals, ...querterTotals, totalSum]
