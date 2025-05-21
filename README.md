@@ -6,6 +6,19 @@
     <em>TIdsredovisning för DIGitaliseringsavdelningen</em>
 </div>
 
+## Innehåll
+
+- [Installation](#installation)
+- [Driftsättning](#drifts%C3%A4ttning)
+  - [Backend](#backend)
+  - [Frontend](#frontend)
+  - [Docker](#docker)
+- [Struktur](#struktur)
+  - [Frontend](#frontend-1)
+  - [Backend](#backend-1)
+  - [Databas](#databas)
+- [API-dokumentation](#api-dokumentation)
+- [Testning](#testning)
 
 ## Installation
 Du behöver installera
