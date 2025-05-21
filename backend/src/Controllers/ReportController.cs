@@ -2,17 +2,19 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace backend.src.Controllers
 {
-	using System.ComponentModel.DataAnnotations;
 	using backend.src.Services;
 	using Microsoft.EntityFrameworkCore;
-	using Microsoft.OpenApi.Any;
 	using Models;
-	using YamlDotNet.Serialization;
 
 	[ApiController]
 	public class ReportController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
 		//-----------------Users/month view-----------------//
+
+		/// <summary>
+		/// Get reports for all users, all tasks.
+		/// </summary>
+		/// <param name="excludeEmpty">Whether to remove empty entries from the report.</param>
 		[HttpGet("report/users")]
 		public async Task<ActionResult<List<ReportRow<UserView>>>> GetUsersReport(
 			[FromQuery] int? year,
@@ -59,6 +61,11 @@ namespace backend.src.Controllers
 		//-----------------Total for task/month view-----------------//
 		//TODO: Skapa sortering, ex att sortera efter namn, sortera efter mest-till-minst tid
 		// och sortera så att tasks med tid/ingen tid kommer först
+
+		/// <summary>
+		/// Get reports matching given <paramref name="search"/>
+		/// </summary>
+		/// <param name="excludeEmpty">Whether to remove empty entries from the report.</param>
 		[HttpGet("report/task")]
 		public async Task<ActionResult<List<ReportRow<TaskView>>>> GetTasksReport(
 			[FromQuery] int? year,
@@ -160,8 +167,13 @@ namespace backend.src.Controllers
 		}
 
 		//-----------------Users/task [multiple] view-----------------//
+
+		/// <summary>
+		/// Get reports for specific users
+		/// </summary>
+		/// <param name="userIds">Which users to include in reports</param>
+		/// <param name="excludeEmpty">Whether to remove empty entries from the report.</param>
 		[HttpPost("report/users-task")]
-		// public async Task<ActionResult<List<UserTaskReport>>> GetUsersTaskReport(
 		public async Task<ActionResult<List<EntityReport<UserView, TaskView>>>> GetUsersTaskReport(
 			[FromQuery] int? year,
 			[FromBody] List<Guid> userIds,
@@ -271,6 +283,12 @@ namespace backend.src.Controllers
 		}
 
 		//-----------------Task/User [multiple] view-----------------//
+
+		/// <summary>
+		/// Get reports from given <paramref name="taskIds"/>.
+		/// </summary>
+		/// <param name="taskIds">Which tasks to make reports of.</param>
+		/// <param name="excludeEmpty">Whether to remove empty entries from the report.</param>
 		[HttpPost("report/tasks-user")]
 		public async Task<ActionResult<List<EntityReport<TaskView, UserView>>>> GetTasksUserReport(
 			[FromQuery] int? year,
