@@ -20,7 +20,7 @@
 	<table class="table text-center">
 		<thead>
 			<tr>
-				<th class="sticky top-0 z-10 sm:right-0">
+				<th class="sticky top-0 z-10 sm:left-0">
 					<CsvDownload {rows} {rowName} title={csvTitle} filename={csvFilename} />
 				</th>
 				{#each reportData.header.slice(1) as header, index (index)}
