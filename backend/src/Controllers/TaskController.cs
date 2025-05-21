@@ -326,7 +326,6 @@ namespace backend.src.Controllers
 
 			// Calculate total count of tasks
 
-
 			// Calculate total pages based on the total count and page size
 			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
 

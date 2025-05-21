@@ -224,7 +224,6 @@ namespace backend.src.Models
 			//List<TimeView> timeViews = Times.Select(t => t.toView()).ToList();
 			//Står att detta ska funka lika bra, kke mer cleant, TODO om jag hinner, test att byta ut.
 
-
 			var taskMonthView = new TaskMonthView
 			{
 				Id = Id.ToString(),
