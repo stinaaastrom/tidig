@@ -6,13 +6,6 @@
     <em>TIdsredovisning för DIGitaliseringsavdelningen</em>
 </div>
 
-## Innehåll
-- [Installation](#installation)
-- [Driftsättnng](#driftsattning)
-- [Frontend](#frontend)
-- [Backend](#backend)
-    - [Testning](#testning)
-- [Docker](#docker)
 
 ## Installation
 Du behöver installera
@@ -59,8 +52,11 @@ I roten av repo:t finns en `docker-compose.yaml`, och i `backend/` och `frontend
 
 > Om man använder Docker behövs inga paket installeras, och allt bygg för produktion sker när image:n skapas.
 
+## Struktur
 
-## Frontend
+![](./media/blockschema.png)
+
+### Frontend
 Är skapad i Javascriptramverket [Svelte](https://svelte.dev/docs/svelte/).
 
 ```sh
@@ -80,8 +76,8 @@ I roten av repo:t finns en `docker-compose.yaml`, och i `backend/` och `frontend
 └── vite.config.ts
 ```
 
-## Backend
-Är skapad i [.NET (ASP.NET Core)](https://github.com/dotnet/aspnetcore).
+### Backend
+Är skapad i .NET med [ASP.NET Core](https://github.com/dotnet/aspnetcore) och [EF Core](https://github.com/dotnet/efcore).
 
 ```sh
 .
@@ -105,10 +101,15 @@ I roten av repo:t finns en `docker-compose.yaml`, och i `backend/` och `frontend
     └── src # här skrivs tests
 ```
 
-### API-dokumentation
+### Databas
+Genereras från modeller i C\#-koden.
+
+![](./media/databasdiagram.png)
+
+## API-dokumentation
 När backenden körs i utvecklingsläge (med `dotnet run`), serveras en dokumentation över ändpunkterna på http://localhost:5142/redoc. Dokumentationen genereras automatiskt från ändpunktsmetodernas signatur och kommentarer.
 
-### Testning
+## Testning
 Mycket av backendkoden testas med `xUnit`. För att köra testerna, navigera till `backend/Tests/` och kör
 
 ```sh
