@@ -1879,4 +1879,125 @@ namespace backend.Tests.src.Controllers
 			Assert.Single(tmm);
 		}
 	}
+
+	public class DeleteTaskMonthTests
+	{
+		[Fact]
+		public async System.Threading.Tasks.Task GoodDeleteTaskMonth()
+		{
+			using var db = new TrsDb().Context;
+
+			Guid userId = Guid.NewGuid();
+
+			User user = new()
+			{
+				Id = userId,
+				LiuId = "tester",
+				AccountId = "tester",
+			};
+
+			Guid taskId = Guid.NewGuid();
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Id = taskId,
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+
+			await db.TaskMonthMappings.AddAsync(
+				new TaskMonthMapping()
+				{
+					TaskId = taskId,
+					UserId = userId,
+					Year = 2025,
+					Month = 1,
+				}
+			);
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.DeleteTaskMonth(
+				new TaskMonthRequest()
+				{
+					TaskId = taskId,
+					Month = 1,
+					Year = 2025,
+				}
+			);
+
+			Assert.IsType<OkResult>(result);
+
+			var tmm = db.TaskMonthMappings.ToList();
+			Assert.Empty(tmm);
+		}
+	}
+
+	public class TaskUserSearchTests
+	{
+		[Fact]
+		public async System.Threading.Tasks.Task GoodTaskUserSearch()
+		{
+			using var db = new TrsDb().Context;
+
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			Guid taskId = Guid.NewGuid();
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Id = taskId,
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.TaskUserSearch(
+				taskId: taskId,
+				count: 10,
+				search: "test"
+			);
+
+			Assert.IsType<ActionResult<List<UserView>>>(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			Assert.IsType<List<UserView>>(okResult.Value);
+			var res = okResult.Value as List<UserView>;
+			Assert.NotNull(res);
+			Assert.Equal(user.LiuId, res[0].LiuId);
+		}
+	}
 }
