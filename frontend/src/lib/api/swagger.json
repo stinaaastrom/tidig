@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:35123"
+      "url": "http://localhost:35124"
     }
   ],
   "paths": {
@@ -981,6 +981,16 @@
               "type": "string"
             },
             "x-position": 1
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "guid",
+              "nullable": true
+            },
+            "x-position": 2
           }
         ],
         "responses": {
@@ -1375,6 +1385,10 @@
           "name": {
             "type": "string",
             "minLength": 1
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
           },
           "employmentPercentage": {
             "type": "integer",
@@ -1902,6 +1916,11 @@
           "employmentPercentage": {
             "type": "integer",
             "format": "int32",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time",
             "nullable": true
           }
         }

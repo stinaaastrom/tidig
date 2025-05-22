@@ -99,6 +99,10 @@ namespace backend.src.Controllers
 			{
 				user.Name = userEdit.Name;
 			}
+			if (userEdit.StartDate != null)
+			{
+				user.StartDate = userEdit.StartDate.Value;
+			}
 
 			await db.SaveChangesAsync();
 

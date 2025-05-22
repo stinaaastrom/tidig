@@ -9,6 +9,7 @@ namespace backend.src.Services
 			"https://graph.microsoft.com/.default",
 			"email",
 			"profile",
+			"offline_access",
 		];
 
 		public IConfidentialClientApplication? app;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Table from '$lib/components/report/Table.svelte';
+	import ReportTable from '$lib/components/report/ReportTable.svelte';
 	import { setParam } from '$lib/params.js';
 	import { ArrowUpRight } from 'phosphor-svelte';
 
@@ -12,7 +12,7 @@
 
 <div class="p-4">
 	<h2 class="text-xl">Arbetad tid för alla uppgifter</h2>
-	<Table
+	<ReportTable
 		rows={data.rows}
 		rowName={(row) => `${row.item.name} (${row.item.activity})`}
 		csvTitle="Uppgift (Aktivitet)"
@@ -30,5 +30,5 @@
 				{/if}
 			</div>
 		{/snippet}
-	</Table>
+	</ReportTable>
 </div>

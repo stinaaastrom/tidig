@@ -35,7 +35,9 @@
 </button>
 
 <h1 class="text-2xl font-bold">
-	{#if data.task}
+	{#if data.task && data.session.role === 'Admin'}
+		Redigera uppgift - {data.task.name}
+	{:else if data.task}
 		Uppgift - {data.task.name}
 	{:else}
 		Skapa ny uppgift

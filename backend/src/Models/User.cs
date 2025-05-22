@@ -19,6 +19,7 @@ namespace backend.src.Models
 
 		[Required]
 		public required string Name { get; set; }
+		public required DateTime StartDate { get; set; }
 
 		[Required]
 		public required int EmploymentPercentage { get; set; }
@@ -34,5 +35,6 @@ namespace backend.src.Models
 		public string? Name { get; set; }
 		public string? Email { get; set; }
 		public int? EmploymentPercentage { get; set; }
+		public DateTime? StartDate { get; set; }
 	}
 }
