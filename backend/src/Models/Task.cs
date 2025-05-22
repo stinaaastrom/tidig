@@ -138,7 +138,7 @@ namespace backend.src.Models
 	public class TaskMonthRequest
 	{
 		[Required]
-		public required string TaskId { get; set; }
+		public required Guid TaskId { get; set; }
 
 		[Required]
 		public required int Year { get; set; }
