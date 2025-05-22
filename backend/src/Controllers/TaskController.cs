@@ -60,19 +60,11 @@ namespace backend.src.Controllers
 			Task? task = null;
 			try
 			{
-<<<<<<< HEAD
-				task = db
-					.Tasks.Include(task => task.TaskMembers)
-					.ThenInclude(tm => tm.User)
-					.Where(task => task.Id == taskMember.TaskId)
-					.Single();
-=======
 				task = await db
 					.Tasks.Include(task => task.TaskMembers)
 					.ThenInclude(tm => tm.User)
 					.Where(task => task.Id == taskMember.TaskId)
 					.SingleAsync();
->>>>>>> origin/main
 			}
 			catch (Exception ex)
 			{
@@ -247,11 +239,7 @@ namespace backend.src.Controllers
 			}
 			else
 			{
-<<<<<<< HEAD
-				userId = db
-=======
 				userId = await db
->>>>>>> origin/main
 					.Users.Where(user => user.Id == userId)
 					.Select(user => user.Id)
 					.SingleOrDefaultAsync();
