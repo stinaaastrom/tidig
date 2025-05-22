@@ -100,8 +100,6 @@
 
 	let showLine = $derived(selectedTaskId === null); // Line showing expected work time
 
-	let expectedWork: number = $state(0); // total expected work for a year
-	let diffTimeMonths: number[] = $state([]); // "diff-tid" sum of working time of work outside working hours
 	const workingMonths: number = (() => {
 		// check if the month is before/after the users startDate
 		let monthList: number = 0;
@@ -114,9 +112,6 @@
 		}
 		return monthList;
 	})();
-
-	// "övertid/mertid" extra work registered by employees
-	let extraTimeMonths: number[] = $derived(diffTimeMonths.map((num) => (num < 0 ? 0 : num))); // only store the extra hours worked
 
 	const months = [
 		'Januari',
@@ -134,12 +129,10 @@
 	];
 
 	const hd = new Holidays('SE'); // Swedish holidays
-	let redDays: Holiday[] = $state([]); // get red days for a specific year
-
-	$effect(() => {
+	let redDays: Holiday[] = $derived.by(() => {
 		const holidays = hd.getHolidays(year);
 		// get red days (public holidays) for a specific year
-		redDays = holidays.filter((day) => day.type === 'public');
+		return holidays.filter((day) => day.type === 'public');
 	});
 
 	/** Check if a specific day is a "red day" (public holiday) */
@@ -148,7 +141,8 @@
 		return !redDays.some((redDay) => redDay.date.split(' ')[0] === formattedDate);
 	}
 
-	$effect(() => {
+	// calculates total expected work for a year and "diff-tid" which is sum of working time of work outside working hours
+	let { expectedWork, diffTimeMonths } = $derived.by(() => {
 		// calculates the difference between expected working time and registered hours for a month
 		const overTimeTemp = []; // Flex time for each month
 		let expectedTimeTemp = 0; // total expected work time for a year
@@ -177,9 +171,14 @@
 				overTimeTemp.push(0); // month is before startDate
 			}
 		}
-		expectedWork = expectedTimeTemp;
-		diffTimeMonths = overTimeTemp;
+		return {
+			expectedWork: expectedTimeTemp,
+			diffTimeMonths: overTimeTemp
+		};
 	});
+
+	// "övertid/mertid" extra work registered by employees
+	let extraTimeMonths: number[] = $derived(diffTimeMonths.map((num) => (num < 0 ? 0 : num))); // only store the extra hours worked
 
 	/** Get line position of the "Expected work" line in the Chart */
 	function getLinePosition(context: EventContext) {
