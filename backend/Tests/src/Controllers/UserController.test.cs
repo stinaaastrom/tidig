@@ -576,6 +576,7 @@ namespace backend.Tests.src.Controllers
 					EmploymentPercentage = 100,
 					Email = "two@tester.com",
 					Name = "Tester Guy",
+					StartDate = DateTime.Now,
 				},
 			];
 
@@ -604,6 +605,7 @@ namespace backend.Tests.src.Controllers
 					Email = email,
 					EmploymentPercentage = employmentPercentage,
 					Name = name,
+					StartDate = DateTime.Now.AddDays(-3),
 				}
 			);
 
