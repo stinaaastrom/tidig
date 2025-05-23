@@ -632,11 +632,6 @@ namespace backend.src.Controllers
 				return BadRequest();
 			}
 
-			if (taskIdList == null || taskIdList.Count == 0)
-			{
-				return BadRequest();
-			}
-
 			// Extract members from the tasks.
 			var members = await db
 				.Tasks.Include(task => task.TaskMembers)
