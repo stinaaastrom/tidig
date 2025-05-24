@@ -1,7 +1,6 @@
 using backend.src.Models;
 using backend.src.Services;
 using Microsoft.AspNetCore.Mvc;
-using Sprache;
 
 namespace backend.Tests.src.Controllers
 {
