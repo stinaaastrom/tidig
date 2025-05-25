@@ -10,6 +10,15 @@ namespace backend.src.Controllers
 	[ApiController]
 	public class TimeController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
+		/// <summary>
+		/// Returns a list of TaskMonthView objects for the specified year and month.
+		/// If year or month are not provided, it defaults to the current year and month.
+		/// The filteredBy parameter allows filtering tasks by their status (active, archived, or all).
+		/// </summary>
+		/// <param name="year"></param>
+		/// <param name="month"></param>
+		/// <param name="filteredBy"></param>
+		/// <returns></returns>
 		[HttpGet("times")]
 		public ActionResult<List<TaskMonthView>> GetMonthTimes(
 			[FromQuery] int year = 0,
@@ -113,6 +122,13 @@ namespace backend.src.Controllers
 			return Ok(completeTaskViews);
 		}
 
+		/// <summary>
+		/// Saves the times for the tasks in the provided list of TaskMonthView objects.
+		/// It updates existing time entries or creates new ones based on the provided data.
+		/// </summary>
+		/// <param name="taskMonthViews"></param>
+		/// <returns></returns>
+
 		[HttpPost("times")]
 		public ActionResult<List<TaskMonthView>> SaveMonthTimes(
 			[FromBody] List<TaskMonthView> taskMonthViews
@@ -179,8 +195,13 @@ namespace backend.src.Controllers
 			);
 		}
 
-		//--------------------------Statistic frontend view--------------------------//
-
+		/// <summary>
+		/// Returns a list of TimeDataMonth objects for the specified year.
+		/// If the userId is not provided, it defaults to the current user's ID from the session.
+		/// </summary>
+		/// <param name="year"></param>
+		/// <param name="userId"></param>
+		/// <returns></returns>
 		[HttpGet("times/{year}")]
 		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYear(
 			string year,
@@ -244,6 +265,15 @@ namespace backend.src.Controllers
 			timeDataMonths = [.. timeDataMonths.OrderBy(td => td.Month)];
 			return Ok(timeDataMonths);
 		}
+
+		/// <summary>
+		/// Returns a list of TimeDataMonth objects for the specified year and task.
+		/// If the userId is not provided, it defaults to the current user's ID from the session.
+		/// </summary>
+		/// <param name="year"></param>
+		/// <param name="taskId"></param>
+		/// <param name="userId"></param>
+		/// <returns></returns>
 
 		[HttpGet("times/{year}/{taskId}")]
 		public async Task<ActionResult<List<TimeDataMonth>>> GetTimeDataYearTask(
@@ -325,6 +355,16 @@ namespace backend.src.Controllers
 
 			return Ok(timeDataMonths);
 		}
+
+		/// <summary>
+		/// Returns a list of TaskView objects for tasks that the user is a member of,
+		/// but are not mapped to the specified month and year.
+		/// </summary>
+		/// <param name="year"></param>
+		/// <param name="month"></param>
+		/// <param name="search"></param>
+		/// <param name="count"></param>
+		/// <returns></returns>
 
 		[HttpGet("times/userSearch")]
 		public async Task<ActionResult<List<TaskView>>> TimesTaskSearch(
