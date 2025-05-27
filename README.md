@@ -1,1 +1,137 @@
-# TRS
+<div align="center">
+    <h1>
+        <img src="./frontend/static/favicon.svg">
+        TIDIG
+    </h1>
+    <em>TIdsredovisning för DIGitaliseringsavdelningen</em>
+</div>
+
+## Innehåll
+
+- [Installation](#installation)
+- [Driftsättning](#drifts%C3%A4ttning)
+  - [Backend](#backend)
+  - [Frontend](#frontend)
+  - [Docker](#docker)
+- [Struktur](#struktur)
+  - [Frontend](#frontend-1)
+  - [Backend](#backend-1)
+  - [Databas](#databas)
+- [API-dokumentation](#api-dokumentation)
+- [Testning](#testning)
+
+## Installation
+Du behöver installera
+
+- .NET 9
+- Node>=24
+- npm>=10
+
+## Driftsättning
+
+### Backend
+
+1. Navigera in i `backend/`
+
+2. Bygg
+    ```sh
+    dotnet publish
+    ```
+    Nu finns `backend/bin/Release/net9.0/publish/backend`
+
+3. För att servera backend i produktion:
+    ```sh
+    backend/bin/Release/net9.0/publish/backend
+    ```
+
+### Frontend
+
+1. Navigera in i `frontend/`
+
+2.  Bygg
+    ```sh
+    npm run build
+    ```
+
+    Nu finns `frontend/build/`. Här är den färdigbyggda miljön. För att servera, kör
+
+3. För att servera frontend i produktion:
+    ```sh
+    node build/
+    ```
+
+### Docker
+I roten av repo:t finns en `docker-compose.yaml`, och i `backend/` och `frontend/` finns respektive Dockerfile:s.
+
+> Om man använder Docker behövs inga paket installeras, och allt bygg för produktion sker när image:n skapas.
+
+## Struktur
+
+![](./media/blockschema.png)
+
+### Frontend
+Är skapad i Javascriptramverket [Svelte](https://svelte.dev/docs/svelte/).
+
+```sh
+.
+├── package.json
+├── src
+│   ├── app.css
+│   ├── app.d.ts
+│   ├── app.html
+│   ├── hooks.server.ts
+│   ├── hooks.ts
+│   ├── lib             # "backend"-delen av frontend
+│   └── routes          # alla sökvägar på frontenden
+├── static              # exempelvis bilder, fonts
+├── svelte.config.js    # konfiguration för Svelte
+├── tsconfig.json
+└── vite.config.ts
+```
+
+### Backend
+Är skapad i .NET med [ASP.NET Core](https://github.com/dotnet/aspnetcore) och [EF Core](https://github.com/dotnet/efcore).
+
+```sh
+.
+├── appsettings.Development.json
+├── appsettings.json
+├── backend.csproj
+├── backend.http
+├── backend.sln
+├── Properties
+│   └── launchSettings.json
+├── src
+│   ├── Controllers # ändpunkter
+│   ├── Converters # utilitetsfunktioner
+│   ├── Models # databasmodeller (EFCore)
+│   ├── Program.cs
+│   └── Services # långlivade tjänster
+└── Tests
+    ├── azure-pipelines.yml
+    ├── backend.Tests.csproj
+    ├── coverage
+    └── src # här skrivs tests
+```
+
+### Databas
+Genereras från modeller i C\#-koden.
+
+![](./media/databasdiagram.png)
+
+## API-dokumentation
+När backenden körs i utvecklingsläge (med `dotnet run`), serveras en dokumentation över ändpunkterna på http://localhost:5142/redoc. Dokumentationen genereras automatiskt från ändpunktsmetodernas signatur och kommentarer.
+
+## Testning
+Mycket av backendkoden testas med `xUnit`. För att köra testerna, navigera till `backend/Tests/` och kör
+
+```sh
+dotnet tool restore # behövs endast första gången
+dotnet test
+```
+
+Det kommer genereras en HTML-rapport med hjälp av [ReportGenerator](https://github.com/danielpalme/ReportGenerator), den senaste rapporten hamnar alltid i `backend/Tests/coverage/`. För att enkelt servera rapporten på `localhost` kan man köra
+
+```sh
+dotnet serve
+```

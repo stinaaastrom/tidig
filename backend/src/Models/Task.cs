@@ -90,26 +90,28 @@ namespace backend.src.Models
 		public required bool IsMember { get; set; }
 	}
 
-	public class TaskViewAdmin
-	{
-		[Required]
-		public required string Id { get; set; }
-
-		[Required]
-		public required string Activity { get; set; }
-
-		[Required]
-		public required string Name { get; set; }
-
-		[Required]
-		public required List<UserView> Users { get; set; }
-
-		[Required]
-		public required string StartDate { get; set; }
-
-		[Required]
-		public required TaskStatus Status { get; set; }
-	}
+	/*
+		public class TaskViewAdmin
+		{
+			[Required]
+			public required string Id { get; set; }
+	
+			[Required]
+			public required string Activity { get; set; }
+	
+			[Required]
+			public required string Name { get; set; }
+	
+			[Required]
+			public required List<UserView> Users { get; set; }
+	
+			[Required]
+			public required string StartDate { get; set; }
+	
+			[Required]
+			public required TaskStatus Status { get; set; }
+		}
+	*/
 
 	public class TaskMonthView
 	{
@@ -138,7 +140,7 @@ namespace backend.src.Models
 	public class TaskMonthRequest
 	{
 		[Required]
-		public required string TaskId { get; set; }
+		public required Guid TaskId { get; set; }
 
 		[Required]
 		public required int Year { get; set; }
@@ -156,24 +158,26 @@ namespace backend.src.Models
 		public required int Month { get; set; }
 	}
 
-	public class TaskMonthAdminData
-	{
-		[Required]
-		public Guid TaskId { get; set; }
-
-		[Required]
-		public required string Activity { get; set; }
-
-		[Required]
-		public required string Name { get; set; }
-
-		[Required]
-		public required DateTime StartDate { get; set; }
-
-		[Required]
-		public DateTime? EndDate { get; set; }
-
-		[Required]
-		public required List<AdminViewTimeData> TimeData { get; set; } = new();
-	}
+	/*
+		public class TaskMonthAdminData
+		{
+			[Required]
+			public Guid TaskId { get; set; }
+	
+			[Required]
+			public required string Activity { get; set; }
+	
+			[Required]
+			public required string Name { get; set; }
+	
+			[Required]
+			public required DateTime StartDate { get; set; }
+	
+			[Required]
+			public DateTime? EndDate { get; set; }
+	
+			[Required]
+			public required List<AdminViewTimeData> TimeData { get; set; } = new();
+		}
+	*/
 }

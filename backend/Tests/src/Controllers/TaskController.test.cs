@@ -1609,4 +1609,648 @@ namespace backend.Tests.src.Controllers
 			Assert.Equal("User is already a member.", badRequest.Value);
 		}
 	}
+
+	public class RemoveTaskMemberTests
+	{
+		[Fact]
+		public async System.Threading.Tasks.Task GoodRemoveTest()
+		{
+			using var db = new TrsDb().Context;
+
+			Guid userId = Guid.NewGuid();
+
+			User user = new()
+			{
+				Id = userId,
+				LiuId = "tester",
+				AccountId = "tester",
+			};
+
+			Guid taskid = Guid.NewGuid();
+
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Id = taskid,
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddAsync(newTasks[0]);
+			await db.Users.AddAsync(user);
+			await db.TaskMembers.AddAsync(new TaskMember() { UserId = userId, TaskId = taskid });
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+			var taskmember = new TaskMemberCreation() { LiuId = user.LiuId, TaskId = taskid };
+
+			var result = await taskController.RemoveTaskMemebers(taskmember);
+
+			var userRemaining = db
+				.TaskMembers.Where(x => x.TaskId == taskid && x.UserId == user.Id)
+				.ToList();
+
+			Assert.NotNull(result);
+			Assert.Empty(userRemaining);
+
+			Assert.IsType<OkResult>(result);
+		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task InvalidTaskId()
+		{
+			using var db = new TrsDb().Context;
+
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.RemoveTaskMemebers(
+				new TaskMemberCreation() { TaskId = Guid.NewGuid(), LiuId = user.LiuId }
+			);
+			Assert.NotNull(result);
+
+			Assert.IsType<BadRequestResult>(result);
+		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task InvalidLiuId()
+		{
+			using var db = new TrsDb().Context;
+
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.RemoveTaskMemebers(
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = "bad liuid" }
+			);
+			Assert.NotNull(result);
+			Assert.IsType<BadRequestResult>(result);
+		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task EmptyGuidTest()
+		{
+			using var db = new TrsDb().Context;
+
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.RemoveTaskMemebers(
+				new TaskMemberCreation() { TaskId = Guid.Empty, LiuId = user.LiuId }
+			);
+			Assert.NotNull(result);
+			Assert.IsType<BadRequestResult>(result);
+		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task NoTaskMembersTest()
+		{
+			using var db = new TrsDb().Context;
+
+			Guid userId = Guid.NewGuid();
+
+			User user = new()
+			{
+				Id = userId,
+				LiuId = "tester",
+				AccountId = "tester",
+			};
+
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.RemoveTaskMemebers(
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = user.LiuId }
+			);
+			Assert.NotNull(result);
+			Assert.IsType<BadRequestResult>(result);
+		}
+	}
+
+	public class AddTaskMonthTests
+	{
+		[Fact]
+		public async System.Threading.Tasks.Task GoodAddTaskMonth()
+		{
+			using var db = new TrsDb().Context;
+
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			Guid taskid = Guid.NewGuid();
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Id = taskid,
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.AddTaskMonth(
+				new TaskMonthRequest()
+				{
+					TaskId = taskid,
+					Month = 1,
+					Year = 2025,
+				}
+			);
+
+			Assert.IsType<OkResult>(result);
+			var tmm = db.TaskMonthMappings.ToList();
+			Assert.Single(tmm);
+		}
+	}
+
+	public class DeleteTaskMonthTests
+	{
+		[Fact]
+		public async System.Threading.Tasks.Task GoodDeleteTaskMonth()
+		{
+			using var db = new TrsDb().Context;
+
+			Guid userId = Guid.NewGuid();
+
+			User user = new()
+			{
+				Id = userId,
+				LiuId = "tester",
+				AccountId = "tester",
+			};
+
+			Guid taskId = Guid.NewGuid();
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Id = taskId,
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+
+			await db.TaskMonthMappings.AddAsync(
+				new TaskMonthMapping()
+				{
+					TaskId = taskId,
+					UserId = userId,
+					Year = 2025,
+					Month = 1,
+				}
+			);
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.DeleteTaskMonth(
+				new TaskMonthRequest()
+				{
+					TaskId = taskId,
+					Month = 1,
+					Year = 2025,
+				}
+			);
+
+			Assert.IsType<OkResult>(result);
+
+			var tmm = db.TaskMonthMappings.ToList();
+			Assert.Empty(tmm);
+		}
+	}
+
+	public class TaskUserSearchTests
+	{
+		[Fact]
+		public async System.Threading.Tasks.Task GoodTaskUserSearch()
+		{
+			using var db = new TrsDb().Context;
+
+			User user = new() { LiuId = "tester", AccountId = "tester" };
+
+			Guid taskId = Guid.NewGuid();
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Id = taskId,
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.TaskUserSearch(
+				taskId: taskId,
+				count: 10,
+				search: "test"
+			);
+
+			Assert.IsType<ActionResult<List<UserView>>>(result);
+			var okResult = result.Result as OkObjectResult;
+			Assert.NotNull(okResult);
+			Assert.IsType<List<UserView>>(okResult.Value);
+			var res = okResult.Value as List<UserView>;
+			Assert.NotNull(res);
+			Assert.Equal(user.LiuId, res[0].LiuId);
+		}
+	}
+
+	public class GetMembersOfTaskTests
+	{
+		[Fact]
+		public async System.Threading.Tasks.Task GoodGetMembersOfTasks()
+		{
+			using var db = new TrsDb().Context;
+
+			Guid userId = Guid.NewGuid();
+			User user = new()
+			{
+				Id = userId,
+				LiuId = "tester",
+				AccountId = "tester",
+			};
+
+			Guid taskId = Guid.NewGuid();
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Id = taskId,
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.TaskMembers.AddAsync(new TaskMember() { TaskId = taskId, UserId = user.Id });
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.GetMembersOfTasks(taskIds: taskId.ToString());
+
+			Assert.IsType<OkObjectResult>(result);
+			var okResult = result as OkObjectResult;
+			Assert.NotNull(okResult);
+			var res = okResult.Value as List<UserView>;
+			Assert.NotNull(res);
+			Assert.Equal(user.LiuId, res[0].LiuId);
+		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task GetMembersOfTasksBadList()
+		{
+			using var db = new TrsDb().Context;
+
+			Guid userId = Guid.NewGuid();
+			User user = new()
+			{
+				Id = userId,
+				LiuId = "tester",
+				AccountId = "tester",
+			};
+
+			Guid taskId = Guid.NewGuid();
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Id = taskId,
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+			await db.TaskMembers.AddAsync(new TaskMember() { TaskId = taskId, UserId = user.Id });
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.GetMembersOfTasks(
+				taskIds: "123981827386.1245341.1414=verybadlist"
+			);
+
+			Assert.IsType<BadRequestResult>(result);
+		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task GetMembersOfTasksNoMembers()
+		{
+			using var db = new TrsDb().Context;
+
+			Guid userId = Guid.NewGuid();
+			User user = new()
+			{
+				Id = userId,
+				LiuId = "tester",
+				AccountId = "tester",
+			};
+
+			Guid taskId = Guid.NewGuid();
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Id = taskId,
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.GetMembersOfTasks(taskIds: taskId.ToString());
+
+			Assert.IsType<BadRequestResult>(result);
+		}
+	}
+
+	public class CopyTaskMonthsTests
+	{
+		[Fact]
+		public async System.Threading.Tasks.Task GoodCopyTaskMonths()
+		{
+			using var db = new TrsDb().Context;
+
+			Guid userId = Guid.NewGuid();
+			User user = new()
+			{
+				Id = userId,
+				LiuId = "tester",
+				AccountId = "tester",
+			};
+
+			Guid taskId = Guid.NewGuid();
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Id = taskId,
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+
+			await db.TaskMonthMappings.AddAsync(
+				new TaskMonthMapping()
+				{
+					TaskId = taskId,
+					UserId = userId,
+					Year = 2024,
+					Month = 1,
+				}
+			);
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.CopyTaskMonths(
+				new CopyMonthRequest() { Month = 1, Year = 2025 }
+			);
+
+			Assert.IsType<OkResult>(result);
+		}
+
+		[Fact]
+		public async System.Threading.Tasks.Task BadCopyTaskMonth()
+		{
+			using var db = new TrsDb().Context;
+
+			Guid userId = Guid.NewGuid();
+			User user = new()
+			{
+				Id = userId,
+				LiuId = "tester",
+				AccountId = "tester",
+			};
+
+			Guid taskId = Guid.NewGuid();
+			TrsTask[] newTasks =
+			[
+				new()
+				{
+					Id = taskId,
+					Activity = "12345",
+					Name = "Cool Task",
+					StartDate = DateTime.Now,
+					TaskMembers = [],
+				},
+			];
+
+			await db.Tasks.AddRangeAsync(newTasks);
+			await db.Users.AddAsync(user);
+
+			await db.SaveChangesAsync();
+
+			var sessionContext = new SessionContext()
+			{
+				LiuId = user.LiuId,
+				UserId = user.Id,
+				Role = Role.Admin,
+			};
+
+			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
+
+			var result = await taskController.CopyTaskMonths(
+				new CopyMonthRequest() { Month = 1, Year = 2025 }
+			);
+
+			Assert.IsType<NotFoundObjectResult>(result);
+		}
+	}
 }

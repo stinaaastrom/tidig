@@ -110,9 +110,7 @@ namespace backend.src.Controllers
 			var task = await db
 				.Tasks.Include(task => task.TaskMembers)
 				.Where(task => task.Id == taskMember.TaskId)
-				.SingleAsync();
-
-			Console.WriteLine(task.TaskMembers.ToString());
+				.SingleOrDefaultAsync();
 
 			if (task == null)
 			{
@@ -127,10 +125,6 @@ namespace backend.src.Controllers
 			if (user == Guid.Empty)
 			{
 				Console.WriteLine("User not found.");
-				return BadRequest();
-			}
-			if (task.TaskMembers == null)
-			{
 				return BadRequest();
 			}
 
@@ -559,12 +553,13 @@ namespace backend.src.Controllers
 		public async Task<IActionResult> AddTaskMonth([FromBody] TaskMonthRequest taskMonthRequest)
 		{
 			var userId = session.UserId;
+
 			try
 			{
 				await db.TaskMonthMappings.AddAsync(
 					new TaskMonthMapping
 					{
-						TaskId = Guid.Parse(taskMonthRequest.TaskId),
+						TaskId = taskMonthRequest.TaskId,
 						Year = taskMonthRequest.Year,
 						Month = taskMonthRequest.Month,
 						UserId = userId,
@@ -597,7 +592,7 @@ namespace backend.src.Controllers
 
 			var taskMonthMappingToDelete = await db
 				.TaskMonthMappings.Where(t =>
-					t.TaskId == Guid.Parse(taskMonthRequest.TaskId)
+					t.TaskId == taskMonthRequest.TaskId
 					&& t.Year == taskMonthRequest.Year
 					&& t.Month == taskMonthRequest.Month
 					&& t.UserId == userId
@@ -608,7 +603,7 @@ namespace backend.src.Controllers
 			{
 				var timesToDelete = await db
 					.Times.Where(t =>
-						t.TaskId == Guid.Parse(taskMonthRequest.TaskId)
+						t.TaskId == taskMonthRequest.TaskId
 						&& t.Date.Year == taskMonthRequest.Year
 						&& t.Date.Month == taskMonthRequest.Month
 						&& t.UserId == userId
@@ -645,11 +640,6 @@ namespace backend.src.Controllers
 			catch (FormatException)
 			{
 				Console.WriteLine("Error parsing task IDs: ");
-				return BadRequest();
-			}
-
-			if (taskIdList == null || taskIdList.Count == 0)
-			{
 				return BadRequest();
 			}
 

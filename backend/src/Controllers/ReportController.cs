@@ -64,7 +64,6 @@ namespace backend.src.Controllers
 		[HttpGet("report/task")]
 		public async Task<ActionResult<List<ReportRow<TaskView>>>> GetTasksReport(
 			[FromQuery] int? year,
-			[FromQuery] TaskSortedBy sortedBy = TaskSortedBy.StartDateDesc,
 			[FromQuery] string search = "",
 			[FromQuery] bool? excludeEmpty = false
 		)
@@ -91,46 +90,6 @@ namespace backend.src.Controllers
 				)
 				.Include(task => task.Times.Where(t => t.Date.Year == year));
 
-			switch (sortedBy)
-			{
-				case TaskSortedBy.NameAsc:
-					tasksQuery = tasksQuery.OrderBy(task => task.Name);
-					break;
-				case TaskSortedBy.NameDesc:
-					tasksQuery = tasksQuery.OrderByDescending(task => task.Name);
-					break;
-				case TaskSortedBy.ActivityAsc:
-					tasksQuery = tasksQuery.OrderBy(task => task.Activity);
-					break;
-				case TaskSortedBy.ActivityDesc:
-					tasksQuery = tasksQuery.OrderByDescending(task => task.Activity);
-					break;
-				case TaskSortedBy.StartDateAsc:
-					tasksQuery = tasksQuery.OrderBy(task => task.StartDate);
-					break;
-				case TaskSortedBy.StartDateDesc:
-					tasksQuery = tasksQuery.OrderByDescending(task => task.StartDate);
-					break;
-				case TaskSortedBy.StatusAsc:
-					tasksQuery = tasksQuery.OrderBy(task => task.EndDate);
-					break;
-				case TaskSortedBy.StatusDesc:
-					tasksQuery = tasksQuery.OrderByDescending(task => task.EndDate);
-					break;
-				case TaskSortedBy.FavouriteAsc:
-					tasksQuery = tasksQuery.OrderByDescending(task =>
-						task.Favourites.Any(fav => fav.UserId == session.UserId)
-					);
-					break;
-				case TaskSortedBy.UsersAsc:
-					tasksQuery = tasksQuery.OrderBy(task => task.TaskMembers.Count());
-					break;
-				case TaskSortedBy.UsersDesc:
-					tasksQuery = tasksQuery.OrderByDescending(task => task.TaskMembers.Count());
-					break;
-				default:
-					return BadRequest();
-			}
 			var tasks = await tasksQuery.ToListAsync();
 
 			// Process the data in memory to create the report rows
