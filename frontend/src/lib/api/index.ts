@@ -81,7 +81,6 @@ const AuthResponse = z.object({ sessionId: z.string().min(1) });
 const Role = z.enum(["User", "Admin"]);
 const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), startDate: z.string().datetime({ offset: true }).optional(), employmentPercentage: z.number().int(), email: z.string().min(1) });
 const SessionData: z.ZodType<SessionData> = z.object({ role: Role, user: UserView });
-const Success = z.object({ message: z.string() });
 const Month = z.enum(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
 const MonthValue: z.ZodType<MonthValue> = z.object({ month: Month, minutes: z.number().int() });
 const ReportRowOfUserView: z.ZodType<ReportRowOfUserView> = z.object({ item: UserView, name: z.string().min(1), values: z.array(MonthValue) });
@@ -113,7 +112,6 @@ export const schemas = {
 	Role,
 	UserView,
 	SessionData,
-	Success,
 	Month,
 	MonthValue,
 	ReportRowOfUserView,
@@ -201,7 +199,7 @@ const endpoints = makeApi([
 				schema: z.object({ taskId: z.string() })
 			},
 		],
-		response: z.object({ message: z.string() }),
+		response: z.void(),
 	},
 	{
 		method: "delete",
@@ -215,7 +213,7 @@ const endpoints = makeApi([
 				schema: z.object({ taskId: z.string() })
 			},
 		],
-		response: z.object({ message: z.string() }),
+		response: z.void(),
 	},
 	{
 		method: "get",
@@ -332,14 +330,14 @@ const endpoints = makeApi([
 		path: "/reset",
 		alias: "Debug_Reset",
 		requestFormat: "json",
-		response: z.object({ message: z.string() }),
+		response: z.void(),
 	},
 	{
 		method: "get",
 		path: "/seed",
 		alias: "Debug_Seed",
 		requestFormat: "json",
-		response: z.object({ message: z.string() }),
+		response: z.void(),
 	},
 	{
 		method: "get",
@@ -416,7 +414,7 @@ const endpoints = makeApi([
 				schema: CopyMonthRequest
 			},
 		],
-		response: z.object({ message: z.string() }),
+		response: z.void(),
 	},
 	{
 		method: "post",
@@ -430,7 +428,7 @@ const endpoints = makeApi([
 				schema: TaskMemberCreation
 			},
 		],
-		response: z.object({ message: z.string() }),
+		response: z.void(),
 	},
 	{
 		method: "delete",
@@ -444,7 +442,7 @@ const endpoints = makeApi([
 				schema: TaskMemberCreation
 			},
 		],
-		response: z.object({ message: z.string() }),
+		response: z.void(),
 	},
 	{
 		method: "post",
@@ -458,7 +456,7 @@ const endpoints = makeApi([
 				schema: TaskMonthRequest
 			},
 		],
-		response: z.object({ message: z.string() }),
+		response: z.void(),
 	},
 	{
 		method: "delete",
@@ -472,7 +470,7 @@ const endpoints = makeApi([
 				schema: TaskMonthRequest
 			},
 		],
-		response: z.object({ message: z.string() }),
+		response: z.void(),
 	},
 	{
 		method: "get",

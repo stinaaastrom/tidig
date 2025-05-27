@@ -102,9 +102,10 @@
           "200": {
             "description": "",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -122,9 +123,10 @@
           "200": {
             "description": "",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -450,9 +452,10 @@
           "200": {
             "description": "",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -480,9 +483,10 @@
           "200": {
             "description": "",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -708,9 +712,10 @@
           "200": {
             "description": "",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -738,9 +743,10 @@
           "200": {
             "description": "",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -804,9 +810,10 @@
           "200": {
             "description": "",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -1257,9 +1264,10 @@
           "200": {
             "description": "",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -1287,9 +1295,10 @@
           "200": {
             "description": "",
             "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/Success"
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -1390,18 +1399,6 @@
           "email": {
             "type": "string",
             "minLength": 1
-          }
-        }
-      },
-      "Success": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "message"
-        ],
-        "properties": {
-          "message": {
-            "type": "string"
           }
         }
       },
