@@ -9,6 +9,14 @@ namespace backend.src.Controllers
 	[ApiController]
 	public class UserController(TrsDbContext db, SessionContext session) : ControllerBase
 	{
+		/// <summary>
+		/// Returns a list of users. If a taskId is provided, it will return users that are not part of that task.
+		/// The search parameter allows for searching by LiuId, Name, or Email.
+		/// </summary>
+		/// <param name="taskId"></param>
+		/// <param name="count"></param>
+		/// <param name="search"></param>
+		/// <returns></returns>
 		[HttpGet("users")]
 		public async Task<ActionResult<List<UserView>>> GetUserList(
 			[FromQuery] Guid? taskId = null,
@@ -46,6 +54,12 @@ namespace backend.src.Controllers
 			return Ok(userViews);
 		}
 
+		/// <summary>
+		/// Returns a user by their userId. If no userId is provided, it will return the session user.
+		/// </summary>
+		/// <param name="userId"></param>
+		/// <returns></returns>
+
 		[HttpGet("user")]
 		public async Task<ActionResult<UserView>> GetUser([FromQuery] Guid userId)
 		{
@@ -65,7 +79,11 @@ namespace backend.src.Controllers
 			return Ok(user.ToUserView());
 		}
 
-		//curl -X PUT "http://localhost:5142/user" \  -H "Content-Type: application/json" \  -d '{"Id":"00000000-0000-0000-0000-000000000001","LiuId":"fakeuser2","EmploymentRate":"100","Name":"Fake Name"}'
+		/// <summary>
+		/// Updates a user with the provided UserEdit model.
+		/// </summary>
+		/// <param name="userEdit"></param>
+		/// <returns></returns>
 		[HttpPut("user")]
 		public async Task<ActionResult<UserView>> UpdateUser([FromBody] UserEdit userEdit)
 		{
@@ -109,6 +127,11 @@ namespace backend.src.Controllers
 			return Ok(user.ToUserView());
 		}
 
+		/// <summary>
+		/// Adds a task to the user's favourites.
+		/// </summary>
+		/// <param name="favourite"></param>
+		/// <returns></returns>
 		[HttpPost("favourite")]
 		public async Task<ActionResult> AddFavourite(FavouriteCreation favourite)
 		{
@@ -154,6 +177,11 @@ namespace backend.src.Controllers
 			return Ok();
 		}
 
+		/// <summary>
+		/// Removes a task from the user's favourites.
+		/// </summary>
+		/// <param name="favourite"></param>
+		/// <returns></returns>
 		[HttpDelete("favourite")]
 		public async Task<ActionResult> RemoveFavourite(FavouriteCreation favourite)
 		{
