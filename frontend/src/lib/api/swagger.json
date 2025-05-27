@@ -197,26 +197,13 @@
             "x-position": 1
           },
           {
-            "name": "sortedBy",
-            "in": "query",
-            "schema": {
-              "default": "StartDateDesc",
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/TaskSortedBy"
-                }
-              ]
-            },
-            "x-position": 2
-          },
-          {
             "name": "search",
             "in": "query",
             "schema": {
               "type": "string",
               "default": ""
             },
-            "x-position": 3
+            "x-position": 2
           },
           {
             "name": "excludeEmpty",
@@ -226,7 +213,7 @@
               "default": false,
               "nullable": true
             },
-            "x-position": 4
+            "x-position": 3
           }
         ],
         "responses": {
@@ -1562,42 +1549,6 @@
           "Archived"
         ]
       },
-      "TaskSortedBy": {
-        "type": "string",
-        "description": "",
-        "x-enumNames": [
-          "NameAsc",
-          "NameDesc",
-          "ActivityAsc",
-          "ActivityDesc",
-          "StartDateAsc",
-          "StartDateDesc",
-          "EndDateAsc",
-          "EndDateDesc",
-          "StatusAsc",
-          "StatusDesc",
-          "FavouriteAsc",
-          "FavouriteDesc",
-          "UsersAsc",
-          "UsersDesc"
-        ],
-        "enum": [
-          "NameAsc",
-          "NameDesc",
-          "ActivityAsc",
-          "ActivityDesc",
-          "StartDateAsc",
-          "StartDateDesc",
-          "EndDateAsc",
-          "EndDateDesc",
-          "StatusAsc",
-          "StatusDesc",
-          "FavouriteAsc",
-          "FavouriteDesc",
-          "UsersAsc",
-          "UsersDesc"
-        ]
-      },
       "EntityReportOfUserViewAndTaskView": {
         "type": "object",
         "additionalProperties": false,
@@ -1742,6 +1693,42 @@
           "Archived"
         ]
       },
+      "TaskSortedBy": {
+        "type": "string",
+        "description": "",
+        "x-enumNames": [
+          "NameAsc",
+          "NameDesc",
+          "ActivityAsc",
+          "ActivityDesc",
+          "StartDateAsc",
+          "StartDateDesc",
+          "EndDateAsc",
+          "EndDateDesc",
+          "StatusAsc",
+          "StatusDesc",
+          "FavouriteAsc",
+          "FavouriteDesc",
+          "UsersAsc",
+          "UsersDesc"
+        ],
+        "enum": [
+          "NameAsc",
+          "NameDesc",
+          "ActivityAsc",
+          "ActivityDesc",
+          "StartDateAsc",
+          "StartDateDesc",
+          "EndDateAsc",
+          "EndDateDesc",
+          "StatusAsc",
+          "StatusDesc",
+          "FavouriteAsc",
+          "FavouriteDesc",
+          "UsersAsc",
+          "UsersDesc"
+        ]
+      },
       "TaskMonthRequest": {
         "type": "object",
         "additionalProperties": false,
@@ -1753,6 +1740,7 @@
         "properties": {
           "taskId": {
             "type": "string",
+            "format": "guid",
             "minLength": 1
           },
           "year": {
