@@ -1,9 +1,9 @@
 <script lang="ts">
-	import UserIcon from '$lib/components/users/UserIcon.svelte';
 	import { page } from '$app/state';
-	import { superForm } from 'sveltekit-superforms';
-	import { toast } from 'svelte-sonner';
 	import { MINUTES } from '$lib';
+	import UserIcon from '$lib/components/users/UserIcon.svelte';
+	import { toast } from 'svelte-sonner';
+	import { superForm } from 'sveltekit-superforms';
 
 	const PADDING = 2;
 

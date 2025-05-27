@@ -1,8 +1,9 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
-import { api, SessionData } from '$lib/api';
+import { SessionData, api } from '$lib/api';
 import type { ThemeController } from '$lib/state.svelte';
 import type { CalendarDate } from '@internationalized/date';
+import '@total-typescript/ts-reset';
 
 declare global {
 	namespace App {

@@ -1,10 +1,10 @@
 /* eslint-disable */
-
-import { spawn, exec } from 'child_process';
+import { exec, spawn } from 'child_process';
 import * as fs from 'fs';
-import * as path from 'path';
 import * as http from 'http';
-import * as net from 'net'; // Import the 'net' module
+import * as net from 'net';
+import * as path from 'path';
+// Import the 'net' module
 import { fileURLToPath } from 'url';
 
 // Get __dirname equivalent in ESM

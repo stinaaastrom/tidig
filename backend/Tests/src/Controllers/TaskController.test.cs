@@ -1430,7 +1430,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.AddTaskMemebers(
-				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = user.LiuId }
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, UserId = user.Id }
 			);
 
 			Assert.IsType<OkResult>(result);
@@ -1470,10 +1470,10 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.AddTaskMemebers(
-				new TaskMemberCreation() { TaskId = Guid.NewGuid(), LiuId = user.LiuId }
+				new TaskMemberCreation() { TaskId = Guid.NewGuid(), UserId = user.Id }
 			);
 			Assert.NotNull(result);
-			var badRequest = result as BadRequestObjectResult;
+			var badRequest = result.Result as BadRequestObjectResult;
 			Assert.NotNull(badRequest);
 			Assert.Equal("Task not found.", badRequest.Value);
 			Assert.IsType<BadRequestObjectResult>(result);
@@ -1511,10 +1511,10 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.AddTaskMemebers(
-				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = "bad liuid" }
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, UserId = Guid.NewGuid() }
 			);
 			Assert.NotNull(result);
-			var badRequest = result as BadRequestObjectResult;
+			var badRequest = result.Result as BadRequestObjectResult;
 			Assert.NotNull(badRequest);
 			Assert.IsType<BadRequestObjectResult>(result);
 		}
@@ -1551,10 +1551,10 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.AddTaskMemebers(
-				new TaskMemberCreation() { TaskId = Guid.Empty, LiuId = user.LiuId }
+				new TaskMemberCreation() { TaskId = Guid.Empty, UserId = user.Id }
 			);
 			Assert.NotNull(result);
-			var badRequest = result as BadRequestObjectResult;
+			var badRequest = result.Result as BadRequestObjectResult;
 			Assert.NotNull(badRequest);
 			Assert.IsType<BadRequestObjectResult>(result);
 		}
@@ -1601,10 +1601,10 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.AddTaskMemebers(
-				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = user.LiuId }
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, UserId = user.Id }
 			);
 			Assert.NotNull(result);
-			var badRequest = result as BadRequestObjectResult;
+			var badRequest = result.Result as BadRequestObjectResult;
 			Assert.NotNull(badRequest);
 			Assert.Equal("User is already a member.", badRequest.Value);
 		}

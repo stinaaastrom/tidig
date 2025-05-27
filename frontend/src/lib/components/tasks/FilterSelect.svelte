@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { getParam, setParam, getBooleanParam } from '$lib/params';
 	import { schemas } from '$lib/api';
+	import { getBooleanParam, getParam, setParam } from '$lib/params';
 	import type { z } from 'zod';
 
 	type FilterType = z.infer<typeof schemas.TaskFilteredBy>;

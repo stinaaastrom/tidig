@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { Snippet } from 'svelte';
 	import type { Route } from '$lib/types';
+	import type { Snippet } from 'svelte';
 
 	type Props = {
 		routes: Route[];

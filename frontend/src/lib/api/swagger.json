@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:35124"
+      "url": "http://localhost:35123"
     }
   ],
   "paths": {
@@ -102,10 +102,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/Success"
                 }
               }
             }
@@ -123,10 +122,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/Success"
                 }
               }
             }
@@ -452,10 +450,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/Success"
                 }
               }
             }
@@ -483,10 +480,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/Success"
                 }
               }
             }
@@ -712,10 +708,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/Success"
                 }
               }
             }
@@ -743,10 +738,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/Success"
                 }
               }
             }
@@ -775,10 +769,12 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserView"
+                  }
                 }
               }
             }
@@ -808,10 +804,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/Success"
                 }
               }
             }
@@ -1063,7 +1058,7 @@
         }
       }
     },
-    "/times/userSearch": {
+    "/times/taskSearch": {
       "get": {
         "tags": [
           "Time"
@@ -1262,10 +1257,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/Success"
                 }
               }
             }
@@ -1293,10 +1287,9 @@
           "200": {
             "description": "",
             "content": {
-              "application/octet-stream": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "$ref": "#/components/schemas/Success"
                 }
               }
             }
@@ -1397,6 +1390,18 @@
           "email": {
             "type": "string",
             "minLength": 1
+          }
+        }
+      },
+      "Success": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
           }
         }
       },
@@ -1672,8 +1677,9 @@
             "type": "string",
             "format": "guid"
           },
-          "liuId": {
-            "type": "string"
+          "userId": {
+            "type": "string",
+            "format": "guid"
           }
         }
       },

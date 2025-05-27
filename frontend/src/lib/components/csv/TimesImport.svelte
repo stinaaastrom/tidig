@@ -227,8 +227,10 @@
 			}}
 			aria-label="Drop your CSV file here"
 			bind:this={dropzone}
-			class="rounded-box border-base-content/20 hover:bg-base-200 mt-2 flex h-40 w-full cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed transition duration-100 ease-in-out"
-			class:bg-base-200={overDropzone}
+			class={[
+				'rounded-box border-base-content/20 hover:bg-base-200 mt-2 flex h-40 w-full cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed transition duration-100 ease-in-out',
+				overDropzone && 'bg-base-200'
+			].join(' ')}
 		>
 			{#if overDropzone}
 				<p class="text-primary">Släpp <code>.csv</code> filen här</p>

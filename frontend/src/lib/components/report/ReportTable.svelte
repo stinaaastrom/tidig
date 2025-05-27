@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
-	import { ReportData, type Row } from './data.svelte';
 	import CsvDownload from './CSVDownload.svelte';
+	import { ReportData, type Row } from './data.svelte';
 	import type { Snippet } from 'svelte';
 
 	type Props = {

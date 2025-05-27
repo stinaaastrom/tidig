@@ -81,6 +81,7 @@ const AuthResponse = z.object({ sessionId: z.string().min(1) });
 const Role = z.enum(["User", "Admin"]);
 const UserView: z.ZodType<UserView> = z.object({ id: z.string().min(1), liuId: z.string().min(1), name: z.string().min(1), startDate: z.string().datetime({ offset: true }).optional(), employmentPercentage: z.number().int(), email: z.string().min(1) });
 const SessionData: z.ZodType<SessionData> = z.object({ role: Role, user: UserView });
+const Success = z.object({ message: z.string() });
 const Month = z.enum(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
 const MonthValue: z.ZodType<MonthValue> = z.object({ month: Month, minutes: z.number().int() });
 const ReportRowOfUserView: z.ZodType<ReportRowOfUserView> = z.object({ item: UserView, name: z.string().min(1), values: z.array(MonthValue) });
@@ -93,7 +94,7 @@ const EntityReportOfUserViewAndTaskView: z.ZodType<EntityReportOfUserViewAndTask
 const EntityReportOfTaskViewAndUserView: z.ZodType<EntityReportOfTaskViewAndUserView> = z.object({ entity: TaskView, rows: z.array(ReportRowOfUserView) });
 const TaskEdit = z.object({ taskId: z.string().min(1), activity: z.string().nullish(), name: z.string().nullish(), startDate: z.string().nullish(), endDate: z.string().nullish() });
 const TaskCreation = z.object({ activity: z.string(), name: z.string().min(1), startDate: z.string().nullish(), liuIds: z.array(z.string()).nullish() });
-const TaskMemberCreation = z.object({ taskId: z.string(), liuId: z.string() });
+const TaskMemberCreation = z.object({ taskId: z.string(), userId: z.string() });
 const TaskFilteredBy = z.enum(["All", "Active", "Archived"]);
 const filteredBy = TaskFilteredBy.optional().default("All");
 const sortedBy__2 = TaskSortedBy.optional().default("FavouriteAsc");
@@ -112,6 +113,7 @@ export const schemas = {
 	Role,
 	UserView,
 	SessionData,
+	Success,
 	Month,
 	MonthValue,
 	ReportRowOfUserView,
@@ -199,7 +201,7 @@ const endpoints = makeApi([
 				schema: z.object({ taskId: z.string() })
 			},
 		],
-		response: z.void(),
+		response: z.object({ message: z.string() }),
 	},
 	{
 		method: "delete",
@@ -213,7 +215,7 @@ const endpoints = makeApi([
 				schema: z.object({ taskId: z.string() })
 			},
 		],
-		response: z.void(),
+		response: z.object({ message: z.string() }),
 	},
 	{
 		method: "get",
@@ -227,7 +229,7 @@ const endpoints = makeApi([
 				schema: z.string()
 			},
 		],
-		response: z.void(),
+		response: z.array(UserView),
 	},
 	{
 		method: "get",
@@ -330,14 +332,14 @@ const endpoints = makeApi([
 		path: "/reset",
 		alias: "Debug_Reset",
 		requestFormat: "json",
-		response: z.void(),
+		response: z.object({ message: z.string() }),
 	},
 	{
 		method: "get",
 		path: "/seed",
 		alias: "Debug_Seed",
 		requestFormat: "json",
-		response: z.void(),
+		response: z.object({ message: z.string() }),
 	},
 	{
 		method: "get",
@@ -414,7 +416,7 @@ const endpoints = makeApi([
 				schema: CopyMonthRequest
 			},
 		],
-		response: z.void(),
+		response: z.object({ message: z.string() }),
 	},
 	{
 		method: "post",
@@ -428,7 +430,7 @@ const endpoints = makeApi([
 				schema: TaskMemberCreation
 			},
 		],
-		response: z.void(),
+		response: z.object({ message: z.string() }),
 	},
 	{
 		method: "delete",
@@ -442,7 +444,7 @@ const endpoints = makeApi([
 				schema: TaskMemberCreation
 			},
 		],
-		response: z.void(),
+		response: z.object({ message: z.string() }),
 	},
 	{
 		method: "post",
@@ -456,7 +458,7 @@ const endpoints = makeApi([
 				schema: TaskMonthRequest
 			},
 		],
-		response: z.void(),
+		response: z.object({ message: z.string() }),
 	},
 	{
 		method: "delete",
@@ -470,7 +472,7 @@ const endpoints = makeApi([
 				schema: TaskMonthRequest
 			},
 		],
-		response: z.void(),
+		response: z.object({ message: z.string() }),
 	},
 	{
 		method: "get",
@@ -618,7 +620,7 @@ const endpoints = makeApi([
 	},
 	{
 		method: "get",
-		path: "/times/userSearch",
+		path: "/times/taskSearch",
 		alias: "Time_TimesTaskSearch",
 		requestFormat: "json",
 		parameters: [

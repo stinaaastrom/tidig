@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { CaretLeft, CaretRight, DotsThree } from 'phosphor-svelte';
 	import { page } from '$app/state';
 	import { getNumberParam } from '$lib/params';
+	import { CaretLeft, CaretRight } from 'phosphor-svelte';
 
 	const PAGE_SIZE = 10;
 
@@ -46,26 +46,21 @@
 </script>
 
 <div class="flex flex-col gap-4">
-	<div class="join mt-4 items-center justify-center gap-4">
+	<div class="flex items-center justify-center gap-4">
 		<a
 			href={getPageUrl(currentPage - 1)}
-			class="btn btn-ghost rounded-lg"
-			class:text-neutral={currentPage === 1}
+			class={['btn btn-ghost btn-square', currentPage === 1 && 'text-neutral']}
 		>
-			<CaretLeft size="24" />
+			<CaretLeft />
 		</a>
 		<div class="join">
 			{#each getPaginationDisplay(currentPage, totalPages) as item, i (i)}
 				{#if item.type === 'icon'}
-					<span class="flex h-8 w-8 items-end px-2">
-						<DotsThree size="24" />
-					</span>
+					<button disabled class="join-item btn">...</button>
 				{:else}
 					<a
 						href={getPageUrl(item.value)}
-						class="join-item btn h-8 w-8"
-						class:btn-primary={currentPage === item.value}
-						class:btn-ghost={currentPage !== item.value}
+						class={['join-item btn  ', currentPage === item.value ? 'btn-primary' : 'btn-ghost']}
 					>
 						{item.value}
 					</a>
@@ -74,13 +69,12 @@
 		</div>
 		<a
 			href={getPageUrl(currentPage + 1)}
-			class="btn btn-ghost rounded-lg"
-			class:text-neutral={currentPage === totalPages}
+			class={['btn btn-ghost btn-square', currentPage === totalPages && 'text-neutral']}
 		>
-			<CaretRight size="24" />
+			<CaretRight />
 		</a>
 	</div>
-	<p class="text-muted-foreground text-center text-[13px]">
+	<p class="text-muted-foreground text-center text-xs">
 		Visar {currentPage * PAGE_SIZE - PAGE_SIZE + 1} till {currentPage * PAGE_SIZE}
 	</p>
 </div>

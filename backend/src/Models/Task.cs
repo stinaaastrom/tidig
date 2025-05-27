@@ -26,7 +26,7 @@ namespace backend.src.Models
 	public class TaskMemberCreation
 	{
 		public required Guid TaskId { get; set; }
-		public required string LiuId { get; set; }
+		public required Guid UserId { get; set; }
 	}
 
 	public enum TaskStatus

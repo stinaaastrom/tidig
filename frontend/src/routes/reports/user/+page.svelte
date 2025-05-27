@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { schemas } from '$lib/api/index.js';
 	import ReportTable from '$lib/components/report/ReportTable.svelte';
 	import UserSearch from '$lib/components/tasks/UserSearch.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
@@ -25,6 +26,12 @@
 				placeholder="Välj enstaka användare"
 				onselect={async (user) => {
 					goto(setParam('user', user.id), { replaceState: true, keepFocus: true });
+				}}
+				fetchUsers={async (search) => {
+					const response = await fetch(`/api/users?search=${search}`);
+					const users = await response.json();
+					// Parse and validate the output using Zod schema
+					return schemas.UserView.array().parse(users);
 				}}
 			/>
 		</div>

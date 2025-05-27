@@ -53,7 +53,7 @@
 	};
 </script>
 
-<div class="avatar avatar-placeholder">
+<div class="avatar avatar-placeholder font-mono">
 	<div class={twMerge(['size-7 rounded-full text-sm', getColor(text), className])}>
 		<span class="uppercase">{getText().slice(0, MAX_INITIALS)}</span>
 	</div>

@@ -241,8 +241,7 @@ namespace backend.src.Controllers
 					}
 				);
 			}
-			timeDataMonths = [.. timeDataMonths.OrderBy(td => td.Month)];
-			return Ok(timeDataMonths);
+			return Ok(timeDataMonths.OrderBy(td => td.Month).ToList());
 		}
 
 		[HttpGet("times/{year}/{taskId}")]
@@ -321,12 +320,10 @@ namespace backend.src.Controllers
 					}
 				);
 			}
-			timeDataMonths = [.. timeDataMonths.OrderBy(td => td.Month)];
-
-			return Ok(timeDataMonths);
+			return Ok(timeDataMonths.OrderBy(td => td.Month).ToList());
 		}
 
-		[HttpGet("times/userSearch")]
+		[HttpGet("times/taskSearch")]
 		public async Task<ActionResult<List<TaskView>>> TimesTaskSearch(
 			[FromQuery] int year,
 			[FromQuery] int month,
@@ -338,9 +335,12 @@ namespace backend.src.Controllers
 			// and the task name or activity name contains the search string
 
 			var userId = session.UserId;
+			var today = DateTime.Today;
+
 			var tasks = await db
 				.Tasks.Include(task => task.TaskMembers)
 				.Include(task => task.Favourites.Where(f => f.UserId == userId))
+				.ThenInclude(tm => tm.User)
 				.Where(task =>
 					task.TaskMembers.Any(user => user.User.Id == userId)
 					&& !db.TaskMonthMappings.Any(map =>
@@ -354,8 +354,20 @@ namespace backend.src.Controllers
 						|| EF.Functions.Like(task.Activity, $"%{search}%")
 					)
 				)
-				.OrderByDescending(task => task.Favourites.Any(f => f.UserId == userId))
-				.ThenBy(task => task.Name)
+				// Create a priority order: 1=Active Favorites, 2=Active Non-Favorites, 3=Archived Favorites, 4=Archived Non-Favorites
+				.OrderBy(task =>
+					task.Favourites.Any(f => f.UserId == userId) && task.EndDate == null ? 1
+					: // Active favorites
+					!task.Favourites.Any(f => f.UserId == userId) && task.EndDate == null ? 2
+					: // Active non-favorites
+					task.Favourites.Any(f => f.UserId == userId)
+					&& task.EndDate != null
+					&& task.EndDate <= today
+						? 3
+					: // Archived favorites
+					4 // Archived non-favorites
+				)
+				.ThenBy(task => task.Name) // Sort by name within each priority group
 				.Take(count)
 				.ToListAsync();
 
@@ -363,8 +375,7 @@ namespace backend.src.Controllers
 			tasks.ForEach(task =>
 			{
 				bool isFavourite = task.Favourites.Any(f => f.UserId == userId);
-				bool isMember = task.TaskMembers.Any(user => user.User.Id == userId);
-				taskViews.Add(task.ToTaskView(isFavourite, isMember));
+				taskViews.Add(task.ToTaskView(isFavourite, true));
 			});
 
 			return Ok(taskViews);

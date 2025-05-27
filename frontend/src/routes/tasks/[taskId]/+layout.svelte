@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Tabs from '$lib/components/layout/Tabs.svelte';
-	import { ArrowLeft } from 'phosphor-svelte';
 	import type { Route } from '$lib/types';
+	import { ArrowLeft } from 'phosphor-svelte';
 
 	let { data, children } = $props();
 
@@ -34,13 +34,13 @@
 	Tillbaka
 </button>
 
-<h1 class="text-2xl font-bold">
+<h1 class="text-2xl">
 	{#if data.task && data.session.role === 'Admin'}
-		Redigera uppgift - {data.task.name}
+		<span class="font-bold">Redigera uppgift</span> - {data.task.name}
 	{:else if data.task}
-		Uppgift - {data.task.name}
+		<span class="font-bold">Uppgift</span> - {data.task.name}
 	{:else}
-		Skapa ny uppgift
+		<span class="font-bold">Skapa ny uppgift</span>
 	{/if}
 </h1>
 

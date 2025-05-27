@@ -1,23 +1,23 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { getParam, setParam, getBooleanParam } from '$lib/params';
-	import SearchBar from './SearchBar.svelte';
 	import { schemas } from '$lib/api';
+	import { getBooleanParam, getParam, setParam } from '$lib/params';
+	import SearchBar from './SearchBar.svelte';
 	import type { z } from 'zod';
 
 	type FilterType = z.infer<typeof schemas.TaskFilteredBy>;
 
 	const uid = $props.id();
 
-	let selected = $derived(getParam('filter', 'All')) as FilterType;
+	let selected = $derived(getParam('filter', 'Active')) as FilterType;
 	let ownTasks = $derived(getBooleanParam('mytasks', false));
 	let isProfile = $derived(page.url.pathname.startsWith('/user'));
 
 	const filters: { value: FilterType; label: string }[] = [
-		{ value: 'All', label: 'Alla' },
 		{ value: 'Active', label: 'Aktiva' },
-		{ value: 'Archived', label: 'Arkiverade' }
+		{ value: 'Archived', label: 'Arkiverade' },
+		{ value: 'All', label: 'Alla' }
 	];
 
 	function toggleFilter() {
@@ -61,7 +61,7 @@
 					class="toggle toggle-primary"
 					onchange={showOwnTasks}
 				/>
-				Visa endast egna uppgifter
+				Visa enbart mina uppgifter
 			</label>
 		{/if}
 	</div>

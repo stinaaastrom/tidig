@@ -1,41 +1,37 @@
 <script lang="ts">
-	import { UserPlus, UserMinus, X } from 'phosphor-svelte';
-	import SearchBox from '$lib/components/tasks/UserSearch.svelte';
-	import { invalidateAll } from '$app/navigation';
-	import type { UserView } from '$lib/api';
-	import UserIcon from '$lib/components/users/UserIcon.svelte';
-	import { toast } from 'svelte-sonner';
 	import { enhance } from '$app/forms';
+	import { deserialize } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
+	import { type UserView, schemas } from '$lib/api';
+	import UserSearch from '$lib/components/tasks/UserSearch.svelte';
+	import UserIcon from '$lib/components/users/UserIcon.svelte';
+	import type { ActionResult } from '@sveltejs/kit';
+	import { UserMinus, UserPlus, X } from 'phosphor-svelte';
+	import { toast } from 'svelte-sonner';
 
 	let { data } = $props();
 
 	let admin = $derived(data.session.role === 'Admin');
 
-	async function addUser(user: UserView) {
-		// POST to  /api/task/{taskId}/addUser
-		await fetch(`/api/task/${data.taskId}/addUser`, {
+	// Manually post the form data to add a user.
+	// https://svelte.dev/docs/kit/form-actions#Progressive-enhancement-Custom-event-listener
+	const addUser = async (user: UserView) => {
+		const data = new FormData();
+		data.append('userId', user.id);
+		const response = await fetch('?/add', {
 			method: 'POST',
-			body: JSON.stringify({ userId: user.liuId }),
-			headers: {
-				'Content-Type': 'application/json'
-			}
+			body: data
 		});
-		await invalidateAll();
-		toast.success(`Användaren ${user.name} (${user.liuId}) har lagts till`);
-	}
+		const result: ActionResult = deserialize(await response.text());
 
-	async function removeUser(user: UserView) {
-		// POST to  /api/task/{taskId}/removeUser
-		await fetch(`/api/task/${data.taskId}/removeUser`, {
-			method: 'POST',
-			body: JSON.stringify({ userId: user.liuId }),
-			headers: {
-				'Content-Type': 'application/json'
-			}
-		});
-		await invalidateAll();
-		toast.success(`Användare ${user.name} (${user.liuId}) borttagen`);
-	}
+		if (result.type === 'success') {
+			toast.success(`Användare ${user.name} (${user.liuId}) har lagts till.`);
+			// Update the UI with new data for task
+			await invalidateAll();
+		} else {
+			toast.error(`FEL. Kunde inte lägga till användare ${user.name} (${user.liuId}).`);
+		}
+	};
 </script>
 
 <svelte:head>
@@ -46,29 +42,30 @@
 <div class="flex flex-col sm:flex-col sm:justify-between">
 	<div class="flex w-full justify-between gap-2">
 		<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
-
-		{#if data.task.isMember}
-			<form method="POST" action="?/remove" use:enhance>
-				<button class="btn btn-error btn-md flex" type="submit">
-					<p>Lämna</p>
-					<UserMinus size="24" />
-				</button>
-			</form>
-		{:else}
-			<form method="POST" action="?/add" use:enhance>
-				<button class="btn btn-primary btn-md flex" type="submit">
-					<p>Gå med</p>
-					<UserPlus size="24" />
-				</button>
-			</form>
-		{/if}
+		<form method="POST" action="?/{data.task.isMember ? 'remove' : 'add'}" use:enhance>
+			<button
+				class={['btn btn-sm flex font-mono', data.task.isMember ? 'btn-info' : 'btn-success']}
+				type="submit"
+			>
+				{#if data.task.isMember}
+					Lämna&nbsp
+					<UserMinus size="16" />
+				{:else}
+					Gå med
+					<UserPlus size="16" />
+				{/if}
+			</button>
+		</form>
 	</div>
 	{#if admin}
-		<SearchBox
-			onselect={async (user) => {
-				await addUser(user);
+		<UserSearch
+			onselect={addUser}
+			fetchUsers={async (search) => {
+				const response = await fetch(`/api/task/${data.task.id}/userSearch?search=${search}`);
+				const users = await response.json();
+				// Parse and validate the output using Zod schema
+				return schemas.UserView.array().parse(users);
 			}}
-			taskId={data.taskId}
 		/>
 	{/if}
 </div>
@@ -83,17 +80,16 @@
 				</div>
 			</a>
 			{#if admin}
-				<button
-					type="button"
-					class="btn btn-error btn-square btn-sm"
-					onclick={() => removeUser(user)}
-				>
-					<X size="16" />
-				</button>
+				<form method="POST" action="?/remove" use:enhance>
+					<input type="hidden" name="userId" value={user.id} />
+					<button type="submit" class="btn btn-error btn-square btn-sm">
+						<X size="16" />
+					</button>
+				</form>
 			{/if}
 		</li>
 	{:else}
 		<!-- If the list contains 0 elements -->
-		<li class="list-row">Inga tillagda användare</li>
+		<li class="list-row">Inga användare tillagda</li>
 	{/each}
 </ul>

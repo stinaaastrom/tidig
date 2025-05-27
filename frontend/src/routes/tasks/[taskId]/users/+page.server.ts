@@ -6,7 +6,6 @@ export const load = async ({ params, locals }) => {
 	try {
 		const task = await locals.client.Task_GetTask({
 			params: {
-				// TODO: change to string taskId in db
 				id: params.taskId
 			}
 		});
@@ -23,12 +22,15 @@ export const load = async ({ params, locals }) => {
 };
 
 export const actions = {
-	add: async ({ params, locals }) => {
+	add: async ({ params, locals, request }) => {
+		const data = await request.formData();
+		// If userId is not provided, use the current user's id as default
+		const userId = (data.get('userId') as string) ?? locals.session.user.id;
+
 		try {
 			await locals.client.Task_AddTaskMemebers({
 				taskId: params.taskId,
-				// TODO: change to string taskId in db
-				liuId: locals.session.user.liuId
+				userId
 			});
 			return { message: 'Everything is ok' };
 		} catch (error) {
@@ -38,12 +40,15 @@ export const actions = {
 			});
 		}
 	},
-	remove: async ({ params, locals }) => {
+	remove: async ({ params, locals, request }) => {
+		const data = await request.formData();
+		// If userId is not provided, use the current user's id as default
+		const userId = (data.get('userId') as string) ?? locals.session.user.id;
+
 		try {
 			await locals.client.Task_RemoveTaskMemebers({
 				taskId: params.taskId,
-				// TODO: change to string taskId in db
-				liuId: locals.session.user.liuId
+				userId
 			});
 			return { message: 'Everything is ok' };
 		} catch (error) {

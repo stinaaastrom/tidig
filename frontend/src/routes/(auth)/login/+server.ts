@@ -1,5 +1,5 @@
-import { redirect } from '@sveltejs/kit';
 import { HTTP } from '$lib';
+import { redirect } from '@sveltejs/kit';
 
 export const GET = async ({ locals, url }) => {
 	const path = url.searchParams.get('path') ?? '/';

@@ -97,15 +97,15 @@ namespace backend.src.Models
 		}
 
 		// Sort rows by name
-		public static List<EntityReport<TItem, TEntity>> SortByName<TItem, TEntity>(
+		public static List<EntityReport<TItem, TEntity>> SortBy<TItem, TEntity>(
 			this List<EntityReport<TItem, TEntity>> reports,
-			Func<TItem, string> nameSelector
+			Func<TItem, string> selector
 		)
 		{
 			return
 			[
 				.. reports
-					.OrderBy(r => nameSelector(r.Entity))
+					.OrderBy(r => selector(r.Entity))
 					.Select(r => new EntityReport<TItem, TEntity>
 					{
 						Entity = r.Entity,
