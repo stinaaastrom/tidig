@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { DEFAULT } from '$lib';
 	import { schemas } from '$lib/api';
-	import { getBooleanParam, getParam, setParam } from '$lib/params';
+	import { getBooleanParam, getNumberParam, getParam, setQuery } from '$lib/params';
 	import SearchBar from './SearchBar.svelte';
 	import type { z } from 'zod';
 
@@ -10,29 +11,21 @@
 
 	const uid = $props.id();
 
-	let selected = $derived(getParam('filter', 'Active')) as FilterType;
-	let ownTasks = $derived(getBooleanParam('mytasks', false));
+	// eslint-disable-next-line no-magic-numbers
+	const OPTIONS = [10, 25, 50, 100];
+	const ALL = 10000; // Represents "All" in the page size options
+
 	let isProfile = $derived(page.url.pathname.startsWith('/user'));
+
+	let ownTasks = $derived(getBooleanParam('mytasks', false));
+	let selected = $derived(getParam('filter', DEFAULT.filteredBy)) as FilterType;
+	let pageSize = $derived(getNumberParam('pageSize', DEFAULT.pageSize));
 
 	const filters: { value: FilterType; label: string }[] = [
 		{ value: 'Active', label: 'Aktiva' },
 		{ value: 'Archived', label: 'Arkiverade' },
 		{ value: 'All', label: 'Alla' }
 	];
-
-	function toggleFilter() {
-		goto(setParam('filter', selected), {
-			replaceState: true,
-			keepFocus: true
-		});
-	}
-
-	function showOwnTasks() {
-		goto(setParam('mytasks', !ownTasks), {
-			replaceState: true,
-			keepFocus: true
-		});
-	}
 </script>
 
 <fieldset
@@ -48,7 +41,11 @@
 					class="radio"
 					value={filter.value}
 					bind:group={selected}
-					onchange={toggleFilter}
+					onchange={() =>
+						goto(setQuery({ filter: selected, page: null }), {
+							replaceState: true,
+							keepFocus: true
+						})}
 				/>
 				<span>{filter.label}</span>
 			</label>
@@ -59,14 +56,31 @@
 					type="checkbox"
 					checked={ownTasks}
 					class="toggle toggle-primary"
-					onchange={showOwnTasks}
+					onchange={() =>
+						goto(setQuery({ mytasks: !ownTasks, page: null }), {
+							replaceState: true,
+							keepFocus: true
+						})}
 				/>
 				Visa enbart mina uppgifter
 			</label>
 		{/if}
 	</div>
 
-	<div class="hidden sm:flex">
+	<div class="hidden sm:flex items-center gap-2">
+		Antal:
+		<select
+			class="select w-24 mr-2"
+			bind:value={pageSize}
+			onchange={() =>
+				goto(setQuery({ pageSize, page: null }), { replaceState: true, keepFocus: true })}
+		>
+			<option disabled selected>Välj antal</option>
+			{#each OPTIONS as option (option)}
+				<option value={option}>{option}</option>
+			{/each}
+			<option value={ALL}>Alla</option>
+		</select>
 		<SearchBar />
 	</div>
 </fieldset>

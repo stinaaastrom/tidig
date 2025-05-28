@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { DEFAULT } from '$lib';
 	import type { TaskStatus, TaskView, schemas } from '$lib/api';
 	import { getParam, setParam } from '$lib/params';
 	import MemberGroup from '../users/MemberGroup.svelte';
@@ -24,7 +25,7 @@
 
 	let { tasks }: Props = $props();
 
-	const sort = $derived(getParam('sort') || 'StartDateDesc');
+	const sort = $derived(getParam('sort') || DEFAULT.sortedBy) as SortValue;
 
 	const sortTypes: SortType[] = [
 		{ asc: 'FavouriteAsc', desc: 'FavouriteDesc', label: 'Favorit', class: 'w-16 max-w-16 p-0' },
@@ -65,14 +66,11 @@
 							class="hover:link"
 						>
 							{sortType.label}
-							<button
-								class={twMerge([
-									'hidden',
-									sort === sortType.desc && 'inline-block rotate-180',
-									sort === sortType.asc && 'inline-block'
-								])}
-							>
-								<Triangle size="8" weight="fill" />
+							<button class={twMerge(['rotate-180', sort === sortType.asc && 'rotate-0'])}>
+								<Triangle
+									size="10"
+									weight={[sortType.asc, sortType.desc].includes(sort) ? 'fill' : 'regular'}
+								/>
 							</button>
 						</a>
 					</th>
@@ -96,7 +94,7 @@
 
 					<td title={task.activity}>{task.activity}</td>
 					<td>
-						<a href="tasks/{task.id}/users">
+						<a href="/tasks/{task.id}/users">
 							<MemberGroup users={task.users} />
 						</a>
 					</td>

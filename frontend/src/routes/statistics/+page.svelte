@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { DAYS, TIMEZONE } from '$lib';
 	import type { TaskView, UserView } from '$lib/api/index.js';
-	import GuideDialog from '$lib/components/GuideDialog.svelte';
+	import GuideDialog from '$lib/components/guide/GuideDialog.svelte';
 	import { getNumberParam, getParam, setParam } from '$lib/params.js';
 	import { today } from '@internationalized/date';
 	import {

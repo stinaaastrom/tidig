@@ -1,4 +1,5 @@
 <script lang="ts">
+	// https://bits-ui.com/docs/components/combobox
 	import type { UserView } from '$lib/api';
 	import UserIcon from '../users/UserIcon.svelte';
 	import { Combobox } from 'bits-ui';
@@ -90,7 +91,6 @@
 						label={user.name}
 						class="data-highlighted:bg-base-200 flex items-center gap-2 rounded-md p-2"
 					>
-						<!-- {user.liuId} -->
 						<UserIcon {user} />
 						<div class="group-hover:link">
 							<div>{user.name} ({user.liuId})</div>

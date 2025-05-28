@@ -100,7 +100,7 @@
 
 				<div class="join">
 					<input
-						class="join-item checked:bg-primary btn theme-controller w-full shrink checked:!outline-none"
+						class="join-item checked:bg-primary btn sm:btn-md btn-sm theme-controller w-full shrink checked:!outline-none"
 						type="radio"
 						name="options"
 						aria-label="Mörkt"
@@ -108,7 +108,7 @@
 						bind:group={theme.selectedTheme}
 					/>
 					<input
-						class="join-item btn checked:bg-primary theme-controller w-full shrink checked:!outline-none"
+						class="join-item checked:bg-primary btn sm:btn-md btn-sm theme-controller w-full shrink checked:!outline-none"
 						type="radio"
 						name="options"
 						aria-label="Ljust"
@@ -116,7 +116,7 @@
 						bind:group={theme.selectedTheme}
 					/>
 					<input
-						class="join-item btn checked:bg-primary theme-controller w-full shrink checked:!outline-none"
+						class="join-item checked:bg-primary btn sm:btn-md btn-sm theme-controller w-full shrink checked:!outline-none"
 						type="radio"
 						name="options"
 						aria-label="Auto"
@@ -124,8 +124,10 @@
 						bind:group={theme.selectedTheme}
 					/>
 				</div>
-				<a href="/user" class="btn btn-ghost justify-start font-light">Profil</a>
-				<a href="/logout" class="btn btn-ghost justify-start font-light"> Logga ut </a>
+				<a href="/user" class="btn btn-ghost sm:btn-md btn-sm justify-start font-light">Profil</a>
+				<a href="/logout" class="btn btn-ghost sm:btn-md btn-sm justify-start font-light">
+					Logga ut
+				</a>
 			</div>
 		</div>
 

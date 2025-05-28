@@ -12,12 +12,12 @@
 	let { tasks, onsubmit = () => {} }: Props = $props();
 
 	let open = $state(false);
+	let overDropzone = $state(false);
+	let errors = $state<RowError[]>([]);
+
 	let dialog = $state() as HTMLDialogElement;
 	let dropzone = $state() as HTMLDivElement;
-	let overDropzone = $state(false);
 	let fileInput = $state() as HTMLInputElement;
-
-	let errors = $state<RowError[]>([]);
 
 	// Matches: HH:MM
 	const timeColonSchema = z.string().regex(/^\d+:\d{2}$/);
@@ -156,6 +156,7 @@
 
 <svelte:window
 	ondragover={(e) => {
+		// Show the dialog when a file is dragged over
 		if (e.dataTransfer?.items?.[0]?.kind === 'file') {
 			e.preventDefault();
 			openDialog();

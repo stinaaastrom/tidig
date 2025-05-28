@@ -1,4 +1,5 @@
 <script lang="ts">
+	// https://bits-ui.com/docs/components/combobox
 	import type { TaskView } from '$lib/api';
 	import { Combobox } from 'bits-ui';
 	import { MagnifyingGlass } from 'phosphor-svelte';
@@ -19,12 +20,21 @@
 		clearOnSelect = true
 	}: Props = $props();
 
-	let tasks: TaskView[] = [];
-
+	let tasks: TaskView[] = $state([]);
 	let search = $state('');
 	let fetching = $state() as Promise<TaskView[]>;
-
 	let ref = $state<HTMLInputElement>(null!);
+
+	// Derived values to find first task in each category, used to generate the headings
+	let firstFavoriteId = $derived(
+		tasks.find((task) => task.isFavourite && task.status === 'Active')?.id
+	);
+	// This is the first task that is not a favourite and not archived
+	let firstDefaultTaskId = $derived(
+		tasks.find((task) => !task.isFavourite && task.status !== 'Archived')?.id
+	);
+	// This is the first archived task, can also be a favourite
+	let firstArchivedId = $derived(tasks.find((task) => task.status === 'Archived')?.id);
 
 	// TODO: debounce
 	async function updateTasks() {
@@ -84,36 +94,25 @@
 			class="card bg-base-100 relative z-40 w-40 min-w-[var(--bits-combobox-anchor-width)] select-none p-2 text-xs shadow-2xl sm:w-[var(--bits-combobox-anchor-width)]"
 		>
 			{#await fetching then tasks}
-				{@const favoriteCount = tasks.filter((task) => task.isFavourite).length}
-				{@const nonArchivedCount =
-					tasks.length - tasks.filter((task) => task.status === 'Archived').length}
-				{@const nonFavoriteNonArchivedCount = tasks.filter(
-					(task) => !task.isFavourite && task.status !== 'Archived'
-				).length}
-				{@const archivedCount = tasks.filter((task) => task.status === 'Archived').length}
-
 				{#if tasks.length === 0}
-					<span class="bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm">
-						Inga uppgifter hittades
-					</span>
+					<span class="bg-base-200 rounded-md p-1 text-xs sm:p-2 sm:text-sm"> Inga uppgifter </span>
 				{:else}
 					<Combobox.Group>
-						{#each tasks as task, index (task.id)}
-							{#if index === 0 && task.isFavourite && favoriteCount > 0}
+						{#each tasks as task (task.id)}
+							{#if task.id === firstFavoriteId}
 								<Combobox.GroupHeading class="text-base-content/55 pt-1"
 									>Favoriter</Combobox.GroupHeading
 								>
-							{:else if index === favoriteCount && !task.isFavourite && task.status !== 'Archived' && nonFavoriteNonArchivedCount > 0}
+							{:else if task.id === firstDefaultTaskId}
 								<Combobox.GroupHeading class="text-base-content/55 pt-1"
 									>Uppgifter</Combobox.GroupHeading
 								>
-							{:else if index === nonArchivedCount && task.status === 'Archived' && archivedCount > 0}
+							{:else if task.id === firstArchivedId}
 								<Combobox.GroupHeading class="text-base-content/55 pt-1"
 									>Arkiverade</Combobox.GroupHeading
 								>
 							{/if}
 
-							<!-- class="data-highlighted:bg-base-200 rounded-md py-4 text-xs sm:p-2 sm:py-2 sm:text-sm" -->
 							<Combobox.Item
 								value={task.id}
 								label={task.name}

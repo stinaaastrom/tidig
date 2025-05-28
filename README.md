@@ -19,6 +19,7 @@
   - [Databas](#databas)
 - [API-dokumentation](#api-dokumentation)
 - [Testning](#testning)
+- [Miljövariabler](#envvars)
 
 ## Installation
 Du behöver installera
@@ -74,14 +75,14 @@ I roten av repo:t finns en `docker-compose.yaml`, och i `backend/` och `frontend
 
 ```sh
 .
-├── package.json
+├── package.json        # npm-paket
 ├── src
-│   ├── app.css
-│   ├── app.d.ts
-│   ├── app.html
-│   ├── hooks.server.ts
-│   ├── hooks.ts
-│   ├── lib             # "backend"-delen av frontend
+│   ├── app.css         # global CSS
+│   ├── app.d.ts        # typdefinitioner för Svelte
+│   ├── app.html        
+│   ├── hooks.server.ts # server-side hooks, körs innan varje request. Hanterar bla auth
+│   ├── hooks.ts        # client side hooks, hanterar kodning och avkodning av icke POJO 
+│   ├── lib             # innehåller komponenter, verktyg, konstanter och typer
 │   └── routes          # alla sökvägar på frontenden
 ├── static              # exempelvis bilder, fonts
 ├── svelte.config.js    # konfiguration för Svelte
@@ -134,4 +135,23 @@ Det kommer genereras en HTML-rapport med hjälp av [ReportGenerator](https://git
 
 ```sh
 dotnet serve
+```
+
+
+## Miljövariabler
+För att köra programmet krävs vissa miljövariabler. För backend behövs följande:
+```sh
+# Fås från Azure AD
+TenantId=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+ClientId=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+ClientSecret=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+RedirectUri="http://localhost:5173/auth"
+
+# Behövs endast vid utveckling för att kringå autentisering via LIU-SSO
+BypassLiuId=fakeuser # sätter både din LiuId OCH AccountId
+BypassRole=Admin # eller User
+```
+För frontend behövs följande:
+```sh
+BACKEND_URL=http://localhost:5142
 ```

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import GuideDialog from '$lib/components/GuideDialog.svelte';
+	import GuideDialog from '$lib/components/guide/GuideDialog.svelte';
 	import FilterBox from '$lib/components/tasks/FilterBox.svelte';
 	import FilterSelect from '$lib/components/tasks/FilterSelect.svelte';
 	import Pagination from '$lib/components/tasks/Pagination.svelte';
@@ -67,5 +67,5 @@
 	</div>
 </div>
 {#if data.totalPages > 1}
-	<Pagination totalPages={data.totalPages} />
+	<Pagination total={data.totalPages} />
 {/if}

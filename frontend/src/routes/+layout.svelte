@@ -6,10 +6,10 @@
 	let { children, data } = $props();
 </script>
 
-<Toaster closeButton />
+<Toaster closeButton={true} />
 
 <div class="flex h-dvh min-h-dvh flex-col sm:overflow-y-scroll">
-	<Navbar {...data} />
+	<Navbar theme={data.theme} session={data.session} />
 	<div class="mx-auto flex w-full flex-grow flex-col gap-4 px-3 py-6 xl:max-w-[80%]">
 		{@render children()}
 	</div>
@@ -17,7 +17,7 @@
 		class="flex justify-center p-2 text-sm items-center gap-1"
 		title="Tidsredovisningssystem för DIGIT"
 	>
-		<img src="/favicon.svg" class="w-6 h-6" alt="TIDIG logo" />
+		<img src="/favicon.svg" class="w-4 h-4" alt="TIDIG logo" />
 		TIDIG
 	</footer>
 </div>

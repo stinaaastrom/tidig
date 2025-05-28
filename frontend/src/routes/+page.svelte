@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { type TaskMonthView, schemas } from '$lib/api';
-	import GuideDialog from '$lib/components/GuideDialog.svelte';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
+	import GuideDialog from '$lib/components/guide/GuideDialog.svelte';
 	import DateAnimate from '$lib/components/times/DateAnimate.svelte';
 	import RandomQuote from '$lib/components/times/RandomQuote.svelte';
 	import RemoveTask from '$lib/components/times/RemoveTask.svelte';
@@ -40,6 +40,11 @@
 	let previousMonth = $derived(currentDate.subtract({ months: 1 }));
 	let nextMonth = $derived(currentDate.add({ months: 1 }));
 
+	// Form management using sveltekit-superforms, see documentation:
+	// https://superforms.rocks/get-started#displaying-the-form
+	// https://superforms.rocks/concepts/enhance
+	// https://superforms.rocks/concepts/tainted
+	// https://superforms.rocks/concepts/nested-data
 	const { form, enhance, isTainted, tainted, submit, submitting } = superForm(data.form, {
 		dataType: 'json',
 		delayMs: 200,
@@ -356,6 +361,7 @@
 	</div>
 
 	<!-- Remove task button, needed to submit the removeTask event, belongs to RemoveTask below -->
+	<!-- To remove a task, we set a taskId in the data and "press" this button -->
 	<button
 		bind:this={removeTaskSubmitter}
 		aria-label="Remove task"

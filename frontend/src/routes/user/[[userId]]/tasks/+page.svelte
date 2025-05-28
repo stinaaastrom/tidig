@@ -12,7 +12,7 @@
 <div class="flex w-full flex-col gap-4">
 	<div class="flex w-full flex-col justify-between text-center sm:hidden">
 		<SearchBar />
-		<div class="">
+		<div>
 			<FilterSelect />
 			<SortSelect />
 		</div>

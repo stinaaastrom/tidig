@@ -13,7 +13,6 @@
 
 	let action = $derived(`/tasks/${task.id}?/${isFavourite ? 'unfavorite' : 'favorite'}`);
 	let weight: 'fill' | 'regular' = $derived(isFavourite ? 'fill' : 'regular');
-	let activeClass = $derived(isFavourite ? 'fill-primary' : '');
 </script>
 
 <form
@@ -43,6 +42,6 @@
 	}}
 >
 	<button type="submit" class="cursor-pointer">
-		<Star size="20" {weight} class={activeClass} />
+		<Star size="20" {weight} class={[isFavourite && 'fill-primary']} />
 	</button>
 </form>

@@ -15,7 +15,7 @@ const preLoad: Handle = async ({ event, resolve }) => {
 };
 
 // This function adds the client that fetches to the backend
-// and sets the credentials to include
+// and sets the credentials to include cookies from the request headers.
 const setClient: Handle = async ({ event, resolve }) => {
 	event.locals.client = createApiClient(BACKEND_URL, {
 		axiosConfig: {

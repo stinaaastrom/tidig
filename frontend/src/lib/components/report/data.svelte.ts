@@ -45,8 +45,9 @@ type TableDataProps<T> = {
  */
 export class ReportData<T> {
 	#rows = $state() as Row<T>[];
+	#title = $state('Objekt');
+
 	#rowName = (row: Row<T>) => row.name;
-	#title = $state('Objekt') as string;
 
 	get #dates() {
 		return MONTHS;

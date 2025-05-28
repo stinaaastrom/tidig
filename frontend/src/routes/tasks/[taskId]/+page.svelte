@@ -25,6 +25,8 @@
 		$form.endDate = '';
 	};
 
+	// Form management using sveltekit-superforms
+	// https://superforms.rocks/get-started
 	const { form, message, enhance } = superForm(data.form, {
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?',
 		onResult: async ({ result }) => {

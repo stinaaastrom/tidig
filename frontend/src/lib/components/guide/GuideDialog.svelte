@@ -1,21 +1,14 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { csvManual } from '$lib/manuals/csvManual.js';
-	import { reportManual } from '$lib/manuals/reportManual';
-	import { statisticsManual } from '$lib/manuals/statisticsManual';
-	import { taskManual } from '$lib/manuals/taskManual';
+	import { csvManual } from '$lib/components/guide/manuals/csvManual.js';
+	import { reportManual } from '$lib/components/guide/manuals/reportManual';
+	import { statisticsManual } from '$lib/components/guide/manuals/statisticsManual';
+	import { taskManual } from '$lib/components/guide/manuals/taskManual';
 	import GuidePage from './GuidePage.svelte';
+	import type { GuideItem } from './types';
 	import { ArrowLeft, ArrowRight, Book, X } from 'phosphor-svelte';
 
-	type Page = {
-		label: string;
-		title: string;
-		content: string;
-		image?: string;
-		alt?: string;
-	};
-
-	const PAGE_MAPPINGS: Record<string, Page[]> = {
+	const PAGE_MAPPINGS: Record<string, GuideItem[]> = {
 		'/': csvManual,
 		'/report': reportManual,
 		'/statistics': statisticsManual,
@@ -101,14 +94,14 @@
 
 		<!-- Page indicator dots -->
 		<div class="mt-4 flex justify-center space-x-2">
-			{#each pages as page, i (i)}
+			{#each pages as page, index (index)}
 				<button
 					type="button"
-					onclick={() => (current = i)}
-					aria-label="Gå till sida {i + 1}: {page.title}"
+					onclick={() => (current = index)}
+					aria-label="Gå till sida {index + 1}: {page.title}"
 					class={[
 						'h-2 w-2 cursor-pointer rounded-full transition',
-						i === current ? 'bg-blue-500' : 'bg-gray-300'
+						index === current ? 'bg-info' : 'bg-base-300'
 					]}
 				></button>
 			{/each}

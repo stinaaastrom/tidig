@@ -1,80 +1,61 @@
 <script lang="ts">
-	import { page } from '$app/state';
-	import { getNumberParam } from '$lib/params';
+	import { DEFAULT } from '$lib';
+	import { getNumberParam, setParam } from '$lib/params';
 	import { CaretLeft, CaretRight } from 'phosphor-svelte';
 
-	const PAGE_SIZE = 10;
+	const ELLIPSIS_PAGE_RANGE = 2;
+
+	type PageItem = { type: 'page'; page: number } | { type: 'icon' };
 
 	type Props = {
-		totalPages: number;
+		total: number;
 	};
 
-	let currentPage = $derived(getNumberParam('page', 1));
+	let { total }: Props = $props();
 
-	let { totalPages }: Props = $props();
+	let current = $derived(getNumberParam('page', 1));
+	let pageSize = $derived(getNumberParam('pageSize', DEFAULT.pageSize));
 
-	function getPageUrl(idx: number) {
-		if (idx < 1 || idx > totalPages) return '';
+	// When called in the filter we use range 2 when selecting all pages, so if there is some space
+	// between the current page and the first or last page, we show the ellipsis.
+	// When called in the mapping we use range 1, to correctly label ellipsis pages.
+	const shouldShowPage = (page: number, includeSideAmount = 1) =>
+		page === 1 || page === total || Math.abs(page - current) <= includeSideAmount;
 
-		const url = new URL(page.url);
-		url.searchParams.set('page', idx.toString());
-
-		return `${url.pathname}?${url.searchParams.toString()}`;
-	}
-
-	function getPaginationDisplay(
-		currentPage: number,
-		totalPages: number
-	): ({ type: 'page'; value: number } | { type: 'icon' })[] {
-		const pages = [];
-		for (let i = 1; i <= totalPages; i++) {
-			if (
-				i === 1 ||
-				i === totalPages ||
-				i === currentPage ||
-				i === currentPage - 1 ||
-				i === currentPage + 1
-			) {
-				pages.push({ type: 'page' as const, value: i });
-			} else if (pages.at(-1)?.type !== 'icon') {
-				pages.push({ type: 'icon' as const });
-			}
-		}
-
-		return pages;
-	}
+	const pageItems: PageItem[] = $derived(
+		Array.from({ length: total }, (_, i) => i + 1)
+			.filter((page) => shouldShowPage(page, ELLIPSIS_PAGE_RANGE))
+			.map((page) => ({
+				type: shouldShowPage(page) ? 'page' : 'icon',
+				page: page
+			}))
+	);
 </script>
 
 <div class="flex flex-col gap-4">
 	<div class="flex items-center justify-center gap-4">
-		<a
-			href={getPageUrl(currentPage - 1)}
-			class={['btn btn-ghost btn-square', currentPage === 1 && 'text-neutral']}
-		>
+		<a href={setParam('page', Math.max(current - 1, 1))} class="btn btn-ghost btn-square">
 			<CaretLeft />
 		</a>
 		<div class="join">
-			{#each getPaginationDisplay(currentPage, totalPages) as item, i (i)}
+			{#each pageItems as item, index (index)}
 				{#if item.type === 'icon'}
 					<button disabled class="join-item btn">...</button>
 				{:else}
 					<a
-						href={getPageUrl(item.value)}
-						class={['join-item btn  ', currentPage === item.value ? 'btn-primary' : 'btn-ghost']}
+						href={setParam('page', item.page)}
+						class={['join-item btn  ', current === item.page ? 'btn-primary' : 'btn-ghost']}
 					>
-						{item.value}
+						{item.page}
 					</a>
 				{/if}
 			{/each}
 		</div>
-		<a
-			href={getPageUrl(currentPage + 1)}
-			class={['btn btn-ghost btn-square', currentPage === totalPages && 'text-neutral']}
-		>
+		<a href={setParam('page', Math.min(current + 1, total))} class="btn btn-ghost btn-square">
 			<CaretRight />
 		</a>
 	</div>
 	<p class="text-muted-foreground text-center text-xs">
-		Visar {currentPage * PAGE_SIZE - PAGE_SIZE + 1} till {currentPage * PAGE_SIZE}
+		Visar {current * pageSize - pageSize + 1} till {current * pageSize}
 	</p>
 </div>
