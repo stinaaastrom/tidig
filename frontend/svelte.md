@@ -136,7 +136,7 @@ Vi har typat det som nedan:
 </script>
 ```
 
-### [$inspect](https://svelte.dev/docs/svelte/$inspect)
+### [\$inspect](https://svelte.dev/docs/svelte/$inspect)
 
 Debugging-verktyg som loggar värden när de ändras. Användbart under utveckling för att se hur data förändras. Kommer tas bort i produktion.
 
