@@ -9,24 +9,24 @@
 ## Innehåll
 
 - [Installation](#installation)
-- [Driftsättning](#drifts%C3%A4ttning)
+- [Driftsättning](#driftsättning)
   - [Backend](#backend)
   - [Frontend](#frontend)
+  - [Miljövariabler](#miljövariabler)
   - [Docker](#docker)
 - [Struktur](#struktur)
-  - [Frontend](#frontend-1)
-  - [Backend](#backend-1)
+  - [Frontend](#frontend-2)
+  - [Backend](#backend-2)
   - [Databas](#databas)
 - [API-dokumentation](#api-dokumentation)
 - [Testning](#testning)
-- [Miljövariabler](#envvars)
 
 ## Installation
 Du behöver installera
 
 - .NET 9
-- Node>=24
-- npm>=10
+- Node (endast testat på >=24)
+- npm (endast testat på >=10)
 
 ## Driftsättning
 
@@ -40,7 +40,7 @@ Du behöver installera
     ```
     Nu finns `backend/bin/Release/net9.0/publish/backend`
 
-3. För att servera backend i produktion:
+3. För att servera backend i produktion, kör binären
     ```sh
     backend/bin/Release/net9.0/publish/backend
     ```
@@ -61,10 +61,34 @@ Du behöver installera
     node build/
     ```
 
+### Miljövariabler
+För att köra programmet krävs vissa miljövariabler. 
+
+För backend behövs följande:
+```sh
+# Fås från Entra ID applikationen
+TenantId=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+ClientId=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+ClientSecret=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+RedirectUri=https://trs.liu.se/auth # eller http://localhost:5173/auth vid lokal utveckling
+
+# Behövs endast vid utveckling för att kringå autentisering via LIU-SSO
+BypassLiuId=fakeuser # sätter både din LiuId OCH AccountId
+BypassRole=Admin # eller User
+```
+För frontend behövs följande:
+```sh
+BACKEND_URL=http://localhost:5142 # eller http://backend:5142 vid docker nätverk
+```
+
 ### Docker
-I roten av repo:t finns en `docker-compose.yaml`, och i `backend/` och `frontend/` finns respektive Dockerfile:s.
 
 > Om man använder Docker behövs inga paket installeras, och allt bygg för produktion sker när image:n skapas.
+
+I roten av repo:t finns en `docker-compose.yaml`, och i `backend/` och `frontend/` finns respektive Dockerfile:s.
+
+För att sätta miljövariabler i containrarna kan `docker-compose.yaml` i kombination med en `.env`-fil användas för hemligheter. Alternativt kan [Docker secrets](https://docs.docker.com/compose/how-tos/use-secrets/) användas, men det har inte vidare undersökts.
+
 
 ## Struktur
 
@@ -138,20 +162,3 @@ dotnet serve
 ```
 
 
-## Miljövariabler
-För att köra programmet krävs vissa miljövariabler. För backend behövs följande:
-```sh
-# Fås från Azure AD
-TenantId=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-ClientId=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-ClientSecret=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-RedirectUri="http://localhost:5173/auth"
-
-# Behövs endast vid utveckling för att kringå autentisering via LIU-SSO
-BypassLiuId=fakeuser # sätter både din LiuId OCH AccountId
-BypassRole=Admin # eller User
-```
-För frontend behövs följande:
-```sh
-BACKEND_URL=http://localhost:5142
-```
