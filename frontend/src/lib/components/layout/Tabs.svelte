@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { Route } from '$lib/types';
+	import type { Route } from './types';
 	import type { Snippet } from 'svelte';
 
 	type Props = {

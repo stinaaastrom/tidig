@@ -1,11 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { DEFAULT } from '$lib';
-	import { schemas } from '$lib/api';
 	import { getParam, setParam } from '$lib/params';
-	import { z } from 'zod';
-
-	type SortValue = z.infer<typeof schemas.TaskSortedBy>;
+	import type { SortValue } from '$lib/types';
 
 	type SortType = {
 		asc: SortValue;

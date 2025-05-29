@@ -2,6 +2,7 @@
 	import { type TaskMonthView, schemas } from '$lib/api';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
 	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
+	import type { TaskRow } from '$lib/components/csv/types';
 	import GuideDialog from '$lib/components/guide/GuideDialog.svelte';
 	import DateAnimate from '$lib/components/times/DateAnimate.svelte';
 	import RandomQuote from '$lib/components/times/RandomQuote.svelte';
@@ -17,7 +18,6 @@
 		toStringMinutes
 	} from '$lib/components/times/utils.svelte';
 	import { getParam, setParam } from '$lib/params.js';
-	import type { TaskRow } from '$lib/types';
 	import { parseDate } from '@internationalized/date';
 	import { ArrowCounterClockwise, ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
 	import { toast } from 'svelte-sonner';

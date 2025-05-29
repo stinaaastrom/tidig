@@ -1,6 +1,6 @@
-import type { Month, schemas } from './api';
+import type { Month } from './api';
 import type { Theme } from './state.svelte';
-import type { z } from 'zod';
+import type { FilterValue, SortValue } from './types';
 
 // place files you want to import through the `$lib` alias in this folder.
 export const HTTP = {
@@ -53,8 +53,8 @@ export const MONTHS: Month[] = [
 
 type Default = {
 	pageSize: number;
-	sortedBy: z.infer<typeof schemas.TaskSortedBy>;
-	filteredBy: z.infer<typeof schemas.TaskFilteredBy>;
+	sortedBy: SortValue;
+	filteredBy: FilterValue;
 	theme: Theme;
 };
 
@@ -64,5 +64,3 @@ export const DEFAULT: Default = {
 	filteredBy: 'Active',
 	theme: 'default'
 };
-
-export const DEFAULT_PAGE_SIZE = 10;

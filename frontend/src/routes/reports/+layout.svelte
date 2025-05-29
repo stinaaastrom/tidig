@@ -1,9 +1,9 @@
 <script lang="ts">
 	import GuideDialog from '$lib/components/guide/GuideDialog.svelte';
 	import Tabs from '$lib/components/layout/Tabs.svelte';
+	import type { Route } from '$lib/components/layout/types';
 	import ExcludeEmpty from '$lib/components/report/ExcludeEmpty.svelte';
 	import YearSelector from '$lib/components/report/YearSelector.svelte';
-	import type { Route } from '$lib/types';
 
 	let { data, children } = $props();
 

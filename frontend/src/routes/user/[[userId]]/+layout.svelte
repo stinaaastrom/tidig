@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Tabs from '$lib/components/layout/Tabs.svelte';
-	import type { Route } from '$lib/types';
+	import type { Route } from '$lib/components/layout/types';
 	import { ArrowLeft } from 'phosphor-svelte';
 
 	let { data, children } = $props();

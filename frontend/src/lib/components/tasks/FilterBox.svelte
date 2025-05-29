@@ -2,12 +2,9 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { DEFAULT } from '$lib';
-	import { schemas } from '$lib/api';
 	import { getBooleanParam, getNumberParam, getParam, setQuery } from '$lib/params';
+	import type { FilterValue } from '$lib/types';
 	import SearchBar from './SearchBar.svelte';
-	import type { z } from 'zod';
-
-	type FilterType = z.infer<typeof schemas.TaskFilteredBy>;
 
 	const uid = $props.id();
 
@@ -18,10 +15,10 @@
 	let isProfile = $derived(page.url.pathname.startsWith('/user'));
 
 	let ownTasks = $derived(getBooleanParam('mytasks', false));
-	let selected = $derived(getParam('filter', DEFAULT.filteredBy)) as FilterType;
+	let selected = $derived(getParam('filter', DEFAULT.filteredBy)) as FilterValue;
 	let pageSize = $derived(getNumberParam('pageSize', DEFAULT.pageSize));
 
-	const filters: { value: FilterType; label: string }[] = [
+	const filters: { value: FilterValue; label: string }[] = [
 		{ value: 'Active', label: 'Aktiva' },
 		{ value: 'Archived', label: 'Arkiverade' },
 		{ value: 'All', label: 'Alla' }

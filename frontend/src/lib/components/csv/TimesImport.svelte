@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { MINUTES } from '$lib';
 	import type { TaskMonthView } from '$lib/api';
-	import type { RowError, TaskRow } from '$lib/types';
+	import type { RowError, TaskRow } from './types';
 	import { UploadSimple } from 'phosphor-svelte';
 	import { z } from 'zod';
 

@@ -1,16 +1,14 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { DEFAULT } from '$lib';
-	import type { TaskStatus, TaskView, schemas } from '$lib/api';
+	import type { TaskStatus, TaskView } from '$lib/api';
 	import { getParam, setParam } from '$lib/params';
+	import type { SortValue } from '$lib/types';
 	import MemberGroup from '../users/MemberGroup.svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
 	import TaskCard from './TaskCard.svelte';
 	import { Triangle, UserMinus, UserPlus } from 'phosphor-svelte';
 	import { twMerge } from 'tailwind-merge';
-	import type { z } from 'zod';
-
-	type SortValue = z.infer<typeof schemas.TaskSortedBy>;
 
 	type SortType = {
 		asc: SortValue;
