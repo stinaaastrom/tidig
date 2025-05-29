@@ -1,4 +1,6 @@
 import type { Month } from './api';
+import type { Theme } from './state.svelte';
+import type { FilterValue, SortValue } from './types';
 
 // place files you want to import through the `$lib` alias in this folder.
 export const HTTP = {
@@ -49,4 +51,16 @@ export const MONTHS: Month[] = [
 	'December'
 ];
 
-export const DEFAULT_PAGE_SIZE = 10;
+type Default = {
+	pageSize: number;
+	sortedBy: SortValue;
+	filteredBy: FilterValue;
+	theme: Theme;
+};
+
+export const DEFAULT: Default = {
+	pageSize: 10,
+	sortedBy: 'StartDateDesc',
+	filteredBy: 'Active',
+	theme: 'default'
+};

@@ -1,39 +1,38 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { getParam, setParam, getBooleanParam } from '$lib/params';
-	import { schemas } from '$lib/api';
-	import type { z } from 'zod';
+	import { DEFAULT } from '$lib';
+	import { getBooleanParam, getNumberParam, getParam, setQuery } from '$lib/params';
+	import type { FilterValue } from '$lib/types';
 
-	type FilterType = z.infer<typeof schemas.TaskFilteredBy>;
+	// eslint-disable-next-line no-magic-numbers
+	const OPTIONS = [10, 25, 50, 100];
+	const ALL = 10000; // Represents "All" in the page size options
 
-	let selected = $derived(getParam('filter', 'Active')) as FilterType;
-	let ownTasks = $derived(getBooleanParam('mytasks'));
 	let isProfile = $derived(page.url.pathname.startsWith('/user'));
 
-	const filters: { value: FilterType; label: string }[] = [
+	let selected = $derived(getParam('filter', DEFAULT.filteredBy)) as FilterValue;
+	let ownTasks = $derived(getBooleanParam('mytasks', false));
+	let pageSize = $derived(getNumberParam('pageSize', DEFAULT.pageSize));
+
+	const filters: { value: FilterValue; label: string }[] = [
 		{ value: 'Active', label: 'Aktiva' },
 		{ value: 'Archived', label: 'Arkiverade' },
 		{ value: 'All', label: 'Alla' }
 	];
-
-	function toggleFilter() {
-		goto(setParam('filter', selected), {
-			replaceState: true,
-			keepFocus: true
-		});
-	}
-	function showOwnTasks() {
-		goto(setParam('mytasks', ownTasks), {
-			replaceState: true,
-			keepFocus: true
-		});
-	}
 </script>
 
 <fieldset class="fieldset w-full">
 	<legend class="fieldset-legend">Filtrera</legend>
-	<select class="select select-primary h-8 w-full" bind:value={selected} onchange={toggleFilter}>
+	<select
+		class="select select-primary h-8 w-full"
+		bind:value={selected}
+		onchange={() =>
+			goto(setQuery({ filter: selected, page: null }), {
+				replaceState: true,
+				keepFocus: true
+			})}
+	>
 		<option disabled selected>Välj sortering</option>
 		{#each filters as filter (filter)}
 			<option value={filter.value}>{filter.label}</option>
@@ -43,11 +42,28 @@
 		<label class="label">
 			<input
 				type="checkbox"
-				checked={ownTasks}
 				class="toggle toggle-primary"
-				onclick={showOwnTasks}
+				bind:checked={ownTasks}
+				onchange={() =>
+					goto(setQuery({ mytasks: ownTasks, page: null }), {
+						replaceState: true,
+						keepFocus: true
+					})}
 			/>
 			Visa endast egna uppgifter
 		</label>
 	{/if}
+	<span class="font-bold">Antal</span>
+	<select
+		class="select w-full mr"
+		bind:value={pageSize}
+		onchange={() =>
+			goto(setQuery({ pageSize, page: null }), { replaceState: true, keepFocus: true })}
+	>
+		<option disabled selected>Välj antal</option>
+		{#each OPTIONS as option (option)}
+			<option value={option}>{option}</option>
+		{/each}
+		<option value={ALL}>Alla</option>
+	</select>
 </fieldset>

@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
-	import { FileCsv } from 'phosphor-svelte';
 	import { ReportData, type Row } from './data.svelte';
+	import { FileCsv } from 'phosphor-svelte';
 
 	type Props = {
 		rows: Row<T>[];

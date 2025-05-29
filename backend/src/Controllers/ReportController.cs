@@ -222,7 +222,7 @@ namespace backend.src.Controllers
 				userReports = userReports.FilterEmpty();
 			}
 
-			return Ok(userReports.SortByName((user) => user.Name));
+			return Ok(userReports.SortBy((user) => user.Name));
 		}
 
 		//-----------------Task/User [multiple] view-----------------//
@@ -256,6 +256,7 @@ namespace backend.src.Controllers
 			// Query 3: Get user-task memberships
 			var taskMembers = await db
 				.TaskMembers.Where(tm => foundTaskIds.Contains(tm.TaskId))
+				.Include(tm => tm.User)
 				.ToListAsync();
 
 			// Query 4: Get users involved (from times or task memberships)
@@ -320,7 +321,7 @@ namespace backend.src.Controllers
 				taskReports = taskReports.FilterEmpty();
 			}
 
-			return Ok(taskReports.SortByName(task => task.Name));
+			return Ok(taskReports.SortBy(task => task.Name));
 		}
 	}
 }

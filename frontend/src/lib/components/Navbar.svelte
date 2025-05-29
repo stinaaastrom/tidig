@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { ArrowRight, List, Minus, X } from 'phosphor-svelte';
+	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import { goto, onNavigate } from '$app/navigation';
+	import type { SessionData } from '$lib/api';
 	import type { ThemeController } from '$lib/state.svelte';
 	import UserIcon from './users/UserIcon.svelte';
-	import type { SessionData } from '$lib/api';
-	import { slide } from 'svelte/transition';
+	import { ArrowRight, List, Minus, X } from 'phosphor-svelte';
 	import { cubicInOut } from 'svelte/easing';
+	import { slide } from 'svelte/transition';
 
 	type Props = {
 		theme: ThemeController;
@@ -54,8 +54,6 @@
 				{@const isActive =
 					page.url.pathname.startsWith(item.link) &&
 					(item.link !== '/' || page.url.pathname === '/')}
-				<!-- class="btn btn-neutral focus-visible:outline-primary h-full rounded-none border-y-4 px-4 text-xl shadow-none"
-				class:border-b-primary={isActive} -->
 				<a
 					class={[
 						'btn btn-neutral h-full rounded-none border-y-4 px-4 text-xl shadow-none',
@@ -102,7 +100,7 @@
 
 				<div class="join">
 					<input
-						class="join-item checked:bg-primary btn theme-controller w-full shrink checked:!outline-none"
+						class="join-item checked:bg-primary btn sm:btn-md btn-sm theme-controller w-full shrink checked:!outline-none"
 						type="radio"
 						name="options"
 						aria-label="Mörkt"
@@ -110,7 +108,7 @@
 						bind:group={theme.selectedTheme}
 					/>
 					<input
-						class="join-item btn checked:bg-primary theme-controller w-full shrink checked:!outline-none"
+						class="join-item checked:bg-primary btn sm:btn-md btn-sm theme-controller w-full shrink checked:!outline-none"
 						type="radio"
 						name="options"
 						aria-label="Ljust"
@@ -118,7 +116,7 @@
 						bind:group={theme.selectedTheme}
 					/>
 					<input
-						class="join-item btn checked:bg-primary theme-controller w-full shrink checked:!outline-none"
+						class="join-item checked:bg-primary btn sm:btn-md btn-sm theme-controller w-full shrink checked:!outline-none"
 						type="radio"
 						name="options"
 						aria-label="Auto"
@@ -126,12 +124,10 @@
 						bind:group={theme.selectedTheme}
 					/>
 				</div>
-				<a href="/user" class="btn btn-ghost justify-start font-light">Profil</a>
-
-				<!-- <a href="/settings" class="btn btn-ghost justify-start font-light"> Inställningar </a> -->
-				<button class="btn btn-ghost justify-start font-light" onclick={() => goto('/logout')}>
+				<a href="/user" class="btn btn-ghost sm:btn-md btn-sm justify-start font-light">Profil</a>
+				<a href="/logout" class="btn btn-ghost sm:btn-md btn-sm justify-start font-light">
 					Logga ut
-				</button>
+				</a>
 			</div>
 		</div>
 
@@ -146,8 +142,10 @@
 						(item.link !== '/' || page.url.pathname === '/')}
 					<a
 						href={item.link}
-						class="btn btn-neutral justify-between rounded-none border-x-4 px-4 py-8 text-left text-xl shadow-none"
-						class:border-l-primary={isActive}
+						class={[
+							'btn btn-neutral justify-between rounded-none border-x-4 px-4 py-8 text-left text-xl shadow-none',
+							isActive && 'border-l-primary'
+						]}
 					>
 						{item.name}
 						{#if isActive}

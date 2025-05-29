@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
-	import { ReportData, type Row } from './data.svelte';
 	import CsvDownload from './CSVDownload.svelte';
+	import { ReportData, type Row } from './data.svelte';
 	import type { Snippet } from 'svelte';
 
 	type Props = {
@@ -31,18 +31,20 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each reportData.rows as { name, values, item }, index (index)}
+			{#each reportData.rows as row, index (index)}
 				<tr class="hover:bg-base-200 group font-mono">
 					<th class="group-hover:bg-base-200 font-primary sticky left-0 !min-w-32 text-left">
 						{#if formatRowName}
-							{@render formatRowName(item)}
+							{@render formatRowName(row.item)}
 						{:else}
 							{name}
 						{/if}
 					</th>
-					{#each values as value, index (index)}
-						<td class={[index === values.length - 1 && 'group-hover:bg-base-200 sticky sm:right-0']}
-							>{value}</td
+					{#each row.values as value, index (index)}
+						<td
+							class={[
+								index === row.values.length - 1 && 'group-hover:bg-base-200 sticky sm:right-0'
+							]}>{value}</td
 						>
 					{/each}
 				</tr>

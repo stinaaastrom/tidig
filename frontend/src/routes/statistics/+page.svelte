@@ -1,25 +1,23 @@
 <script lang="ts">
-	import { ArrowRight, ArrowLeft } from 'phosphor-svelte';
-	import ChartDataLabels, { type Context as DatalabelContext } from 'chartjs-plugin-datalabels';
-	import Holidays from 'date-holidays';
-	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
 	import { goto } from '$app/navigation';
 	import { DAYS, TIMEZONE } from '$lib';
+	import type { TaskView, UserView } from '$lib/api/index.js';
+	import GuideDialog from '$lib/components/guide/GuideDialog.svelte';
 	import { getNumberParam, getParam, setParam } from '$lib/params.js';
 	import { today } from '@internationalized/date';
-	import type { UserView, TaskView } from '$lib/api/index.js';
-
 	import {
-		Chart,
 		BarController,
-		CategoryScale,
-		LinearScale,
 		BarElement,
-		Tooltip,
-		Legend
+		CategoryScale,
+		Chart,
+		Legend,
+		LinearScale,
+		Tooltip
 	} from 'chart.js';
-	import GuideDialog from '$lib/components/GuideDialog.svelte';
-	import { statisticsManual } from '$lib/manuals/statisticsManual.js';
+	import ChartAnnotation, { type EventContext } from 'chartjs-plugin-annotation';
+	import ChartDataLabels, { type Context as DatalabelContext } from 'chartjs-plugin-datalabels';
+	import Holidays from 'date-holidays';
+	import { ArrowLeft, ArrowRight } from 'phosphor-svelte';
 
 	// constants
 	const MONTHS_IN_YEAR: number = 12;
@@ -546,15 +544,12 @@
 <svelte:head>
 	<title>Min statistik</title>
 </svelte:head>
+
+<GuideDialog />
+
 <div class="flex flex-col gap-4">
 	<div class="tooltip flex items-center gap-4">
 		<h1 class="text-2xl font-bold">Min statistik</h1>
-		<div
-			class="tooltip tooltip-bottom z-50 hidden items-center gap-4 sm:flex"
-			data-tip="Öppna manual."
-		>
-			<GuideDialog pages={statisticsManual} />
-		</div>
 	</div>
 	<div class="relative flex items-center gap-4">
 		<!-- Uppgifter -->

@@ -1,19 +1,5 @@
-export type TaskRow = {
-	taskId: string;
-	times: {
-		date: string;
-		minutes: string;
-	}[];
-};
+import type { schemas } from './api';
+import type { z } from 'zod';
 
-export type RowError = {
-	row: number;
-	message: string;
-};
-
-export type Route = {
-	href: string;
-	label: string;
-	hidden?: boolean;
-	disabled?: boolean;
-};
+export type FilterValue = z.infer<typeof schemas.TaskFilteredBy>;
+export type SortValue = z.infer<typeof schemas.TaskSortedBy>;

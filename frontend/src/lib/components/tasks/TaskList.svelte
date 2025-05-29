@@ -1,11 +1,21 @@
 <script lang="ts">
-	import TaskCard from './TaskCard.svelte';
+	import { DEFAULT } from '$lib';
 	import type { TaskStatus, TaskView } from '$lib/api';
 	import { getParam, setParam } from '$lib/params';
-	import { UserPlus, UserMinus, Triangle } from 'phosphor-svelte';
-	import FavoriteStar from './FavoriteStar.svelte';
+	import type { SortValue } from '$lib/types';
 	import MemberGroup from '../users/MemberGroup.svelte';
-	import { enhance } from '$app/forms';
+	import FavoriteStar from './FavoriteStar.svelte';
+	import JoinLeaveButton from './JoinLeaveButton.svelte';
+	import TaskCard from './TaskCard.svelte';
+	import { Triangle } from 'phosphor-svelte';
+	import { twMerge } from 'tailwind-merge';
+
+	type SortType = {
+		asc: SortValue;
+		desc: SortValue;
+		label: string;
+		class?: string;
+	};
 
 	type Props = {
 		tasks: TaskView[];
@@ -13,17 +23,16 @@
 
 	let { tasks }: Props = $props();
 
-	const sort = $derived(getParam('sort') || 'StartDateDesc');
-	const ending = $derived(sort.endsWith('Desc') ? 'Asc' : 'Desc');
+	const sort = $derived(getParam('sort') || DEFAULT.sortedBy) as SortValue;
 
-	const sortTypes = [
-		{ value: 'Favourite', label: 'Favorit', class: 'w-16 max-w-16, p-0 text-center' },
-		{ value: 'Name', label: 'Namn' },
-		{ value: 'Activity', label: 'Aktivitet' },
-		{ value: 'Users', label: 'Användare', class: 'w-40 text-center' },
-		{ value: 'StartDate', label: 'Startdatum', class: 'w-32 px-0' },
-		{ value: 'EndDate', label: 'Slutdatum', class: 'w-32 px-0' },
-		{ value: 'Status', label: 'Status', class: 'w-20 px-0' }
+	const sortTypes: SortType[] = [
+		{ asc: 'FavouriteAsc', desc: 'FavouriteDesc', label: 'Favorit', class: 'w-16 max-w-16 p-0' },
+		{ asc: 'NameAsc', desc: 'NameDesc', label: 'Namn' },
+		{ asc: 'ActivityAsc', desc: 'ActivityDesc', label: 'Aktivitet' },
+		{ asc: 'UsersAsc', desc: 'UsersDesc', label: 'Användare', class: 'w-40 text-center' },
+		{ asc: 'StartDateAsc', desc: 'StartDateDesc', label: 'Startdatum', class: 'w-24 px-0' },
+		{ asc: 'EndDateAsc', desc: 'EndDateDesc', label: 'Slutdatum', class: 'w-24 px-0' },
+		{ asc: 'StatusAsc', desc: 'StatusDesc', label: 'Status', class: 'w-20 px-0' }
 	];
 
 	const translateStatus = (status: TaskStatus) => {
@@ -48,29 +57,30 @@
 	<table class="table table-fixed text-left">
 		<thead>
 			<tr>
-				{#each sortTypes as type (type.value)}
-					<th class={type.class}>
-						<a href={setParam('sort', `${type.value}${ending}`)} class="hover:link">
-							{type.label}
-							<button
-								class={{
-									hidden: !sort.startsWith(type.value),
-									'rotate-180': sort.endsWith('Desc')
-								}}
-							>
-								<Triangle size="12" weight="fill" />
+				{#each sortTypes as sortType (sortType.asc)}
+					<th class={sortType.class}>
+						<a
+							href={setParam('sort', sort === sortType.desc ? sortType.asc : sortType.desc)}
+							class="hover:link"
+						>
+							{sortType.label}
+							<button class={twMerge(['rotate-180', sort === sortType.asc && 'rotate-0'])}>
+								<Triangle
+									size="10"
+									weight={[sortType.asc, sortType.desc].includes(sort) ? 'fill' : 'regular'}
+								/>
 							</button>
 						</a>
 					</th>
 				{/each}
-				<th class="w-32 px-0"></th>
+				<th class="w-24 px-0"></th>
 			</tr>
 		</thead>
 		<tbody>
 			{#each tasks as task (task.id)}
 				<tr class="h-12">
 					<td class="w-12">
-						<div class="flex h-full w-full items-center justify-center">
+						<div class="flex h-full w-full items-center">
 							<FavoriteStar {task} />
 						</div>
 					</td>
@@ -82,7 +92,7 @@
 
 					<td title={task.activity}>{task.activity}</td>
 					<td>
-						<a href="tasks/{task.id}/users">
+						<a href="/tasks/{task.id}/users">
 							<MemberGroup users={task.users} />
 						</a>
 					</td>
@@ -90,21 +100,7 @@
 					<td class="px-0">{task.endDate.split('T')[0]}</td>
 					<td class="px-0">{translateStatus(task.status)}</td>
 					<td class="px-0">
-						{#if task.isMember}
-							<form method="POST" action="/tasks/{task.id}/users?/remove" use:enhance>
-								<button class="btn btn-error btn-md flex" type="submit">
-									<p>Lämna</p>
-									<UserMinus size="24" />
-								</button>
-							</form>
-						{:else}
-							<form method="POST" action="/tasks/{task.id}/users?/add" use:enhance>
-								<button class="btn btn-primary btn-md flex" type="submit">
-									<p>Gå med</p>
-									<UserPlus size="24" />
-								</button>
-							</form>
-						{/if}
+						<JoinLeaveButton {task} />
 					</td>
 				</tr>
 			{/each}

@@ -2,8 +2,8 @@
 	import { TIMEZONE } from '$lib';
 	import { today } from '@internationalized/date';
 	import { ArrowRight, WarningCircle } from 'phosphor-svelte';
-	import { superForm } from 'sveltekit-superforms';
 	import { toast } from 'svelte-sonner';
+	import { superForm } from 'sveltekit-superforms';
 
 	let { data } = $props();
 
@@ -25,6 +25,8 @@
 		$form.endDate = '';
 	};
 
+	// Form management using sveltekit-superforms
+	// https://superforms.rocks/get-started
 	const { form, message, enhance } = superForm(data.form, {
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?',
 		onResult: async ({ result }) => {

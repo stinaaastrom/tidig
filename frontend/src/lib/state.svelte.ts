@@ -2,7 +2,7 @@
 import { MediaQuery } from 'svelte/reactivity';
 
 const themes = ['dark', 'light', 'default'] as const;
-type Theme = (typeof themes)[number];
+export type Theme = (typeof themes)[number];
 
 // Help me write a comment for this class, say that the .current property always return the current theme, which is "dark" or "light". It will reactively update when the system theme changes and manually when the user selects a theme
 // Dont include about the implementation of the class, just the purpose of the class

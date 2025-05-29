@@ -1,9 +1,9 @@
 <script lang="ts">
-	import UserIcon from '$lib/components/users/UserIcon.svelte';
 	import { page } from '$app/state';
-	import { superForm } from 'sveltekit-superforms';
-	import { toast } from 'svelte-sonner';
 	import { MINUTES } from '$lib';
+	import UserIcon from '$lib/components/users/UserIcon.svelte';
+	import { toast } from 'svelte-sonner';
+	import { superForm } from 'sveltekit-superforms';
 
 	const PADDING = 2;
 
@@ -13,6 +13,8 @@
 
 	let { data } = $props();
 
+	// Form management using sveltekit-superforms
+	// https://superforms.rocks/get-started
 	const { form, enhance, isTainted, tainted } = superForm(data.form, {
 		dataType: 'json',
 		resetForm: false,
@@ -25,8 +27,7 @@
 		}
 	});
 
-	// This is a workaround to get the correct date format for the input field
-
+	// This is a hacky workaround to get the correct date format for the input field
 	const getTimeZoneOffset = () => {
 		const offset = new Date().getTimezoneOffset();
 		const sign = offset <= 0 ? '+' : '-';
@@ -70,6 +71,7 @@
 			<div class="flex items-center gap-2">
 				<h1>Startdatum:</h1>
 				<fieldset class="fieldset">
+					<!-- https://svelte.dev/docs/svelte/bind#Function-bindings -->
 					<input
 						bind:value={
 							() => $form.startDate?.split('T')[0],

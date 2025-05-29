@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { MINUTES } from '$lib';
 	import type { TaskMonthView } from '$lib/api';
-	import type { RowError, TaskRow } from '$lib/types';
+	import type { RowError, TaskRow } from './types';
 	import { UploadSimple } from 'phosphor-svelte';
 	import { z } from 'zod';
 
@@ -12,12 +12,12 @@
 	let { tasks, onsubmit = () => {} }: Props = $props();
 
 	let open = $state(false);
+	let overDropzone = $state(false);
+	let errors = $state<RowError[]>([]);
+
 	let dialog = $state() as HTMLDialogElement;
 	let dropzone = $state() as HTMLDivElement;
-	let overDropzone = $state(false);
 	let fileInput = $state() as HTMLInputElement;
-
-	let errors = $state<RowError[]>([]);
 
 	// Matches: HH:MM
 	const timeColonSchema = z.string().regex(/^\d+:\d{2}$/);
@@ -156,6 +156,7 @@
 
 <svelte:window
 	ondragover={(e) => {
+		// Show the dialog when a file is dragged over
 		if (e.dataTransfer?.items?.[0]?.kind === 'file') {
 			e.preventDefault();
 			openDialog();
@@ -227,8 +228,10 @@
 			}}
 			aria-label="Drop your CSV file here"
 			bind:this={dropzone}
-			class="rounded-box border-base-content/20 hover:bg-base-200 mt-2 flex h-40 w-full cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed transition duration-100 ease-in-out"
-			class:bg-base-200={overDropzone}
+			class={[
+				'rounded-box border-base-content/20 hover:bg-base-200 mt-2 flex h-40 w-full cursor-pointer flex-col items-center justify-center gap-2 border-2 border-dashed transition duration-100 ease-in-out',
+				overDropzone && 'bg-base-200'
+			].join(' ')}
 		>
 			{#if overDropzone}
 				<p class="text-primary">Släpp <code>.csv</code> filen här</p>

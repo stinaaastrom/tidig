@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { schemas } from '$lib/api/index.js';
 	import ReportTable from '$lib/components/report/ReportTable.svelte';
 	import TaskSearch from '$lib/components/times/TaskSearch.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
@@ -25,6 +26,13 @@
 				clearOnSelect={false}
 				onselect={async (task) => {
 					goto(setParam('task', task.id), { replaceState: true, keepFocus: true });
+				}}
+				fetchTasks={async (search) => {
+					const response = await fetch(`/api/tasks?search=${search}`);
+					const tasks = await response.json();
+					// Parse and validate the output using Zod schema
+					const parsed = schemas.PaginatedOfTaskView.parse(tasks);
+					return parsed.items;
 				}}
 			/>
 		</div>

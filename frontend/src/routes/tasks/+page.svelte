@@ -1,13 +1,12 @@
 <script lang="ts">
-	import TaskList from '$lib/components/tasks/TaskList.svelte';
-	import { Plus } from 'phosphor-svelte';
-	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
+	import GuideDialog from '$lib/components/guide/GuideDialog.svelte';
 	import FilterBox from '$lib/components/tasks/FilterBox.svelte';
-	import SortSelect from '$lib/components/tasks/SortSelect.svelte';
 	import FilterSelect from '$lib/components/tasks/FilterSelect.svelte';
 	import Pagination from '$lib/components/tasks/Pagination.svelte';
-	import GuideDialog from '$lib/components/GuideDialog.svelte';
-	import { taskManual } from '$lib/manuals/taskManual.js';
+	import SearchBar from '$lib/components/tasks/SearchBar.svelte';
+	import SortSelect from '$lib/components/tasks/SortSelect.svelte';
+	import TaskList from '$lib/components/tasks/TaskList.svelte';
+	import { Plus } from 'phosphor-svelte';
 
 	let { data } = $props();
 </script>
@@ -16,16 +15,12 @@
 	<title>Uppgifter</title>
 </svelte:head>
 
+<GuideDialog />
+
 <!-- Header for the tasks page -->
 <div class="flex w-full items-center">
 	<div class="flex w-full flex-row items-center gap-2">
 		<h1 class="text-2xl font-bold">Uppgifter</h1>
-		<div
-			class="tooltip tooltip-bottom z-50 hidden items-center gap-4 sm:flex"
-			data-tip="Öppna manual."
-		>
-			<GuideDialog pages={taskManual} />
-		</div>
 	</div>
 	{#if data.session.role === 'Admin'}
 		<a href="/tasks/new" class="btn btn-primary btn-md hidden items-center gap-1 sm:flex">
@@ -72,5 +67,5 @@
 	</div>
 </div>
 {#if data.totalPages > 1}
-	<Pagination totalPages={data.totalPages} />
+	<Pagination total={data.totalPages} />
 {/if}

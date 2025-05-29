@@ -48,11 +48,10 @@ namespace backend.src.Controllers
 		[HttpPost("task/member")]
 		public async Task<ActionResult> AddTaskMemebers(TaskMemberCreation taskMember)
 		{
-			if (taskMember.TaskId <= Guid.Empty || string.IsNullOrEmpty(taskMember.LiuId))
+			if (taskMember.TaskId <= Guid.Empty || taskMember.UserId <= Guid.Empty)
 			{
 				Console.WriteLine("Invalid task member data.");
 				Console.WriteLine(taskMember.TaskId);
-				return BadRequest("Invalid task member data.");
 			}
 
 			Console.WriteLine("AddTaskMemebers: " + taskMember.TaskId.ToString());
@@ -73,7 +72,7 @@ namespace backend.src.Controllers
 			}
 
 			var user = await db
-				.Users.Where(user => user.LiuId == taskMember.LiuId)
+				.Users.Where(user => user.Id == taskMember.UserId)
 				.Select(user => user.Id)
 				.SingleOrDefaultAsync();
 
@@ -119,7 +118,7 @@ namespace backend.src.Controllers
 			}
 
 			var user = await db
-				.Users.Where(user => user.LiuId == taskMember.LiuId)
+				.Users.Where(user => user.Id == taskMember.UserId)
 				.Select(user => user.Id)
 				.SingleOrDefaultAsync();
 
@@ -341,8 +340,7 @@ namespace backend.src.Controllers
 			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
 
 			// Create the response object with tasks and total pages
-			var response = new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages };
-			return Ok(response);
+			return Ok(new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages });
 		}
 
 		/// <summary>
@@ -469,8 +467,7 @@ namespace backend.src.Controllers
 
 			int totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
 
-			var response = new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages };
-			return Ok(response);
+			return Ok(new Paginated<TaskView> { Items = taskViews, TotalPages = totalPages });
 		}
 
 		/// <summary>
@@ -604,6 +601,20 @@ namespace backend.src.Controllers
 
 			if (taskMonthMappingToDelete != null)
 			{
+				var timesToDelete = await db
+					.Times.Where(t =>
+						t.TaskId == taskMonthRequest.TaskId
+						&& t.Date.Year == taskMonthRequest.Year
+						&& t.Date.Month == taskMonthRequest.Month
+						&& t.UserId == userId
+					)
+					.ToListAsync();
+
+				if (timesToDelete.Count != 0)
+				{
+					db.Times.RemoveRange(timesToDelete);
+				}
+
 				db.TaskMonthMappings.Remove(taskMonthMappingToDelete);
 				await db.SaveChangesAsync();
 			}
@@ -619,7 +630,7 @@ namespace backend.src.Controllers
 
 		//curl -G http://localhost:5142/members-of-tasks/"6583CC00-7E7A-4432-B5AE-A87B8F549665,4E75AF36-D332-41B6-AE2E-4EABF18F8E73"
 		[HttpGet("members-of-tasks/{taskIds}")]
-		public async Task<IActionResult> GetMembersOfTasks(string taskIds)
+		public async Task<ActionResult<List<UserView>>> GetMembersOfTasks(string taskIds)
 		{
 			List<Guid> taskIdList;
 			try
@@ -654,9 +665,7 @@ namespace backend.src.Controllers
 			}
 
 			// Remove potential duplicates.
-			members = members.GroupBy(m => m.Id).Select(g => g.First()).ToList();
-
-			return Ok(members);
+			return Ok(members.GroupBy(m => m.Id).Select(g => g.First()).ToList());
 		}
 
 		/// <summary>
@@ -741,9 +750,7 @@ namespace backend.src.Controllers
 				.Take(count)
 				.ToListAsync();
 
-			List<UserView> userViews = users.Select(user => user.ToUserView()).ToList();
-
-			return Ok(userViews);
+			return Ok(users.Select(user => user.ToUserView()).ToList());
 		}
 	}
 }

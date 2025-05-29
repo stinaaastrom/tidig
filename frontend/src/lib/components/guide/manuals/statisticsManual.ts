@@ -1,4 +1,6 @@
-export const statisticsManual = [
+import type { GuideItem } from '../types';
+
+export const statisticsManual: GuideItem[] = [
 	{
 		label: '1',
 		title: 'Introduktion',
@@ -10,7 +12,7 @@ export const statisticsManual = [
 		title: 'Navigera',
 		content:
 			"Du kan välja att se statistik för alla uppgifter eller specifika uppgifter genom att markera dem i rutan 'Uppgifter'.",
-		image: '/manual/statistics/statistics_change_task.gif',
+		src: '/manual/statistics/statistics_change_task.gif',
 		alt: 'bild1'
 	},
 	{
@@ -18,7 +20,7 @@ export const statisticsManual = [
 		title: 'Navigera',
 		content:
 			'Du kan välja vilket år du vill se statistik för genom att använda pilknapparna uppe till vänster.',
-		image: '/manual/statistics/statistics_year.gif',
+		src: '/manual/statistics/statistics_year.gif',
 		alt: 'bild1'
 	},
 	{
@@ -26,14 +28,14 @@ export const statisticsManual = [
 		title: 'Information',
 		content:
 			'Du kan se specifik information om en viss månad genom att hålla muspekaren över den motsvarande stapeln.',
-		image: '/manual/statistics/statistics_info.gif',
+		src: '/manual/statistics/statistics_info.gif',
 		alt: 'bild1'
 	},
 	{
 		label: '4',
 		title: 'Information',
 		content: 'Du kan se dina totalt arbetade timmar samt din flextid/övertid under diagrammet.',
-		image: '/manual/statistics/statistics_total.gif',
+		src: '/manual/statistics/statistics_total.gif',
 		alt: 'bild1'
 	},
 	{

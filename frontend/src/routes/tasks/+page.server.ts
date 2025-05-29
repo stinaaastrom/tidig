@@ -1,4 +1,4 @@
-import { HTTP, JSON_INDENT } from '$lib';
+import { DEFAULT, HTTP, JSON_INDENT } from '$lib';
 import { schemas } from '$lib/api';
 import { error } from '@sveltejs/kit';
 
@@ -6,10 +6,13 @@ export const load = async ({ locals, url }) => {
 	const search = url.searchParams.get('search') ?? '';
 	const mytasks = url.searchParams.get('mytasks') ?? '';
 	const page = Number(url.searchParams.get('page')) || 1;
-	const pageSize = 10;
-	const filteredBy = schemas.TaskFilteredBy.catch('Active').parse(url.searchParams.get('filter'));
-	const sortedBy = schemas.TaskSortedBy.catch('StartDateDesc').parse(url.searchParams.get('sort'));
 	const userId = url.searchParams.get('user') ?? '';
+
+	const pageSize = Number(url.searchParams.get('pageSize')) || DEFAULT.pageSize;
+	const filteredBy = schemas.TaskFilteredBy.catch(DEFAULT.filteredBy).parse(
+		url.searchParams.get('filter')
+	);
+	const sortedBy = schemas.TaskSortedBy.catch(DEFAULT.sortedBy).parse(url.searchParams.get('sort'));
 	const apiRoute =
 		mytasks === 'true' ? locals.client.Task_GetTaskList : locals.client.Task_GetAdminTaskList;
 

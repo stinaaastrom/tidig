@@ -1,5 +1,5 @@
 import { MINUTES } from '$lib';
-import { parseDateTime, type CalendarDate } from '@internationalized/date';
+import { type CalendarDate, parseDateTime } from '@internationalized/date';
 
 const PADDING = 2;
 // From minutes to 'HH:MM'
@@ -124,3 +124,5 @@ export const getDayText = (date: string) => {
 };
 
 export const getDayNumber = (date: string) => parseDateTime(date.split('+')[0]).day;
+
+export const prettyDate = (date: CalendarDate) => `${getMonth(date).slice(0, MONTH_LENGTH)}`;

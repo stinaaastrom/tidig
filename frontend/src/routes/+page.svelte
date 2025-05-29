@@ -1,44 +1,51 @@
 <script lang="ts">
-	import { CalendarDate, parseDate, today } from '@internationalized/date';
-	import { ArrowCounterClockwise, ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
-	import { superForm } from 'sveltekit-superforms';
-	import SearchBox from '$lib/components/times/TaskSearch.svelte';
-	import type { TaskMonthView } from '$lib/api';
-	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
+	import { type TaskMonthView, schemas } from '$lib/api';
 	import TimesExport from '$lib/components/csv/TimesExport.svelte';
-	import { TIMEZONE } from '$lib';
+	import CsvTimesImport from '$lib/components/csv/TimesImport.svelte';
+	import type { TaskRow } from '$lib/components/csv/types';
+	import GuideDialog from '$lib/components/guide/GuideDialog.svelte';
 	import DateAnimate from '$lib/components/times/DateAnimate.svelte';
-	import { getParam, setParam } from '$lib/params.js';
-	import { twMerge } from 'tailwind-merge';
 	import RandomQuote from '$lib/components/times/RandomQuote.svelte';
+	import RemoveTask from '$lib/components/times/RemoveTask.svelte';
+	import TaskSearch from '$lib/components/times/TaskSearch.svelte';
 	import {
 		formatTime,
 		getDayNumber,
 		getDayText,
-		getMonth,
 		isWeekend,
+		prettyDate,
 		toNumberMinutes,
 		toStringMinutes
 	} from '$lib/components/times/utils.svelte';
-	import type { TaskRow } from '$lib/types';
-	import RemoveTask from '$lib/components/times/RemoveTask.svelte';
+	import { getParam, setParam } from '$lib/params.js';
+	import { parseDate } from '@internationalized/date';
+	import { ArrowCounterClockwise, ArrowLeft, ArrowRight, X } from 'phosphor-svelte';
 	import { toast } from 'svelte-sonner';
-	import { fly } from 'svelte/transition';
 	import { cubicInOut } from 'svelte/easing';
-	import GuideDialog from '$lib/components/GuideDialog.svelte';
-	import { csvManual } from '$lib/manuals/csvManual.js';
+	import { fly } from 'svelte/transition';
+	import { superForm } from 'sveltekit-superforms';
+	import { twMerge } from 'tailwind-merge';
 
 	const MAX_NAME_LENGTH = 25;
 	const MIN_COLS = 2;
+
+	let { data } = $props();
 
 	let lastSave = $state(new Date());
 	let taskRemover = $state() as RemoveTask;
 	let addTaskSubmitter = $state() as HTMLButtonElement;
 	let removeTaskSubmitter = $state() as HTMLButtonElement;
 
-	let { data } = $props();
+	let currentDate = $derived(parseDate(getParam('date', String(data.today))));
+	let previousMonth = $derived(currentDate.subtract({ months: 1 }));
+	let nextMonth = $derived(currentDate.add({ months: 1 }));
 
-	const { form, enhance, delayed, isTainted, tainted, submit, submitting } = superForm(data.form, {
+	// Form management using sveltekit-superforms, see documentation:
+	// https://superforms.rocks/get-started#displaying-the-form
+	// https://superforms.rocks/concepts/enhance
+	// https://superforms.rocks/concepts/tainted
+	// https://superforms.rocks/concepts/nested-data
+	const { form, enhance, isTainted, tainted, submit, submitting } = superForm(data.form, {
 		dataType: 'json',
 		delayMs: 200,
 		onResult: async ({ result }) => {
@@ -51,11 +58,6 @@
 		},
 		taintedMessage: 'Du har osparade ändringar. Vill du verkligen lämna sidan?'
 	});
-
-	let todayDate = $derived(today(TIMEZONE));
-	let currentDate = $derived(parseDate(getParam('date', todayDate.toString())));
-	let previousMonth = $derived(currentDate.subtract({ months: 1 }));
-	let nextMonth = $derived(currentDate.add({ months: 1 }));
 
 	let errorExists = $derived(
 		$form.tasks.some((task) => task.times.some((time) => formatTime(time.minutes).error))
@@ -99,25 +101,17 @@
 			});
 		});
 	};
-
-	const MONTH_LENGTH = 3;
-	const prettyDate = (date: CalendarDate) => `${getMonth(date).slice(0, MONTH_LENGTH)}`;
 </script>
 
 <svelte:head>
 	<title>Tidsredovisning</title>
 </svelte:head>
 
+<GuideDialog />
 <!-- Header -->
 <div class="flex items-center justify-between">
 	<div class="tooltip flex items-center gap-4">
 		<h1 class="text-2xl font-bold">Tidsredovisning</h1>
-		<div
-			class="tooltip tooltip-bottom z-50 hidden items-center gap-4 sm:flex"
-			data-tip="Öppna manual."
-		>
-			<GuideDialog pages={csvManual} />
-		</div>
 	</div>
 
 	<div class="flex flex-row items-end gap-2">
@@ -135,7 +129,7 @@
 			>
 				{prettyDate(currentDate)}
 				{currentDate.year}
-				{#if todayDate.compare(currentDate) !== 0}
+				{#if data.today.compare(currentDate) !== 0}
 					<div
 						transition:fly={{ duration: 200, easing: cubicInOut, y: -5 }}
 						class="btn btn-xs btn-primary absolute bottom-7 sm:bottom-8"
@@ -161,7 +155,7 @@
 	{@const formatted = formatTime(minutes)}
 	<div
 		class={[
-			'bg-base-100 border-base-content/20 rounded-box absolute top-6 left-1/2 z-40 hidden -translate-x-1/2 border p-2 py-1 whitespace-nowrap peer-focus:block',
+			'bg-base-100 border-base-content/20 rounded-box absolute left-1/2 top-6 z-40 hidden -translate-x-1/2 whitespace-nowrap border p-2 py-1 peer-focus:block',
 			formatted.value === '' && !formatted.error && '!hidden'
 		]}
 	>
@@ -188,7 +182,7 @@
 		<table class="table">
 			<thead>
 				<tr>
-					<th class="bg-base-100 sticky top-0 left-0 z-30 h-13 py-2 sm:h-16">
+					<th class="bg-base-100 h-13 sticky left-0 top-0 z-30 py-2 sm:h-16">
 						<div class="flex w-32 sm:w-40">
 							<!-- Button with correct form action needed to submit the addTask event -->
 							<button
@@ -198,7 +192,7 @@
 								formaction="?/addTask"
 								class="hidden"
 							></button>
-							<SearchBox
+							<TaskSearch
 								onselect={async (task) => {
 									if (isTainted()) submit();
 									$form.taskId = task.id;
@@ -209,22 +203,35 @@
 										await new Promise((resolve) => setTimeout(resolve, 1));
 									}
 								}}
-								{currentDate}
+								fetchTasks={async (search) => {
+									const params = new URLSearchParams({
+										search,
+										year: String(currentDate.year),
+										month: String(currentDate.month)
+									});
+									const response = await fetch(`/api/times/taskSearch?${params}`);
+									// Parse and validate the output using Zod schema
+									const tasks = await response.json();
+									return schemas.TaskView.array().parse(tasks);
+								}}
 							/>
 						</div>
 					</th>
 					{#each $form.tasks[0]?.times as time (time.id)}
 						<td class="sticky top-0 z-20 px-0 py-2">
 							<div
-								class="flex w-full min-w-12 flex-col items-center text-center text-xs font-normal sm:text-sm"
-								class:text-error={isWeekend(time.date)}
+								class={[
+									'flex w-full min-w-12 flex-col items-center text-center text-xs font-normal sm:text-sm',
+									isWeekend(time.date) && 'text-error'
+								]}
+								title={time.date}
 							>
 								<div>{getDayText(time.date)}</div>
 								<div class="text-base-content text-xs sm:text-sm">{getDayNumber(time.date)}</div>
 							</div>
 						</td>
 					{/each}
-					<td class="bg-base-100 top-0 right-0 z-30 w-16 sm:sticky"></td>
+					<td class="bg-base-100 right-0 top-0 z-30 w-16 sm:sticky"></td>
 				</tr>
 			</thead>
 
@@ -300,13 +307,13 @@
 								</div>
 							</td>
 						{/each}
-						<td class="bg-base-100 right-0 bottom-0 sm:sticky"></td>
+						<td class="bg-base-100 bottom-0 right-0 sm:sticky"></td>
 					</tr>
-					<!-- If no tasks are currently added -->
 				{:else}
+					<!-- If no tasks are currently added -->
 					<tr>
 						<td class="text-center" colspan={MIN_COLS}>
-							<div class="flex h-32 flex-col items-center justify-center gap-2 px-4">
+							<div class="flex h-[77px] flex-col items-center justify-center gap-2 px-4">
 								<RandomQuote seed={currentDate.toString()} />
 							</div>
 						</td>
@@ -320,11 +327,11 @@
 		{#if $form.tasks.length > 0}
 			<div class="flex flex-col items-baseline gap-2 sm:flex-row">
 				<button
-					disabled={$delayed || errorExists || !isTainted($tainted)}
+					disabled={$submitting || errorExists || !isTainted($tainted)}
 					type="submit"
-					class="btn btn-primary btn-sm sm:btn-md mt-4 w-fit sm:w-36"
+					class="btn btn-primary btn-sm sm:btn-md mt-4 w-28 sm:w-36"
 				>
-					{#if $delayed}
+					{#if $submitting}
 						Sparar
 						<span class="loading loading-spinner loading-xs sm:loading-md"></span>
 					{:else if errorExists}
@@ -344,7 +351,7 @@
 				<CsvTimesImport tasks={$form.tasks} onsubmit={handleCSVImport} />
 			</div>
 		{:else}
-			<button formaction="?/copyMonths" type="submit" class="btn btn-success mt-4"
+			<button formaction="?/copyMonths" type="submit" class="btn btn-sm sm:btn-md btn-success mt-4"
 				>Kopiera uppgifter från tidigare månad</button
 			>
 		{/if}
@@ -354,6 +361,7 @@
 	</div>
 
 	<!-- Remove task button, needed to submit the removeTask event, belongs to RemoveTask below -->
+	<!-- To remove a task, we set a taskId in the data and "press" this button -->
 	<button
 		bind:this={removeTaskSubmitter}
 		aria-label="Remove task"

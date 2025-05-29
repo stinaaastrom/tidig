@@ -1430,7 +1430,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.AddTaskMemebers(
-				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = user.LiuId }
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, UserId = user.Id }
 			);
 
 			Assert.IsType<OkResult>(result);
@@ -1470,7 +1470,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.AddTaskMemebers(
-				new TaskMemberCreation() { TaskId = Guid.NewGuid(), LiuId = user.LiuId }
+				new TaskMemberCreation() { TaskId = Guid.NewGuid(), UserId = user.Id }
 			);
 			Assert.NotNull(result);
 			var badRequest = result as BadRequestObjectResult;
@@ -1511,7 +1511,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.AddTaskMemebers(
-				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = "bad liuid" }
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, UserId = Guid.NewGuid() }
 			);
 			Assert.NotNull(result);
 			var badRequest = result as BadRequestObjectResult;
@@ -1551,7 +1551,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.AddTaskMemebers(
-				new TaskMemberCreation() { TaskId = Guid.Empty, LiuId = user.LiuId }
+				new TaskMemberCreation() { TaskId = Guid.Empty, UserId = user.Id }
 			);
 			Assert.NotNull(result);
 			var badRequest = result as BadRequestObjectResult;
@@ -1601,7 +1601,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.AddTaskMemebers(
-				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = user.LiuId }
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, UserId = user.Id }
 			);
 			Assert.NotNull(result);
 			var badRequest = result as BadRequestObjectResult;
@@ -1653,7 +1653,7 @@ namespace backend.Tests.src.Controllers
 			};
 
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
-			var taskmember = new TaskMemberCreation() { LiuId = user.LiuId, TaskId = taskid };
+			var taskmember = new TaskMemberCreation() { UserId = user.Id, TaskId = taskid };
 
 			var result = await taskController.RemoveTaskMemebers(taskmember);
 
@@ -1699,7 +1699,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.RemoveTaskMemebers(
-				new TaskMemberCreation() { TaskId = Guid.NewGuid(), LiuId = user.LiuId }
+				new TaskMemberCreation() { TaskId = Guid.NewGuid(), UserId = user.Id }
 			);
 			Assert.NotNull(result);
 
@@ -1738,7 +1738,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.RemoveTaskMemebers(
-				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = "bad liuid" }
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, UserId = Guid.Empty }
 			);
 			Assert.NotNull(result);
 			Assert.IsType<BadRequestResult>(result);
@@ -1776,7 +1776,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.RemoveTaskMemebers(
-				new TaskMemberCreation() { TaskId = Guid.Empty, LiuId = user.LiuId }
+				new TaskMemberCreation() { TaskId = Guid.Empty, UserId = user.Id }
 			);
 			Assert.NotNull(result);
 			Assert.IsType<BadRequestResult>(result);
@@ -1821,7 +1821,7 @@ namespace backend.Tests.src.Controllers
 			var taskController = new backend.src.Controllers.TaskController(db, sessionContext);
 
 			var result = await taskController.RemoveTaskMemebers(
-				new TaskMemberCreation() { TaskId = newTasks[0].Id, LiuId = user.LiuId }
+				new TaskMemberCreation() { TaskId = newTasks[0].Id, UserId = user.Id }
 			);
 			Assert.NotNull(result);
 			Assert.IsType<BadRequestResult>(result);
@@ -2045,8 +2045,8 @@ namespace backend.Tests.src.Controllers
 
 			var result = await taskController.GetMembersOfTasks(taskIds: taskId.ToString());
 
-			Assert.IsType<OkObjectResult>(result);
-			var okResult = result as OkObjectResult;
+			Assert.IsType<OkObjectResult>(result.Result);
+			var okResult = result.Result as OkObjectResult;
 			Assert.NotNull(okResult);
 			var res = okResult.Value as List<UserView>;
 			Assert.NotNull(res);
@@ -2098,7 +2098,7 @@ namespace backend.Tests.src.Controllers
 				taskIds: "123981827386.1245341.1414=verybadlist"
 			);
 
-			Assert.IsType<BadRequestResult>(result);
+			Assert.IsType<BadRequestResult>(result.Result);
 		}
 
 		[Fact]
@@ -2143,7 +2143,7 @@ namespace backend.Tests.src.Controllers
 
 			var result = await taskController.GetMembersOfTasks(taskIds: taskId.ToString());
 
-			Assert.IsType<BadRequestResult>(result);
+			Assert.IsType<BadRequestResult>(result.Result);
 		}
 	}
 

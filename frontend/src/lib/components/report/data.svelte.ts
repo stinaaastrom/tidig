@@ -1,5 +1,5 @@
 import { MINUTES, MONTHS, SECONDS } from '$lib';
-import { schemas, type MonthValue, type Month } from '$lib/api';
+import { type Month, type MonthValue, schemas } from '$lib/api';
 
 export type Quarter = (typeof QUARTERS)[number];
 export type Row<T> = {
@@ -45,8 +45,9 @@ type TableDataProps<T> = {
  */
 export class ReportData<T> {
 	#rows = $state() as Row<T>[];
+	#title = $state('Objekt');
+
 	#rowName = (row: Row<T>) => row.name;
-	#title = $state('Objekt') as string;
 
 	get #dates() {
 		return MONTHS;

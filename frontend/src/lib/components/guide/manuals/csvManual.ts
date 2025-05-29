@@ -1,4 +1,6 @@
-export const csvManual = [
+import type { GuideItem } from '../types';
+
+export const csvManual: GuideItem[] = [
 	{
 		label: '1',
 		title: 'Introduktion',
@@ -10,14 +12,14 @@ export const csvManual = [
 		title: 'Lägga till en uppgift',
 		content:
 			'Du lägger till en uppgift som du vill registrera tid på genom att söka efter din uppgift i sökfältet.',
-		image: '/manual/csv/csv_add_task.gif',
+		src: '/manual/csv/csv_add_task.gif',
 		alt: 'bild1'
 	},
 	{
 		label: '3',
 		title: 'Ta bort en uppgift',
 		content: 'Du tar bort en uppgift genom att klicka på kryssknappen på högerkanten.',
-		image: '/manual/csv/csv_remove_task.gif',
+		src: '/manual/csv/csv_remove_task.gif',
 		alt: 'bild2'
 	},
 	{
@@ -25,7 +27,7 @@ export const csvManual = [
 		title: 'Rapportera tid',
 		content:
 			"\"För att rapportera tid klickar du i rutan för det aktuella datumet och skriver in tiden i formatet hh:mm. Därefter klickar du på knappen 'Spara' för att registrera tiden.",
-		image: '/manual/csv/csv_report_time.gif',
+		src: '/manual/csv/csv_report_time.gif',
 		alt: 'bild3'
 	},
 	{
@@ -33,7 +35,7 @@ export const csvManual = [
 		title: 'Rapportera tid',
 		content:
 			'Osparad tid för ett datum markeras med en orange ruta, medan felaktigt formaterad tid visas i en röd ruta.',
-		image: '/manual/csv/csv_format.gif',
+		src: '/manual/csv/csv_format.gif',
 		alt: 'bild4'
 	},
 	{
@@ -41,7 +43,7 @@ export const csvManual = [
 		title: 'Navigera',
 		content:
 			"Du kan navigera mellan olika månader med hjälp av pilknapparna uppe till höger. Om du inte befinner dig i den aktuella månaden visas en blå 'Idag'-knapp som låter dig snabbt återgå till nuvarande månad.",
-		image: '/manual/csv/csv_navigate.gif',
+		src: '/manual/csv/csv_navigate.gif',
 		alt: 'bild5'
 	},
 	{
@@ -49,7 +51,7 @@ export const csvManual = [
 		title: 'Filhantering',
 		content:
 			'Du kan importera och exportera dina tidsredovisningar i CSV-format med hjälp av knapparna för import och export.',
-		image: '/manual/csv/csv_import_export.gif',
+		src: '/manual/csv/csv_import_export.gif',
 		alt: 'bild6'
 	},
 	{

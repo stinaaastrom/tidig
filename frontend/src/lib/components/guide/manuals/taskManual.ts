@@ -1,4 +1,6 @@
-export const taskManual = [
+import type { GuideItem } from '../types';
+
+export const taskManual: GuideItem[] = [
 	{
 		label: '1',
 		title: 'Introduktion',
@@ -10,14 +12,14 @@ export const taskManual = [
 		title: 'Navigera',
 		content:
 			'I denna tabell visas de uppgifter du är medlem i som rader. Du kan filtrera mellan aktiva, arkiverade eller alla uppgifter, samt söka efter uppgifter baserat på namn.',
-		image: '/manual/task/task_navigate_buttons.gif',
+		src: '/manual/task/task_navigate_buttons.gif',
 		alt: 'bild1'
 	},
 	{
 		label: '3',
 		title: 'Navigera',
 		content: 'Du kan sortera tabellen genom att klicka på kolumnrubrikerna.',
-		image: '/manual/task/task_navigate_sort.gif',
+		src: '/manual/task/task_navigate_sort.gif',
 		alt: 'bild2'
 	},
 	{
@@ -26,7 +28,7 @@ export const taskManual = [
 		content:
 			'Du kan favorisera en uppgift genom att klicka på stjärnan bredvid uppgiften. Klicka på stjärnan igen för att avfavorisera. Favoriserade uppgifter visas högst upp på tidsrapporteringssidan.',
 
-		image: '/manual/task/task_favorite.gif',
+		src: '/manual/task/task_favorite.gif',
 		alt: 'bild3'
 	},
 	{
@@ -35,7 +37,7 @@ export const taskManual = [
 		content:
 			'Genom att klicka på en uppgift kan du se allmän information om den samt vilka medlemmar som tillhör uppgiften.',
 
-		image: '/manual/task/task_task.gif',
+		src: '/manual/task/task_task.gif',
 		alt: 'bild4'
 	},
 	{
