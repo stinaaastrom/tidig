@@ -61,7 +61,7 @@ Script-taggen innehåller komponentens logik och det Svelte lägger till är spe
 
 
 
-### [$state](https://svelte.dev/docs/svelte/$state)
+### [\$state](https://svelte.dev/docs/svelte/$state)
 
 Skapar reaktiv data som triggar uppdateringar när den ändras. 
 
@@ -74,7 +74,7 @@ Motsvarar `useState` i React
 </script>
 ```
 
-### [$derived](https://svelte.dev/docs/svelte/$derived)
+### [\$derived](https://svelte.dev/docs/svelte/$derived)
 
 Skapar beräknade värden som uppdateras automatiskt när deras beroenden ändras. Uppdateras när något `$state` eller `$derived` värde som de beror på ändras. 
 
@@ -85,7 +85,7 @@ Skapar beräknade värden som uppdateras automatiskt när deras beroenden ändra
 </script>
 ```
 
-### [$effect](https://svelte.dev/docs/svelte/$effect)
+### [\$effect](https://svelte.dev/docs/svelte/$effect)
 
 Kör sidoeffekter när reaktiva värden ändras. Kan returnera en cleanup-funktion.
 Vi har använt `$effect` väldigt sparsamt då det är enkelt att skapa oönskade beroenden. Håll är till `$derived` och eventhantering så mycket som möjligt. 
@@ -104,7 +104,7 @@ Motsvarar `useEffect` i React,
 </script>
 ```
 
-### [$props](https://svelte.dev/docs/svelte/$props)
+### [\$props](https://svelte.dev/docs/svelte/$props)
 
 Hanterar komponentens props på ett explicit sätt.
 
