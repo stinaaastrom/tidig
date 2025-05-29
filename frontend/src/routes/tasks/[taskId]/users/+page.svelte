@@ -3,6 +3,7 @@
 	import { deserialize } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { type UserView, schemas } from '$lib/api';
+	import JoinLeaveButton from '$lib/components/tasks/JoinLeaveButton.svelte';
 	import UserSearch from '$lib/components/tasks/UserSearch.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 	import type { ActionResult } from '@sveltejs/kit';
@@ -42,20 +43,7 @@
 <div class="flex flex-col sm:flex-col sm:justify-between">
 	<div class="flex w-full justify-between gap-2">
 		<h2 class="mb-2 text-2xl">Personer och Grupper</h2>
-		<form method="POST" action="?/{data.task.isMember ? 'remove' : 'add'}" use:enhance>
-			<button
-				class={['btn btn-sm flex font-mono', data.task.isMember ? 'btn-info' : 'btn-success']}
-				type="submit"
-			>
-				{#if data.task.isMember}
-					Lämna&nbsp
-					<UserMinus size="16" />
-				{:else}
-					Gå med
-					<UserPlus size="16" />
-				{/if}
-			</button>
-		</form>
+		<JoinLeaveButton task={data.task} />
 	</div>
 	{#if admin}
 		<UserSearch

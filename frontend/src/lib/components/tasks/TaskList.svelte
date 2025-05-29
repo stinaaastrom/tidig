@@ -6,6 +6,7 @@
 	import type { SortValue } from '$lib/types';
 	import MemberGroup from '../users/MemberGroup.svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
+	import JoinLeaveButton from './JoinLeaveButton.svelte';
 	import TaskCard from './TaskCard.svelte';
 	import { Triangle, UserMinus, UserPlus } from 'phosphor-svelte';
 	import { twMerge } from 'tailwind-merge';
@@ -100,24 +101,7 @@
 					<td class="px-0">{task.endDate.split('T')[0]}</td>
 					<td class="px-0">{translateStatus(task.status)}</td>
 					<td class="px-0">
-						<form
-							method="POST"
-							action="/tasks/{task.id}/users?/{task.isMember ? 'remove' : 'add'}"
-							use:enhance
-						>
-							<button
-								class={['btn btn-sm flex font-mono', task.isMember ? 'btn-info' : 'btn-success']}
-								type="submit"
-							>
-								{#if task.isMember}
-									Lämna&nbsp
-									<UserMinus size="16" />
-								{:else}
-									Gå med
-									<UserPlus size="16" />
-								{/if}
-							</button>
-						</form>
+						<JoinLeaveButton {task} />
 					</td>
 				</tr>
 			{/each}

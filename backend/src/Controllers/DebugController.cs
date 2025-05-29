@@ -27,13 +27,48 @@ namespace backend.src.Controllers
 
 			List<User> users =
 			[
-				new User { LiuId = "jakob", AccountId = "jakob", StartDate = DateTime.Parse("2024-05-06T12:00")},
-				new User { LiuId = "axebe", AccountId = "axebe", StartDate = DateTime.Parse("2024-05-06T12:00") },
-				new User { LiuId = "alial", AccountId = "alial", StartDate = DateTime.Parse("2024-05-06T12:00") },
-				new User { LiuId = "samak", AccountId = "samak", StartDate = DateTime.Parse("2024-05-06T12:00") },
-				new User { LiuId = "janedoe", AccountId = "janedoe", StartDate = DateTime.Parse("2024-05-06T12:00") },
-				new User { LiuId = "johnsmith", AccountId = "johnsmith", StartDate = DateTime.Parse("2024-05-06T12:00") },
-				new User { LiuId = "bob", AccountId = "bob", StartDate = DateTime.Parse("2024-05-06T12:00") },
+				new User
+				{
+					LiuId = "jakob",
+					AccountId = "jakob",
+					StartDate = DateTime.Parse("2024-05-06T12:00"),
+				},
+				new User
+				{
+					LiuId = "axebe",
+					AccountId = "axebe",
+					StartDate = DateTime.Parse("2024-05-06T12:00"),
+				},
+				new User
+				{
+					LiuId = "alial",
+					AccountId = "alial",
+					StartDate = DateTime.Parse("2024-05-06T12:00"),
+				},
+				new User
+				{
+					LiuId = "samak",
+					AccountId = "samak",
+					StartDate = DateTime.Parse("2024-05-06T12:00"),
+				},
+				new User
+				{
+					LiuId = "janedoe",
+					AccountId = "janedoe",
+					StartDate = DateTime.Parse("2024-05-06T12:00"),
+				},
+				new User
+				{
+					LiuId = "johnsmith",
+					AccountId = "johnsmith",
+					StartDate = DateTime.Parse("2024-05-06T12:00"),
+				},
+				new User
+				{
+					LiuId = "bob",
+					AccountId = "bob",
+					StartDate = DateTime.Parse("2024-05-06T12:00"),
+				},
 			];
 			await db.Users.AddRangeAsync(users);
 

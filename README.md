@@ -9,6 +9,9 @@
 ## Innehåll
 
 - [Installation](#installation)
+- [Utveckling](#utveckling)
+  - [Backend](#backend)
+  - [Frontend](#frontend)
 - [Driftsättning](#drifts%C3%A4ttning)
   - [Backend](#backend)
   - [Frontend](#frontend)
@@ -28,10 +31,52 @@ Du behöver installera
 - Node>=24
 - npm>=10
 
+### Backend
+1. Navigera in i `backend/`
+2. Installera paket
+```sh
+    dotnet tool restore
+    dotnet ef database update
+```
+Se till .env-fil är ifylld, se [Miljövariabler](#miljovariabler) nedan.
+
+### Frontend
+1. Navigera in i `frontend/`
+2. Installera paket
+```sh
+    npm install
+    npm run dev
+```
+Se till .env-fil är ifylld, se [Miljövariabler](#miljovariabler) nedan.
+
+
+## Utveckling
+Vid ändringar i koden bör testning och lintning göras innan commit.
+### Backend
+```sh
+cd backend/
+dotnet build
+dotnet csharpier .
+
+cd Tests/
+dotnet tool restore # behövs endast första gången
+dotnet test
+```
+Om rutter eller modellar har ändrats, kör även testerna för frontend. Se nedan.
+
+### Frontend
+```sh
+cd frontend/
+
+npm run autogenerate:types # om backend har ändrats
+npm run format
+npm run lint
+npm run check
+```
+
 ## Driftsättning
 
 ### Backend
-
 1. Navigera in i `backend/`
 
 2. Bygg
