@@ -1,4 +1,4 @@
-import { BACKEND_URL } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 import { HTTP } from '$lib';
 import { createApiClient } from '$lib/api';
 import { type Handle, redirect } from '@sveltejs/kit';
@@ -15,7 +15,7 @@ const preLoad: Handle = async ({ event, resolve }) => {
 // This function adds the client that fetches to the backend
 // and sets the credentials to include cookies from the request headers.
 const setClient: Handle = async ({ event, resolve }) => {
-	event.locals.client = createApiClient(BACKEND_URL, {
+	event.locals.client = createApiClient(env.BACKEND_URL, {
 		axiosConfig: {
 			headers: {
 				Cookie: event.request.headers.get('Cookie') || ''
