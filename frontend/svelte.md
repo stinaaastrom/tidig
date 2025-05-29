@@ -1,6 +1,31 @@
 # Svelte 5 Manual - Översikt
+(klicka på länkarna för att gå till respektive dokumentation)
 
 [Komplett dokumentation för Svelte](https://svelte.dev/docs/svelte/overview)
+
+# Innehållsförteckning
+
+- [Vad är Svelte?](#vad-är-svelte)
+- [Svelte-filstruktur](#svelte-filstruktur)
+- [\<script>](#script)
+  - [$state](#state)
+  - [$derived](#derived)
+  - [$effect](#effect)
+  - [$props](#props)
+  - [$inspect](#inspect)
+  - [Stores](#stores)
+- [HTML-delen](#html-delen)
+  - [Text-uttryck](#text-uttryck)
+  - [Events](#events)
+  - [{#if} - Villkorlig rendering](#if---villkorlig-rendering)
+  - [{#each} - Iteration](#each---iteration)
+  - [{#await} - Hantera Promise](#await---hantera-promise)
+  - [Snippet - Återanvändbara kodblock](#snippet---återanvändbara-kodblock)
+  - [render - Rendera snippets](#render---rendera-snippets)
+  - [bind:](#bind)
+  - [class](#class)
+- [\<style>](#style)
+
 
 ## Vad är Svelte?
 
@@ -13,7 +38,7 @@ Svelte har en väldigt bra tutorial som går att köra igenom på ca 1 timme: [S
 En Svelte-komponent består av upp till tre delar i en `.svelte`-fil:
 
 ```svelte
-<script>
+<script lang="ts">
 	// JavaScript/TypeScript logik
 </script>
 
@@ -24,58 +49,91 @@ En Svelte-komponent består av upp till tre delar i en `.svelte`-fil:
 </style>
 ```
 
-TypeScript stöds genom `<script lang="ts">` längst upp. Det finns två huvuddelar i en Svelte-komponent: **script-delen** (logik) och **HTML-delen** (markup med Svelte-syntax).
+TypeScript stöds genom `<script lang="ts">` längst upp. 
+
+Praxis är att `.svelte`-filer börjar med en stor bokstav, exempelvis `MyComponent.svelte`. För att kunna skilja det från HTML-element.
+
+Det finns två huvuddelar i en Svelte-komponent: **script-delen** (logik) och **HTML-delen** (markup med Svelte-syntax).
 
 ## \<script\>
 
-Script-taggen innehåller komponentens logik och använder Svelte 5:s nya runes-system. Här defineras hur komponenten fungerar.
+Script-taggen innehåller komponentens logik och det Svelte lägger till är speciella funktioner som kallas [runes](https://svelte.dev/docs/svelte/what-are-runes). De är `$state`, `$derived`, `$effect`, `$props` och `$inspect`. 
+
+
 
 ### [$state](https://svelte.dev/docs/svelte/$state)
 
-Skapar reaktiv data som triggar uppdateringar när den ändras.
+Skapar reaktiv data som triggar uppdateringar när den ändras. 
+
+Motsvarar `useState` i React
 
 ```javascript
-let count = $state(0);
-let user = $state({ name: 'Anna' });
+<script lang="ts">
+	let count = $state(0);
+	let user = $state({ name: 'Anna', age: 30 });
+</script>
 ```
 
 ### [$derived](https://svelte.dev/docs/svelte/$derived)
 
-Skapar beräknade värden som uppdateras automatiskt när deras beroenden ändras. Uppdateras när något `$state` eller `$derived` värde som de beror på ändras.
+Skapar beräknade värden som uppdateras automatiskt när deras beroenden ändras. Uppdateras när något `$state` eller `$derived` värde som de beror på ändras. 
 
 ```javascript
-let doubled = $derived(count * 2);
-let fullName = $derived.by(() => `${firstName} ${lastName}`);
+<script lang="ts">
+	let doubled = $derived(count * 2);
+	let fullName = $derived.by(() => `${user.name} - ${user.age}`);
+</script>
 ```
 
 ### [$effect](https://svelte.dev/docs/svelte/$effect)
 
 Kör sidoeffekter när reaktiva värden ändras. Kan returnera en cleanup-funktion.
-Vi har använt `$effect` väldigt sparsamt då det är enkelt att skapa oönskade beroenden. Håll är till `$derived` och eventhantering så mycket som möjligt.
+Vi har använt `$effect` väldigt sparsamt då det är enkelt att skapa oönskade beroenden. Håll är till `$derived` och eventhantering så mycket som möjligt. 
+
+Motsvarar `useEffect` i React,
 
 ```javascript
-$effect(() => {
-	console.log(`Count är: ${count}`);
-	return () => cleanup();
-});
+<script lang="ts">
+	// Kommer att skapa en ny tick funktion när `tickInterval` ändras (om den är en $state eller $derived)
+	$effect(() => {
+		let timer = setTimeout(() => {
+			console.log(`Tick`);
+		}, tickInterval);
+		return () => clearTimeout(timer);
+	});
+</script>
 ```
 
 ### [$props](https://svelte.dev/docs/svelte/$props)
 
 Hanterar komponentens props på ett explicit sätt.
 
+`Child.svelte`
 ```javascript
-let { title, count = 0 } = $props();
+<script>
+	let { title, count = 0 } = $props();
+</script>
+<p>{title}: {count}</p>
+```
+
+`Parent.svelte`
+```svelte
+<script>
+	import Child from './Child.svelte';
+</script>
+<Child title="Timer" count={5} />
 ```
 
 Vi har typat det som nedan:
 
 ```javascript
-type Props = {
-  title: string;
-  count?: number;
-};
-let { title, count = 0 }: Props = $props();
+<script lang="ts">
+	type Props = {
+	title: string;
+	count?: number;
+	};
+	let { title, count = 0 }: Props = $props();
+</script>
 ```
 
 ### [$inspect](https://svelte.dev/docs/svelte/$inspect)
@@ -83,15 +141,29 @@ let { title, count = 0 }: Props = $props();
 Debugging-verktyg som loggar värden när de ändras. Användbart under utveckling för att se hur data förändras. Kommer tas bort i produktion.
 
 ```javascript
-$inspect(count);
-$inspect('Debug:', user);
+<script lang="ts">
+	let age = $state(0);
+	let user = $derived({ name: 'Anna', age });
+	$inspect(count);
+	$inspect('Debug:', user);
+</script>
 ```
+
+### [Stores](https://svelte.dev/docs/svelte/stores)
+I tidigare versioner av Svelte användes sk "stores" för att hantera delad state mellan komponenter. Det förekommer i vissa äldre bibliotek och finns på några ställen i vår kodbas. Om du ser något som `$form` är `form` en storevariabel och `$form` är sättet man läser värdet från den.
+
 
 ## HTML-delen
 
-HTML-delen är exakt som vanlig HTML. Men `{variable}` kan användas för att använda värden definerade i `<script>`-delen. `{}` block kommer uppdateras om variabeln är en `$state` eller `$derived`.
+HTML-delen är som vanlig HTML med utökning av en template syntax.
 
-Se [dokumentationen](https://svelte.dev/docs/svelte/basic-markup#Text-expressions)
+### [Text-uttryck](https://svelte.dev/docs/svelte/basic-markup#Text-expressions)
+För att använda värden definerade i `<script>`-delen kan du använda `{}` block. Dessa block kommer uppdateras om variabeln är en `$state` eller `$derived`. Kan innehålla JavaScript-uttryck.
+
+```svelte
+<p>Värde: {count}</p>
+<p class="text-red {textClasses}">Sin: {Math.sin(count) + Math.PI}!</p>
+```
 
 ### [Events](https://svelte.dev/docs/svelte/basic-markup#Events)
 
@@ -112,7 +184,6 @@ Se [dokumentationen](https://svelte.dev/docs/svelte/basic-markup#Text-expression
 ```
 
 ### [{#each}](https://svelte.dev/docs/svelte/each) - Iteration
-
 ```svelte
 {#each items as item (item.id)}
 	<div>{item.name}</div>
@@ -154,6 +225,10 @@ Tvåvägsbinding mellan element och variabler.
 <input type="checkbox" bind:checked={isActive} />
 <select bind:value={selected}>...</select>
 ```
+
+Går även att binda till element med [`bind:this={variable}`](https://svelte.dev/docs/svelte/bind#bind:this) för att få referenser till DOM-element.
+
+
 
 ### [class](https://svelte.dev/docs/svelte/class)
 

@@ -37,28 +37,14 @@
 	src: url('$lib/fonts/KorolevLiU-Bold.woff2') format('woff2');
 }
 
-@font-face {
-	font-family: Inconsolata;
-	font-display: swap;
-	src: url('$lib/fonts/Inconsolata.woff2') format('woff2');
-}
-
-@font-face {
-	font-family: JetBrainsMono;
-	font-display: swap;
-	src: url('$lib/fonts/JetBrainsMono.woff2') format('woff2');
-}
-@font-face {
-	font-family: GeistMono;
-	font-display: swap;
-	src: url('$lib/fonts/GeistMono.woff2') format('woff2');
-}
 
 @theme {
 	--font-primary: 'korolev', sans-serif;
-	/* --font-mono: 'GeistMono', monospace; */
 }
-
+/* Light theme */
+/* Generated with daisyUI theme generator */
+/* Can be edited in link below */
+/* https://daisyui.com/theme-generator/#theme=eJyVkuFugyAUhV-FmCzZkkoARaVvQ_XaklowoFm3Ze8-tEsr4pbtJ5zvHM69-pFoeYFkn3TqeBqSXZKmVjZqdKmDDurBWK8RzC1clmKroGs2lYO5hvdOvUMYxmhVhvIjbikdjG1gstD-Ol800A-n6TyftFFuak78qTadsamrT7Aa5iYcpIOUEuIlc-7q07OonhBB5GXNsCWTbzPZkiHbTG30AHq4cyzmNIyDld0DyTyCCckRJQUuxAYbxYocFzRKVro1d6SaXsY0Z4hxgRlbgm6sa3BuxTKGaJ5hGqCv0mqlj-tYliPOcdAVrJ2_c8AVwj-PCVvXjBdVzVsQFLGixCLjG31jUzGbOEW0ZJjzreY_mUqBsgL73UQzxI5ynoVwRJmvmC8dvVUXad_WcxM_Ny1xHrAOfHIT04xUiJUlroL-0s-8KPEdnPnaAmdio0Pc-5c_697lX65bpz9ZGmjl2HlmsCPskt5CC9b5F8_JvpWdg88vob9Jhw */
 @plugin "daisyui/theme" {
 	name: 'light';
 	default: true;
@@ -94,6 +80,9 @@
 	--noise: 0;
 }
 
+/* Dark theme */
+/* Se above */
+/* https://daisyui.com/theme-generator/#theme=eJyVk2FvgyAQhv-KsVmyJtMAKkr_DcK5mloxoFm3Zf99gF2G0n1Y7hM8vHfv3YXPdORXSE-p5PqSvqRZprnsF5MZGEDMSluE8krDNYRdD4N8SFp1296b_gO2yQhu6i3-TReiVmkJToKnm7-QMM1nd_anUfXGGUf2JNSgdGbEGba9rPctN5BhhCw5kM7FHpI7rF3sYbFCDC72UKhxhnF2D0C6CB6MsMyaD14sbbQxC_TqMojzM2ueEpQjRBJS1nlTsGMg6sdOuWy0azpJAmAWIcAYxxosizp08cb12I-vjgnJGioCBlr7pRwEo4LWu1KRuQJ5cxVNCGE5ZdUx9hCJSO1FJU0wI3lFymNsLhZRL6pZUtCcVJspeNOxovIKZgdHbTUSKibdX7l-d41WZcnFZnRgM8kfiloKZUC57em-XahRyeKk8QbXfglOMKU5xsXxUbX_LX618VcpXCTEjon6niV0fBnsm44PBl7SSUMH2vgvcZr1Al_fLOUorg */
 @plugin "daisyui/theme" {
 	name: 'dark';
 	default: false;

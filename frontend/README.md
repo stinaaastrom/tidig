@@ -1,42 +1,104 @@
 # Frontend
+För installation och körning av frontend, se [README.md](../README.md).
+(klicka på länkarna för att gå till respektive dokumentation)
+
+## Innehållsförteckning
+
+- [Generell information](#generell-information)
+- [Automatisk generering av API-klient](#automatisk-generering-av-api-klient)
+  - [Använding av typer](#använding-av-typer)
+- [Innan commit](#innan-commit)
+- [Styling](#styling)
+- [SvelteKit](#sveltekit)
+  - [Routing](#routing)
+  - [Datahämtning](#datahämtning)
+  - [Query-parametrar](#query-parametrar)
+  - [Form-hantering](#form-hantering)
 
 ## Generell information
 
-Projektet är byggt med [Svelte 5](https://svelte.dev/docs/svelte/overview) (se [svelte.md](./svelte.md) för en översiktlig bild om Svelte) och [SvelteKit](https://svelte.dev/docs/kit/introduction). Allt är byggt med TypeScript för typsäkerhet. Styling är gjort med [TailwindCSS](https://tailwindcss.com/) och [DaisyUI](https://daisyui.com/) för färdiga komponenter. Kopplingen mot backend görs med [Zodios](https://www.zodios.org/) vars API är autogenererat från OpenAPI-specifikationer med [openapi-zod-client](https://github.com/astahmer/openapi-zod-client).
+Projektet är byggt med [Svelte 5](https://svelte.dev/docs/svelte/overview) (se [svelte.md](./svelte.md) för en översiktlig bild om Svelte) och [SvelteKit](https://svelte.dev/docs/kit/introduction). All kod är typad med TypeScript. Styling är gjort med [TailwindCSS](https://tailwindcss.com/) och [DaisyUI](https://daisyui.com/) för färdiga komponenter. Kopplingen mot backend görs med [Zodios](https://www.zodios.org/) vars API är autogenererat från OpenAPI-specifikationer med [openapi-zod-client](https://github.com/astahmer/openapi-zod-client).
+
+## Automatisk generering av API-klient
+Vid ändring i backend måste API-klienten genereras om. Detta görs i terminalen med kommandot som startar backend och hämtar den senaste OpenAPI-specifikationen:
+```bash
+npm run autogenerate:types
+```
+Efter uppdatering av API-klienten, kolla så att inga fel har uppstått med
+```bash
+npm run check
+```
+Som kollar att ingen sida gick sönder efter uppdateringen.
+
+### Använding av typer
+API-klienten genererar automatiska funktioner för att hämta data från backend. Det går även att använda typerna direkt i komponenter, e.g. för att typa vad komponenten tar emot som props. 
+
+Exempelvis `TaskCard.svelte`:
+```javascript
+<script lang="ts">
+	import type { TaskView } from '$lib/api';
+
+	type Props = {
+		task: TaskView;
+	};
+	let { task }: Props = $props();
+</script>
+<h1>{task.name}</h1>
+```
+
+## Innan commit
+Innan du commitar, kör följande kommandon för att säkerställa att koden är korrekt formatterad och typad:
+```bash
+npm run format
+npm run check
+npm run lint
+```
+
+## Styling
+TailwindCSS används för styling. Det innebär att klasser läggs direkt i HTML-elementen.
+```html
+<div class="bg-blue-500 text-white p-4 rounded">
+  Detta är en blå ruta med vit text.
+</div>
+```
+DaisyUI används för att ge färdiga komponenter som knappar, formulär och modaler. Se [DaisyUI-dokumentationen](https://daisyui.com/docs/use/) för mer information. Vid utökning, kolla alltid om det finns en färdig komponent i DaisyUI innan du skapar en egen.
+
+
 
 ## [SvelteKit](https://svelte.dev/docs/kit/introduction)
 
-SvelteKit är ett ramverk för att bygga Svelte-applikationer. Den hanterar routing och hämtning av data från backend.
+SvelteKit är ett ramverk för att bygga Svelte-applikationer. Varje sida är skriven i Svelte språket och Sveltekit är det som kopplar ihop flera av dessa sidor och hanterar datahämtning. Alla filer som börjar med `+` är speciella för SvelteKit och har en särskild funktionalitet. Se [här](https://svelte.dev/docs/kit/routing) för lista över alla speciella filer.
 
-### Routing
+### [Routing](https://svelte.dev/docs/kit/routing)
 
 Sökvägar definieras i `src/routes`. Varje `+page.svelte`-fil representerar en faktiskt sida. Exempelvis `src/routes/tasks/+page.svelte` är den filen som renderas när användaren navigerar till `/tasks`.
 
 Sökvägar kan ha parametrar, exempelvis `src/routes/tasks/[taskId]/+page.svelte` matchar URL:en `/tasks/123` där `taskId` är `123`.
 
-### Datahämtning
+### [Datahämtning](https://svelte.dev/docs/kit/load)
 
-Vid nästan alla sökvägar finns en `+page.server.ts`-fil som hämtar data från backend. Den definerar en `load`-funktion som körs på servern innan sidan renderas. Datan som returnerars från `load`-funktionen blir tillgängligt i komponenten i `$props` som `data` och är automatiskt typat.
+Vid nästan alla sökvägar finns en `+page.server.ts`-fil som hämtar data från backend. Den definerar en `load`-funktion som körs på servern innan sidan renderas. Datan som returnerars från `load`-funktionen blir tillgängligt i `+page.svelte` i `$props` som `data` och är automatiskt typat.
 
 I `+page.server.ts` står:
 
 ```javascript
-export async function load({ params, locals }) {
+export const load = async ({ locals, url }) => {
 	const task = await locals.client.Task_GetTask({
 		params: {
 			id: params.taskId
 		}
 	});
-	return { task };
+	return { task: task };
 }
 ```
 
-Det blir tillgängligt i komponenten:
-
+Det blir tillgängligt i sidan `+page.svelte` i samma mapp:
 ```javascript
 <script lang="ts">
-	const {data} = $props(); //Automatiskt typat att data.task är en Task console.log(data.task.id)
+	const { data } = $props(); //Automatiskt typat att data.task är en Task 
+	console.log(data.task.id)
 </script>
+<h1>{data.task.name}</h1>
 ```
 
 ### Query-parametrar
@@ -46,9 +108,18 @@ I en `load`-funktion kan query-parametrar hämtas och ändra vad som hämtas fr�
 I komponenten kan du skapa länkar med query-parametrar:
 
 ```svelte
-<a href="?page=2">Gå till sida 2</a>
+<script lang="ts">
+	import { setParam, getParam, getNumberParam } from '$lib/params'; 
 
-<a href={setParam('page', page - 1)}>Sortera stigande</a>
+	// getParam funktioner uppdateras automatiskt när query-parametrar ändras om $derived används
+	let page = $derived(getNumberParam('page', 1));
+	let name = $derived(getParam('name', 'okändPerson'));
+</script>
+
+<h1> Person: {name}. Sida: {page} </h1>
+
+<a href="?page=1">Gå till sida 1</a>
+<a href={setParam('page', page - 1)}>Förra sida</a>
 ```
 
 `setParam` är en funktion som skapar en ny URL med den angivna query-parametern. Alla andra query-parametrar bevaras. Mer info finns i `src/lib/params.ts`.
@@ -63,6 +134,6 @@ export async function load({ url, locals }) {
 }
 ```
 
-### Form-hantering
+### [Form-hantering](https://svelte.dev/docs/kit/form-actions)
 
 I SvelteKit är det standard att använda `<form>`-element för att skicka data till servern. Se mer information i [SvelteKit Forms](https://svelte.dev/docs/kit/form-actions). Vi har även använt ett bibliotek som heter [Superforms](https://superforms.rocks/) för att hantera formulär på ett typsäkert sätt.
