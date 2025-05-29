@@ -5,7 +5,7 @@
 
 # Innehållsförteckning
 
-- [Vad är Svelte?](#vad-är-svelte)
+- [Vad är Svelte?](#vad-ar-svelte)
 - [Svelte-filstruktur](#svelte-filstruktur)
 - [\<script>](#script)
   - [\$state](#state)
@@ -17,23 +17,22 @@
 - [HTML-delen](#html-delen)
   - [Text-uttryck](#text-uttryck)
   - [Events](#events)
-  - [{#if} - Villkorlig rendering](#if---villkorlig-rendering)
-  - [{#each} - Iteration](#each---iteration)
-  - [{#await} - Hantera Promise](#await---hantera-promise)
-  - [Snippet - Återanvändbara kodblock](#snippet---återanvändbara-kodblock)
-  - [render - Rendera snippets](#render---rendera-snippets)
+  - [{#if} - Villkorlig rendering](#if-villkorlig-rendering)
+  - [{#each} - Iteration](#each-iteration)
+  - [{#await} - Hantera Promise](#await-hantera-promise)
+  - [Snippet - Återanvändbara kodblock](#snippet-ateranvandbara-kodblock)
+  - [render - Rendera snippets](#render-rendera-snippets)
   - [bind:](#bind)
   - [class](#class)
 - [\<style>](#style)
 
-
-## Vad är Svelte?
+## <a id="vad-ar-svelte"></a>Vad är Svelte?
 
 Svelte är en komponent-baserad frontend-ramverk som kompilerar komponenter till optimerad vanilla JavaScript. Till skillnad från React eller Vue körs ingen runtime-kod i webbläsaren - Svelte "försvinner" under kompileringen och lämnar efter sig snabb JavaScript-kod.
 
 Svelte har en väldigt bra tutorial som går att köra igenom på ca 1 timme: [Svelte Tutorial](https://svelte.dev/tutorial). Rekommenderas starkt för att lära sig grunderna i Svelte.
 
-## [Svelte-filstruktur](https://svelte.dev/docs/svelte/svelte-files)
+## <a id="svelte-filstruktur"></a>[Svelte-filstruktur](https://svelte.dev/docs/svelte/svelte-files)
 
 En Svelte-komponent består av upp till tre delar i en `.svelte`-fil:
 
@@ -55,13 +54,11 @@ Praxis är att `.svelte`-filer börjar med en stor bokstav, exempelvis `MyCompon
 
 Det finns två huvuddelar i en Svelte-komponent: **script-delen** (logik) och **HTML-delen** (markup med Svelte-syntax).
 
-## \<script\>
+## <a id="script"></a>\<script\>
 
 Script-taggen innehåller komponentens logik och det Svelte lägger till är speciella funktioner som kallas [runes](https://svelte.dev/docs/svelte/what-are-runes). De är `$state`, `$derived`, `$effect`, `$props` och `$inspect`. 
 
-
-
-### [\$state](https://svelte.dev/docs/svelte/$state)
+### <a id="state"></a>[\$state](https://svelte.dev/docs/svelte/$state)
 
 Skapar reaktiv data som triggar uppdateringar när den ändras. 
 
@@ -74,7 +71,7 @@ Motsvarar `useState` i React
 </script>
 ```
 
-### [\$derived](https://svelte.dev/docs/svelte/$derived)
+### <a id="derived"></a>[\$derived](https://svelte.dev/docs/svelte/$derived)
 
 Skapar beräknade värden som uppdateras automatiskt när deras beroenden ändras. Uppdateras när något `$state` eller `$derived` värde som de beror på ändras. 
 
@@ -85,7 +82,7 @@ Skapar beräknade värden som uppdateras automatiskt när deras beroenden ändra
 </script>
 ```
 
-### [\$effect](https://svelte.dev/docs/svelte/$effect)
+### <a id="effect"></a>[\$effect](https://svelte.dev/docs/svelte/$effect)
 
 Kör sidoeffekter när reaktiva värden ändras. Kan returnera en cleanup-funktion.
 Vi har använt `$effect` väldigt sparsamt då det är enkelt att skapa oönskade beroenden. Håll är till `$derived` och eventhantering så mycket som möjligt. 
@@ -104,7 +101,7 @@ Motsvarar `useEffect` i React,
 </script>
 ```
 
-### [\$props](https://svelte.dev/docs/svelte/$props)
+### <a id="props"></a>[\$props](https://svelte.dev/docs/svelte/$props)
 
 Hanterar komponentens props på ett explicit sätt.
 
@@ -136,7 +133,7 @@ Vi har typat det som nedan:
 </script>
 ```
 
-### [\$inspect](https://svelte.dev/docs/svelte/$inspect)
+### <a id="inspect"></a>[\$inspect](https://svelte.dev/docs/svelte/$inspect)
 
 Debugging-verktyg som loggar värden när de ändras. Användbart under utveckling för att se hur data förändras. Kommer tas bort i produktion.
 
@@ -149,15 +146,14 @@ Debugging-verktyg som loggar värden när de ändras. Användbart under utveckli
 </script>
 ```
 
-### [Stores](https://svelte.dev/docs/svelte/stores)
+### <a id="stores"></a>[Stores](https://svelte.dev/docs/svelte/stores)
 I tidigare versioner av Svelte användes sk "stores" för att hantera delad state mellan komponenter. Det förekommer i vissa äldre bibliotek och finns på några ställen i vår kodbas. Om du ser något som `$form` är `form` en storevariabel och `$form` är sättet man läser värdet från den.
 
-
-## HTML-delen
+## <a id="html-delen"></a>HTML-delen
 
 HTML-delen är som vanlig HTML med utökning av en template syntax.
 
-### [Text-uttryck](https://svelte.dev/docs/svelte/basic-markup#Text-expressions)
+### <a id="text-uttryck"></a>[Text-uttryck](https://svelte.dev/docs/svelte/basic-markup#Text-expressions)
 För att använda värden definerade i `<script>`-delen kan du använda `{}` block. Dessa block kommer uppdateras om variabeln är en `$state` eller `$derived`. Kan innehålla JavaScript-uttryck.
 
 ```svelte
@@ -165,7 +161,7 @@ För att använda värden definerade i `<script>`-delen kan du använda `{}` blo
 <p class="text-red {textClasses}">Sin: {Math.sin(count) + Math.PI}!</p>
 ```
 
-### [Events](https://svelte.dev/docs/svelte/basic-markup#Events)
+### <a id="events"></a>[Events](https://svelte.dev/docs/svelte/basic-markup#Events)
 
 ```svelte
 <button onclick={handleClick}>Klicka här</button>
@@ -173,7 +169,7 @@ För att använda värden definerade i `<script>`-delen kan du använda `{}` blo
 <button onclick={() => alert('Klickad!')}>Klicka här</button>
 ```
 
-### [{#if}](https://svelte.dev/docs/svelte/if) - Villkorlig rendering
+### <a id="if-villkorlig-rendering"></a>[{#if}](https://svelte.dev/docs/svelte/if) - Villkorlig rendering
 
 ```svelte
 {#if condition}
@@ -183,14 +179,14 @@ För att använda värden definerade i `<script>`-delen kan du använda `{}` blo
 {/if}
 ```
 
-### [{#each}](https://svelte.dev/docs/svelte/each) - Iteration
+### <a id="each-iteration"></a>[{#each}](https://svelte.dev/docs/svelte/each) - Iteration
 ```svelte
 {#each items as item (item.id)}
 	<div>{item.name}</div>
 {/each}
 ```
 
-### [{#await}](https://svelte.dev/docs/svelte/await) - Hantera Promise
+### <a id="await-hantera-promise"></a>[{#await}](https://svelte.dev/docs/svelte/await) - Hantera Promise
 
 ```svelte
 {#await promise}
@@ -202,7 +198,7 @@ För att använda värden definerade i `<script>`-delen kan du använda `{}` blo
 {/await}
 ```
 
-### [Snippet](https://svelte.dev/docs/svelte/snippet) - Återanvändbara kodblock
+### <a id="snippet-ateranvandbara-kodblock"></a>[Snippet](https://svelte.dev/docs/svelte/snippet) - Återanvändbara kodblock
 
 ```svelte
 {#snippet cardTemplate(title)}
@@ -210,13 +206,13 @@ För att använda värden definerade i `<script>`-delen kan du använda `{}` blo
 {/snippet}
 ```
 
-### [render](https://svelte.dev/docs/svelte/@render) - Rendera snippets
+### <a id="render-rendera-snippets"></a>[render](https://svelte.dev/docs/svelte/@render) - Rendera snippets
 
 ```svelte
 {@render cardTemplate('Min titel')}
 ```
 
-### [bind:](https://svelte.dev/docs/svelte/bind)
+### <a id="bind"></a>[bind:](https://svelte.dev/docs/svelte/bind)
 
 Tvåvägsbinding mellan element och variabler.
 
@@ -228,9 +224,7 @@ Tvåvägsbinding mellan element och variabler.
 
 Går även att binda till element med [`bind:this={variable}`](https://svelte.dev/docs/svelte/bind#bind:this) för att få referenser till DOM-element.
 
-
-
-### [class](https://svelte.dev/docs/svelte/class)
+### <a id="class"></a>[class](https://svelte.dev/docs/svelte/class)
 
 Dynamiska CSS-klasser med Svelte 5:s nya syntax för conditionals i arrayer:
 
@@ -243,7 +237,7 @@ Dynamiska CSS-klasser med Svelte 5:s nya syntax för conditionals i arrayer:
 
 Detta ersätter den gamla `class:active={isActive}` syntaxen och ger mer flexibilitet för villkorliga klasser.
 
-## [\<style>](https://svelte.dev/docs/svelte/scoped-styles)
+## <a id="style"></a>[\<style>](https://svelte.dev/docs/svelte/scoped-styles)
 
 CSS som automatiskt scopas till komponenten. Kan också använda `:global()` för globala styles.
 
