@@ -37,7 +37,7 @@ namespace backend.src.Controllers
 				task.EndDate = null;
 			await db.SaveChangesAsync();
 
-			return task.ToTaskView();
+			return Ok(task.ToTaskView());
 		}
 
 		/// <summary>

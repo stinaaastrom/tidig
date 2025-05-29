@@ -1,4 +1,5 @@
 # Frontend
+
 För installation och körning av frontend, se [README.md](../README.md).
 (klicka på länkarna för att gå till respektive dokumentation)
 
@@ -20,20 +21,27 @@ För installation och körning av frontend, se [README.md](../README.md).
 Projektet är byggt med [Svelte 5](https://svelte.dev/docs/svelte/overview) (se [svelte.md](./svelte.md) för en översiktlig bild om Svelte) och [SvelteKit](https://svelte.dev/docs/kit/introduction). All kod är typad med TypeScript. Styling är gjort med [TailwindCSS](https://tailwindcss.com/) och [DaisyUI](https://daisyui.com/) för färdiga komponenter. Kopplingen mot backend görs med [Zodios](https://www.zodios.org/) vars API är autogenererat från OpenAPI-specifikationer med [openapi-zod-client](https://github.com/astahmer/openapi-zod-client).
 
 ## <a id="automatisk-generering-av-api-klient"></a>Automatisk generering av API-klient
+
 Vid ändring i backend måste API-klienten genereras om. Detta görs i terminalen med kommandot som startar backend och hämtar den senaste OpenAPI-specifikationen:
+
 ```bash
 npm run autogenerate:types
 ```
+
 Efter uppdatering av API-klienten, kolla så att inga fel har uppstått med
+
 ```bash
 npm run check
 ```
+
 Som kollar att ingen sida gick sönder efter uppdateringen.
 
 ### <a id="anvandsning-av-typer"></a>Använding av typer
-API-klienten genererar automatiska funktioner för att hämta data från backend. Det går även att använda typerna direkt i komponenter, e.g. för att typa vad komponenten tar emot som props. 
+
+API-klienten genererar automatiska funktioner för att hämta data från backend. Det går även att använda typerna direkt i komponenter, e.g. för att typa vad komponenten tar emot som props.
 
 Exempelvis `TaskCard.svelte`:
+
 ```javascript
 <script lang="ts">
 	import type { TaskView } from '$lib/api';
@@ -47,7 +55,9 @@ Exempelvis `TaskCard.svelte`:
 ```
 
 ## <a id="innan-commit"></a>Innan commit
+
 Innan du commitar, kör följande kommandon för att säkerställa att koden är korrekt formatterad och typad:
+
 ```bash
 npm run format
 npm run check
@@ -55,12 +65,13 @@ npm run lint
 ```
 
 ## <a id="styling"></a>Styling
+
 TailwindCSS används för styling. Det innebär att klasser läggs direkt i HTML-elementen.
+
 ```html
-<div class="bg-blue-500 text-white p-4 rounded">
-  Detta är en blå ruta med vit text.
-</div>
+<div class="rounded bg-blue-500 p-4 text-white">Detta är en blå ruta med vit text.</div>
 ```
+
 DaisyUI används för att ge färdiga komponenter som knappar, formulär och modaler. Se [DaisyUI-dokumentationen](https://daisyui.com/docs/use/) för mer information. Vid utökning, kolla alltid om det finns en färdig komponent i DaisyUI innan du skapar en egen.
 
 ## <a id="sveltekit"></a>[SvelteKit](https://svelte.dev/docs/kit/introduction)
@@ -87,13 +98,14 @@ export const load = async ({ locals, url }) => {
 		}
 	});
 	return { task: task };
-}
+};
 ```
 
 Det blir tillgängligt i sidan `+page.svelte` i samma mapp:
+
 ```javascript
 <script lang="ts">
-	const { data } = $props(); //Automatiskt typat att data.task är en Task 
+	const { data } = $props(); //Automatiskt typat att data.task är en Task
 	console.log(data.task.id)
 </script>
 <h1>{data.task.name}</h1>
@@ -107,14 +119,14 @@ I komponenten kan du skapa länkar med query-parametrar:
 
 ```svelte
 <script lang="ts">
-	import { setParam, getParam, getNumberParam } from '$lib/params'; 
+	import { getNumberParam, getParam, setParam } from '$lib/params';
 
 	// getParam funktioner uppdateras automatiskt när query-parametrar ändras om $derived används
 	let page = $derived(getNumberParam('page', 1));
 	let name = $derived(getParam('name', 'okändPerson'));
 </script>
 
-<h1> Person: {name}. Sida: {page} </h1>
+<h1>Person: {name}. Sida: {page}</h1>
 
 <a href="?page=1">Gå till sida 1</a>
 <a href={setParam('page', page - 1)}>Förra sida</a>

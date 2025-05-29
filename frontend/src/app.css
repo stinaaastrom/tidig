@@ -37,7 +37,6 @@
 	src: url('$lib/fonts/KorolevLiU-Bold.woff2') format('woff2');
 }
 
-
 @theme {
 	--font-primary: 'korolev', sans-serif;
 }

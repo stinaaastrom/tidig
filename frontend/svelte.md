@@ -1,4 +1,5 @@
 # Svelte 5 Manual - Översikt
+
 (klicka på länkarna för att gå till respektive dokumentation)
 
 [Komplett dokumentation för Svelte](https://svelte.dev/docs/svelte/overview)
@@ -48,7 +49,7 @@ En Svelte-komponent består av upp till tre delar i en `.svelte`-fil:
 </style>
 ```
 
-TypeScript stöds genom `<script lang="ts">` längst upp. 
+TypeScript stöds genom `<script lang="ts">` längst upp.
 
 Praxis är att `.svelte`-filer börjar med en stor bokstav, exempelvis `MyComponent.svelte`. För att kunna skilja det från HTML-element.
 
@@ -56,11 +57,11 @@ Det finns två huvuddelar i en Svelte-komponent: **script-delen** (logik) och **
 
 ## <a id="script"></a>\<script\>
 
-Script-taggen innehåller komponentens logik och det Svelte lägger till är speciella funktioner som kallas [runes](https://svelte.dev/docs/svelte/what-are-runes). De är `$state`, `$derived`, `$effect`, `$props` och `$inspect`. 
+Script-taggen innehåller komponentens logik och det Svelte lägger till är speciella funktioner som kallas [runes](https://svelte.dev/docs/svelte/what-are-runes). De är `$state`, `$derived`, `$effect`, `$props` och `$inspect`.
 
 ### <a id="state"></a>[\$state](https://svelte.dev/docs/svelte/$state)
 
-Skapar reaktiv data som triggar uppdateringar när den ändras. 
+Skapar reaktiv data som triggar uppdateringar när den ändras.
 
 Motsvarar `useState` i React
 
@@ -73,19 +74,18 @@ Motsvarar `useState` i React
 
 ### <a id="derived"></a>[\$derived](https://svelte.dev/docs/svelte/$derived)
 
-Skapar beräknade värden som uppdateras automatiskt när deras beroenden ändras. Uppdateras när något `$state` eller `$derived` värde som de beror på ändras. 
+Skapar beräknade värden som uppdateras automatiskt när deras beroenden ändras. Uppdateras när något `$state` eller `$derived` värde som de beror på ändras.
 
 ```javascript
 <script lang="ts">
-	let doubled = $derived(count * 2);
-	let fullName = $derived.by(() => `${user.name} - ${user.age}`);
+	let doubled = $derived(count * 2); let fullName = $derived.by(() => `${user.name} - ${user.age}`);
 </script>
 ```
 
 ### <a id="effect"></a>[\$effect](https://svelte.dev/docs/svelte/$effect)
 
 Kör sidoeffekter när reaktiva värden ändras. Kan returnera en cleanup-funktion.
-Vi har använt `$effect` väldigt sparsamt då det är enkelt att skapa oönskade beroenden. Håll är till `$derived` och eventhantering så mycket som möjligt. 
+Vi har använt `$effect` väldigt sparsamt då det är enkelt att skapa oönskade beroenden. Håll är till `$derived` och eventhantering så mycket som möjligt.
 
 Motsvarar `useEffect` i React,
 
@@ -106,6 +106,7 @@ Motsvarar `useEffect` i React,
 Hanterar komponentens props på ett explicit sätt.
 
 `Child.svelte`
+
 ```javascript
 <script>
 	let { title, count = 0 } = $props();
@@ -114,10 +115,12 @@ Hanterar komponentens props på ett explicit sätt.
 ```
 
 `Parent.svelte`
+
 ```svelte
 <script>
 	import Child from './Child.svelte';
 </script>
+
 <Child title="Timer" count={5} />
 ```
 
@@ -147,6 +150,7 @@ Debugging-verktyg som loggar värden när de ändras. Användbart under utveckli
 ```
 
 ### <a id="stores"></a>[Stores](https://svelte.dev/docs/svelte/stores)
+
 I tidigare versioner av Svelte användes sk "stores" för att hantera delad state mellan komponenter. Det förekommer i vissa äldre bibliotek och finns på några ställen i vår kodbas. Om du ser något som `$form` är `form` en storevariabel och `$form` är sättet man läser värdet från den.
 
 ## <a id="html-delen"></a>HTML-delen
@@ -154,11 +158,11 @@ I tidigare versioner av Svelte användes sk "stores" för att hantera delad stat
 HTML-delen är som vanlig HTML med utökning av en template syntax.
 
 ### <a id="text-uttryck"></a>[Text-uttryck](https://svelte.dev/docs/svelte/basic-markup#Text-expressions)
+
 För att använda värden definerade i `<script>`-delen kan du använda `{}` block. Dessa block kommer uppdateras om variabeln är en `$state` eller `$derived`. Kan innehålla JavaScript-uttryck.
 
 ```svelte
-<p>Värde: {count}</p>
-<p class="text-red {textClasses}">Sin: {Math.sin(count) + Math.PI}!</p>
+<p>Värde: {count}</p><p class="text-red {textClasses}">Sin: {Math.sin(count) + Math.PI}!</p>
 ```
 
 ### <a id="events"></a>[Events](https://svelte.dev/docs/svelte/basic-markup#Events)
@@ -180,6 +184,7 @@ För att använda värden definerade i `<script>`-delen kan du använda `{}` blo
 ```
 
 ### <a id="each-iteration"></a>[{#each}](https://svelte.dev/docs/svelte/each) - Iteration
+
 ```svelte
 {#each items as item (item.id)}
 	<div>{item.name}</div>
