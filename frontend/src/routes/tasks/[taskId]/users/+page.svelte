@@ -7,7 +7,7 @@
 	import UserSearch from '$lib/components/tasks/UserSearch.svelte';
 	import UserIcon from '$lib/components/users/UserIcon.svelte';
 	import type { ActionResult } from '@sveltejs/kit';
-	import { UserMinus, UserPlus, X } from 'phosphor-svelte';
+	import { X } from 'phosphor-svelte';
 	import { toast } from 'svelte-sonner';
 
 	let { data } = $props();

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { DEFAULT } from '$lib';
 	import type { TaskStatus, TaskView } from '$lib/api';
 	import { getParam, setParam } from '$lib/params';
@@ -8,7 +7,7 @@
 	import FavoriteStar from './FavoriteStar.svelte';
 	import JoinLeaveButton from './JoinLeaveButton.svelte';
 	import TaskCard from './TaskCard.svelte';
-	import { Triangle, UserMinus, UserPlus } from 'phosphor-svelte';
+	import { Triangle } from 'phosphor-svelte';
 	import { twMerge } from 'tailwind-merge';
 
 	type SortType = {
