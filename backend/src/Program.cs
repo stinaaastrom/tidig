@@ -35,6 +35,12 @@ if (builder.Environment.IsDevelopment())
 		options.UseSqlite("Data Source=data/logs.db")
 	);
 }
+else
+{
+	builder.Services.AddDbContext<TrsDbContext>(options =>
+		options.UseSqlServer(builder.Configuration["SqlServerConnectionString"])
+	);
+}
 
 builder.Services.AddControllers(); // TODO: DONT ADD DEBUGCONTROLLER INN PROD
 
@@ -93,7 +99,7 @@ app.Use(
 	{
 		var sessionContext = context.RequestServices.GetRequiredService<SessionContext>();
 
-		string[] publicPaths = ["/login", "/seed", "/sso-uri", "/auth"];
+		string[] publicPaths = ["/login", "/seed", "/reset", "/sso-uri", "/auth"];
 		foreach (var path in publicPaths)
 		{
 			if (context.Request.Path.StartsWithSegments(path))

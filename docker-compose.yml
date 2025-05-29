@@ -1,0 +1,31 @@
+services:
+
+  frontend:
+    build: frontend/
+    ports:
+      - 5173:3000
+    environment:
+      BACKEND_URL: http://backend:8080
+      
+  backend:
+    build: backend/
+    environment:
+      RedirectUri: http://localhost:5173/auth
+      SqlServerConnectionString: Server=mssql,1433;Database=TidigDb;User Id=sa;Password=ChangeMe!;TrustServerCertificate=True;
+
+      # defined in .env in same dir as this compose file
+      TenantId: ${TenantId}
+      ClientId: ${ClientId}
+      ClientSecret: ${ClientSecret}
+
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "ChangeMe!"
+      MSSQL_DB: TidigDb
+    volumes:
+      - tidig-db:/var/opt/mssql
+
+volumes:
+  tidig-db:
